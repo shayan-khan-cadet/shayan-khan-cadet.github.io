@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get a Reshape Key — Shayan Khan</title>
+<meta name="description" content="Get a free Reshape license key. Enter your name and WhatsApp number. Max 3 free keys per IP.">
+<style>
+  :root{--bg:#0b0e14;--panel:#11151f;--line:#1f2635;--txt:#e6ebf4;--dim:#9aa4b8;--acc:#4ade80;--acc2:#60a5fa;--err:#f87171}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;line-height:1.6}
+  .wrap{max-width:640px;margin:0 auto;padding:0 22px}
+  header.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}
+  .logo{font-family:ui-monospace,Consolas,monospace;font-weight:700;letter-spacing:1px}
+  .logo span{color:var(--acc)}
+  nav a{color:var(--dim);text-decoration:none;margin-left:18px;font-size:14px}
+  nav a:hover{color:var(--acc)}
+  main{padding:48px 0 60px}
+  .term{font-family:ui-monospace,Consolas,monospace;color:var(--acc);font-size:14px;margin-bottom:12px}
+  h1{font-size:clamp(28px,5vw,40px);line-height:1.2;margin-bottom:12px}
+  p.sub{color:var(--dim);margin-bottom:26px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px}
+  label{display:block;font-size:14px;margin:16px 0 6px;color:var(--txt)}
+  label:first-child{margin-top:0}
+  input[type=text],input[type=tel]{width:100%;padding:12px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:16px}
+  input:focus{outline:2px solid var(--acc);border-color:var(--acc)}
+  .radios{display:flex;gap:18px;flex-wrap:wrap;margin-top:4px}
+  .radios label{margin:0;color:var(--dim);font-size:15px;display:flex;gap:8px;align-items:center;cursor:pointer}
+  button{width:100%;margin-top:24px;padding:14px;border:none;border-radius:8px;background:var(--acc);color:#06130b;font-weight:700;font-size:16px;cursor:pointer}
+  button:disabled{opacity:.6;cursor:wait}
+  .note{color:var(--dim);font-size:13.5px;margin-top:16px}
+  #result,#error{display:none;margin-top:22px;border-radius:12px;padding:20px}
+  #result{background:#0f2417;border:1px solid var(--acc)}
+  #error{background:#2a1215;border:1px solid var(--err);color:#fecaca}
+  #keyBox{font-family:ui-monospace,Consolas,monospace;font-size:19px;letter-spacing:1px;word-break:break-all;margin:10px 0}
+  .copy{width:auto;padding:9px 18px;font-size:14px;margin-top:4px}
+  a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">shayan<span>@</span>hunter:~$</div>
+    <nav><a href="/">Home</a><a href="https://github.com/shayan-khan-cadet/reshape-extension" target="_blank" rel="noopener">Reshape on GitHub</a></nav>
+  </header>
+  <main>
+    <div class="term">$ get-reshape-key</div>
+    <h1>Get a free Reshape key</h1>
+    <p class="sub">Enter your name and WhatsApp number. One key is issued per request — max 3 free keys per IP. Lost your key? Choose “I lost my key” with the same WhatsApp number and you’ll get the same key back, no new key used.</p>
+
+    <div class="card">
+      <form id="keyForm">
+        <label for="name">Your name</label>
+        <input type="text" id="name" required minlength="2" maxlength="100" placeholder="e.g. Ahmed Ali" autocomplete="name">
+
+        <label for="whatsapp">WhatsApp number</label>
+        <input type="tel" id="whatsapp" required placeholder="e.g. 03001234567" autocomplete="tel">
+
+        <label>What do you need?</label>
+        <div class="radios">
+          <label><input type="radio" name="type" value="new" checked> New key</label>
+          <label><input type="radio" name="type" value="lost"> I lost my key</label>
+        </div>
+
+        <button type="submit" id="submitBtn">Get my key</button>
+      </form>
+      <p class="note">Your name and WhatsApp number are saved only in Shayan’s private record, so he can see who received which key. No key list is stored on this page.</p>
+    </div>
+
+    <div id="result">
+      <strong>Your Reshape key:</strong>
+      <div id="keyBox"></div>
+      <button class="copy" id="copyBtn" type="button">Copy key</button>
+      <p class="note" id="resultNote" style="color:var(--txt)"></p>
+    </div>
+    <div id="error"></div>
+  </main>
+</div>
+<script>
+  // >>> STEP: paste your deployed Worker URL here, e.g.
+  // https://reshape-key-dispenser.YOURNAME.workers.dev
+  const WORKER_URL = "https://reshape-key-dispenser.reshape404.workers.dev";
+
+  const form = document.getElementById("keyForm");
+  const btn = document.getElementById("submitBtn");
+  const resultEl = document.getElementById("result");
+  const errorEl = document.getElementById("error");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    resultEl.style.display = "none";
+    errorEl.style.display = "none";
+    btn.disabled = true;
+    btn.textContent = "Getting your key…";
+    try {
+      const res = await fetch(WORKER_URL + "/get-key", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: document.getElementById("name").value.trim(),
+          whatsapp: document.getElementById("whatsapp").value.trim(),
+          type: document.querySelector('input[name="type"]:checked').value,
+        }),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "Something went wrong. Try again.");
+      document.getElementById("keyBox").textContent = data.key;
+      document.getElementById("resultNote").textContent =
+        (data.type === "reissued" ? "This is the key already issued to this WhatsApp number. " : "") +
+        (data.message || "Save this key safely.");
+      resultEl.style.display = "block";
+      resultEl.scrollIntoView({ behavior: "smooth" });
+    } catch (err) {
+      errorEl.textContent = err.message || "Could not reach the server. Try again.";
+      errorEl.style.display = "block";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Get my key";
+    }
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", async () => {
+    const key = document.getElementById("keyBox").textContent;
+    try { await navigator.clipboard.writeText(key); document.getElementById("copyBtn").textContent = "Copied!"; }
+    catch { document.getElementById("copyBtn").textContent = "Select the key and copy it"; }
+    setTimeout(() => { document.getElementById("copyBtn").textContent = "Copy key"; }, 2000);
+  });
+</script>
+</body>
+</html>
