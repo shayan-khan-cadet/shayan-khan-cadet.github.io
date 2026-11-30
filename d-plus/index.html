@@ -203,6 +203,49 @@
       .menu-notes h3 { margin: 0 0 4px; font-size: 1.3rem; font-weight: 600; }
       .menu-notes p { margin: 0; font-size: 0.99rem; }
 
+      /* ---------- Booking form ---------- */
+      section.booking { padding: 64px 0; }
+      .booking-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
+        box-shadow: var(--shadow); padding: 28px 24px 30px; max-width: 760px; margin: 0 auto;
+      }
+      @media (min-width: 720px) { .booking-card { padding: 36px 38px 38px; } }
+      .booking-card h2 { font-size: clamp(1.9rem, 4.5vw, 2.4rem); margin: 0 0 8px; font-weight: 600; line-height: 1.15; }
+      .booking-card h2 i { color: var(--rose); }
+      .booking-card .intro { margin: 0 0 6px; color: var(--ink-soft); font-size: 1.02rem; }
+      .booking-note {
+        display: flex; gap: 10px; align-items: flex-start;
+        background: var(--rose-soft); border-radius: 12px; padding: 12px 14px; margin: 16px 0 22px;
+        font-size: 0.97rem; line-height: 1.5;
+      }
+      .booking-note b { color: var(--rose-deep); }
+      .form-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+      @media (min-width: 640px) { .form-grid { grid-template-columns: 1fr 1fr; } .field-full { grid-column: 1 / -1; } }
+      .field label { display: block; font-weight: 600; font-size: 0.95rem; margin-bottom: 6px; }
+      .field label span { color: var(--rose); }
+      .field input, .field select, .field textarea {
+        width: 100%; font: inherit; font-size: 16px; color: var(--ink);
+        background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+        padding: 12px 14px; min-height: 50px; appearance: none; -webkit-appearance: none;
+      }
+      .field select {
+        background-image: linear-gradient(45deg, transparent 50%, var(--ink-soft) 50%), linear-gradient(135deg, var(--ink-soft) 50%, transparent 50%);
+        background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%;
+        background-size: 6px 6px, 6px 6px; background-repeat: no-repeat; padding-right: 38px;
+      }
+      .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--rose); outline-offset: 1px; border-color: var(--rose); }
+      .field .hint { font-size: 0.86rem; color: var(--ink-soft); margin-top: 5px; }
+      .field .error { display: none; font-size: 0.88rem; color: var(--rose-deep); margin-top: 5px; font-weight: 500; }
+      .field.invalid input, .field.invalid select { border-color: var(--rose); outline: 2px solid var(--rose-soft); }
+      .field.invalid .error { display: block; }
+      .booking-actions { margin-top: 22px; }
+      .booking-actions .btn { width: 100%; min-height: 54px; font-size: 1.06rem; }
+      @media (min-width: 640px) { .booking-actions .btn { width: auto; min-width: 320px; } }
+      .booking-fine { margin: 12px 0 0; font-size: 0.9rem; color: var(--ink-soft); text-align: center; }
+      @media (min-width: 640px) { .booking-fine { text-align: left; } }
+      .booking-card.flash { animation: bookingFlash 1.2s ease; }
+      @keyframes bookingFlash { 0% { box-shadow: 0 0 0 0 rgba(164, 19, 60, 0.35), var(--shadow); } 100% { box-shadow: 0 0 0 18px rgba(164, 19, 60, 0), var(--shadow); } }
+
       /* ---------- Packages ---------- */
       .pkg-grid { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: stretch; }
       @media (min-width: 900px) { .pkg-grid { grid-template-columns: repeat(3, 1fr); } }
@@ -300,6 +343,7 @@
         </a>
         <nav class="nav-links" aria-label="Main">
           <a class="strong" href="#menu">Menu &amp; Prices</a>
+          <a href="#booking">Book Appointment</a>
           <a href="#packages">Bridal Packages</a>
           <a href="#gallery">Gallery</a>
           <a href="#reviews">Reviews</a>
@@ -320,7 +364,7 @@
             <p class="lede">Mardan's ladies-only salon since 1997. Our full menu — with a photo and price for every service — is right below.</p>
             <div class="hero-ctas">
               <a class="btn btn-rose" href="#menu">See the Menu ↓</a>
-              <a class="btn btn-ghost" href="https://wa.me/923125871965?text=Assalam-o-Alaikum!%20I%20want%20to%20book%20an%20appointment%20at%20D%20Plus%20Beauty%20Saloon." target="_blank" rel="noopener">Book on WhatsApp</a>
+              <a class="btn btn-ghost" href="#booking">Book an Appointment</a>
             </div>
             <div class="hero-stats">
               <div class="stat"><b>3.8 <span class="stars" aria-hidden="true">★★★★☆</span></b><span>Google rating · 141 reviews</span></div>
@@ -337,7 +381,7 @@
           <div class="menu-head reveal">
             <div class="rule"></div>
             <h2 id="menu-h">Our menu — <i>services &amp; prices</i></h2>
-            <p>Every service, with its photo and clear price. No surprises at the counter — tap any service to book it on WhatsApp.</p>
+            <p>Every service, with its photo and clear price. No surprises at the counter — tap “Book this service” on any service and the booking form below will open with it already selected.</p>
           </div>
 
           <div class="tabs-bar">
@@ -535,6 +579,119 @@
         </div>
       </section>
 
+      <!-- BOOKING -->
+      <section class="booking" id="booking" aria-labelledby="booking-h">
+        <div class="wrap">
+          <div class="booking-card reveal" id="booking-card">
+            <div class="rule"></div>
+            <h2 id="booking-h">Book an <i>appointment</i></h2>
+            <p class="intro">Pick your service, choose a date and time that suits you, and tap confirm — your booking will open in WhatsApp, ready to send to the salon.</p>
+            <div class="booking-note" role="note">
+              <span aria-hidden="true" style="color: var(--gold); font-size: 1.1rem; line-height: 1.4;">✦</span>
+              <p style="margin:0;"><b>This is a booking request, not a confirmed booking.</b> The salon will confirm your appointment on WhatsApp after you send the message. If your chosen time is already taken, they will offer you the nearest available slot.</p>
+            </div>
+            <form id="booking-form" novalidate>
+              <div class="form-grid">
+                <div class="field field-full">
+                  <label for="bk-service">Service <span aria-hidden="true">*</span></label>
+                  <select id="bk-service" name="service" required>
+                    <option value="">— Choose a service —</option>
+                    <optgroup label="Hair">
+                      <option value="Haircut &amp; Finish (Rs 800)">Haircut &amp; Finish — Rs 800</option>
+                      <option value="Haircut + Styling (Rs 1,200)">Haircut + Styling — Rs 1,200</option>
+                      <option value="Full Hair Dye (Rs 4,500)">Full Hair Dye — Rs 4,500</option>
+                      <option value="Balayage / Highlights (Rs 8,500)">Balayage / Highlights — Rs 8,500</option>
+                      <option value="Keratin Treatment (from Rs 12,000)">Keratin Treatment — from Rs 12,000</option>
+                      <option value="Rebonding / Extenso (from Rs 10,000)">Rebonding / Extenso — from Rs 10,000</option>
+                      <option value="Hair Spa &amp; Protein (Rs 2,500)">Hair Spa &amp; Protein — Rs 2,500</option>
+                      <option value="Party Hairstyling (Rs 2,000)">Party Hairstyling — Rs 2,000</option>
+                    </optgroup>
+                    <optgroup label="Skin &amp; Facials">
+                      <option value="Signature D Plus Facial (Rs 3,500)">Signature D Plus Facial — Rs 3,500</option>
+                      <option value="HydraFacial (Rs 6,500)">HydraFacial — Rs 6,500</option>
+                      <option value="Whitening Facial (Rs 2,800)">Whitening Facial — Rs 2,800</option>
+                      <option value="Express Cleansing (Rs 1,200)">Express Cleansing — Rs 1,200</option>
+                      <option value="Face Bleach / Polisher (Rs 800)">Face Bleach / Polisher — Rs 800</option>
+                      <option value="Full Body Wax (Rs 4,000)">Full Body Wax — Rs 4,000</option>
+                      <option value="Face Wax (Rs 600)">Face Wax — Rs 600</option>
+                      <option value="Threading (from Rs 300)">Threading — from Rs 300</option>
+                    </optgroup>
+                    <optgroup label="Bridal &amp; Makeup">
+                      <option value="Signature Bridal Makeup (Rs 35,000)">Signature Bridal Makeup — Rs 35,000</option>
+                      <option value="Walima Makeup (Rs 25,000)">Walima Makeup — Rs 25,000</option>
+                      <option value="Engagement / Nikah Makeup (Rs 15,000)">Engagement / Nikah Makeup — Rs 15,000</option>
+                      <option value="Party Makeup (Rs 5,000)">Party Makeup — Rs 5,000</option>
+                      <option value="Makeup Trial (Rs 3,000)">Makeup Trial — Rs 3,000</option>
+                    </optgroup>
+                    <optgroup label="Hands &amp; Feet">
+                      <option value="Classic Manicure (Rs 1,500)">Classic Manicure — Rs 1,500</option>
+                      <option value="Classic Pedicure (Rs 1,800)">Classic Pedicure — Rs 1,800</option>
+                      <option value="Mani + Pedi Combo (Rs 2,800)">Mani + Pedi Combo — Rs 2,800</option>
+                      <option value="Paraffin Treatment (Rs 1,200)">Paraffin Treatment — Rs 1,200</option>
+                      <option value="Nail Art (from Rs 500)">Nail Art — from Rs 500</option>
+                    </optgroup>
+                    <optgroup label="Mehndi">
+                      <option value="Full Bridal Mehndi (Rs 8,000)">Full Bridal Mehndi — Rs 8,000</option>
+                      <option value="Arabic Design (Rs 1,200)">Arabic Design — Rs 1,200</option>
+                      <option value="Simple Design (Rs 500)">Simple Design — Rs 500</option>
+                      <option value="Kids' Mehndi (Rs 300)">Kids' Mehndi — Rs 300</option>
+                    </optgroup>
+                    <optgroup label="Bridal Packages">
+                      <option value="Silver Bridal Package (Rs 25,000)">Silver Bridal Package — Rs 25,000</option>
+                      <option value="Gold Bridal Package (Rs 45,000)">Gold Bridal Package — Rs 45,000</option>
+                      <option value="Signature Bridal Package (Rs 70,000)">Signature Bridal Package — Rs 70,000</option>
+                    </optgroup>
+                    <option value="Other / Not sure yet">Other / Not sure yet — help me choose</option>
+                  </select>
+                  <p class="error">Please choose a service.</p>
+                </div>
+                <div class="field">
+                  <label for="bk-name">Your name <span aria-hidden="true">*</span></label>
+                  <input id="bk-name" name="name" type="text" autocomplete="name" placeholder="e.g. Ayesha Khan" required />
+                  <p class="error">Please enter your name.</p>
+                </div>
+                <div class="field">
+                  <label for="bk-phone">Phone / WhatsApp number <span aria-hidden="true">*</span></label>
+                  <input id="bk-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="03xx xxxxxxx" required />
+                  <p class="error">Please enter a valid phone number.</p>
+                </div>
+                <div class="field">
+                  <label for="bk-date">Preferred date <span aria-hidden="true">*</span></label>
+                  <input id="bk-date" name="date" type="date" required />
+                  <p class="error">Please pick a date.</p>
+                </div>
+                <div class="field">
+                  <label for="bk-time">Preferred time <span aria-hidden="true">*</span></label>
+                  <select id="bk-time" name="time" required>
+                    <option value="">— Choose a time slot —</option>
+                    <option value="10:00 AM">10:00 AM</option>
+                    <option value="11:00 AM">11:00 AM</option>
+                    <option value="12:00 PM">12:00 PM</option>
+                    <option value="1:00 PM">1:00 PM</option>
+                    <option value="2:00 PM">2:00 PM</option>
+                    <option value="3:00 PM">3:00 PM</option>
+                    <option value="4:00 PM">4:00 PM</option>
+                    <option value="5:00 PM">5:00 PM</option>
+                    <option value="6:00 PM">6:00 PM</option>
+                    <option value="7:00 PM">7:00 PM</option>
+                  </select>
+                  <p class="hint">Salon hours: 9:00 AM – 8:00 PM, open all week.</p>
+                  <p class="error">Please choose a time slot.</p>
+                </div>
+                <div class="field field-full">
+                  <label for="bk-notes">Anything we should know? <span style="color: var(--ink-soft); font-weight: 400;">(optional)</span></label>
+                  <textarea id="bk-notes" name="notes" rows="2" placeholder="e.g. First visit, sensitive skin, coming with a friend…"></textarea>
+                </div>
+              </div>
+              <div class="booking-actions">
+                <button class="btn btn-wa" type="submit">Confirm Booking on WhatsApp →</button>
+                <p class="booking-fine">Tapping confirm opens WhatsApp with your booking details filled in — just press Send there. Nothing is booked until the salon replies and confirms.</p>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
       <!-- PACKAGES -->
       <section class="band" id="packages" aria-labelledby="pkg-h">
         <div class="wrap">
@@ -655,7 +812,7 @@
               <p><b>Phone / WhatsApp</b><a href="tel:+923125871965">0312 5871965</a> — WhatsApp &amp; calls<br /><a href="tel:+92937868601">0937 868601</a><br /><a href="tel:+923345871965">0334 5871965</a></p>
               <p><b>Good to know</b>Ladies-only salon · Separate bridal room · Card &amp; cash accepted</p>
               <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px;">
-                <a class="btn btn-wa" href="https://wa.me/923125871965?text=Assalam-o-Alaikum!%20I%20want%20to%20book%20an%20appointment%20at%20D%20Plus%20Beauty%20Saloon." target="_blank" rel="noopener">Book on WhatsApp</a>
+                <a class="btn btn-wa" href="#booking">Book an Appointment</a>
                 <a class="btn btn-ghost" style="color:#fdf3f5;border-color:rgba(255,217,226,.55);" href="https://www.google.com/maps/search/?api=1&amp;query=D+Plus+Beauty+Saloon+Sheikh+Maltoon+Town+Mardan" target="_blank" rel="noopener">Get Directions</a>
                 <a class="btn btn-ghost" style="color:#fdf3f5;border-color:rgba(255,217,226,.55);" href="https://search.google.com/local/writereview?placeid=ChIJ04viX-PL3jgRGGcywKEVhNA" target="_blank" rel="noopener">Write a Google Review</a>
               </div>
@@ -717,6 +874,169 @@
             if (td) td.textContent += " · Today";
           }
         });
+
+        // --- Booking form: pre-fill from "Book this service" taps ---
+        var WA_NUMBER = "923125871965";
+        var serviceSelect = document.getElementById("bk-service");
+        var bookingCard = document.getElementById("booking-card");
+        var bookingSection = document.getElementById("booking");
+
+        function normalizeText(s) {
+          return (s || "").replace(/\s+/g, " ").trim().toLowerCase();
+        }
+        function selectServiceByName(name, priceText) {
+          if (!serviceSelect || !name) return false;
+          var target = normalizeText(name);
+          var options = serviceSelect.querySelectorAll("option");
+          for (var i = 0; i < options.length; i++) {
+            var val = options[i].value || "";
+            var label = options[i].textContent || "";
+            if (normalizeText(val).indexOf(target) === 0 || normalizeText(label).indexOf(target) === 0) {
+              serviceSelect.value = val;
+              return true;
+            }
+          }
+          // Fallback: try matching without punctuation differences
+          for (var j = 0; j < options.length; j++) {
+            var v2 = normalizeText(options[j].value).replace(/[^a-z0-9 ]/g, "");
+            var t2 = target.replace(/[^a-z0-9 ]/g, "");
+            if (v2.indexOf(t2) === 0 || t2.indexOf(v2.split(" (")[0]) === 0) {
+              serviceSelect.value = options[j].value;
+              return true;
+            }
+          }
+          return false;
+        }
+        function goToBooking(serviceName, priceText) {
+          if (serviceName) selectServiceByName(serviceName, priceText);
+          if (bookingSection) {
+            bookingSection.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+          if (bookingCard) {
+            bookingCard.classList.remove("flash");
+            // restart animation
+            void bookingCard.offsetWidth;
+            bookingCard.classList.add("flash");
+          }
+          // Move focus to the next empty field after a short delay for touch users
+          setTimeout(function () {
+            var nameInput = document.getElementById("bk-name");
+            if (serviceSelect && serviceSelect.value && nameInput && !nameInput.value) {
+              nameInput.focus({ preventScroll: true });
+            } else if (serviceSelect) {
+              serviceSelect.focus({ preventScroll: true });
+            }
+          }, 450);
+        }
+
+        // Intercept menu "Book this service" links
+        document.querySelectorAll(".menu-book").forEach(function (link) {
+          link.addEventListener("click", function (e) {
+            var card = link.closest(".menu-card");
+            var nameEl = card ? card.querySelector("h4") : null;
+            var priceEl = card ? card.querySelector(".menu-price") : null;
+            var serviceName = nameEl ? nameEl.textContent.trim() : "";
+            // Handle a couple of display-name vs option-name differences
+            if (serviceName === "Haircut & Finish") serviceName = "Haircut & Finish";
+            if (serviceName === "Hair Spa & Protein") serviceName = "Hair Spa & Protein";
+            if (serviceName === "Arabic Design") serviceName = "Arabic Design";
+            if (serviceName === "Simple Design") serviceName = "Simple Design";
+            e.preventDefault();
+            goToBooking(serviceName, priceEl ? priceEl.textContent.trim() : "");
+          });
+        });
+        // Intercept bridal package buttons
+        document.querySelectorAll(".pkg .btn").forEach(function (link) {
+          link.addEventListener("click", function (e) {
+            var pkg = link.closest(".pkg");
+            var nameEl = pkg ? pkg.querySelector("h3") : null;
+            var pkgName = nameEl ? (nameEl.textContent.trim() + " Bridal Package") : "";
+            e.preventDefault();
+            goToBooking(pkgName, "");
+          });
+        });
+
+        // --- Booking form: date minimum + WhatsApp submit ---
+        var dateInput = document.getElementById("bk-date");
+        if (dateInput) {
+          var now = new Date();
+          var yyyy = now.getFullYear();
+          var mm = String(now.getMonth() + 1).padStart(2, "0");
+          var dd = String(now.getDate()).padStart(2, "0");
+          dateInput.min = yyyy + "-" + mm + "-" + dd;
+        }
+        function fieldWrap(el) { return el ? el.closest(".field") : null; }
+        function setValid(el, ok) {
+          var w = fieldWrap(el);
+          if (w) w.classList.toggle("invalid", !ok);
+          return ok;
+        }
+        ["bk-service", "bk-name", "bk-phone", "bk-date", "bk-time"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) {
+            el.addEventListener("input", function () { setValid(el, true); });
+            el.addEventListener("change", function () { setValid(el, true); });
+          }
+        });
+        function formatDate(value) {
+          if (!value) return "";
+          var parts = value.split("-");
+          if (parts.length !== 3) return value;
+          var d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+          try {
+            return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+          } catch (err) {
+            return value;
+          }
+        }
+        var bookingForm = document.getElementById("booking-form");
+        if (bookingForm) {
+          bookingForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            var nameEl = document.getElementById("bk-name");
+            var phoneEl = document.getElementById("bk-phone");
+            var timeEl = document.getElementById("bk-time");
+            var notesEl = document.getElementById("bk-notes");
+            var service = serviceSelect ? serviceSelect.value.trim() : "";
+            var name = nameEl ? nameEl.value.trim() : "";
+            var phone = phoneEl ? phoneEl.value.trim() : "";
+            var phoneDigits = phone.replace(/[^0-9+]/g, "");
+            var dateVal = dateInput ? dateInput.value : "";
+            var timeVal = timeEl ? timeEl.value : "";
+            var notes = notesEl ? notesEl.value.trim() : "";
+
+            var ok = true;
+            ok = setValid(serviceSelect, !!service) && ok;
+            ok = setValid(nameEl, name.length >= 2) && ok;
+            ok = setValid(phoneEl, phoneDigits.replace(/\D/g, "").length >= 10) && ok;
+            ok = setValid(dateInput, !!dateVal) && ok;
+            ok = setValid(timeEl, !!timeVal) && ok;
+            if (!ok) {
+              var firstInvalid = bookingForm.querySelector(".field.invalid input, .field.invalid select");
+              if (firstInvalid) {
+                firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+                firstInvalid.focus({ preventScroll: true });
+              }
+              return;
+            }
+
+            var lines = [
+              "Assalam-o-Alaikum! I want to book an appointment at D Plus Beauty Saloon.",
+              "",
+              "Name: " + name,
+              "Phone: " + phone,
+              "Service: " + service,
+              "Preferred date: " + formatDate(dateVal),
+              "Preferred time: " + timeVal
+            ];
+            if (notes) lines.push("Note: " + notes);
+            lines.push("");
+            lines.push("This is a booking request — please confirm my appointment on WhatsApp. Thank you!");
+
+            var url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(lines.join("\n"));
+            window.open(url, "_blank", "noopener");
+          });
+        }
 
         // --- Gentle reveal on scroll ---
         if ("IntersectionObserver" in window) {
