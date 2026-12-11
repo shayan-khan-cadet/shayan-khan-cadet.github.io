@@ -939,10 +939,10 @@
             <li><b>Step 2:</b> WhatsApp par gift claim karein — message ready milega, bas Send dabayein.</li>
           </ol>
           <div class="vip-actions">
-            <button class="btn btn-rose" id="vip-save-contact" type="button">📇 Save Our Number</button>
+            <a class="btn btn-rose" id="vip-save-contact" href="https://dplus-vip.reshape404.workers.dev/contact.vcf">📇 Save Our Number</a>
             <a class="btn btn-wa" id="vip-claim-wa" href="https://wa.me/923125871965" target="_blank" rel="noopener">Claim Gift on WhatsApp</a>
           </div>
-          <p class="vip-fine">Number save karna zaroori hai taake offers aap tak pohnchein.</p>
+          <p class="vip-fine">📇 Save Our Number dabayen → phir 'Add Contact / Save' dabayen. Agar file download ho jaye to upar wali notification par tap karein, contact khul jaye ga. Number save karna zaroori hai taake offers aap tak pohnchein.</p>
         </div>
       </div>
     </div>
@@ -1267,29 +1267,6 @@
             if (saveBtn) saveBtn.focus({ preventScroll: true });
           });
 
-          if (saveBtn) {
-            saveBtn.addEventListener("click", function () {
-              var vcard = [
-                "BEGIN:VCARD",
-                "VERSION:3.0",
-                "FN:D Plus Beauty Saloon",
-                "ORG:D Plus Beauty Saloon",
-                "TEL;TYPE=CELL:+923125871965",
-                "ADR:;;House No. 173, Street No. 5, Sector D, Sheikh Maltoon Town;Mardan;;;Pakistan",
-                "URL:https://shayankhancadet.dpdns.org/d-plus/",
-                "END:VCARD"
-              ].join("\r\n");
-              var blob = new Blob([vcard], { type: "text/vcard;charset=utf-8" });
-              var url = URL.createObjectURL(blob);
-              var a = document.createElement("a");
-              a.href = url;
-              a.download = "d-plus-beauty-saloon.vcf";
-              document.body.appendChild(a);
-              a.click();
-              a.remove();
-              setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-            });
-          }
         })();
 
         // --- Gentle reveal on scroll ---
