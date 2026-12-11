@@ -45,6 +45,16 @@
   .call { background:#fdecec; border:2px solid #b00020; border-radius:16px; padding:16px; margin-bottom:12px; }
   .call b { color:#8a1420; font-size:17px; }
   .call p { margin:6px 0 12px; font-size:15px; }
+  @media (max-width: 640px) {
+    body { padding: 16px 10px 36px; }
+    h1 { font-size: 25px; margin-bottom: 14px; }
+    .card { padding: 16px 13px; }
+    .job { padding: 14px 12px; }
+    .job h3 { font-size: 17px; }
+    .job .acts button { min-width: 92px; padding: 12px 6px; font-size: 14px; }
+    input, select { font-size: 16px; }
+    .hello h2 { font-size: 22px; }
+  }
   #toast { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:60; background:#b00020;
            color:#fff; padding:14px 20px; border-radius:14px; font-weight:700;
            box-shadow:0 10px 30px rgba(0,0,0,.3); max-width:92vw; text-align:center; }
@@ -77,6 +87,8 @@
       <div id="jobs"><p class="note">Load ho raha hai…</p></div>
     </div>
     <button class="wide hidden" id="installBtn" onclick="installApp()" style="margin-bottom:10px;">📱 App Install Karein</button>
+    <button class="wide" onclick="enablePush()" style="margin-bottom:10px;">🔔 Phone Notifications ON Karein</button>
+    <p class="note" id="pushMsg" style="margin-bottom:12px;"></p>
     <button class="wide" style="background:#fff;color:var(--burg);border:2px solid var(--burg);" onclick="logout()">Logout</button>
     <p class="note" style="margin-top:12px;">Ye page khula rakhein — nayi client ya client ke bulane par awaaz aaye gi. 🔔</p>
   </div>
@@ -238,6 +250,41 @@ async function installApp() {
   await installPrompt.userChoice;
   installPrompt = null;
   document.getElementById('installBtn').classList.add('hidden');
+}
+
+function urlB64ToUint8(base64) {
+  var pad = '='.repeat((4 - base64.length % 4) % 4);
+  var raw = atob((base64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  var arr = new Uint8Array(raw.length);
+  for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+  return arr;
+}
+async function enablePush() {
+  var msg = document.getElementById('pushMsg');
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      msg.textContent = 'Ye phone/browser push support nahi karta. Chrome mein app install kar ke try karein.';
+      return;
+    }
+    var perm = await Notification.requestPermission();
+    if (perm !== 'granted') {
+      msg.textContent = 'Permission nahi mili. Phone ki Settings se notifications Allow karein.';
+      return;
+    }
+    var reg = await navigator.serviceWorker.ready;
+    var keyRes = await (await fetch(API + '/api/vapid-public')).json();
+    var sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlB64ToUint8(keyRes.key) });
+    var r = await (await fetch(API + '/api/push-subscribe-staff', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: Number(myId), pin: myPin, endpoint: sub.endpoint }) })).json();
+    msg.textContent = r.ok
+      ? '✅ Notifications ON! Nayi client ya bell par phone par khabar aaye gi, app band ho tab bhi.'
+      : 'Save nahi hua — dobara login kar ke try karein.';
+  } catch (e) {
+    msg.textContent = 'Notifications ON nahi hui — app install kar ke dobara try karein.';
+  }
 }
 
 loadStaffNames();
