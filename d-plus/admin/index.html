@@ -353,10 +353,10 @@ function renderBookings() {
       ' (' + svcs + ' — ' + rs(b.total) + (b.appt_date ? ', ' + b.appt_date : '') +
       (b.appt_time ? ' ' + b.appt_time : '') + ') confirm hai. Shukriya!';
     var btns = '';
-    if (b.status === 'pending') btns += '<button class="small" onclick="bkStatus(' + b.id + ',\\'confirmed\\')">Confirm</button> ';
+    if (b.status === 'pending') btns += '<button class="small" onclick="bkStatus(' + b.id + ',\'confirmed\')">Confirm</button> ';
     if (b.status === 'pending' || b.status === 'confirmed')
-      btns += '<button class="done small" onclick="bkStatus(' + b.id + ',\\'done\\')">Done ✓</button> ' +
-              '<button class="warn small" onclick="bkStatus(' + b.id + ',\\'cancelled\\')">Cancel</button>';
+      btns += '<button class="done small" onclick="bkStatus(' + b.id + ',\'done\')">Done ✓</button> ' +
+              '<button class="warn small" onclick="bkStatus(' + b.id + ',\'cancelled\')">Cancel</button>';
     return '<tr><td><b>' + esc(b.name) + '</b><br><a href="https://wa.me/92' + b.phone +
       '?text=' + encodeURIComponent(msg) + '" target="_blank">0' + b.phone + ' 💬</a></td>' +
       '<td>' + esc(svcs) + '</td><td>' + rs(b.total) + '</td><td>' + esc(when) + '</td>' +
@@ -447,11 +447,11 @@ function renderClients() {
       '<td class="code">' + esc(c.code || '—') + '</td>' +
       '<td>' + esc((c.created_at || '').slice(0, 10)) + '</td>' +
       '<td>' + (c.redeemed
-        ? '<span class="used">Used ✓</span> <button class="alt small" onclick="setRedeemed(\\'' + c.phone + '\\',false)">Undo</button>'
-        : '<button class="done small" onclick="setRedeemed(\\'' + c.phone + '\\',true)">Used mark</button>') + '</td>' +
+        ? '<span class="used">Used ✓</span> <button class="alt small" onclick="setRedeemed(\'' + c.phone + '\',false)">Undo</button>'
+        : '<button class="done small" onclick="setRedeemed(\'' + c.phone + '\',true)">Used mark</button>') + '</td>' +
       '<td><a href="https://wa.me/92' + c.phone + '?text=' + encodeURIComponent(personalMsg(c)) +
         '" target="_blank"><button class="wa small">WhatsApp 💬</button></a></td>' +
-      '<td><button class="alt small" onclick="delClient(\\'' + c.phone + '\\')">Delete</button></td></tr>';
+      '<td><button class="alt small" onclick="delClient(\'' + c.phone + '\')">Delete</button></td></tr>';
   }).join('') || '<tr><td colspan="7">Koi client nahi mila. Mirror QR scan karne par clients yahan ayen ge.</td></tr>';
 }
 async function setRedeemed(phone, redeemed) {
@@ -472,7 +472,7 @@ async function downloadExcel() {
   a.click();
 }
 async function copyNumbers() {
-  await navigator.clipboard.writeText(clients.map(function (c) { return '0' + c.phone; }).join('\\n'));
+  await navigator.clipboard.writeText(clients.map(function (c) { return '0' + c.phone; }).join('\n'));
   alert(clients.length + ' numbers copy ho gaye.');
 }
 
