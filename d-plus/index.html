@@ -54,6 +54,22 @@
   input { width: 100%; padding: 13px 14px; border: 1px solid #e5c3cd; border-radius: 12px;
           font-size: 16px; margin-bottom: 14px; font-family: inherit; background: #fff; }
   .row2 { display: flex; gap: 10px; } .row2 > div { flex: 1; }
+  .dates { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: none; }
+  .dates::-webkit-scrollbar { display: none; }
+  .datechip { flex: none; text-align: center; background: #fff; border: 2px solid #f0ccd6;
+              border-radius: 14px; padding: 10px 13px; cursor: pointer; min-width: 64px; }
+  .datechip .dow { font-size: 12px; color: var(--mut); font-weight: 700; }
+  .datechip .dnum { font-size: 19px; font-weight: 800; color: var(--burg); }
+  .datechip .dmon { font-size: 11px; color: var(--mut); }
+  .datechip.sel { background: var(--burg); border-color: var(--burg); }
+  .datechip.sel .dow, .datechip.sel .dnum, .datechip.sel .dmon { color: #fff; }
+  .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 9px; margin-bottom: 14px; }
+  .slot { text-align: center; padding: 12px 6px; border-radius: 12px; font-weight: 700; font-size: 15px;
+          border: 2px solid #bfe3c8; background: #eefaf0; color: #14632a; cursor: pointer; }
+  .slot small { display: block; font-size: 11px; font-weight: 600; }
+  .slot.sel { background: var(--burg); border-color: var(--burg); color: #fff; }
+  .slot.off { background: #f1e7ea; border-color: #e8d5db; color: #b08b97; cursor: not-allowed;
+              text-decoration: line-through; }
   button, .btn { display: block; width: 100%; text-align: center; background: var(--burg); color: #fff;
                  border: 0; padding: 15px; border-radius: 12px; font-size: 17px; font-weight: 700;
                  cursor: pointer; text-decoration: none; margin-bottom: 10px; font-family: inherit; }
@@ -99,14 +115,14 @@
   <div class="book" id="bookCard">
     <h2>Booking Karein</h2>
     <p class="hint">Upar se services select karein, phir apni details likh dein. Salon aap ko WhatsApp par confirm kare ga. Payment salon par hi hogi.</p>
+    <label>Din chunein</label>
+    <div class="dates" id="dates"></div>
+    <label>Waqt chunein <span style="color:#8a6d76;font-weight:400;" id="durNote"></span></label>
+    <div class="slots" id="slots"><p class="note">Pehle service select karein, phir din — available waqt yahan dikhe ga.</p></div>
     <label>Aap ka naam</label>
     <input id="name" type="text" placeholder="e.g. Ayesha Khan" autocomplete="name">
     <label>WhatsApp number</label>
     <input id="phone" type="tel" placeholder="03XX XXXXXXX" autocomplete="tel">
-    <div class="row2">
-      <div><label>Din (date)</label><input id="date" type="date"></div>
-      <div><label>Waqt (time)</label><input id="time" type="time"></div>
-    </div>
     <div class="err" id="err"></div>
     <button onclick="book()">Booking Confirm Karein ✓</button>
     <p class="note">Ya seedha call / WhatsApp karein: <b>0312 5871965</b></p>
@@ -117,6 +133,7 @@
     <p class="note" id="doneText"></p>
     <div class="codebox"><span style="display:block;font-size:12px;color:#8a6d3b;letter-spacing:1px;">AAP KA VIP CODE — AGLI VISIT PAR 20% OFF</span><b id="codeText"></b></div>
     <a class="btn wa" id="waBtn" href="#" target="_blank">WhatsApp par Confirm Karein</a>
+    <a class="btn alt" id="statusBtn" href="#">📋 Meri Booking ka Status Dekhein</a>
     <button class="btn alt" onclick="saveContact()">📇 Save Our Number</button>
     <p class="note">Number save kar lein taake offers aur booking updates milti rahein.</p>
   </div>
@@ -138,6 +155,69 @@
 <script>
 var API = 'https://dplus-vip.reshape404.workers.dev';
 var services = [], selected = {};
+var selDate = null, selTime = null, slotSettings = null;
+var DOW = ['Itwaar','Peer','Mangal','Budh','Jumerat','Juma','Hafta'];
+var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fmtTime(hhmm) {
+  var p = hhmm.split(':'), h = Number(p[0]), m = p[1];
+  var ap = h >= 12 ? 'PM' : 'AM';
+  var h12 = h % 12 === 0 ? 12 : h % 12;
+  return h12 + ':' + m + ' ' + ap;
+}
+function totalDuration() {
+  return chosen().reduce(function (a, s) { return a + (s.duration || 60); }, 0);
+}
+function renderDates() {
+  var days = (slotSettings && slotSettings.advanceDays) || 14;
+  var closed = (slotSettings && slotSettings.closedDays) || [];
+  var html = '';
+  var now = new Date(Date.now() + 5 * 3600e3);
+  for (var i = 0; i < days; i++) {
+    var d = new Date(now.getTime() + i * 86400e3);
+    var key = d.toISOString().slice(0, 10);
+    var dow = d.getUTCDay();
+    if (!selDate && closed.indexOf(dow) < 0) selDate = key;
+    html += '<div class="datechip' + (key === selDate ? ' sel' : '') + '" onclick="pickDate(\'' + key + '\')">' +
+      '<div class="dow">' + (i === 0 ? 'Aaj' : DOW[dow]) + '</div>' +
+      '<div class="dnum">' + d.getUTCDate() + '</div>' +
+      '<div class="dmon">' + MON[d.getUTCMonth()] + (closed.indexOf(dow) >= 0 ? ' · Band' : '') + '</div></div>';
+  }
+  document.getElementById('dates').innerHTML = html;
+}
+function pickDate(key) {
+  selDate = key; selTime = null;
+  renderDates(); loadSlots();
+}
+async function loadSlots() {
+  var box = document.getElementById('slots');
+  var dur = totalDuration() || 60;
+  document.getElementById('durNote').textContent = chosen().length
+    ? '(lagbhag ' + (dur >= 60 ? (dur / 60) + ' ghanta' : dur + ' minute') + ' lage ga)' : '';
+  if (!selDate) { box.innerHTML = '<p class="note">Din chunein.</p>'; return; }
+  box.innerHTML = '<p class="note">Waqt check ho raha hai…</p>';
+  try {
+    var r = await (await fetch(API + '/api/slots?date=' + selDate + '&duration=' + dur)).json();
+    if (r.settings) slotSettings = r.settings;
+    if (r.closed) {
+      box.innerHTML = '<p class="note">Is din salon band hai — koi aur din chunein.</p>';
+      return;
+    }
+    if (selTime && !r.slots.some(function (s) { return s.time === selTime && s.state === 'free'; })) {
+      selTime = null;
+    }
+    box.innerHTML = r.slots.map(function (s) {
+      if (s.state === 'free') {
+        return '<div class="slot' + (s.time === selTime ? ' sel' : '') + '" onclick="pickTime(\'' + s.time + '\')">' +
+          fmtTime(s.time) + '<small>Available ✓</small></div>';
+      }
+      var why = s.state === 'past' ? 'Guzar gaya' : s.state === 'blocked' ? 'Band hai' : 'Book ho gaya';
+      return '<div class="slot off">' + fmtTime(s.time) + '<small>' + why + '</small></div>';
+    }).join('') || '<p class="note">Is din koi waqt available nahi.</p>';
+  } catch (e) {
+    box.innerHTML = '<p class="note">Waqt load nahi hua. Call karein: 0312 5871965</p>';
+  }
+}
+function pickTime(t) { selTime = t; loadSlots(); }
 var PHOTO = {
   'silver-bridal-package': 'gallery-bride',
   'gold-bridal-package': 'gallery-mehndi',
@@ -201,6 +281,7 @@ function toggle(id) {
   document.getElementById('svc-' + id).classList.toggle('sel', !!selected[id]);
   document.getElementById('add-' + id).textContent = selected[id] ? '✓ Select ho gayi' : '+ Select karein';
   updateBar();
+  loadSlots();
 }
 function chosen() { return services.filter(function (s) { return selected[s.id]; }); }
 function updateBar() {
@@ -224,8 +305,8 @@ async function book() {
   if (!name) { err.textContent = 'Apna naam likhein.'; return; }
   var digits = phone.replace(/[^0-9]/g, '');
   if (!/^(92|0)?3[0-9]{9}$/.test(digits)) { err.textContent = 'Sahi WhatsApp number likhein, e.g. 0312 3456789.'; return; }
-  var date = document.getElementById('date').value;
-  var time = document.getElementById('time').value;
+  if (!selDate || !selTime) { err.textContent = 'Din aur waqt select karein — jo waqt green hai woh available hai.'; return; }
+  var date = selDate, time = selTime;
   try {
     var res = await fetch(API + '/book', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -233,7 +314,11 @@ async function book() {
         serviceIds: c.map(function (s) { return s.id; }) })
     });
     var r = await res.json();
-    if (!r.ok) { err.textContent = 'Booking nahi hui, dobara try karein ya call karein 0312 5871965.'; return; }
+    if (!r.ok) {
+      err.textContent = r.message || 'Booking nahi hui, dobara try karein ya call karein 0312 5871965.';
+      selTime = null; loadSlots();
+      return;
+    }
     document.getElementById('bookCard').classList.add('hidden');
     document.getElementById('menuBox').classList.add('hidden');
     document.getElementById('chips').classList.add('hidden');
@@ -242,18 +327,20 @@ async function book() {
     document.getElementById('doneText').textContent =
       name + ', aap ki booking #' + r.bookingId + ' mil gayi hai: ' +
       r.services.map(function (s) { return s.name; }).join(', ') +
-      ' — total ' + rs(r.total) + (date ? ' — ' + date : '') + (time ? ' ' + time : '') +
+      ' — total ' + rs(r.total) + (date ? ' — ' + date : '') + (time ? ' ' + fmtTime(time) : '') +
       '. Salon jald WhatsApp par confirm kare ga.';
     document.getElementById('codeText').textContent = r.code;
     var msg = 'Assalam-o-Alaikum! Mera naam ' + name + ' hai. Maine online booking ki hai (#' + r.bookingId + '): ' +
       r.services.map(function (s) { return s.name; }).join(', ') + ' — ' + rs(r.total) +
-      (date ? ' — ' + date : '') + (time ? ' ' + time : '') + '. Mera VIP code: ' + r.code;
+      (date ? ' — ' + date : '') + (time ? ' ' + fmtTime(time) : '') + '. Mera VIP code: ' + r.code;
     document.getElementById('waBtn').href = 'https://wa.me/923125871965?text=' + encodeURIComponent(msg);
+    document.getElementById('statusBtn').href =
+      'booking/?id=' + r.bookingId + '&phone=' + encodeURIComponent(digits);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   } catch (e) { err.textContent = 'Internet ka masla lagta hai, dobara try karein.'; }
 }
-document.getElementById('date').min = new Date().toISOString().slice(0, 10);
-loadMenu();
+renderDates();
+loadMenu().then(function () { loadSlots(); });
 </script>
 </body>
 </html>
