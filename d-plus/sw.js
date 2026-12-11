@@ -1,5 +1,5 @@
 // D Plus Salon app shell: pages cached for instant open, API always live.
-var CACHE = 'dplus-v1';
+var CACHE = 'dplus-v2';
 var SHELL = ['/d-plus/admin/', '/d-plus/staff/',
              '/d-plus/icon-admin-192.png', '/d-plus/icon-staff-192.png'];
 self.addEventListener('install', function (e) {
@@ -22,4 +22,41 @@ self.addEventListener('fetch', function (e) {
       return res;
     }).catch(function () { return caches.match(e.request); })
   );
+});
+
+self.addEventListener('push', function (e) {
+  e.waitUntil((async function () {
+    var title = 'D Plus Beauty Saloon';
+    var body = 'Nayi khabar hai — app khol kar dekhein.';
+    var url = '/d-plus/admin/';
+    try {
+      var sub = await self.registration.pushManager.getSubscription();
+      if (sub) {
+        var r = await fetch('https://dplus-vip.reshape404.workers.dev/api/push-message?endpoint=' +
+          encodeURIComponent(sub.endpoint));
+        var m = await r.json();
+        if (m.ok) { title = m.title; body = m.body; url = m.url; }
+      }
+    } catch (err) {}
+    await self.registration.showNotification(title, {
+      body: body,
+      icon: '/d-plus/icon-admin-192.png',
+      badge: '/d-plus/icon-admin-192.png',
+      vibrate: [200, 100, 200],
+      data: { url: url }
+    });
+  })());
+});
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var url = (e.notification.data && e.notification.data.url) || '/d-plus/admin/';
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].url.indexOf('/d-plus/') >= 0 && 'focus' in list[i]) {
+        list[i].navigate(url);
+        return list[i].focus();
+      }
+    }
+    return clients.openWindow(url);
+  }));
 });
