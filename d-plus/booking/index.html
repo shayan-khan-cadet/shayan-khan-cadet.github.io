@@ -195,7 +195,13 @@ function render(b) {
       (b.staff_role ? b.staff_role + ' · ' : '') + 'aap ki service ye karein gi';
   } else staffCard.classList.add('hidden');
   document.getElementById('bellCard').classList.toggle('hidden',
-    b.status === 'done' || b.status === 'cancelled');
+    !(b.status === 'confirmed' || b.status === 'in-progress'));
+  var note = document.getElementById('callNote');
+  if (b.last_call && b.last_call.seen) {
+    note.textContent = '✅ Staff ko khabar mil gayi hai, woh aa rahi hai. Dobara chahiye ho to phir dabayen.';
+  } else if (b.last_call && !b.last_call.seen && !note.dataset.sent) {
+    note.textContent = 'Message salon ko bhej diya gaya hai…';
+  }
   document.getElementById('cancelBtn').classList.toggle('hidden',
     !(b.status === 'pending' || b.status === 'confirmed'));
   if (lastStatus && lastStatus !== b.status && b.status === 'confirmed') {
