@@ -55,14 +55,20 @@
   <div class="logo">D PLUS BEAUTY SALOON</div>
   <h1>Meri Booking</h1>
 
+  <div class="card hidden" id="savedCard" style="text-align:center;border:2px solid var(--gold);">
+    <div style="font-size:34px;">🎟️</div>
+    <p style="font-size:16px;margin:6px 0 12px;" id="savedText"></p>
+    <button onclick="openSaved()">Meri Booking Kholain</button>
+    <button class="btn alt" onclick="forgetSaved()">Ye meri booking nahi hai</button>
+  </div>
+
   <div class="card" id="lookupCard">
-    <label>Booking number</label>
-    <input id="bid" type="number" placeholder="e.g. 5">
-    <label>WhatsApp number (jo booking par diya tha)</label>
+    <label>Apna WhatsApp number likhein</label>
     <input id="phone" type="tel" placeholder="03XX XXXXXXX">
     <div class="err" id="err"></div>
-    <button onclick="lookup()">Booking Dekhein</button>
-    <p class="note">Booking karne ke baad jo number mila tha, wohi yahan likhein.</p>
+    <button onclick="findByPhone()">🔍 Meri Bookings Dhoondein</button>
+    <p class="note">Booking number yaad nahi? Koi baat nahi — sirf WhatsApp number se aap ki tamam bookings mil jayen gi.</p>
+    <div id="foundList"></div>
   </div>
 
   <div id="result" class="hidden">
@@ -136,14 +142,48 @@ var STATUS = {
                sm: 'Ye booking cancel ho chuki hai aur waqt khul gaya hai. Nayi booking ke liye menu par jayen.' }
 };
 
-async function lookup() {
+async function findByPhone() {
   var err = document.getElementById('err');
   err.textContent = '';
-  curId = document.getElementById('bid').value.trim();
   curPhone = document.getElementById('phone').value.trim();
-  if (!curId || !curPhone) { err.textContent = 'Booking number aur WhatsApp number likhein.'; return; }
+  if (!curPhone) { err.textContent = 'WhatsApp number likhein.'; return; }
+  try {
+    var r = await (await fetch(API + '/api/my-bookings?phone=' + encodeURIComponent(curPhone))).json();
+    if (!r.ok || !r.bookings.length) {
+      err.textContent = 'Is number par koi booking nahi mili. Number check karein — wohi number jo booking par diya tha.';
+      document.getElementById('foundList').innerHTML = '';
+      return;
+    }
+    if (r.bookings.length === 1) { openBooking(r.bookings[0].id); return; }
+    document.getElementById('foundList').innerHTML =
+      '<p class="note" style="margin:12px 0 8px;">Aap ki bookings — jo dekhni hai us par tap karein:</p>' +
+      r.bookings.map(function (b) {
+        var svcs = '';
+        try { svcs = JSON.parse(b.services).map(function (x) { return x.name; }).join(', '); } catch (e) {}
+        return '<button class="btn alt" onclick="openBooking(' + b.id + ')">' +
+          '🎟️ Token D-' + (b.token || b.id) + ' · ' + (b.appt_date || '') + ' ' + fmtTime(b.appt_time) +
+          '<br><span style="font-size:13px;font-weight:400;">' + svcs + ' — ' + rs(b.total) +
+          ' (' + b.status + ')</span></button>';
+      }).join('');
+  } catch (e) { err.textContent = 'Internet ka masla hai, dobara try karein.'; }
+}
+async function openBooking(id) {
+  curId = id;
   var ok = await refresh(true);
-  if (!ok) err.textContent = 'Booking nahi mili — number aur WhatsApp number check karein.';
+  if (!ok) document.getElementById('err').textContent = 'Booking nahi mili.';
+}
+function openSaved() {
+  try {
+    var saved = JSON.parse(localStorage.getItem('dplus_last_booking') || 'null');
+    if (!saved) return;
+    curPhone = saved.phone;
+    document.getElementById('phone').value = saved.phone;
+    openBooking(saved.id);
+  } catch (e) {}
+}
+function forgetSaved() {
+  localStorage.removeItem('dplus_last_booking');
+  document.getElementById('savedCard').classList.add('hidden');
 }
 
 async function refresh(first) {
@@ -153,6 +193,10 @@ async function refresh(first) {
     var r = await res.json();
     if (!r.ok) return false;
     render(r.booking);
+    try {
+      localStorage.setItem('dplus_last_booking', JSON.stringify(
+        { id: r.booking.id, phone: curPhone, token: r.booking.token }));
+    } catch (e) {}
     if (first) {
       document.getElementById('lookupCard').classList.add('hidden');
       document.getElementById('result').classList.remove('hidden');
@@ -254,9 +298,21 @@ async function cancelBooking() {
 }
 
 var q = new URLSearchParams(location.search);
-if (q.get('id')) document.getElementById('bid').value = q.get('id');
 if (q.get('phone')) document.getElementById('phone').value = q.get('phone');
-if (q.get('id') && q.get('phone')) lookup();
+if (q.get('id') && q.get('phone')) {
+  curPhone = q.get('phone');
+  openBooking(q.get('id'));
+} else {
+  try {
+    var saved = JSON.parse(localStorage.getItem('dplus_last_booking') || 'null');
+    if (saved && saved.id) {
+      document.getElementById('savedText').innerHTML =
+        'Aap ki booking <b>Token D-' + (saved.token || saved.id) + '</b> is phone par save hai.';
+      document.getElementById('savedCard').classList.remove('hidden');
+      document.getElementById('phone').value = saved.phone || '';
+    }
+  } catch (e) {}
+}
 if (window.Notification && Notification.permission === 'default') {
   Notification.requestPermission();
 }
