@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D Plus Beauty Saloon — Meri Booking</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --burg: #7a1f3d; --gold: #c9a24b; --mut: #8a6d76; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: linear-gradient(160deg,#fdf2f5,#fbe4ec);
+         min-height: 100vh; color: #2b2b2b; padding: 24px 16px 40px; }
+  .wrap { max-width: 460px; margin: 0 auto; }
+  .logo { text-align: center; letter-spacing: 4px; font-size: 13px; font-weight: 700; color: var(--burg); }
+  h1 { text-align: center; font-family: Georgia, serif; font-size: 32px; color: var(--burg); margin: 8px 0 20px; }
+  .card { background: #fff; border: 1px solid #f3d7de; border-radius: 18px; padding: 22px 18px;
+          box-shadow: 0 6px 24px rgba(122,31,61,.10); margin-bottom: 16px; }
+  label { font-size: 14px; font-weight: 600; color: var(--burg); display: block; margin-bottom: 6px; }
+  input { width: 100%; padding: 13px 14px; border: 1px solid #e5c3cd; border-radius: 12px;
+          font-size: 16px; margin-bottom: 14px; font-family: inherit; }
+  button, .btn { display: block; width: 100%; text-align: center; background: var(--burg); color: #fff;
+                 border: 0; padding: 15px; border-radius: 12px; font-size: 17px; font-weight: 700;
+                 cursor: pointer; text-decoration: none; margin-bottom: 10px; font-family: inherit; }
+  .btn.wa { background: #25d366; }
+  .btn.alt { background: #fff; color: var(--burg); border: 2px solid var(--burg); }
+  .btn.danger { background: #fff; color: #b00020; border: 2px solid #b00020; }
+  .err { color: #b00020; font-size: 14px; min-height: 18px; margin-bottom: 8px; }
+  .note { font-size: 13px; color: var(--mut); line-height: 1.6; text-align: center; margin-top: 10px; }
+  .hidden { display: none; }
+  .status { text-align: center; border-radius: 16px; padding: 20px 14px; margin-bottom: 16px; }
+  .status .icon { font-size: 46px; }
+  .status .big { font-family: Georgia, serif; font-size: 26px; margin: 6px 0 4px; }
+  .status .sm { font-size: 14px; line-height: 1.55; }
+  .status.pending { background: #fff8e1; border: 2px solid #f0d48a; color: #7a5b00; }
+  .status.confirmed { background: #e6f7ec; border: 2px solid #7fd6a0; color: #14632a; }
+  .status.done { background: #e6f7ec; border: 2px solid #7fd6a0; color: #14632a; }
+  .status.cancelled { background: #fdecec; border: 2px solid #f0a8a8; color: #8a1420; }
+  .detail { display: flex; justify-content: space-between; gap: 12px; padding: 10px 2px;
+            border-bottom: 1px solid #f6e3e9; font-size: 15px; }
+  .detail span { color: var(--mut); }
+  .detail b { text-align: right; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">D PLUS BEAUTY SALOON</div>
+  <h1>Meri Booking</h1>
+
+  <div class="card" id="lookupCard">
+    <label>Booking number</label>
+    <input id="bid" type="number" placeholder="e.g. 5">
+    <label>WhatsApp number (jo booking par diya tha)</label>
+    <input id="phone" type="tel" placeholder="03XX XXXXXXX">
+    <div class="err" id="err"></div>
+    <button onclick="lookup()">Booking Dekhein</button>
+    <p class="note">Booking karne ke baad jo number mila tha, wohi yahan likhein.</p>
+  </div>
+
+  <div id="result" class="hidden">
+    <div class="status pending" id="statusBox">
+      <div class="icon" id="statusIcon">⏳</div>
+      <div class="big" id="statusBig">Confirmation ka intezaar hai</div>
+      <div class="sm" id="statusSm">Salon jald aap ki booking confirm kare ga. Ye page khula rakhein — confirm hote hi yahan khabar aa jaye gi.</div>
+    </div>
+    <div class="card">
+      <div class="detail"><span>Booking</span><b id="dId"></b></div>
+      <div class="detail"><span>Naam</span><b id="dName"></b></div>
+      <div class="detail"><span>Services</span><b id="dServices"></b></div>
+      <div class="detail"><span>Din</span><b id="dDate"></b></div>
+      <div class="detail"><span>Waqt</span><b id="dTime"></b></div>
+      <div class="detail"><span>Total</span><b id="dTotal"></b></div>
+    </div>
+    <a class="btn wa" href="https://wa.me/923125871965" target="_blank">WhatsApp par Salon se Baat Karein</a>
+    <button class="btn danger hidden" id="cancelBtn" onclick="cancelBooking()">Booking Cancel Karein</button>
+    <a class="btn alt" href="../">💄 Menu — Nayi Booking</a>
+    <p class="note">Cancel karne se aap ka waqt kisi aur ke liye khul jaye ga. Dobara booking kabhi bhi kar sakti hain.</p>
+  </div>
+
+  <p class="note">D Plus Beauty Saloon · House 173, Street 5, Sector D, Sheikh Maltoon Town, Mardan<br>
+  Booking: <b>0312 5871965</b></p>
+</div>
+
+<script>
+var API = 'https://dplus-vip.reshape404.workers.dev';
+var curId = null, curPhone = null, lastStatus = null, pollTimer = null;
+
+function rs(n) { return 'Rs ' + Number(n).toLocaleString('en-PK'); }
+function fmtTime(hhmm) {
+  if (!hhmm) return '—';
+  var p = hhmm.split(':'), h = Number(p[0]);
+  var ap = h >= 12 ? 'PM' : 'AM';
+  var h12 = h % 12 === 0 ? 12 : h % 12;
+  return h12 + ':' + p[1] + ' ' + ap;
+}
+var STATUS = {
+  pending:   { icon: '⏳', big: 'Confirmation ka intezaar hai',
+               sm: 'Salon jald aap ki booking confirm kare ga. Ye page khula rakhein — confirm hote hi yahan khabar aa jaye gi.' },
+  confirmed: { icon: '✅', big: 'Booking Confirm Ho Gayi!',
+               sm: 'Mubarak ho! Aap ka waqt pakka hai. Waqt par tashreef layen — D Plus Beauty Saloon aap ka intezaar kare ga. 💄' },
+  done:      { icon: '💄', big: 'Booking Mukammal',
+               sm: 'Shukriya! Umeed hai aap ko hamari service pasand aayi hogi. Agli visit par apna VIP code zaroor layen.' },
+  cancelled: { icon: '❌', big: 'Booking Cancel Hai',
+               sm: 'Ye booking cancel ho chuki hai aur waqt khul gaya hai. Nayi booking ke liye menu par jayen.' }
+};
+
+async function lookup() {
+  var err = document.getElementById('err');
+  err.textContent = '';
+  curId = document.getElementById('bid').value.trim();
+  curPhone = document.getElementById('phone').value.trim();
+  if (!curId || !curPhone) { err.textContent = 'Booking number aur WhatsApp number likhein.'; return; }
+  var ok = await refresh(true);
+  if (!ok) err.textContent = 'Booking nahi mili — number aur WhatsApp number check karein.';
+}
+
+async function refresh(first) {
+  try {
+    var res = await fetch(API + '/api/my-booking?id=' + encodeURIComponent(curId) +
+      '&phone=' + encodeURIComponent(curPhone));
+    var r = await res.json();
+    if (!r.ok) return false;
+    render(r.booking);
+    if (first) {
+      document.getElementById('lookupCard').classList.add('hidden');
+      document.getElementById('result').classList.remove('hidden');
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(function () { refresh(false); }, 20000);
+    }
+    return true;
+  } catch (e) { return false; }
+}
+
+function render(b) {
+  var st = STATUS[b.status] || STATUS.pending;
+  var box = document.getElementById('statusBox');
+  box.className = 'status ' + b.status;
+  document.getElementById('statusIcon').textContent = st.icon;
+  document.getElementById('statusBig').textContent = st.big;
+  document.getElementById('statusSm').textContent = st.sm;
+  document.getElementById('dId').textContent = '#' + b.id;
+  document.getElementById('dName').textContent = b.name;
+  var svcs = '';
+  try { svcs = JSON.parse(b.services).map(function (s) { return s.name; }).join(', '); } catch (e) {}
+  document.getElementById('dServices').textContent = svcs;
+  document.getElementById('dDate').textContent = b.appt_date || '—';
+  document.getElementById('dTime').textContent = fmtTime(b.appt_time) +
+    (b.duration_min ? ' (' + b.duration_min + ' minute)' : '');
+  document.getElementById('dTotal').textContent = rs(b.total);
+  document.getElementById('cancelBtn').classList.toggle('hidden',
+    !(b.status === 'pending' || b.status === 'confirmed'));
+  if (lastStatus && lastStatus !== b.status && b.status === 'confirmed') {
+    try {
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [880, 1174, 1568].forEach(function (f, i) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = f; o.type = 'sine';
+        o.connect(g); g.connect(ctx.destination);
+        var start = ctx.currentTime + i * 0.2;
+        g.gain.setValueAtTime(0.25, start);
+        g.gain.exponentialRampToValueAtTime(0.001, start + 0.4);
+        o.start(start); o.stop(start + 0.45);
+      });
+    } catch (e) {}
+    if (window.Notification && Notification.permission === 'granted') {
+      new Notification('D Plus Beauty Saloon', { body: '✅ Aap ki booking confirm ho gayi hai!' });
+    }
+  }
+  lastStatus = b.status;
+}
+
+async function cancelBooking() {
+  if (!confirm('Booking cancel kar dein? Aap ka waqt khul jaye ga.')) return;
+  try {
+    var res = await fetch(API + '/api/my-booking-cancel', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: Number(curId), phone: curPhone })
+    });
+    var r = await res.json();
+    if (r.ok) refresh(false);
+    else alert('Cancel nahi hui — salon ko call karein: 0312 5871965');
+  } catch (e) { alert('Internet ka masla hai, dobara try karein.'); }
+}
+
+var q = new URLSearchParams(location.search);
+if (q.get('id')) document.getElementById('bid').value = q.get('id');
+if (q.get('phone')) document.getElementById('phone').value = q.get('phone');
+if (q.get('id') && q.get('phone')) lookup();
+if (window.Notification && Notification.permission === 'default') {
+  Notification.requestPermission();
+}
+</script>
+</body>
+</html>
