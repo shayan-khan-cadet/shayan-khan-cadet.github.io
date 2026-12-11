@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D Plus Beauty Saloon — Token Display</title><style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:system-ui,-apple-system,sans-serif; min-height:100vh; color:#fff;
+         background:linear-gradient(150deg,#4d1226,#7a1f3d 55%,#a02c52); padding:34px 30px; }
+  .logo { text-align:center; letter-spacing:6px; font-size:15px; font-weight:700; color:#e8c766; }
+  h1 { text-align:center; font-family:Georgia,serif; font-size:46px; margin:8px 0 4px; }
+  .sub { text-align:center; font-size:18px; opacity:.9; margin-bottom:28px; }
+  .now { max-width:760px; margin:0 auto 26px; background:rgba(255,255,255,.12);
+         border:3px solid #e8c766; border-radius:26px; padding:28px; text-align:center; }
+  .now .lbl { letter-spacing:4px; font-size:15px; color:#e8c766; font-weight:700; }
+  .now .tok { font-family:Georgia,serif; font-size:104px; line-height:1.05; }
+  .now .who { font-size:26px; }
+  .grid { max-width:1100px; margin:0 auto; display:grid;
+          grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px; }
+  .cell { background:rgba(255,255,255,.10); border:2px solid rgba(255,255,255,.25);
+          border-radius:20px; padding:20px; text-align:center; }
+  .cell .tok { font-family:Georgia,serif; font-size:52px; }
+  .cell .who { font-size:19px; margin-top:4px; }
+  .cell .meta { font-size:15px; opacity:.85; margin-top:4px; }
+  .empty { text-align:center; font-size:24px; opacity:.9; margin-top:60px; line-height:1.7; }
+  .foot { text-align:center; margin-top:34px; font-size:16px; opacity:.85; }
+</style></head><body>
+<div class="logo">D PLUS BEAUTY SALOON</div>
+<h1>💄 Token Display</h1>
+<p class="sub">Apna token number dekhein — bari aane par staff aap ko bulaye gi</p>
+<div id="nowBox"></div>
+<div class="grid" id="grid"></div>
+<div class="empty hidden" id="empty">Aaj ki bookings yahan dikhen gi.<br>
+Online booking karein: <b>shayankhancadet.dpdns.org/d-plus</b></div>
+<p class="foot">Booking: 0312 5871965 · House 173, Street 5, Sector D, Sheikh Maltoon Town, Mardan</p>
+<script>
+var API = 'https://dplus-vip.reshape404.workers.dev';
+function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function fmtTime(hhmm) {
+  if (!hhmm) return '';
+  var p = hhmm.split(':'), h = Number(p[0]);
+  return (h % 12 === 0 ? 12 : h % 12) + ':' + p[1] + ' ' + (h >= 12 ? 'PM' : 'AM');
+}
+async function load() {
+  try {
+    var r = await (await fetch(API + '/api/display')).json();
+    if (!r.ok) return;
+    var q = r.queue;
+    var now = q.filter(function (x) { return x.status === 'in-progress'; });
+    var next = q.filter(function (x) { return x.status !== 'in-progress'; });
+    document.getElementById('nowBox').innerHTML = now.length
+      ? '<div class="now"><div class="lbl">ABHI SERVICE CHAL RAHI HAI</div>' +
+        now.map(function (x) {
+          return '<div class="tok">D-' + x.token + '</div><div class="who">' + esc(x.name) +
+            (x.staff ? ' · staff: ' + esc(x.staff) : '') + '</div>';
+        }).join('') + '</div>'
+      : '';
+    document.getElementById('grid').innerHTML = next.map(function (x) {
+      return '<div class="cell"><div class="tok">D-' + x.token + '</div>' +
+        '<div class="who">' + esc(x.name) + '</div>' +
+        '<div class="meta">' + fmtTime(x.time) +
+        (x.staff ? ' · ' + esc(x.staff) : '') +
+        (x.status === 'pending' ? ' · confirmation baqi' : '') + '</div></div>';
+    }).join('');
+    document.getElementById('empty').classList.toggle('hidden', q.length > 0);
+  } catch (e) {}
+}
+load();
+setInterval(load, 15000);
+</script>
+</body></html>
