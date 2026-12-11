@@ -1,0 +1,14 @@
+{
+  "name": "D Plus Salon — Admin",
+  "short_name": "D Plus Admin",
+  "description": "Owner dashboard: hisab, bookings, clients, staff",
+  "start_url": "/d-plus/admin/",
+  "scope": "/d-plus/",
+  "display": "standalone",
+  "background_color": "#fdf2f5",
+  "theme_color": "#7a1f3d",
+  "icons": [
+    { "src": "/d-plus/icon-admin-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/d-plus/icon-admin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
