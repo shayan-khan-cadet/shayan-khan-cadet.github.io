@@ -1,7 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>D Plus Saloon — Staff</title><style>
+<title>D Plus Saloon — Staff</title>
+<link rel="manifest" href="../manifest-staff.json">
+<meta name="theme-color" content="#7a1f3d">
+<link rel="apple-touch-icon" href="../icon-staff-192.png">
+<meta name="mobile-web-app-capable" content="yes"><style>
   * { box-sizing:border-box; margin:0; padding:0; }
   :root { --burg:#7a1f3d; --burg2:#a02c52; --gold:#c9a24b; --mut:#8a6d76; }
   body { font-family:system-ui,-apple-system,sans-serif; background:linear-gradient(160deg,#fdf2f5,#fbe4ec);
@@ -72,6 +76,7 @@
       <h2 style="color:var(--burg);font-size:19px;margin-bottom:12px;">📅 Aaj Ki Meri Clients</h2>
       <div id="jobs"><p class="note">Load ho raha hai…</p></div>
     </div>
+    <button class="wide hidden" id="installBtn" onclick="installApp()" style="margin-bottom:10px;">📱 App Install Karein</button>
     <button class="wide" style="background:#fff;color:var(--burg);border:2px solid var(--burg);" onclick="logout()">Logout</button>
     <p class="note" style="margin-top:12px;">Ye page khula rakhein — nayi client ya client ke bulane par awaaz aaye gi. 🔔</p>
   </div>
@@ -213,6 +218,26 @@ function alertUser(text) {
     });
   } catch (e) {}
   if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('../sw.js').catch(function () {});
+}
+var installPrompt = null;
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  installPrompt = e;
+  document.getElementById('installBtn').classList.remove('hidden');
+});
+async function installApp() {
+  if (!installPrompt) {
+    alert('Browser ke menu (⋮) mein "Add to Home Screen" ya "Install app" dabayen.');
+    return;
+  }
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  document.getElementById('installBtn').classList.add('hidden');
 }
 
 loadStaffNames();
