@@ -34,6 +34,16 @@
   .status.confirmed { background: #e6f7ec; border: 2px solid #7fd6a0; color: #14632a; }
   .status.done { background: #e6f7ec; border: 2px solid #7fd6a0; color: #14632a; }
   .status.cancelled { background: #fdecec; border: 2px solid #f0a8a8; color: #8a1420; }
+  .status.in-progress { background: #fff1e0; border: 2px solid #f0c48a; color: #8a4d00; }
+  .token { text-align: center; background: linear-gradient(135deg,#7a1f3d,#a02c52); color: #fff;
+           border-radius: 18px; padding: 20px 14px; margin-bottom: 16px; }
+  .token .lbl { font-size: 13px; letter-spacing: 3px; opacity: .9; }
+  .token .num { font-family: Georgia, serif; font-size: 58px; line-height: 1.1; }
+  .token .sub { font-size: 14px; opacity: .95; }
+  .bell { background: linear-gradient(135deg,#c9a24b,#a02c52); font-size: 19px; padding: 18px; }
+  .quick { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 10px; }
+  .quick button { background: #fdf2f5; color: var(--burg); border: 2px solid #f0ccd6;
+                  padding: 13px 8px; font-size: 15px; margin: 0; }
   .detail { display: flex; justify-content: space-between; gap: 12px; padding: 10px 2px;
             border-bottom: 1px solid #f6e3e9; font-size: 15px; }
   .detail span { color: var(--mut); }
@@ -60,6 +70,28 @@
       <div class="icon" id="statusIcon">⏳</div>
       <div class="big" id="statusBig">Confirmation ka intezaar hai</div>
       <div class="sm" id="statusSm">Salon jald aap ki booking confirm kare ga. Ye page khula rakhein — confirm hote hi yahan khabar aa jaye gi.</div>
+    </div>
+    <div class="token">
+      <div class="lbl">AAP KA TOKEN NUMBER</div>
+      <div class="num" id="dToken">D-—</div>
+      <div class="sub" id="dQueue"></div>
+    </div>
+    <div class="card hidden" id="staffCard" style="text-align:center;">
+      <div style="font-size:40px;">👩‍🎨</div>
+      <div style="font-family:Georgia,serif;font-size:22px;color:var(--burg);" id="dStaff"></div>
+      <p class="note" id="dStaffRole"></p>
+    </div>
+    <div class="card" id="bellCard">
+      <h2 style="font-size:18px;color:var(--burg);text-align:center;margin-bottom:12px;">🔔 Kuch chahiye? Staff ko bulayen</h2>
+      <div class="quick">
+        <button onclick="callStaff('Staff ko bulaya hai')">👩‍🎨 Staff bulayen</button>
+        <button onclick="callStaff('Paani chahiye')">💧 Paani chahiye</button>
+        <button onclick="callStaff('Bill chahiye')">🧾 Bill chahiye</button>
+        <button onclick="callStaff('Thori dair aur lage gi?')">⏰ Kitni dair aur?</button>
+      </div>
+      <input id="callMsg" placeholder="Ya apna message likhein…">
+      <button class="bell" onclick="callStaff(document.getElementById('callMsg').value.trim() || 'Staff ko bulaya hai')">🔔 Bhejein</button>
+      <p class="note" id="callNote"></p>
     </div>
     <div class="card">
       <div class="detail"><span>Booking</span><b id="dId"></b></div>
@@ -96,6 +128,8 @@ var STATUS = {
                sm: 'Salon jald aap ki booking confirm kare ga. Ye page khula rakhein — confirm hote hi yahan khabar aa jaye gi.' },
   confirmed: { icon: '✅', big: 'Booking Confirm Ho Gayi!',
                sm: 'Mubarak ho! Aap ka waqt pakka hai. Waqt par tashreef layen — D Plus Beauty Saloon aap ka intezaar kare ga. 💄' },
+  'in-progress': { icon: '💆‍♀️', big: 'Aap Ki Service Chal Rahi Hai',
+               sm: 'Relax karein aur enjoy karein! Kuch chahiye ho to neeche wala bell button dabayen.' },
   done:      { icon: '💄', big: 'Booking Mukammal',
                sm: 'Shukriya! Umeed hai aap ko hamari service pasand aayi hogi. Agli visit par apna VIP code zaroor layen.' },
   cancelled: { icon: '❌', big: 'Booking Cancel Hai',
@@ -145,6 +179,23 @@ function render(b) {
   document.getElementById('dTime').textContent = fmtTime(b.appt_time) +
     (b.duration_min ? ' (' + b.duration_min + ' minute)' : '');
   document.getElementById('dTotal').textContent = rs(b.total);
+  document.getElementById('dToken').textContent = 'D-' + (b.token || b.id);
+  var today = new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
+  document.getElementById('dQueue').textContent =
+    b.status === 'in-progress' ? 'Aap ki service chal rahi hai 💆‍♀️'
+    : b.status === 'done' ? 'Shukriya! 💄'
+    : b.appt_date === today
+      ? (b.ahead > 0 ? 'Aap se pehle ' + b.ahead + ' client hain' : 'Aap ki bari sab se pehle hai!')
+      : 'Salon aane par ye token number batayen';
+  var staffCard = document.getElementById('staffCard');
+  if (b.staff_name) {
+    staffCard.classList.remove('hidden');
+    document.getElementById('dStaff').textContent = b.staff_name;
+    document.getElementById('dStaffRole').textContent =
+      (b.staff_role ? b.staff_role + ' · ' : '') + 'aap ki service ye karein gi';
+  } else staffCard.classList.add('hidden');
+  document.getElementById('bellCard').classList.toggle('hidden',
+    b.status === 'done' || b.status === 'cancelled');
   document.getElementById('cancelBtn').classList.toggle('hidden',
     !(b.status === 'pending' || b.status === 'confirmed'));
   if (lastStatus && lastStatus !== b.status && b.status === 'confirmed') {
@@ -165,6 +216,22 @@ function render(b) {
     }
   }
   lastStatus = b.status;
+}
+
+async function callStaff(message) {
+  var note = document.getElementById('callNote');
+  note.textContent = 'Bhej rahe hain…';
+  try {
+    var res = await fetch(API + '/api/call-staff', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: Number(curId), phone: curPhone, message: message })
+    });
+    var r = await res.json();
+    note.textContent = r.ok
+      ? '✅ Message salon ko mil gaya hai — staff jald aaye gi.'
+      : (r.message || 'Message nahi gaya, dobara try karein.');
+    if (r.ok) document.getElementById('callMsg').value = '';
+  } catch (e) { note.textContent = 'Internet ka masla hai, dobara try karein.'; }
 }
 
 async function cancelBooking() {
