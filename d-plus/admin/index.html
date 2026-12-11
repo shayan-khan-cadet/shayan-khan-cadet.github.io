@@ -87,6 +87,47 @@
       <p class="hint">Nayi booking aaye to client ko WhatsApp par confirm karein, phir <b>Confirm</b> dabayen. Kaam ho jaye to <b>Done</b> — paisay hisab mein khud jud jayen ge.</p>
     </div>
 
+    <div class="card">
+      <h2>🕐 Booking Timings &amp; Slots</h2>
+      <p class="hint">Client ko yehi timings dikhti hain. Jo waqt book ho jaye woh sab ke liye band ho jata hai; cancel ho to dobara khul jata hai.</p>
+      <div class="row" style="margin-top:12px;">
+        <div style="flex:1;min-width:120px;"><label class="hint"><b>Khulne ka waqt</b></label>
+          <input type="time" id="setOpen" style="width:100%;padding:11px;border:1px solid #e5c3cd;border-radius:10px;font-size:15px;"></div>
+        <div style="flex:1;min-width:120px;"><label class="hint"><b>Band hone ka waqt</b></label>
+          <input type="time" id="setClose" style="width:100%;padding:11px;border:1px solid #e5c3cd;border-radius:10px;font-size:15px;"></div>
+        <div style="flex:1;min-width:120px;"><label class="hint"><b>Slot size</b></label>
+          <select id="setSlot" style="margin:0;">
+            <option value="30">30 minute</option><option value="45">45 minute</option>
+            <option value="60">1 ghanta</option><option value="90">1.5 ghanta</option>
+            <option value="120">2 ghante</option></select></div>
+        <div style="flex:1;min-width:120px;"><label class="hint"><b>Ek waqt mein kitni clients</b></label>
+          <input type="number" id="setCap" min="1" max="10" style="margin:0;"></div>
+      </div>
+      <p class="hint" style="margin-top:12px;"><b>Hafta band din:</b>
+        <label><input type="checkbox" class="closedDay" value="0"> Itwaar</label>
+        <label><input type="checkbox" class="closedDay" value="1"> Peer</label>
+        <label><input type="checkbox" class="closedDay" value="2"> Mangal</label>
+        <label><input type="checkbox" class="closedDay" value="3"> Budh</label>
+        <label><input type="checkbox" class="closedDay" value="4"> Jumerat</label>
+        <label><input type="checkbox" class="closedDay" value="5"> Juma</label>
+        <label><input type="checkbox" class="closedDay" value="6"> Hafta</label>
+      </p>
+      <div class="row"><button class="small" onclick="saveSettings()">Timings save karein</button></div>
+      <div class="ok" id="setMsg"></div>
+
+      <h2 style="margin-top:20px;">🚫 Waqt Band Karein (break / chhutti)</h2>
+      <div class="row">
+        <input type="date" id="blkDay" style="flex:1;min-width:140px;padding:11px;border:1px solid #e5c3cd;border-radius:10px;font-size:15px;">
+        <input type="time" id="blkTime" style="flex:1;min-width:110px;padding:11px;border:1px solid #e5c3cd;border-radius:10px;font-size:15px;">
+        <select id="blkDur" style="flex:1;min-width:110px;margin:0;">
+          <option value="60">1 ghanta</option><option value="120">2 ghante</option>
+          <option value="180">3 ghante</option><option value="480">Poora din</option></select>
+        <input type="text" id="blkReason" placeholder="Wajah (e.g. break)" style="flex:1;min-width:130px;margin:0;">
+        <button class="small" onclick="addBlock()">Band karein</button>
+      </div>
+      <table style="margin-top:10px;"><tbody id="blockRows"></tbody></table>
+    </div>
+
     <div class="grid2">
       <div class="card">
         <h2>🧾 Sale Add Karein (walk-in)</h2>
@@ -135,7 +176,7 @@
       <h2>💄 Menu Services &amp; Prices</h2>
       <p class="hint">Yahan price badlein — <b>client menu page par foran naya price dikhe ga</b>. Jo service band karni ho us ka <b>On</b> hata dein. Note: shuru wale prices example hain, asal prices yahan likh dein.</p>
       <div style="overflow-x:auto; margin-top:10px;"><table>
-        <thead><tr><th>Category</th><th>Service</th><th>Price (Rs)</th><th>On</th><th></th></tr></thead>
+        <thead><tr><th>Category</th><th>Service</th><th>Price (Rs)</th><th>Waqt (min)</th><th>On</th><th></th></tr></thead>
         <tbody id="serviceRows"></tbody>
       </table></div>
       <h2 style="margin-top:18px;">Nayi service add karein</h2>
@@ -232,8 +273,63 @@ async function refreshAll() {
   }
   renderSales(); renderExpenses();
   loadNotifySettings();
+  loadSettings(); renderBlocks();
   startAlerts(s);
 }
+
+// ---- Booking timings, slots, blocks ----
+async function loadSettings() {
+  var r = await api('/api/settings');
+  if (!r.ok) return;
+  var s = r.settings;
+  document.getElementById('setOpen').value = s.open;
+  document.getElementById('setClose').value = s.close;
+  document.getElementById('setSlot').value = String(s.slotMin);
+  document.getElementById('setCap').value = s.capacity;
+  document.querySelectorAll('.closedDay').forEach(function (cb) {
+    cb.checked = (s.closedDays || []).indexOf(Number(cb.value)) >= 0;
+  });
+}
+async function saveSettings() {
+  var closedDays = [];
+  document.querySelectorAll('.closedDay').forEach(function (cb) {
+    if (cb.checked) closedDays.push(Number(cb.value));
+  });
+  var r = await post('/api/settings', {
+    open: document.getElementById('setOpen').value,
+    close: document.getElementById('setClose').value,
+    slotMin: Number(document.getElementById('setSlot').value),
+    capacity: Number(document.getElementById('setCap').value),
+    closedDays: closedDays });
+  document.getElementById('setMsg').textContent = r.ok
+    ? 'Timings save ho gayi — client page par nayi timings dikhen gi ✓'
+    : 'Save nahi hua — band hone ka waqt khulne ke baad hona chahiye.';
+}
+function fmtTime(min) {
+  var h = Math.floor(min / 60), m = min % 60;
+  var ap = h >= 12 ? 'PM' : 'AM';
+  var h12 = h % 12 === 0 ? 12 : h % 12;
+  return h12 + ':' + String(m).padStart(2, '0') + ' ' + ap;
+}
+async function renderBlocks() {
+  var r = await api('/api/blocks');
+  if (!r.ok) return;
+  document.getElementById('blockRows').innerHTML = r.blocks.map(function (b) {
+    return '<tr><td>' + esc(b.day) + '</td><td>' + fmtTime(b.start_min) +
+      ' (' + b.duration_min + ' min)</td><td>' + esc(b.reason || '') + '</td>' +
+      '<td><button class="alt small" onclick="delBlock(' + b.id + ')">Kholein ✕</button></td></tr>';
+  }).join('') || '<tr><td class="hint">Koi waqt band nahi hai.</td></tr>';
+}
+async function addBlock() {
+  var r = await post('/api/block', {
+    day: document.getElementById('blkDay').value,
+    time: document.getElementById('blkTime').value,
+    duration: Number(document.getElementById('blkDur').value),
+    reason: document.getElementById('blkReason').value.trim() });
+  if (!r.ok) alert('Din aur waqt select karein.');
+  renderBlocks();
+}
+async function delBlock(id) { await post('/api/block-delete', { id: id }); renderBlocks(); }
 
 // ---- Live alerts: new booking / new client while dashboard is open ----
 var lastCounts = null, alertTimer = null;
@@ -349,9 +445,13 @@ function renderBookings() {
     var svcs = '';
     try { svcs = JSON.parse(b.services).map(function (x) { return x.name; }).join(', '); } catch (e) {}
     var when = (b.appt_date || '—') + (b.appt_time ? ' ' + b.appt_time : '');
-    var msg = 'Assalam-o-Alaikum ' + b.name + '! D Plus Beauty Saloon se — aap ki booking #' + b.id +
-      ' (' + svcs + ' — ' + rs(b.total) + (b.appt_date ? ', ' + b.appt_date : '') +
-      (b.appt_time ? ' ' + b.appt_time : '') + ') confirm hai. Shukriya!';
+    var msg = b.status === 'confirmed'
+      ? 'Assalam-o-Alaikum ' + b.name + '! ✅ Aap ki booking #' + b.id + ' D Plus Beauty Saloon par CONFIRM ho gayi hai: ' +
+        svcs + ' — ' + rs(b.total) + (b.appt_date ? ', ' + b.appt_date : '') +
+        (b.appt_time ? ' ' + b.appt_time : '') + '. Waqt par tashreef layen, shukriya!'
+      : 'Assalam-o-Alaikum ' + b.name + '! D Plus Beauty Saloon se — aap ki booking #' + b.id +
+        ' (' + svcs + ' — ' + rs(b.total) + (b.appt_date ? ', ' + b.appt_date : '') +
+        (b.appt_time ? ' ' + b.appt_time : '') + ') ke baray mein message kar rahe hain.';
     var btns = '';
     if (b.status === 'pending') btns += '<button class="small" onclick="bkStatus(' + b.id + ',\'confirmed\')">Confirm</button> ';
     if (b.status === 'pending' || b.status === 'confirmed')
@@ -480,6 +580,7 @@ function renderServices() {
   document.getElementById('serviceRows').innerHTML = services.map(function (s) {
     return '<tr><td>' + esc(s.category) + '</td><td>' + esc(s.name) + '</td>' +
       '<td><input class="priceIn" type="number" id="price-' + s.id + '" value="' + s.price + '"></td>' +
+      '<td><input class="priceIn" type="number" id="dur-' + s.id + '" value="' + (s.duration || 60) + '" style="width:76px !important;"></td>' +
       '<td><input type="checkbox" id="active-' + s.id + '"' + (s.active ? ' checked' : '') + '></td>' +
       '<td><button class="small" onclick="saveService(' + s.id + ')">Save</button> ' +
       '<button class="alt small" onclick="delService(' + s.id + ')">✕</button></td></tr>';
@@ -489,6 +590,7 @@ async function saveService(id) {
   var s = services.filter(function (x) { return x.id === id; })[0];
   var r = await post('/api/service-save', { id: id, category: s.category, name: s.name,
     price: Number(document.getElementById('price-' + id).value),
+    duration: Number(document.getElementById('dur-' + id).value),
     active: document.getElementById('active-' + id).checked });
   document.getElementById('svcMsg').textContent = r.ok ? s.name + ' save ho gaya — menu page update ho gaya ✓' : 'Save nahi hua.';
   refreshAll();
