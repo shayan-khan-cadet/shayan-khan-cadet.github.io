@@ -55,6 +55,7 @@
   .pill.pending { background:#fff3cd; color:#8a6d00; }
   .pill.confirmed { background:#d6e9ff; color:#0b4f8a; }
   .pill.done { background:#d9f2e0; color:var(--green); }
+  .pill.in-progress { background:#ffe3c2; color:#8a4d00; }
   .pill.cancelled { background:#f6d7d7; color:#b00020; }
   .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; align-items:center; }
   .row > * { margin-bottom:0; }
@@ -118,6 +119,7 @@
     <div class="tab on" data-tab="hisab" onclick="showTab('hisab')">🏠 Hisab</div>
     <div class="tab" data-tab="bookings" onclick="showTab('bookings')">📅 Bookings<span class="bdg hidden" id="pendingBadge"></span></div>
     <div class="tab" data-tab="clients" onclick="showTab('clients')">👩 Clients</div>
+    <div class="tab" data-tab="staff" onclick="showTab('staff')">👩‍🎨 Staff</div>
     <div class="tab" data-tab="menu" onclick="showTab('menu')">💄 Menu</div>
     <div class="tab" data-tab="settings" onclick="showTab('settings')">⚙️ Settings</div>
   </div></div>
@@ -201,6 +203,10 @@
 
   <!-- ============ BOOKINGS ============ -->
   <section id="tab-bookings" class="hidden">
+    <div class="card hidden" id="callsCard" style="border:2px solid #b00020;">
+      <h2>🔔 Clients Ne Bulaya Hai!</h2>
+      <div id="callsList"></div>
+    </div>
     <div class="card">
       <h2>🕐 Aaj Ke Slots</h2>
       <div class="timeline" id="timeline"><p class="hint">Load ho raha hai…</p></div>
@@ -236,6 +242,33 @@
         <tbody id="bookingRows"></tbody>
       </table></div>
       <p class="hint">Nayi booking par client ko WhatsApp confirm bhejein (naam ke neeche 💬), phir <b>Confirm</b> dabayen — client ke status page par ✅ aa jaye ga. Kaam ho jaye to <b>Done</b>, paisay hisab mein khud jud jayen ge.</p>
+    </div>
+  </section>
+
+  <!-- ============ STAFF ============ -->
+  <section id="tab-staff" class="hidden">
+    <div class="card">
+      <h2>👩‍🎨 Staff Team</h2>
+      <p class="hint">Staff add karein aur har ek ko <b>4-digit PIN</b> dein. Booking par staff assign karein (Bookings tab mein) — client ko us ke page par dikhe ga ke us ki service kon kare ga. Staff apne phone par ye link khol kar PIN se login kare gi aur apni aaj ki clients dekhe gi:</p>
+      <p class="hint" style="margin:8px 0;"><b>shayankhancadet.dpdns.org/d-plus/staff/</b></p>
+      <div style="overflow-x:auto;"><table>
+        <thead><tr><th>Naam</th><th>Kaam (role)</th><th>WhatsApp</th><th>PIN</th><th>Aaj ki clients</th><th></th></tr></thead>
+        <tbody id="staffRows"></tbody>
+      </table></div>
+      <h2 style="margin-top:18px;">Nayi staff add karein</h2>
+      <div class="row">
+        <input type="text" id="stfName" placeholder="Naam (e.g. Asma)" style="flex:1;min-width:130px;margin:0;">
+        <input type="text" id="stfRole" placeholder="Kaam (e.g. Makeup Artist)" style="flex:1;min-width:150px;margin:0;">
+        <input type="text" id="stfPhone" placeholder="WhatsApp 03XX…" style="flex:1;min-width:140px;margin:0;">
+        <input type="text" id="stfPin" placeholder="PIN (4 digit)" maxlength="4" style="width:110px;margin:0;">
+        <button class="small" onclick="addStaff()">Add karein</button>
+      </div>
+      <div class="ok" id="stfMsg"></div>
+    </div>
+    <div class="card">
+      <h2>📺 Counter Display Screen</h2>
+      <p class="hint">Salon ki TV ya tablet par ye link khol dein — clients ko apna <b>token number</b> aur bari dikhti rahe gi, bilkul bank ki tarah. Khud refresh hota rehta hai.</p>
+      <p class="hint" style="margin-top:8px;"><b>shayankhancadet.dpdns.org/d-plus/display/</b></p>
     </div>
   </section>
 
@@ -398,7 +431,7 @@
 <script>
 var PW = sessionStorage.getItem('dplus_pw') || '';
 var clients = [], templates = [], services = [], bookings = [];
-var settings = null, report = null, bkFilterState = 'all';
+var settings = null, report = null, bkFilterState = 'all', staffList = [];
 
 function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function rs(n) { return 'Rs ' + Number(n || 0).toLocaleString('en-PK'); }
@@ -412,7 +445,7 @@ async function api(path, opts) {
 function post(path, obj) { return api(path, { method: 'POST', body: JSON.stringify(obj) }); }
 
 function showTab(name) {
-  ['hisab','bookings','clients','menu','settings'].forEach(function (t) {
+  ['hisab','bookings','clients','staff','menu','settings'].forEach(function (t) {
     document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
   });
   document.querySelectorAll('.tab').forEach(function (el) {
@@ -457,6 +490,9 @@ async function refreshAll() {
   var rp = await api('/api/report?days=30');
   if (rp.ok) { report = rp; renderReport(); }
   renderSales(); renderExpenses();
+  var sf = await api('/api/staff');
+  if (sf.ok) { staffList = sf.staff; renderStaff(); renderBookings(); }
+  loadCalls();
   loadNotifySettings(); renderBlocks(); renderTimeline();
   startAlerts(s);
 }
@@ -631,18 +667,28 @@ function renderBookings() {
     var msg = b.status === 'confirmed'
       ? 'Assalam-o-Alaikum ' + b.name + '! ✅ Aap ki booking #' + b.id + ' D Plus Beauty Saloon par CONFIRM ho gayi hai: ' +
         svcs + ' — ' + rs(b.total) + (b.appt_date ? ', ' + b.appt_date : '') +
-        (b.appt_time ? ' ' + b.appt_time : '') + '. Waqt par tashreef layen, shukriya!'
+        (b.appt_time ? ' ' + b.appt_time : '') + '. Aap ka token number D-' + (b.token || b.id) + ' hai.' +
+        (b.staff_name ? ' Aap ki service ' + b.staff_name + ' karein gi.' : '') +
+        ' Waqt par tashreef layen, shukriya!'
       : 'Assalam-o-Alaikum ' + b.name + '! D Plus Beauty Saloon se — aap ki booking #' + b.id +
         ' (' + svcs + ' — ' + rs(b.total) + (b.appt_date ? ', ' + b.appt_date : '') +
         (b.appt_time ? ' ' + b.appt_time : '') + ') ke baray mein message kar rahe hain.';
     var btns = '';
     if (b.status === 'pending') btns += '<button class="small" onclick="bkStatus(' + b.id + ',\'confirmed\')">Confirm</button> ';
-    if (b.status === 'pending' || b.status === 'confirmed')
+    if (b.status === 'confirmed') btns += '<button class="alt small" onclick="bkStatus(' + b.id + ',\'in-progress\')">▶ Start</button> ';
+    if (b.status === 'pending' || b.status === 'confirmed' || b.status === 'in-progress')
       btns += '<button class="done small" onclick="bkStatus(' + b.id + ',\'done\')">Done ✓</button> ' +
               '<button class="warn small" onclick="bkStatus(' + b.id + ',\'cancelled\')">Cancel</button>';
-    return '<tr><td><b>' + esc(b.name) + '</b><br><a href="https://wa.me/92' + b.phone +
+    var staffOpts = '<option value="">— Staff assign karein —</option>' +
+      staffList.filter(function (x) { return x.active; }).map(function (x) {
+        return '<option value="' + x.id + '"' + (b.staff_id === x.id ? ' selected' : '') + '>' +
+          esc(x.name) + (x.role ? ' (' + esc(x.role) + ')' : '') + '</option>';
+      }).join('');
+    var assign = (b.status === 'done' || b.status === 'cancelled') ? esc(b.staff_name || '—')
+      : '<select style="margin:0;padding:7px 8px;font-size:13px;min-width:150px;" onchange="assignStaff(' + b.id + ', this.value)">' + staffOpts + '</select>';
+    return '<tr><td><span class="pill confirmed">Token D-' + (b.token || b.id) + '</span><br><b>' + esc(b.name) + '</b><br><a href="https://wa.me/92' + b.phone +
       '?text=' + encodeURIComponent(msg) + '" target="_blank">0' + b.phone + ' 💬</a></td>' +
-      '<td>' + esc(svcs) + '</td><td>' + rs(b.total) + '</td><td>' + esc(when) + '</td>' +
+      '<td>' + esc(svcs) + '</td><td>' + rs(b.total) + '</td><td>' + esc(when) + '<br>' + assign + '</td>' +
       '<td><span class="pill ' + b.status + '">' + b.status + '</span></td><td>' + btns + '</td></tr>';
   }).join('') || '<tr><td colspan="6">Is filter mein koi booking nahi.</td></tr>';
 }
@@ -971,7 +1017,7 @@ async function enableBrowserNotify() {
 // ---- Live alerts: new booking / new client while dashboard is open ----
 var lastCounts = null, alertTimer = null;
 function startAlerts(s) {
-  if (s && s.ok) lastCounts = { clients: s.clientsTotal, bookings: bookings.length };
+  if (s && s.ok) lastCounts = { clients: s.clientsTotal, bookings: bookings.length, calls: s.callsPending || 0 };
   if (alertTimer) return;
   alertTimer = setInterval(checkAlerts, 25000);
 }
@@ -982,6 +1028,10 @@ async function checkAlerts() {
     var b = await api('/api/bookings');
     var nb = b.ok ? b.bookings.length : (lastCounts ? lastCounts.bookings : 0);
     if (lastCounts) {
+      if ((s.callsPending || 0) > (lastCounts.calls || 0)) {
+        alertUser('🔔 Client ne staff ko bulaya hai! Bookings tab dekhein.');
+        loadCalls();
+      }
       if (nb > lastCounts.bookings) {
         var newest = b.bookings[0];
         alertUser('📅 Nayi booking! ' + (newest ? newest.name + ' — ' + rs(newest.total) : ''));
@@ -989,7 +1039,7 @@ async function checkAlerts() {
         alertUser('🎁 Naya VIP client join hua hai!');
       }
     }
-    lastCounts = { clients: s.clientsTotal, bookings: nb };
+    lastCounts = { clients: s.clientsTotal, bookings: nb, calls: s.callsPending || 0 };
     if (b.ok) { bookings = b.bookings; renderBookings(); renderTimeline(); }
     renderStats(s);
     var c = await api('/api/list');
@@ -1016,6 +1066,60 @@ function alertUser(text) {
   if (window.Notification && Notification.permission === 'granted') {
     new Notification('D Plus Beauty Saloon', { body: text });
   }
+}
+
+function renderStaff() {
+  document.getElementById('staffRows').innerHTML = staffList.map(function (x) {
+    return '<tr' + (x.active ? '' : ' style="opacity:.45"') + '><td><b>' + esc(x.name) + '</b></td>' +
+      '<td>' + esc(x.role || '—') + '</td><td>' + (x.phone ? '0' + x.phone : '—') + '</td>' +
+      '<td class="code">' + esc(x.pin || '—') + '</td><td>' + x.today_count + '</td>' +
+      '<td>' + (x.active
+        ? '<button class="alt small" onclick="delStaff(' + x.id + ')">Band karein</button>'
+        : '<span class="hint">band hai</span>') + '</td></tr>';
+  }).join('') || '<tr><td colspan="6">Abhi koi staff add nahi hui. Neeche se add karein.</td></tr>';
+}
+async function addStaff() {
+  var r = await post('/api/staff', {
+    name: document.getElementById('stfName').value.trim(),
+    role: document.getElementById('stfRole').value.trim(),
+    phone: document.getElementById('stfPhone').value.trim(),
+    pin: document.getElementById('stfPin').value.trim() });
+  document.getElementById('stfMsg').textContent = r.ok
+    ? 'Staff add ho gayi ✓ Usay PIN aur staff link de dein.'
+    : 'Naam aur 4-digit PIN lazmi hai.';
+  if (r.ok) {
+    document.getElementById('stfName').value = '';
+    document.getElementById('stfRole').value = '';
+    document.getElementById('stfPhone').value = '';
+    document.getElementById('stfPin').value = '';
+    refreshAll();
+  }
+}
+async function delStaff(id) {
+  if (!confirm('Ye staff band kar dein? Woh login nahi kar sake gi.')) return;
+  await post('/api/staff-delete', { id: id });
+  refreshAll();
+}
+async function assignStaff(bookingId, staffId) {
+  await post('/api/assign-staff', { bookingId: bookingId, staffId: staffId || null });
+  refreshAll();
+}
+async function loadCalls() {
+  var r = await api('/api/calls');
+  if (!r.ok) return;
+  var card = document.getElementById('callsCard');
+  card.classList.toggle('hidden', !r.calls.length);
+  document.getElementById('callsList').innerHTML = r.calls.map(function (c) {
+    return '<div class="rank"><div class="no">🔔</div>' +
+      '<div><b>Token D-' + (c.token || '') + ' · ' + esc(c.name) + '</b>' +
+      (c.staff_name ? ' <span class="hint">(staff: ' + esc(c.staff_name) + ')</span>' : '') +
+      '<br><span class="hint">' + esc(c.message) + '</span></div>' +
+      '<div class="amt"><button class="done small" onclick="ackCall(' + c.id + ')">Ho gaya ✓</button></div></div>';
+  }).join('');
+}
+async function ackCall(id) {
+  await post('/api/call-ack', { id: id });
+  loadCalls();
 }
 
 if (PW) { document.getElementById('pw').value = PW; login(); }
