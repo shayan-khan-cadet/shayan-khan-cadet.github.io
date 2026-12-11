@@ -98,6 +98,52 @@
     max-width:92vw; text-align:center; }
   canvas#chart { width:100%; height:170px; display:block; }
   .loginbox { max-width:420px; margin:34px auto 0; }
+  /* ---------- Mobile: saaf suthra, crowded nahi ---------- */
+  @media (max-width: 640px) {
+    .head { padding: 16px 14px 14px; }
+    .head .avatar { width: 42px; height: 42px; font-size: 21px; border-radius: 13px; }
+    .head h1 { font-size: 20px; }
+    .head .sub { display: none; }
+    .head .today { font-size: 11px; }
+    .head .today b { font-size: 16px; }
+    .tab { min-width: 0; font-size: 11.5px; padding: 11px 1px 9px; }
+    .tab .bdg { font-size: 10px; padding: 0 5px; margin-left: 2px; }
+    .wrap { padding: 13px 10px 44px; }
+    .card { padding: 16px 13px; border-radius: 16px; margin-bottom: 13px; }
+    .card h2 { font-size: 16px; }
+    .stats { grid-template-columns: 1fr 1fr; gap: 9px; }
+    .stat { padding: 12px 11px; }
+    .stat .ic { width: 32px; height: 32px; font-size: 16px; margin-bottom: 7px; }
+    .stat b { font-size: 19px; }
+    .stat span { font-size: 11.5px; }
+    input[type=password], input[type=text], input[type=number], input[type=date],
+    input[type=time], textarea, select { font-size: 16px; padding: 11px; }
+    button { padding: 11px 14px; font-size: 14px; }
+    button.small { padding: 8px 11px; font-size: 13px; }
+    .checker input { font-size: 16px; }
+    .timeline { grid-template-columns: repeat(auto-fill, minmax(102px, 1fr)); gap: 8px; }
+    .tslot { padding: 9px 8px; font-size: 12px; }
+    .tslot b { font-size: 14px; }
+    .chips { gap: 6px; }
+    .chip { padding: 7px 12px; font-size: 12.5px; }
+    .rank { font-size: 13.5px; gap: 9px; }
+    canvas#chart { height: 140px; }
+    /* Tables mobile par card ban jati hain — side scroll khatam */
+    table.rt thead { display: none; }
+    table.rt, table.rt tbody, table.rt tr, table.rt td { display: block; width: 100%; }
+    table.rt tr { border: 1.5px solid #f3d7de; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; background: #fff; }
+    table.rt td { border: 0; padding: 5px 0; display: flex; justify-content: space-between;
+                  align-items: center; gap: 12px; text-align: right; font-size: 14px; }
+    table.rt td::before { content: attr(data-label); color: var(--mut); font-size: 12.5px;
+                          font-weight: 700; text-align: left; flex: none; }
+    table.rt td:empty { display: none; }
+    table.rt td.act { justify-content: flex-start; flex-wrap: wrap; }
+    table.rt td.act::before { display: none; }
+    table.rt td.act button { flex: 1; min-width: 96px; }
+    table.rt td select { width: auto !important; flex: 1; }
+    .priceIn { width: 96px !important; }
+  }
+
 </style></head><body>
 <div id="toast" class="hidden"></div>
 <div class="head"><div class="in">
@@ -241,7 +287,7 @@
         <div class="chip" data-f="confirmed" onclick="bkFilter('confirmed')">✅ Confirmed</div>
         <div class="chip" data-f="done" onclick="bkFilter('done')">💄 Done</div>
       </div>
-      <div style="overflow-x:auto;"><table>
+      <div><table class="rt">
         <thead><tr><th>Client</th><th>Services</th><th>Total</th><th>Din / Waqt</th><th>Status</th><th></th></tr></thead>
         <tbody id="bookingRows"></tbody>
       </table></div>
@@ -255,7 +301,7 @@
       <h2>👩‍🎨 Staff Team</h2>
       <p class="hint">Staff add karein aur har ek ko <b>4-digit PIN</b> dein. Booking par staff assign karein (Bookings tab mein) — client ko us ke page par dikhe ga ke us ki service kon kare ga. Staff apne phone par ye link khol kar PIN se login kare gi aur apni aaj ki clients dekhe gi:</p>
       <p class="hint" style="margin:8px 0;"><b>shayankhancadet.dpdns.org/d-plus/staff/</b></p>
-      <div style="overflow-x:auto;"><table>
+      <div><table class="rt">
         <thead><tr><th>Naam</th><th>Kaam (role)</th><th>WhatsApp</th><th>PIN</th><th>Aaj ki clients</th><th></th></tr></thead>
         <tbody id="staffRows"></tbody>
       </table></div>
@@ -304,7 +350,7 @@
       <h2 style="margin-top:20px;">📲 Sab ko message bhejein</h2>
       <p class="hint">Template chunein — har client ke samne WhatsApp button hai, message us ke naam aur code ke saath tayyar. Ek ek kar ke dabayen aur send karein.</p>
       <select id="msgTemplate" style="margin-top:10px;" onchange="renderClients()"></select>
-      <div style="overflow-x:auto; margin-top:10px;"><table>
+      <div style="margin-top:10px;"><table class="rt">
         <thead><tr><th>Name</th><th>WhatsApp</th><th>Code</th><th>Joined</th><th>Status</th><th>Message</th><th></th></tr></thead>
         <tbody id="clientRows"></tbody>
       </table></div>
@@ -322,7 +368,7 @@
     <div class="card">
       <h2>💄 Menu Services &amp; Prices</h2>
       <p class="hint">Yahan price badlein — <b>client menu page par foran naya price dikhe ga</b>. Waqt (minutes) se booking slot ka size banta hai. Jo service band karni ho us ka <b>On</b> hata dein.</p>
-      <div style="overflow-x:auto; margin-top:10px;"><table>
+      <div style="margin-top:10px;"><table class="rt">
         <thead><tr><th>Category</th><th>Service</th><th>Price (Rs)</th><th>Waqt (min)</th><th>On</th><th></th></tr></thead>
         <tbody id="serviceRows"></tbody>
       </table></div>
@@ -395,7 +441,9 @@
       <h2>🔔 Notifications</h2>
       <p class="hint">Nayi booking ya naya client aaye to <b>foran khabar</b> mile gi — do tareeqon se:</p>
       <p class="hint" style="margin-top:8px;"><b>1) Isi dashboard par:</b> ye page khula rakhein, nayi booking/client par awaaz aur upar message aaye ga.</p>
-      <div class="row"><button class="alt small" onclick="enableBrowserNotify()">🔔 Browser notifications on karein</button></div>
+      <div class="row"><button class="small" onclick="enablePush()">🔔 Phone notifications ON karein</button></div>
+      <p class="hint">App band ho tab bhi phone par notification aaye gi — nayi booking, naya client, client ka bell. Pehle app install kar lein, phir ye button dabayen aur Allow karein.</p>
+      <div class="ok" id="pushMsg"></div>
       <p class="hint" style="margin-top:14px;"><b>2) Phone par (Telegram, bilkul free):</b> dashboard band ho tab bhi phone par message aaye ga.</p>
       <p class="hint">Setup (ek dafa, 2 minute): Telegram app mein <b>@BotFather</b> ko message karein → <b>/newbot</b> likhein → naam dein (e.g. D Plus Salon) → jo <b>token</b> mile woh neeche paste karein. Phir apne naye bot ko Telegram par koi message bhejein, aur <b>@userinfobot</b> se apni <b>Chat ID</b> le kar neeche likhein.</p>
       <input type="text" id="tgToken" placeholder="Bot token (e.g. 123456:ABC-DEF...)" style="margin-top:10px;">
@@ -694,10 +742,13 @@ function renderBookings() {
       }).join('');
     var assign = (b.status === 'done' || b.status === 'cancelled') ? esc(b.staff_name || '—')
       : '<select style="margin:0;padding:7px 8px;font-size:13px;min-width:150px;" onchange="assignStaff(' + b.id + ', this.value)">' + staffOpts + '</select>';
-    return '<tr><td><span class="pill confirmed">Token D-' + (b.token || b.id) + '</span><br><b>' + esc(b.name) + '</b><br><a href="https://wa.me/92' + b.phone +
-      '?text=' + encodeURIComponent(msg) + '" target="_blank">0' + b.phone + ' 💬</a></td>' +
-      '<td>' + esc(svcs) + '</td><td>' + rs(b.total) + '</td><td>' + esc(when) + '<br>' + assign + '</td>' +
-      '<td><span class="pill ' + b.status + '">' + b.status + '</span></td><td>' + btns + '</td></tr>';
+    return '<tr><td data-label="Client"><span><span class="pill confirmed">Token D-' + (b.token || b.id) + '</span><br><b>' + esc(b.name) + '</b><br><a href="https://wa.me/92' + b.phone +
+      '?text=' + encodeURIComponent(msg) + '" target="_blank">0' + b.phone + ' 💬</a></span></td>' +
+      '<td data-label="Services">' + esc(svcs) + '</td><td data-label="Total">' + rs(b.total) + '</td>' +
+      '<td data-label="Din / Waqt"><span>' + esc(when) + '</span></td>' +
+      '<td data-label="Staff">' + assign + '</td>' +
+      '<td data-label="Status"><span class="pill ' + b.status + '">' + b.status + '</span></td>' +
+      '<td class="act">' + btns + '</td></tr>';
   }).join('') || '<tr><td colspan="6">Is filter mein koi booking nahi.</td></tr>';
 }
 async function bkStatus(id, status) {
@@ -835,16 +886,16 @@ function renderClients() {
       (c.code || '').toLowerCase().indexOf(q) >= 0 || ('0' + c.phone).indexOf(q) >= 0;
   });
   document.getElementById('clientRows').innerHTML = rows.map(function (c) {
-    return '<tr><td>' + esc(c.name) + '</td>' +
-      '<td>0' + c.phone + '</td>' +
-      '<td class="code">' + esc(c.code || '—') + '</td>' +
-      '<td>' + esc((c.created_at || '').slice(0, 10)) + '</td>' +
-      '<td>' + (c.redeemed
+    return '<tr><td data-label="Name">' + esc(c.name) + '</td>' +
+      '<td data-label="WhatsApp">0' + c.phone + '</td>' +
+      '<td data-label="Code" class="code">' + esc(c.code || '—') + '</td>' +
+      '<td data-label="Joined">' + esc((c.created_at || '').slice(0, 10)) + '</td>' +
+      '<td data-label="Status">' + (c.redeemed
         ? '<span class="used">Used ✓</span> <button class="alt small" onclick="setRedeemed(\'' + c.phone + '\',false)">Undo</button>'
         : '<button class="done small" onclick="setRedeemed(\'' + c.phone + '\',true)">Used mark</button>') + '</td>' +
-      '<td><a href="https://wa.me/92' + c.phone + '?text=' + encodeURIComponent(personalMsg(c)) +
-        '" target="_blank"><button class="wa small">WhatsApp 💬</button></a></td>' +
-      '<td><button class="alt small" onclick="delClient(\'' + c.phone + '\')">Delete</button></td></tr>';
+      '<td class="act"><a href="https://wa.me/92' + c.phone + '?text=' + encodeURIComponent(personalMsg(c)) +
+        '" target="_blank"><button class="wa small">WhatsApp 💬</button></a>' +
+      '<button class="alt small" onclick="delClient(\'' + c.phone + '\')">Delete</button></td></tr>';
   }).join('') || '<tr><td colspan="7">Koi client nahi mila. Mirror QR scan karne par clients yahan ayen ge.</td></tr>';
 }
 async function setRedeemed(phone, redeemed) {
@@ -871,11 +922,11 @@ async function copyNumbers() {
 
 function renderServices() {
   document.getElementById('serviceRows').innerHTML = services.map(function (s) {
-    return '<tr><td>' + esc(s.category) + '</td><td>' + esc(s.name) + '</td>' +
-      '<td><input class="priceIn" type="number" id="price-' + s.id + '" value="' + s.price + '"></td>' +
-      '<td><input class="priceIn" type="number" id="dur-' + s.id + '" value="' + (s.duration || 60) + '" style="width:76px !important;"></td>' +
-      '<td><input type="checkbox" id="active-' + s.id + '"' + (s.active ? ' checked' : '') + '></td>' +
-      '<td><button class="small" onclick="saveService(' + s.id + ')">Save</button> ' +
+    return '<tr><td data-label="Category">' + esc(s.category) + '</td><td data-label="Service"><b>' + esc(s.name) + '</b></td>' +
+      '<td data-label="Price (Rs)"><input class="priceIn" type="number" id="price-' + s.id + '" value="' + s.price + '"></td>' +
+      '<td data-label="Waqt (min)"><input class="priceIn" type="number" id="dur-' + s.id + '" value="' + (s.duration || 60) + '" style="width:76px !important;"></td>' +
+      '<td data-label="On"><input type="checkbox" id="active-' + s.id + '"' + (s.active ? ' checked' : '') + ' style="width:22px;height:22px;"></td>' +
+      '<td class="act"><button class="small" onclick="saveService(' + s.id + ')">Save</button> ' +
       '<button class="alt small" onclick="delService(' + s.id + ')">✕</button></td></tr>';
   }).join('');
 }
@@ -1014,6 +1065,38 @@ async function testNotify() {
     ? 'Test message bhej diya — Telegram check karein ✓'
     : 'Message nahi gaya. Token aur Chat ID check karein, aur pehle apne bot ko Telegram par ek message bhejein.';
 }
+function urlB64ToUint8(base64) {
+  var pad = '='.repeat((4 - base64.length % 4) % 4);
+  var raw = atob((base64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  var arr = new Uint8Array(raw.length);
+  for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+  return arr;
+}
+async function enablePush() {
+  var msg = document.getElementById('pushMsg');
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      msg.textContent = 'Ye phone/browser push notifications support nahi karta. Chrome mein app install kar ke try karein.';
+      return;
+    }
+    var perm = await Notification.requestPermission();
+    if (perm !== 'granted') {
+      msg.textContent = 'Permission nahi mili. Phone ki Settings → Apps → D Plus Admin → Notifications ON karein.';
+      return;
+    }
+    var reg = await navigator.serviceWorker.ready;
+    var keyRes = await (await fetch('https://dplus-vip.reshape404.workers.dev/api/vapid-public')).json();
+    var sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlB64ToUint8(keyRes.key) });
+    var r = await post('/api/push-subscribe', { endpoint: sub.endpoint });
+    msg.textContent = r.ok
+      ? '✅ Phone notifications ON ho gayi hain! Ab app band ho tab bhi khabar mile gi.'
+      : 'Save nahi hua, dobara try karein.';
+  } catch (e) {
+    msg.textContent = 'Notifications ON nahi hui — app install kar ke dobara try karein.';
+  }
+}
 async function enableBrowserNotify() {
   if (!window.Notification) { alert('Ye browser notifications support nahi karta.'); return; }
   var p = await Notification.requestPermission();
@@ -1078,10 +1161,10 @@ function alertUser(text) {
 
 function renderStaff() {
   document.getElementById('staffRows').innerHTML = staffList.map(function (x) {
-    return '<tr' + (x.active ? '' : ' style="opacity:.45"') + '><td><b>' + esc(x.name) + '</b></td>' +
-      '<td>' + esc(x.role || '—') + '</td><td>' + (x.phone ? '0' + x.phone : '—') + '</td>' +
-      '<td class="code">' + esc(x.pin || '—') + '</td><td>' + x.today_count + '</td>' +
-      '<td>' + (x.active
+    return '<tr' + (x.active ? '' : ' style="opacity:.45"') + '><td data-label="Naam"><b>' + esc(x.name) + '</b></td>' +
+      '<td data-label="Kaam">' + esc(x.role || '—') + '</td><td data-label="WhatsApp">' + (x.phone ? '0' + x.phone : '—') + '</td>' +
+      '<td data-label="PIN" class="code">' + esc(x.pin || '—') + '</td><td data-label="Aaj ki clients">' + x.today_count + '</td>' +
+      '<td class="act">' + (x.active
         ? '<button class="alt small" onclick="delStaff(' + x.id + ')">Band karein</button>'
         : '<span class="hint">band hai</span>') + '</td></tr>';
   }).join('') || '<tr><td colspan="6">Abhi koi staff add nahi hui. Neeche se add karein.</td></tr>';
