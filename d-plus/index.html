@@ -328,11 +328,13 @@ async function book() {
       name + ', aap ki booking #' + r.bookingId + ' mil gayi hai: ' +
       r.services.map(function (s) { return s.name; }).join(', ') +
       ' — total ' + rs(r.total) + (date ? ' — ' + date : '') + (time ? ' ' + fmtTime(time) : '') +
-      '. Salon jald WhatsApp par confirm kare ga.';
+      '. Aap ka token number D-' + (r.token || r.bookingId) + ' hai — salon aane par ye number batayen.' +
+      ' Salon jald WhatsApp par confirm kare ga.';
     document.getElementById('codeText').textContent = r.code;
     var msg = 'Assalam-o-Alaikum! Mera naam ' + name + ' hai. Maine online booking ki hai (#' + r.bookingId + '): ' +
       r.services.map(function (s) { return s.name; }).join(', ') + ' — ' + rs(r.total) +
-      (date ? ' — ' + date : '') + (time ? ' ' + fmtTime(time) : '') + '. Mera VIP code: ' + r.code;
+      (date ? ' — ' + date : '') + (time ? ' ' + fmtTime(time) : '') +
+      '. Mera token: D-' + (r.token || r.bookingId) + ', VIP code: ' + r.code;
     document.getElementById('waBtn').href = 'https://wa.me/923125871965?text=' + encodeURIComponent(msg);
     document.getElementById('statusBtn').href =
       'booking/?id=' + r.bookingId + '&phone=' + encodeURIComponent(digits);
