@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D Plus Salon — Owner Dashboard</title><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #fdf2f5; color: #2b2b2b; padding: 16px; }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  h1 { font-size: 25px; color: #7a1f3d; }
+  .sub { color: #8a6d76; font-size: 14px; margin: 4px 0 18px; }
+  .card { background: #fff; border: 1px solid #f3d7de; border-radius: 14px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(122,31,61,.06); }
+  .card h2 { font-size: 18px; color: #7a1f3d; margin-bottom: 12px; }
+  input[type=password], input[type=text], input[type=number], textarea, select {
+    width: 100%; padding: 11px 12px; border: 1px solid #e5c3cd; border-radius: 10px;
+    font-size: 15px; margin-bottom: 10px; font-family: inherit; background: #fff; }
+  textarea { min-height: 90px; resize: vertical; }
+  button { background: #7a1f3d; color: #fff; border: 0; padding: 11px 18px; border-radius: 10px; font-size: 15px; cursor: pointer; font-family: inherit; }
+  button.alt { background: #fff; color: #7a1f3d; border: 1px solid #7a1f3d; }
+  button.wa { background: #25d366; color: #fff; }
+  button.small { padding: 7px 12px; font-size: 13px; }
+  button.done { background: #1a7a2e; }
+  button.warn { background: #b00020; }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; }
+  .stat { flex: 1; min-width: 118px; background: #fdf2f5; border-radius: 12px; padding: 13px 8px; text-align: center; }
+  .stat b { display: block; font-size: 23px; color: #7a1f3d; }
+  .stat span { font-size: 12px; color: #8a6d76; }
+  .stat.profit b { color: #1a7a2e; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid #f6e3e9; vertical-align: middle; }
+  th { color: #7a1f3d; }
+  .code { font-weight: 700; letter-spacing: 1px; color: #7a1f3d; }
+  .used { color: #1a7a2e; font-weight: 600; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+  .pill.pending { background: #fff3cd; color: #8a6d00; }
+  .pill.confirmed { background: #d6e9ff; color: #0b4f8a; }
+  .pill.done { background: #d9f2e0; color: #1a7a2e; }
+  .pill.cancelled { background: #f6d7d7; color: #b00020; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  .row > * { margin-bottom: 0; }
+  .hint { font-size: 13px; color: #8a6d76; line-height: 1.6; }
+  .hint b { color: #7a1f3d; }
+  .hidden { display: none; }
+  .err { color: #b00020; font-size: 14px; margin-top: 8px; }
+  .ok { color: #1a7a2e; font-size: 14px; margin-top: 8px; }
+  a { color: #7a1f3d; }
+  .bars { display: flex; gap: 6px; align-items: flex-end; height: 90px; margin-top: 14px; }
+  .barcol { flex: 1; text-align: center; font-size: 11px; color: #8a6d76; }
+  .barfill { background: #7a1f3d; border-radius: 6px 6px 0 0; min-height: 3px; margin-bottom: 4px; }
+  .tpl { border: 1px solid #f3d7de; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .tpl h3 { font-size: 15px; margin-bottom: 8px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } }
+  .priceIn { width: 110px !important; margin: 0 !important; padding: 7px 9px !important; }
+</style></head><body><div class="wrap">
+  <div id="toast" class="hidden" style="position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;background:#7a1f3d;color:#fff;padding:14px 20px;border-radius:14px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:92vw;text-align:center;"></div>
+  <h1>D Plus Salon — Owner Dashboard</h1>
+  <div class="sub">Profit · Bookings · Clients · Menu Prices · Messages — sab yahan se</div>
+
+  <div class="card" id="loginCard">
+    <h2>Owner Login</h2>
+    <input type="password" id="pw" placeholder="Password">
+    <button onclick="login()">Login</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+
+  <div id="app" class="hidden">
+
+    <div class="card">
+      <h2>💰 Aaj Ka Hisab</h2>
+      <div class="stats">
+        <div class="stat"><b id="stSales">Rs 0</b><span>Aaj ki kamai</span></div>
+        <div class="stat"><b id="stExp">Rs 0</b><span>Aaj ka kharcha</span></div>
+        <div class="stat profit"><b id="stProfit">Rs 0</b><span>Aaj ka profit</span></div>
+        <div class="stat"><b id="stWeek">Rs 0</b><span>7 din ki kamai</span></div>
+        <div class="stat"><b id="stMonth">Rs 0</b><span>30 din ka profit</span></div>
+      </div>
+      <div class="bars" id="bars"></div>
+      <p class="hint">Upar wale bars pichle 7 din ki rozana kamai hain. Booking ko <b>Done</b> mark karne se paisay khud kamai mein jud jate hain — walk-in client ki sale neeche se add karein.</p>
+      <div class="row"><button class="alt small" onclick="refreshAll()">↻ Refresh</button></div>
+    </div>
+
+    <div class="card">
+      <h2>📅 Bookings <span class="hint" id="bkSummary"></span></h2>
+      <div style="overflow-x:auto;"><table>
+        <thead><tr><th>Client</th><th>Services</th><th>Total</th><th>Din / Waqt</th><th>Status</th><th></th></tr></thead>
+        <tbody id="bookingRows"></tbody>
+      </table></div>
+      <p class="hint">Nayi booking aaye to client ko WhatsApp par confirm karein, phir <b>Confirm</b> dabayen. Kaam ho jaye to <b>Done</b> — paisay hisab mein khud jud jayen ge.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>🧾 Sale Add Karein (walk-in)</h2>
+        <select id="saleService" onchange="saleServicePicked()"></select>
+        <input type="text" id="saleLabel" placeholder="Service / tafseel">
+        <input type="number" id="saleAmount" placeholder="Amount (Rs)">
+        <button class="small" onclick="addSale()">Sale add karein</button>
+        <div class="ok" id="saleMsg"></div>
+        <h2 style="margin-top:18px;">Aaj ki sales</h2>
+        <table><tbody id="saleRows"></tbody></table>
+      </div>
+      <div class="card">
+        <h2>💸 Kharcha Add Karein</h2>
+        <input type="text" id="expLabel" placeholder="Kharcha (e.g. chai, product, bijli)">
+        <input type="number" id="expAmount" placeholder="Amount (Rs)">
+        <button class="small" onclick="addExpense()">Kharcha add karein</button>
+        <div class="ok" id="expMsg"></div>
+        <h2 style="margin-top:18px;">Aaj ke kharche</h2>
+        <table><tbody id="expRows"></tbody></table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>👩 Clients &amp; Discount Codes</h2>
+      <div class="stats">
+        <div class="stat"><b id="totalCount">0</b><span>Total clients</span></div>
+        <div class="stat"><b id="todayCount">0</b><span>Aaj join hue</span></div>
+        <div class="stat"><b id="redeemedCount">0</b><span>Codes used</span></div>
+        <div class="stat"><b id="convCount">0%</b><span>Wapas aaye</span></div>
+      </div>
+      <input type="text" id="search" placeholder="Naam, code ya number search karein" style="margin-top:14px;" oninput="renderClients()">
+      <div class="row">
+        <button class="alt small" onclick="downloadExcel()">⬇ Excel download</button>
+        <button class="alt small" onclick="copyNumbers()">Copy all numbers</button>
+      </div>
+      <h2 style="margin-top:18px;">📲 Sab ko message bhejein</h2>
+      <p class="hint">Template chunein — har client ke samne WhatsApp button aa jaye ga, message us ke naam aur code ke saath tayyar hoga. Ek ek kar ke dabayen aur send karein. (WhatsApp khud-ba-khud sab ko nahi bhejta, ye us ka rule hai — lekin yahan har message ek tap mein tayyar milta hai.)</p>
+      <select id="msgTemplate" style="margin-top:10px;" onchange="renderClients()"></select>
+      <div style="overflow-x:auto; margin-top:10px;"><table>
+        <thead><tr><th>Name</th><th>WhatsApp</th><th>Code</th><th>Joined</th><th>Status</th><th>Message</th><th></th></tr></thead>
+        <tbody id="clientRows"></tbody>
+      </table></div>
+    </div>
+
+    <div class="card">
+      <h2>💄 Menu Services &amp; Prices</h2>
+      <p class="hint">Yahan price badlein — <b>client menu page par foran naya price dikhe ga</b>. Jo service band karni ho us ka <b>On</b> hata dein. Note: shuru wale prices example hain, asal prices yahan likh dein.</p>
+      <div style="overflow-x:auto; margin-top:10px;"><table>
+        <thead><tr><th>Category</th><th>Service</th><th>Price (Rs)</th><th>On</th><th></th></tr></thead>
+        <tbody id="serviceRows"></tbody>
+      </table></div>
+      <h2 style="margin-top:18px;">Nayi service add karein</h2>
+      <div class="row">
+        <input type="text" id="newCat" placeholder="Category (e.g. Hair)" style="flex:1;min-width:130px;">
+        <input type="text" id="newName" placeholder="Service ka naam" style="flex:2;min-width:160px;">
+        <input type="number" id="newPrice" placeholder="Price" style="flex:1;min-width:100px;">
+        <button class="small" onclick="addService()">Add</button>
+      </div>
+      <div class="ok" id="svcMsg"></div>
+    </div>
+
+    <div class="card">
+      <h2>🎁 Mirror QR Offer</h2>
+      <label class="hint"><b>Bari headline</b> (e.g. 20% OFF)</label>
+      <input type="text" id="offerHeadline" maxlength="40">
+      <label class="hint"><b>Neeche wali line</b></label>
+      <input type="text" id="offerSubtext" maxlength="120">
+      <button class="small" onclick="saveOffer()">Offer save karein</button>
+      <div class="ok" id="offerMsg"></div>
+      <p class="hint" style="margin-top:8px;">Offer badalne se QR wahi rehta hai — sirf page ka text badal jata hai. Client page: <a href="../offer/" target="_blank">Offer page</a> · Menu page: <a href="../" target="_blank">Menu page</a></p>
+    </div>
+
+    <div class="card">
+      <h2>🔔 Notifications</h2>
+      <p class="hint">Nayi booking ya naya client aaye to <b>foran khabar</b> mile gi — do tareeqon se:</p>
+      <p class="hint" style="margin-top:8px;"><b>1) Isi dashboard par:</b> ye page khula rakhein, nayi booking/client par awaaz aur upar message aaye ga.</p>
+      <div class="row"><button class="alt small" onclick="enableBrowserNotify()">🔔 Browser notifications on karein</button></div>
+      <p class="hint" style="margin-top:14px;"><b>2) Phone par (Telegram, bilkul free):</b> dashboard band ho tab bhi phone par message aaye ga.</p>
+      <p class="hint">Setup (ek dafa, 2 minute): Telegram app mein <b>@BotFather</b> ko message karein → <b>/newbot</b> likhein → naam dein (e.g. D Plus Salon) → jo <b>token</b> mile woh neeche paste karein. Phir apne naye bot ko Telegram par koi message bhejein, aur <b>@userinfobot</b> se apni <b>Chat ID</b> le kar neeche likhein.</p>
+      <input type="text" id="tgToken" placeholder="Bot token (e.g. 123456:ABC-DEF...)" style="margin-top:10px;">
+      <input type="text" id="tgChat" placeholder="Chat ID (e.g. 123456789)">
+      <div class="row">
+        <button class="small" onclick="saveNotify()">Save karein</button>
+        <button class="alt small" onclick="testNotify()">Test message bhejein</button>
+      </div>
+      <div class="ok" id="tgMsg"></div>
+    </div>
+
+    <div class="card">
+      <h2>✉️ Message Templates</h2>
+      <p class="hint" style="margin-bottom:12px;">Message mein <b>{name}</b> likhein to client ka naam aa jaye ga, <b>{code}</b> likhein to us ka discount code.</p>
+      <div id="templates"></div>
+      <div class="row">
+        <button class="alt small" onclick="addTemplate()">+ Naya template</button>
+        <button class="small" onclick="saveTemplates()">Templates save karein</button>
+      </div>
+      <div class="ok" id="tplMsg"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+var PW = sessionStorage.getItem('dplus_pw') || '';
+var clients = [], templates = [], services = [], bookings = [];
+
+function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function rs(n) { return 'Rs ' + Number(n || 0).toLocaleString('en-PK'); }
+async function api(path, opts) {
+  opts = opts || {};
+  var res = await fetch('https://dplus-vip.reshape404.workers.dev' + path, { method: opts.method || 'GET', body: opts.body,
+    headers: { 'Content-Type': 'application/json', 'X-Owner-Password': PW } });
+  return res.json();
+}
+function post(path, obj) { return api(path, { method: 'POST', body: JSON.stringify(obj) }); }
+
+async function login() {
+  PW = document.getElementById('pw').value;
+  var r = await api('/api/stats');
+  if (!r.ok) { document.getElementById('loginErr').textContent = 'Ghalat password.'; return; }
+  sessionStorage.setItem('dplus_pw', PW);
+  document.getElementById('loginCard').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  refreshAll();
+}
+
+async function refreshAll() {
+  var s = await api('/api/stats');
+  if (s.ok) renderStats(s);
+  var b = await api('/api/bookings');
+  if (b.ok) { bookings = b.bookings; renderBookings(); }
+  var c = await api('/api/list');
+  if (c.ok) { clients = c.clients; }
+  var t = await api('/api/templates');
+  templates = t.templates || []; renderTemplates(); renderMsgTemplates();
+  renderClients();
+  var sv = await api('/api/services-admin');
+  if (sv.ok) { services = sv.services; renderServices(); renderSaleServices(); }
+  var o = await api('/api/offer');
+  if (o.ok) {
+    document.getElementById('offerHeadline').value = o.offer.headline;
+    document.getElementById('offerSubtext').value = o.offer.subtext;
+  }
+  renderSales(); renderExpenses();
+  loadNotifySettings();
+  startAlerts(s);
+}
+
+// ---- Live alerts: new booking / new client while dashboard is open ----
+var lastCounts = null, alertTimer = null;
+function startAlerts(s) {
+  if (s && s.ok) lastCounts = { pending: s.bookingsPending, clients: s.clientsTotal, bookings: bookings.length };
+  if (alertTimer) return;
+  alertTimer = setInterval(checkAlerts, 25000);
+}
+async function checkAlerts() {
+  try {
+    var s = await api('/api/stats');
+    if (!s.ok) return;
+    var b = await api('/api/bookings');
+    var nb = b.ok ? b.bookings.length : (lastCounts ? lastCounts.bookings : 0);
+    if (lastCounts) {
+      if (nb > lastCounts.bookings) {
+        var newest = b.bookings[0];
+        alertUser('📅 Nayi booking! ' + (newest ? newest.name + ' — ' + rs(newest.total) : ''));
+      } else if (s.clientsTotal > lastCounts.clients) {
+        alertUser('🎁 Naya VIP client join hua hai!');
+      }
+    }
+    lastCounts = { pending: s.bookingsPending, clients: s.clientsTotal, bookings: nb };
+    if (b.ok) { bookings = b.bookings; renderBookings(); }
+    renderStats(s);
+    var c = await api('/api/list');
+    if (c.ok) { clients = c.clients; renderClients(); }
+  } catch (e) { /* offline, try again next tick */ }
+}
+function alertUser(text) {
+  var t = document.getElementById('toast');
+  t.textContent = text;
+  t.classList.remove('hidden');
+  setTimeout(function () { t.classList.add('hidden'); }, 9000);
+  try {
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [880, 1174].forEach(function (f, i) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = f; o.type = 'sine';
+      o.connect(g); g.connect(ctx.destination);
+      var start = ctx.currentTime + i * 0.22;
+      g.gain.setValueAtTime(0.25, start);
+      g.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+      o.start(start); o.stop(start + 0.4);
+    });
+  } catch (e) {}
+  if (window.Notification && Notification.permission === 'granted') {
+    new Notification('D Plus Beauty Saloon', { body: text });
+  }
+}
+async function enableBrowserNotify() {
+  if (!window.Notification) { alert('Ye browser notifications support nahi karta.'); return; }
+  var p = await Notification.requestPermission();
+  alert(p === 'granted'
+    ? 'Notifications ON ho gayi hain — dashboard khula rakhein, nayi booking par khabar mile gi.'
+    : 'Permission nahi mili. Browser ki site settings se notifications allow karein.');
+}
+
+// ---- Telegram notification settings ----
+async function loadNotifySettings() {
+  var r = await api('/api/notify-settings');
+  if (!r.ok) return;
+  document.getElementById('tgChat').value = r.chatId || '';
+  document.getElementById('tgToken').placeholder = r.hasToken
+    ? 'Token save hai ✓ (badalna ho to naya likhein)' : 'Bot token (e.g. 123456:ABC-DEF...)';
+}
+async function saveNotify() {
+  var r = await post('/api/notify-settings', {
+    token: document.getElementById('tgToken').value.trim(),
+    chatId: document.getElementById('tgChat').value.trim() });
+  document.getElementById('tgMsg').textContent = r.ok
+    ? 'Save ho gaya ✓ Ab Test message dabayen.' : 'Save nahi hua.';
+  document.getElementById('tgToken').value = '';
+  loadNotifySettings();
+}
+async function testNotify() {
+  var r = await post('/api/notify-test', {});
+  document.getElementById('tgMsg').textContent = r.ok
+    ? 'Test message bhej diya — Telegram check karein ✓'
+    : 'Message nahi gaya. Token aur Chat ID check karein, aur pehle apne bot ko Telegram par ek message bhejein.';
+}
+
+function renderStats(s) {
+  document.getElementById('stSales').textContent = rs(s.today.sales);
+  document.getElementById('stExp').textContent = rs(s.today.expenses);
+  document.getElementById('stProfit').textContent = rs(s.today.profit);
+  document.getElementById('stWeek').textContent = rs(s.week.sales);
+  document.getElementById('stMonth').textContent = rs(s.month.profit);
+  document.getElementById('bkSummary').textContent =
+    '— aaj ' + s.bookingsToday + ' booking, ' + s.bookingsPending + ' pending';
+  document.getElementById('totalCount').textContent = s.clientsTotal;
+  document.getElementById('todayCount').textContent = s.clientsToday;
+  document.getElementById('redeemedCount').textContent = s.codesUsed;
+  document.getElementById('convCount').textContent =
+    s.clientsTotal ? Math.round(s.codesUsed / s.clientsTotal * 100) + '%' : '0%';
+  var days = [], map = {};
+  (s.last7 || []).forEach(function (r) { map[r.day] = r.amt; });
+  for (var i = 6; i >= 0; i--) {
+    var d = new Date(Date.now() + 5 * 3600e3 - i * 86400e3);
+    var key = d.toISOString().slice(0, 10);
+    days.push({ key: key, label: key.slice(8) + '/' + key.slice(5, 7), amt: map[key] || 0 });
+  }
+  var max = Math.max.apply(null, days.map(function (d) { return d.amt; }).concat([1]));
+  document.getElementById('bars').innerHTML = days.map(function (d) {
+    return '<div class="barcol"><div>' + (d.amt ? rs(d.amt) : '') + '</div>' +
+      '<div class="barfill" style="height:' + Math.max(3, Math.round(d.amt / max * 62)) + 'px;"></div>' +
+      '<div>' + d.label + '</div></div>';
+  }).join('');
+}
+
+function renderBookings() {
+  document.getElementById('bookingRows').innerHTML = bookings.map(function (b) {
+    var svcs = '';
+    try { svcs = JSON.parse(b.services).map(function (x) { return x.name; }).join(', '); } catch (e) {}
+    var when = (b.appt_date || '—') + (b.appt_time ? ' ' + b.appt_time : '');
+    var msg = 'Assalam-o-Alaikum ' + b.name + '! D Plus Beauty Saloon se — aap ki booking #' + b.id +
+      ' (' + svcs + ' — ' + rs(b.total) + (b.appt_date ? ', ' + b.appt_date : '') +
+      (b.appt_time ? ' ' + b.appt_time : '') + ') confirm hai. Shukriya!';
+    var btns = '';
+    if (b.status === 'pending') btns += '<button class="small" onclick="bkStatus(' + b.id + ',\\'confirmed\\')">Confirm</button> ';
+    if (b.status === 'pending' || b.status === 'confirmed')
+      btns += '<button class="done small" onclick="bkStatus(' + b.id + ',\\'done\\')">Done ✓</button> ' +
+              '<button class="warn small" onclick="bkStatus(' + b.id + ',\\'cancelled\\')">Cancel</button>';
+    return '<tr><td><b>' + esc(b.name) + '</b><br><a href="https://wa.me/92' + b.phone +
+      '?text=' + encodeURIComponent(msg) + '" target="_blank">0' + b.phone + ' 💬</a></td>' +
+      '<td>' + esc(svcs) + '</td><td>' + rs(b.total) + '</td><td>' + esc(when) + '</td>' +
+      '<td><span class="pill ' + b.status + '">' + b.status + '</span></td><td>' + btns + '</td></tr>';
+  }).join('') || '<tr><td colspan="6">Abhi koi booking nahi. Client menu page se booking kare ga to yahan aaye gi.</td></tr>';
+}
+async function bkStatus(id, status) {
+  await post('/api/booking-status', { id: id, status: status });
+  refreshAll();
+}
+
+function renderSaleServices() {
+  document.getElementById('saleService').innerHTML =
+    '<option value="">— Service chunein (ya neeche khud likhein) —</option>' +
+    services.filter(function (s) { return s.active; }).map(function (s) {
+      return '<option value="' + s.id + '">' + esc(s.category) + ' · ' + esc(s.name) + ' — ' + rs(s.price) + '</option>';
+    }).join('');
+}
+function saleServicePicked() {
+  var id = Number(document.getElementById('saleService').value);
+  var s = services.filter(function (x) { return x.id === id; })[0];
+  if (s) {
+    document.getElementById('saleLabel').value = s.name;
+    document.getElementById('saleAmount').value = s.price;
+  }
+}
+async function addSale() {
+  var label = document.getElementById('saleLabel').value.trim();
+  var amount = Number(document.getElementById('saleAmount').value);
+  if (!label || !amount) { document.getElementById('saleMsg').textContent = 'Service aur amount likhein.'; return; }
+  var r = await post('/api/sale', { label: label, amount: amount });
+  document.getElementById('saleMsg').textContent = r.ok ? 'Sale add ho gayi ✓' : 'Add nahi hui.';
+  document.getElementById('saleLabel').value = '';
+  document.getElementById('saleAmount').value = '';
+  document.getElementById('saleService').value = '';
+  refreshAll();
+}
+async function renderSales() {
+  var r = await api('/api/sales');
+  if (!r.ok) return;
+  document.getElementById('saleRows').innerHTML = r.sales.map(function (s) {
+    return '<tr><td>' + esc(s.label) + '</td><td><b>' + rs(s.amount) + '</b></td>' +
+      '<td><button class="alt small" onclick="delSale(' + s.id + ')">✕</button></td></tr>';
+  }).join('') || '<tr><td class="hint">Aaj abhi koi sale nahi.</td></tr>';
+}
+async function delSale(id) { await post('/api/sale-delete', { id: id }); refreshAll(); }
+
+async function addExpense() {
+  var label = document.getElementById('expLabel').value.trim();
+  var amount = Number(document.getElementById('expAmount').value);
+  if (!label || !amount) { document.getElementById('expMsg').textContent = 'Kharcha aur amount likhein.'; return; }
+  var r = await post('/api/expense', { label: label, amount: amount });
+  document.getElementById('expMsg').textContent = r.ok ? 'Kharcha add ho gaya ✓' : 'Add nahi hua.';
+  document.getElementById('expLabel').value = '';
+  document.getElementById('expAmount').value = '';
+  refreshAll();
+}
+async function renderExpenses() {
+  var r = await api('/api/expenses');
+  if (!r.ok) return;
+  document.getElementById('expRows').innerHTML = r.expenses.map(function (s) {
+    return '<tr><td>' + esc(s.label) + '</td><td><b>' + rs(s.amount) + '</b></td>' +
+      '<td><button class="alt small" onclick="delExpense(' + s.id + ')">✕</button></td></tr>';
+  }).join('') || '<tr><td class="hint">Aaj abhi koi kharcha nahi.</td></tr>';
+}
+async function delExpense(id) { await post('/api/expense-delete', { id: id }); refreshAll(); }
+
+function renderMsgTemplates() {
+  document.getElementById('msgTemplate').innerHTML = templates.map(function (t, i) {
+    return '<option value="' + i + '">' + esc(t.name) + '</option>';
+  }).join('');
+}
+function personalMsg(c) {
+  var i = Number(document.getElementById('msgTemplate').value || 0);
+  var t = templates[i] ? templates[i].text : '';
+  return t.split('{name}').join(c.name).split('{code}').join(c.code || '');
+}
+function renderClients() {
+  var q = (document.getElementById('search').value || '').toLowerCase();
+  var rows = clients.filter(function (c) {
+    if (!q) return true;
+    return c.name.toLowerCase().indexOf(q) >= 0 ||
+      (c.code || '').toLowerCase().indexOf(q) >= 0 || ('0' + c.phone).indexOf(q) >= 0;
+  });
+  document.getElementById('clientRows').innerHTML = rows.map(function (c) {
+    return '<tr><td>' + esc(c.name) + '</td>' +
+      '<td>0' + c.phone + '</td>' +
+      '<td class="code">' + esc(c.code || '—') + '</td>' +
+      '<td>' + esc((c.created_at || '').slice(0, 10)) + '</td>' +
+      '<td>' + (c.redeemed
+        ? '<span class="used">Used ✓</span> <button class="alt small" onclick="setRedeemed(\\'' + c.phone + '\\',false)">Undo</button>'
+        : '<button class="done small" onclick="setRedeemed(\\'' + c.phone + '\\',true)">Used mark</button>') + '</td>' +
+      '<td><a href="https://wa.me/92' + c.phone + '?text=' + encodeURIComponent(personalMsg(c)) +
+        '" target="_blank"><button class="wa small">WhatsApp 💬</button></a></td>' +
+      '<td><button class="alt small" onclick="delClient(\\'' + c.phone + '\\')">Delete</button></td></tr>';
+  }).join('') || '<tr><td colspan="7">Koi client nahi mila. Mirror QR scan karne par clients yahan ayen ge.</td></tr>';
+}
+async function setRedeemed(phone, redeemed) {
+  await post('/api/redeem', { phone: phone, redeemed: redeemed });
+  refreshAll();
+}
+async function delClient(phone) {
+  if (!confirm('Ye client delete kar dein?')) return;
+  await post('/api/delete', { phone: phone });
+  refreshAll();
+}
+async function downloadExcel() {
+  var res = await fetch('https://dplus-vip.reshape404.workers.dev/api/export.csv', { headers: { 'X-Owner-Password': PW } });
+  var blob = await res.blob();
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'dplus-clients.csv';
+  a.click();
+}
+async function copyNumbers() {
+  await navigator.clipboard.writeText(clients.map(function (c) { return '0' + c.phone; }).join('\\n'));
+  alert(clients.length + ' numbers copy ho gaye.');
+}
+
+function renderServices() {
+  document.getElementById('serviceRows').innerHTML = services.map(function (s) {
+    return '<tr><td>' + esc(s.category) + '</td><td>' + esc(s.name) + '</td>' +
+      '<td><input class="priceIn" type="number" id="price-' + s.id + '" value="' + s.price + '"></td>' +
+      '<td><input type="checkbox" id="active-' + s.id + '"' + (s.active ? ' checked' : '') + '></td>' +
+      '<td><button class="small" onclick="saveService(' + s.id + ')">Save</button> ' +
+      '<button class="alt small" onclick="delService(' + s.id + ')">✕</button></td></tr>';
+  }).join('');
+}
+async function saveService(id) {
+  var s = services.filter(function (x) { return x.id === id; })[0];
+  var r = await post('/api/service-save', { id: id, category: s.category, name: s.name,
+    price: Number(document.getElementById('price-' + id).value),
+    active: document.getElementById('active-' + id).checked });
+  document.getElementById('svcMsg').textContent = r.ok ? s.name + ' save ho gaya — menu page update ho gaya ✓' : 'Save nahi hua.';
+  refreshAll();
+}
+async function delService(id) {
+  if (!confirm('Ye service menu se hata dein?')) return;
+  await post('/api/service-delete', { id: id });
+  refreshAll();
+}
+async function addService() {
+  var r = await post('/api/service-save', {
+    category: document.getElementById('newCat').value.trim(),
+    name: document.getElementById('newName').value.trim(),
+    price: Number(document.getElementById('newPrice').value), active: true });
+  document.getElementById('svcMsg').textContent = r.ok ? 'Service add ho gayi ✓' : 'Category, naam aur price likhein.';
+  if (r.ok) {
+    document.getElementById('newName').value = '';
+    document.getElementById('newPrice').value = '';
+  }
+  refreshAll();
+}
+
+async function saveOffer() {
+  var r = await post('/api/offer', {
+    headline: document.getElementById('offerHeadline').value,
+    subtext: document.getElementById('offerSubtext').value });
+  document.getElementById('offerMsg').textContent =
+    r.ok ? 'Offer save ho gaya — QR page par naya offer dikhe ga ✓' : 'Save nahi hua.';
+}
+
+function renderTemplates() {
+  document.getElementById('templates').innerHTML = templates.map(function (t, i) {
+    return '<div class="tpl"><h3>' + esc(t.name) + '</h3>' +
+      '<textarea id="tpl-' + i + '">' + esc(t.text) + '</textarea>' +
+      '<div class="row"><button class="alt small" onclick="removeTemplate(' + i + ')">Delete</button></div></div>';
+  }).join('');
+}
+function collectTemplates() {
+  templates = templates.map(function (t, i) {
+    var el = document.getElementById('tpl-' + i);
+    return { name: t.name, text: el ? el.value : t.text };
+  });
+}
+function addTemplate() {
+  collectTemplates();
+  var name = prompt('Template ka naam:');
+  if (!name) return;
+  templates.push({ name: name, text: '' });
+  renderTemplates(); renderMsgTemplates();
+}
+function removeTemplate(i) {
+  collectTemplates();
+  templates.splice(i, 1);
+  renderTemplates(); renderMsgTemplates();
+}
+async function saveTemplates() {
+  collectTemplates();
+  var r = await post('/api/templates', { templates: templates });
+  document.getElementById('tplMsg').textContent = r.ok ? 'Templates save ho gaye ✓' : 'Save nahi hua.';
+  renderMsgTemplates(); renderClients();
+}
+
+if (PW) { document.getElementById('pw').value = PW; login(); }
+</script></body></html>
