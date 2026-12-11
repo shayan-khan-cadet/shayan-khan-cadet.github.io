@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D Plus Saloon — Staff</title><style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  :root { --burg:#7a1f3d; --burg2:#a02c52; --gold:#c9a24b; --mut:#8a6d76; }
+  body { font-family:system-ui,-apple-system,sans-serif; background:linear-gradient(160deg,#fdf2f5,#fbe4ec);
+         min-height:100vh; color:#2b2b2b; padding:22px 14px 44px; }
+  .wrap { max-width:520px; margin:0 auto; }
+  .logo { text-align:center; letter-spacing:4px; font-size:12px; font-weight:700; color:var(--burg); }
+  h1 { text-align:center; font-family:Georgia,serif; font-size:30px; color:var(--burg); margin:6px 0 18px; }
+  .card { background:#fff; border:1px solid #f3d7de; border-radius:18px; padding:20px 16px;
+          box-shadow:0 6px 24px rgba(122,31,61,.10); margin-bottom:14px; }
+  label { font-size:14px; font-weight:600; color:var(--burg); display:block; margin-bottom:6px; }
+  input, select { width:100%; padding:13px 14px; border:1px solid #e5c3cd; border-radius:12px;
+          font-size:17px; margin-bottom:14px; font-family:inherit; background:#fff; }
+  button { background:var(--burg); color:#fff; border:0; padding:14px 18px; border-radius:12px;
+           font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; }
+  button.wide { width:100%; }
+  button.done { background:#1a7a2e; }
+  button.start { background:#fff; color:var(--burg); border:2px solid var(--burg); }
+  button.wa { background:#25d366; }
+  .err { color:#b00020; font-size:14px; min-height:18px; margin-bottom:8px; }
+  .note { font-size:13px; color:var(--mut); line-height:1.6; text-align:center; }
+  .hidden { display:none !important; }
+  .hello { text-align:center; margin-bottom:16px; }
+  .hello .avatar { font-size:44px; }
+  .hello h2 { font-family:Georgia,serif; color:var(--burg); font-size:26px; }
+  .job { border:2px solid #f3d7de; border-radius:16px; padding:16px; margin-bottom:12px; background:#fff; }
+  .job.now { border-color:var(--gold); background:#fffaf0; }
+  .job .top { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .token { background:var(--burg); color:#fff; font-weight:800; padding:5px 13px; border-radius:20px; font-size:15px; }
+  .pill { padding:3px 11px; border-radius:20px; font-size:12px; font-weight:800; }
+  .pill.pending { background:#fff3cd; color:#8a6d00; }
+  .pill.confirmed { background:#d6e9ff; color:#0b4f8a; }
+  .pill.in-progress { background:#ffe3c2; color:#8a4d00; }
+  .job h3 { font-size:19px; }
+  .job .meta { font-size:14px; color:var(--mut); line-height:1.6; margin:4px 0 12px; }
+  .job .acts { display:flex; gap:8px; flex-wrap:wrap; }
+  .job .acts button { flex:1; min-width:110px; padding:12px 8px; font-size:15px; }
+  .call { background:#fdecec; border:2px solid #b00020; border-radius:16px; padding:16px; margin-bottom:12px; }
+  .call b { color:#8a1420; font-size:17px; }
+  .call p { margin:6px 0 12px; font-size:15px; }
+  #toast { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:60; background:#b00020;
+           color:#fff; padding:14px 20px; border-radius:14px; font-weight:700;
+           box-shadow:0 10px 30px rgba(0,0,0,.3); max-width:92vw; text-align:center; }
+</style></head><body>
+<div id="toast" class="hidden"></div>
+<div class="wrap">
+  <div class="logo">D PLUS BEAUTY SALOON</div>
+  <h1>Staff Page 👩‍🎨</h1>
+
+  <div class="card" id="loginCard">
+    <label>Apna naam chunein</label>
+    <select id="staffSel"><option value="">— Naam chunein —</option></select>
+    <label>Apna 4-digit PIN likhein</label>
+    <input id="pin" type="tel" inputmode="numeric" maxlength="4" placeholder="••••"
+           onkeydown="if(event.key==='Enter')login()">
+    <div class="err" id="err"></div>
+    <button class="wide" onclick="login()">Login</button>
+    <p class="note" style="margin-top:10px;">Naam list mein nahi hai? Owner se kahein ke dashboard se aap ko add karein aur PIN dein.</p>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="hello">
+      <div class="avatar">👩‍🎨</div>
+      <h2 id="helloName"></h2>
+      <p class="note" id="helloRole"></p>
+    </div>
+    <div id="callsBox"></div>
+    <div class="card">
+      <h2 style="color:var(--burg);font-size:19px;margin-bottom:12px;">📅 Aaj Ki Meri Clients</h2>
+      <div id="jobs"><p class="note">Load ho raha hai…</p></div>
+    </div>
+    <button class="wide" style="background:#fff;color:var(--burg);border:2px solid var(--burg);" onclick="logout()">Logout</button>
+    <p class="note" style="margin-top:12px;">Ye page khula rakhein — nayi client ya client ke bulane par awaaz aaye gi. 🔔</p>
+  </div>
+</div>
+
+<script>
+var API = 'https://dplus-vip.reshape404.workers.dev';
+var myId = localStorage.getItem('dplus_staff_id') || '';
+var myPin = localStorage.getItem('dplus_staff_pin') || '';
+var lastCallIds = null, lastJobIds = null, timer = null;
+
+function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function rs(n) { return 'Rs ' + Number(n).toLocaleString('en-PK'); }
+function fmtTime(hhmm) {
+  if (!hhmm) return '—';
+  var p = hhmm.split(':'), h = Number(p[0]);
+  var ap = h >= 12 ? 'PM' : 'AM';
+  return (h % 12 === 0 ? 12 : h % 12) + ':' + p[1] + ' ' + ap;
+}
+
+async function loadStaffNames() {
+  try {
+    var r = await (await fetch(API + '/api/display')).json();
+    // names come from a public lightweight call below; fallback: manual id entry
+  } catch (e) {}
+  try {
+    var r2 = await (await fetch(API + '/api/staff-names')).json();
+    if (r2.ok) {
+      document.getElementById('staffSel').innerHTML =
+        '<option value="">— Naam chunein —</option>' +
+        r2.staff.map(function (s) {
+          return '<option value="' + s.id + '">' + esc(s.name) +
+            (s.role ? ' (' + esc(s.role) + ')' : '') + '</option>';
+        }).join('');
+    }
+  } catch (e) {}
+}
+
+async function login() {
+  myId = document.getElementById('staffSel').value;
+  myPin = document.getElementById('pin').value.trim();
+  var err = document.getElementById('err');
+  if (!myId || !myPin) { err.textContent = 'Naam chunein aur PIN likhein.'; return; }
+  var ok = await refresh(true);
+  if (!ok) { err.textContent = 'PIN ghalat hai — dobara try karein.'; return; }
+  localStorage.setItem('dplus_staff_id', myId);
+  localStorage.setItem('dplus_staff_pin', myPin);
+}
+function logout() {
+  localStorage.removeItem('dplus_staff_id');
+  localStorage.removeItem('dplus_staff_pin');
+  location.reload();
+}
+
+async function refresh(first) {
+  try {
+    var r = await (await fetch(API + '/api/staff-view?id=' + encodeURIComponent(myId) +
+      '&pin=' + encodeURIComponent(myPin))).json();
+    if (!r.ok) return false;
+    document.getElementById('loginCard').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    document.getElementById('helloName').textContent = 'Assalam-o-Alaikum, ' + r.staff.name + '!';
+    document.getElementById('helloRole').textContent =
+      (r.staff.role || '') + ' · aaj aap ki ' + r.bookings.length + ' client hain';
+    renderCalls(r.calls);
+    renderJobs(r.bookings);
+    if (first && !timer) timer = setInterval(function () { refresh(false); }, 20000);
+    return true;
+  } catch (e) { return false; }
+}
+
+function renderCalls(calls) {
+  var ids = calls.map(function (c) { return c.id; }).join(',');
+  if (lastCallIds !== null && calls.length && ids !== lastCallIds) {
+    alertUser('🔔 Client ne bulaya hai!');
+  }
+  lastCallIds = ids;
+  document.getElementById('callsBox').innerHTML = calls.map(function (c) {
+    return '<div class="call"><b>🔔 Token D-' + (c.token || '') + ' · ' + esc(c.name) + ' ne bulaya hai</b>' +
+      '<p>' + esc(c.message) + '</p>' +
+      '<button class="done wide" onclick="ackCall(' + c.id + ')">Ja rahi hoon ✓</button></div>';
+  }).join('');
+}
+async function ackCall(id) {
+  await fetch(API + '/api/staff-call-ack', { method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: Number(myId), pin: myPin, callId: id }) });
+  refresh(false);
+}
+
+function renderJobs(jobs) {
+  var ids = jobs.map(function (b) { return b.id; }).join(',');
+  if (lastJobIds !== null && jobs.length > (lastJobIds ? lastJobIds.split(',').length : 0)) {
+    alertUser('📅 Aap ko nayi client mili hai!');
+  }
+  lastJobIds = ids;
+  document.getElementById('jobs').innerHTML = jobs.length ? jobs.map(function (b) {
+    var svcs = '';
+    try { svcs = JSON.parse(b.services).map(function (s) { return s.name; }).join(', '); } catch (e) {}
+    var acts = '';
+    if (b.status === 'confirmed' || b.status === 'pending')
+      acts += '<button class="start" onclick="setStatus(' + b.id + ',\'in-progress\')">▶ Service Shuru</button>';
+    if (b.status === 'in-progress')
+      acts += '<button class="done" onclick="setStatus(' + b.id + ',\'done\')">✓ Ho Gayi</button>';
+    acts += '<a href="https://wa.me/92' + b.phone + '" target="_blank" style="flex:1;min-width:110px;">' +
+      '<button class="wa" style="width:100%;">WhatsApp 💬</button></a>';
+    return '<div class="job' + (b.status === 'in-progress' ? ' now' : '') + '">' +
+      '<div class="top"><span class="token">Token D-' + (b.token || b.id) + '</span>' +
+      '<span class="pill ' + b.status + '">' +
+      (b.status === 'in-progress' ? 'chal rahi hai' : b.status) + '</span></div>' +
+      '<h3>' + esc(b.name) + '</h3>' +
+      '<p class="meta">' + esc(svcs) + '<br>Waqt: ' + fmtTime(b.appt_time) +
+      ' · ' + rs(b.total) + '</p>' +
+      '<div class="acts">' + acts + '</div></div>';
+  }).join('') : '<p class="note">Aaj abhi aap ko koi client assign nahi hui.<br>Owner booking par aap ka naam lagaye gi to yahan aa jaye gi.</p>';
+}
+async function setStatus(bookingId, status) {
+  await fetch(API + '/api/staff-status', { method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: Number(myId), pin: myPin, bookingId: bookingId, status: status }) });
+  refresh(false);
+}
+
+function alertUser(text) {
+  var t = document.getElementById('toast');
+  t.textContent = text;
+  t.classList.remove('hidden');
+  setTimeout(function () { t.classList.add('hidden'); }, 9000);
+  try {
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [880, 1174, 880].forEach(function (f, i) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = f; o.type = 'sine';
+      o.connect(g); g.connect(ctx.destination);
+      var start = ctx.currentTime + i * 0.22;
+      g.gain.setValueAtTime(0.3, start);
+      g.gain.exponentialRampToValueAtTime(0.001, start + 0.4);
+      o.start(start); o.stop(start + 0.45);
+    });
+  } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+}
+
+loadStaffNames();
+if (myId && myPin) refresh(true);
+</script>
+</body></html>
