@@ -3,129 +3,177 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>D Plus Salon — Owner Dashboard</title><style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: system-ui, -apple-system, sans-serif; background: #fdf2f5; color: #2b2b2b; padding: 16px; }
-  .wrap { max-width: 920px; margin: 0 auto; }
-  h1 { font-size: 25px; color: #7a1f3d; }
-  .sub { color: #8a6d76; font-size: 14px; margin: 4px 0 18px; }
-  .card { background: #fff; border: 1px solid #f3d7de; border-radius: 14px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(122,31,61,.06); }
-  .card h2 { font-size: 18px; color: #7a1f3d; margin-bottom: 12px; }
-  input[type=password], input[type=text], input[type=number], textarea, select {
-    width: 100%; padding: 11px 12px; border: 1px solid #e5c3cd; border-radius: 10px;
-    font-size: 15px; margin-bottom: 10px; font-family: inherit; background: #fff; }
-  textarea { min-height: 90px; resize: vertical; }
-  button { background: #7a1f3d; color: #fff; border: 0; padding: 11px 18px; border-radius: 10px; font-size: 15px; cursor: pointer; font-family: inherit; }
-  button.alt { background: #fff; color: #7a1f3d; border: 1px solid #7a1f3d; }
-  button.wa { background: #25d366; color: #fff; }
-  button.small { padding: 7px 12px; font-size: 13px; }
-  button.done { background: #1a7a2e; }
-  button.warn { background: #b00020; }
-  .stats { display: flex; gap: 10px; flex-wrap: wrap; }
-  .stat { flex: 1; min-width: 118px; background: #fdf2f5; border-radius: 12px; padding: 13px 8px; text-align: center; }
-  .stat b { display: block; font-size: 23px; color: #7a1f3d; }
-  .stat span { font-size: 12px; color: #8a6d76; }
-  .stat.profit b { color: #1a7a2e; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid #f6e3e9; vertical-align: middle; }
-  th { color: #7a1f3d; }
-  .code { font-weight: 700; letter-spacing: 1px; color: #7a1f3d; }
-  .used { color: #1a7a2e; font-weight: 600; }
-  .pill { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
-  .pill.pending { background: #fff3cd; color: #8a6d00; }
-  .pill.confirmed { background: #d6e9ff; color: #0b4f8a; }
-  .pill.done { background: #d9f2e0; color: #1a7a2e; }
-  .pill.cancelled { background: #f6d7d7; color: #b00020; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
-  .row > * { margin-bottom: 0; }
-  .hint { font-size: 13px; color: #8a6d76; line-height: 1.6; }
-  .hint b { color: #7a1f3d; }
-  .hidden { display: none; }
-  .err { color: #b00020; font-size: 14px; margin-top: 8px; }
-  .ok { color: #1a7a2e; font-size: 14px; margin-top: 8px; }
-  a { color: #7a1f3d; }
-  .bars { display: flex; gap: 6px; align-items: flex-end; height: 90px; margin-top: 14px; }
-  .barcol { flex: 1; text-align: center; font-size: 11px; color: #8a6d76; }
-  .barfill { background: #7a1f3d; border-radius: 6px 6px 0 0; min-height: 3px; margin-bottom: 4px; }
-  .tpl { border: 1px solid #f3d7de; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-  .tpl h3 { font-size: 15px; margin-bottom: 8px; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  @media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } }
-  .priceIn { width: 110px !important; margin: 0 !important; padding: 7px 9px !important; }
-</style></head><body><div class="wrap">
-  <div id="toast" class="hidden" style="position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;background:#7a1f3d;color:#fff;padding:14px 20px;border-radius:14px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:92vw;text-align:center;"></div>
-  <h1>D Plus Salon — Owner Dashboard</h1>
-  <div class="sub">Profit · Bookings · Clients · Menu Prices · Messages — sab yahan se</div>
+  :root { --burg:#7a1f3d; --burg2:#a02c52; --gold:#c9a24b; --pink:#fdf2f5; --mut:#8a6d76; --green:#14632a; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: linear-gradient(180deg,#fdf2f5,#fbe9ef); color:#2b2b2b; min-height:100vh; }
+  .head { background: linear-gradient(120deg,var(--burg),var(--burg2)); color:#fff; padding:22px 18px 18px; }
+  .head .in { max-width:960px; margin:0 auto; display:flex; align-items:center; gap:14px; }
+  .head .avatar { width:52px; height:52px; border-radius:16px; background:rgba(255,255,255,.16);
+    display:flex; align-items:center; justify-content:center; font-size:27px; flex:none; }
+  .head h1 { font-family:Georgia,serif; font-size:25px; line-height:1.15; }
+  .head .sub { font-size:13px; opacity:.9; margin-top:3px; }
+  .head .today { margin-left:auto; text-align:right; font-size:13px; opacity:.95; }
+  .head .today b { display:block; font-size:19px; }
+  .tabs { position:sticky; top:0; z-index:20; background:rgba(255,255,255,.94); backdrop-filter:blur(8px);
+    border-bottom:1px solid #f3d7de; }
+  .tabs .in { max-width:960px; margin:0 auto; display:flex; overflow-x:auto; scrollbar-width:none; }
+  .tabs .in::-webkit-scrollbar { display:none; }
+  .tab { flex:1; min-width:104px; text-align:center; padding:13px 6px 11px; cursor:pointer;
+    font-size:14px; font-weight:700; color:var(--mut); border-bottom:3px solid transparent; white-space:nowrap; }
+  .tab.on { color:var(--burg); border-bottom-color:var(--burg); }
+  .tab .bdg { background:#b00020; color:#fff; border-radius:20px; font-size:11px; padding:1px 7px; margin-left:4px; }
+  .wrap { max-width:960px; margin:0 auto; padding:18px 14px 50px; }
+  .card { background:#fff; border:1px solid #f6e3e9; border-radius:18px; padding:20px 18px; margin-bottom:16px;
+    box-shadow:0 4px 18px rgba(122,31,61,.07); }
+  .card h2 { font-size:18px; color:var(--burg); margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+  .card h2 .sp { margin-left:auto; }
+  input[type=password], input[type=text], input[type=number], input[type=date], input[type=time], textarea, select {
+    width:100%; padding:11px 12px; border:1px solid #e5c3cd; border-radius:11px; font-size:15px;
+    margin-bottom:10px; font-family:inherit; background:#fff; }
+  textarea { min-height:88px; resize:vertical; }
+  button { background:var(--burg); color:#fff; border:0; padding:11px 18px; border-radius:11px;
+    font-size:15px; cursor:pointer; font-family:inherit; font-weight:600; }
+  button.alt { background:#fff; color:var(--burg); border:1.5px solid var(--burg); }
+  button.wa { background:#25d366; color:#fff; }
+  button.small { padding:7px 12px; font-size:13px; border-radius:9px; }
+  button.done { background:#1a7a2e; }
+  button.warn { background:#b00020; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:11px; }
+  .stat { background:linear-gradient(150deg,#fdf2f5,#fff); border:1px solid #f6e3e9; border-radius:16px; padding:15px 14px; }
+  .stat .ic { width:38px; height:38px; border-radius:12px; background:#fbe4ec; display:flex;
+    align-items:center; justify-content:center; font-size:19px; margin-bottom:9px; }
+  .stat b { display:block; font-size:23px; color:var(--burg); line-height:1.15; }
+  .stat span { font-size:12.5px; color:var(--mut); }
+  .stat.profit b { color:var(--green); }
+  .stat .delta { font-size:12px; font-weight:700; margin-top:3px; }
+  .up { color:var(--green); } .down { color:#b00020; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:9px 6px; border-bottom:1px solid #f6e3e9; vertical-align:middle; }
+  th { color:var(--burg); }
+  .code { font-weight:800; letter-spacing:1px; color:var(--burg); }
+  .used { color:var(--green); font-weight:700; }
+  .pill { display:inline-block; padding:3px 11px; border-radius:20px; font-size:12px; font-weight:800; }
+  .pill.pending { background:#fff3cd; color:#8a6d00; }
+  .pill.confirmed { background:#d6e9ff; color:#0b4f8a; }
+  .pill.done { background:#d9f2e0; color:var(--green); }
+  .pill.cancelled { background:#f6d7d7; color:#b00020; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; align-items:center; }
+  .row > * { margin-bottom:0; }
+  .hint { font-size:13px; color:var(--mut); line-height:1.65; }
+  .hint b { color:var(--burg); }
+  .hidden { display:none !important; }
+  .err { color:#b00020; font-size:14px; margin-top:8px; }
+  .ok { color:var(--green); font-size:14px; margin-top:8px; }
+  a { color:var(--burg); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:760px) { .grid2 { grid-template-columns:1fr; } }
+  .priceIn { width:104px !important; margin:0 !important; padding:7px 9px !important; }
+  .tpl { border:1px solid #f3d7de; border-radius:13px; padding:14px; margin-bottom:12px; }
+  .tpl h3 { font-size:15px; margin-bottom:8px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .chip { padding:8px 15px; border-radius:30px; border:1.5px solid #f0ccd6; background:#fff;
+    font-size:13.5px; font-weight:700; color:var(--burg); cursor:pointer; }
+  .chip.on { background:var(--burg); color:#fff; border-color:var(--burg); }
+  .progress { height:14px; background:#f6e3e9; border-radius:10px; overflow:hidden; margin:10px 0 6px; }
+  .progress > div { height:100%; background:linear-gradient(90deg,var(--gold),var(--burg2)); border-radius:10px; transition:width .5s; }
+  .timeline { display:grid; grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); gap:9px; }
+  .tslot { border-radius:13px; padding:11px 10px; font-size:13px; border:2px solid #bfe3c8; background:#eefaf0; }
+  .tslot b { display:block; font-size:15px; }
+  .tslot.booked { background:#fdf2f5; border-color:var(--burg); }
+  .tslot.blocked { background:#f1e7ea; border-color:#e0c9d1; color:var(--mut); }
+  .tslot.past { opacity:.45; }
+  .rank { display:flex; align-items:center; gap:11px; padding:9px 2px; border-bottom:1px solid #f6e3e9; font-size:14.5px; }
+  .rank .no { width:29px; height:29px; border-radius:50%; background:#fbe4ec; color:var(--burg);
+    font-weight:800; display:flex; align-items:center; justify-content:center; flex:none; font-size:13px; }
+  .rank .amt { margin-left:auto; font-weight:800; color:var(--burg); white-space:nowrap; }
+  .checker { display:flex; gap:9px; }
+  .checker input { flex:1; margin:0; font-size:18px; letter-spacing:2px; text-transform:uppercase; font-weight:700; }
+  .checker button { flex:none; }
+  #toast { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:60; background:var(--burg);
+    color:#fff; padding:14px 20px; border-radius:14px; font-weight:700; box-shadow:0 10px 30px rgba(0,0,0,.3);
+    max-width:92vw; text-align:center; }
+  canvas#chart { width:100%; height:170px; display:block; }
+  .loginbox { max-width:420px; margin:34px auto 0; }
+</style></head><body>
+<div id="toast" class="hidden"></div>
+<div class="head"><div class="in">
+  <div class="avatar">💄</div>
+  <div>
+    <h1>D Plus Beauty Saloon</h1>
+    <div class="sub">Owner Dashboard — hisab, bookings, clients sab yahan</div>
+  </div>
+  <div class="today"><span id="todayLabel"></span><b id="headProfit"></b><span>aaj ka profit</span></div>
+</div></div>
 
-  <div class="card" id="loginCard">
-    <h2>Owner Login</h2>
-    <input type="password" id="pw" placeholder="Password">
-    <button onclick="login()">Login</button>
+<div class="wrap">
+  <div class="card loginbox" id="loginCard">
+    <h2>🔐 Owner Login</h2>
+    <input type="password" id="pw" placeholder="Password" onkeydown="if(event.key==='Enter')login()">
+    <button onclick="login()" style="width:100%;">Login</button>
     <div class="err" id="loginErr"></div>
   </div>
+</div>
 
-  <div id="app" class="hidden">
+<div id="app" class="hidden">
+  <div class="tabs"><div class="in">
+    <div class="tab on" data-tab="hisab" onclick="showTab('hisab')">🏠 Hisab</div>
+    <div class="tab" data-tab="bookings" onclick="showTab('bookings')">📅 Bookings<span class="bdg hidden" id="pendingBadge"></span></div>
+    <div class="tab" data-tab="clients" onclick="showTab('clients')">👩 Clients</div>
+    <div class="tab" data-tab="menu" onclick="showTab('menu')">💄 Menu</div>
+    <div class="tab" data-tab="settings" onclick="showTab('settings')">⚙️ Settings</div>
+  </div></div>
 
+  <div class="wrap">
+
+  <!-- ============ HISAB ============ -->
+  <section id="tab-hisab">
     <div class="card">
-      <h2>💰 Aaj Ka Hisab</h2>
+      <h2>💰 Aaj Ka Hisab
+        <span class="sp"><button class="alt small" onclick="refreshAll()">↻ Refresh</button></span></h2>
       <div class="stats">
-        <div class="stat"><b id="stSales">Rs 0</b><span>Aaj ki kamai</span></div>
-        <div class="stat"><b id="stExp">Rs 0</b><span>Aaj ka kharcha</span></div>
-        <div class="stat profit"><b id="stProfit">Rs 0</b><span>Aaj ka profit</span></div>
-        <div class="stat"><b id="stWeek">Rs 0</b><span>7 din ki kamai</span></div>
-        <div class="stat"><b id="stMonth">Rs 0</b><span>30 din ka profit</span></div>
+        <div class="stat"><div class="ic">🧾</div><b id="stSales">Rs 0</b><span>Aaj ki kamai</span></div>
+        <div class="stat"><div class="ic">💸</div><b id="stExp">Rs 0</b><span>Aaj ka kharcha</span></div>
+        <div class="stat profit"><div class="ic">📈</div><b id="stProfit">Rs 0</b><span>Aaj ka profit</span></div>
+        <div class="stat"><div class="ic">📅</div><b id="stBkToday">0</b><span>Aaj ki bookings</span></div>
+        <div class="stat"><div class="ic">⏳</div><b id="stPending">0</b><span>Pending bookings</span></div>
+        <div class="stat"><div class="ic">👩</div><b id="stClients">0</b><span>Total clients</span></div>
       </div>
-      <div class="bars" id="bars"></div>
-      <p class="hint">Upar wale bars pichle 7 din ki rozana kamai hain. Booking ko <b>Done</b> mark karne se paisay khud kamai mein jud jate hain — walk-in client ki sale neeche se add karein.</p>
-      <div class="row"><button class="alt small" onclick="refreshAll()">↻ Refresh</button></div>
+      <div id="targetBox" class="hidden">
+        <p class="hint" style="margin-top:16px;"><b>Roz ka target:</b> <span id="targetText"></span></p>
+        <div class="progress"><div id="targetBar" style="width:0%"></div></div>
+      </div>
     </div>
 
     <div class="card">
-      <h2>📅 Bookings <span class="hint" id="bkSummary"></span></h2>
-      <div style="overflow-x:auto;"><table>
-        <thead><tr><th>Client</th><th>Services</th><th>Total</th><th>Din / Waqt</th><th>Status</th><th></th></tr></thead>
-        <tbody id="bookingRows"></tbody>
-      </table></div>
-      <p class="hint">Nayi booking aaye to client ko WhatsApp par confirm karein, phir <b>Confirm</b> dabayen. Kaam ho jaye to <b>Done</b> — paisay hisab mein khud jud jayen ge.</p>
-    </div>
-
-    <div class="card">
-      <h2>🕐 Booking Timings &amp; Slots</h2>
-      <p class="hint">Client ko yehi timings dikhti hain. Jo waqt book ho jaye woh sab ke liye band ho jata hai; cancel ho to dobara khul jata hai.</p>
-      <div class="row" style="margin-top:12px;">
-        <div style="flex:1;min-width:120px;"><label class="hint"><b>Khulne ka waqt</b></label>
-          <input type="time" id="setOpen" style="width:100%;padding:11px;border:1px solid #e5c3cd;border-radius:10px;font-size:15px;"></div>
-        <div style="flex:1;min-width:120px;"><label class="hint"><b>Band hone ka waqt</b></label>
-          <input type="time" id="setClose" style="width:100%;padding:11px;border:1px solid #e5c3cd;border-radius:10px;font-size:15px;"></div>
-        <div style="flex:1;min-width:120px;"><label class="hint"><b>Slot size</b></label>
-          <select id="setSlot" style="margin:0;">
-            <option value="30">30 minute</option><option value="45">45 minute</option>
-            <option value="60">1 ghanta</option><option value="90">1.5 ghanta</option>
-            <option value="120">2 ghante</option></select></div>
-        <div style="flex:1;min-width:120px;"><label class="hint"><b>Ek waqt mein kitni clients</b></label>
-          <input type="number" id="setCap" min="1" max="10" style="margin:0;"></div>
+      <h2>📊 Pichle 30 Din Ki Kamai</h2>
+      <canvas id="chart" width="880" height="340"></canvas>
+      <div class="stats" style="margin-top:14px;">
+        <div class="stat"><b id="stWeek">Rs 0</b><span>7 din ki kamai</span><div class="delta" id="weekDelta"></div></div>
+        <div class="stat"><b id="stMonthSales">Rs 0</b><span>30 din ki kamai</span></div>
+        <div class="stat profit"><b id="stMonth">Rs 0</b><span>30 din ka profit</span></div>
+        <div class="stat"><b id="stBestDay">—</b><span>Sab se acha din</span></div>
       </div>
-      <p class="hint" style="margin-top:12px;"><b>Hafta band din:</b>
-        <label><input type="checkbox" class="closedDay" value="0"> Itwaar</label>
-        <label><input type="checkbox" class="closedDay" value="1"> Peer</label>
-        <label><input type="checkbox" class="closedDay" value="2"> Mangal</label>
-        <label><input type="checkbox" class="closedDay" value="3"> Budh</label>
-        <label><input type="checkbox" class="closedDay" value="4"> Jumerat</label>
-        <label><input type="checkbox" class="closedDay" value="5"> Juma</label>
-        <label><input type="checkbox" class="closedDay" value="6"> Hafta</label>
-      </p>
-      <div class="row"><button class="small" onclick="saveSettings()">Timings save karein</button></div>
-      <div class="ok" id="setMsg"></div>
-
-      <h2 style="margin-top:20px;">🚫 Waqt Band Karein (break / chhutti)</h2>
       <div class="row">
-        <input type="date" id="blkDay" style="flex:1;min-width:140px;padding:11px;border:1px solid #e5c3cd;border-radius:10px;font-size:15px;">
-        <input type="time" id="blkTime" style="flex:1;min-width:110px;padding:11px;border:1px solid #e5c3cd;border-radius:10px;font-size:15px;">
-        <select id="blkDur" style="flex:1;min-width:110px;margin:0;">
-          <option value="60">1 ghanta</option><option value="120">2 ghante</option>
-          <option value="180">3 ghante</option><option value="480">Poora din</option></select>
-        <input type="text" id="blkReason" placeholder="Wajah (e.g. break)" style="flex:1;min-width:130px;margin:0;">
-        <button class="small" onclick="addBlock()">Band karein</button>
+        <button class="alt small" onclick="downloadSales()">⬇ Sales Excel download</button>
       </div>
-      <table style="margin-top:10px;"><tbody id="blockRows"></tbody></table>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>🏆 Sab Se Zyada Bikne Wali Services</h2>
+        <div id="topServices"><p class="hint">Data load ho raha hai…</p></div>
+      </div>
+      <div class="card">
+        <h2>🎯 Roz Ka Target</h2>
+        <p class="hint">Roz kitna profit chahiye? Target set karein, upar progress dikhe gi.</p>
+        <div class="row" style="margin-top:12px;">
+          <input type="number" id="targetInput" placeholder="e.g. 5000" style="flex:1;margin:0;">
+          <button class="small" onclick="saveTarget()">Target set karein</button>
+        </div>
+        <div class="ok" id="targetMsg"></div>
+        <h2 style="margin-top:20px;">🔔 Kal Ki Bookings</h2>
+        <p class="hint" id="tomorrowText">—</p>
+        <div class="row"><button class="alt small" onclick="showTab('bookings')">Bookings dekhein →</button></div>
+      </div>
     </div>
 
     <div class="grid2">
@@ -149,22 +197,75 @@
         <table><tbody id="expRows"></tbody></table>
       </div>
     </div>
+  </section>
+
+  <!-- ============ BOOKINGS ============ -->
+  <section id="tab-bookings" class="hidden">
+    <div class="card">
+      <h2>🕐 Aaj Ke Slots</h2>
+      <div class="timeline" id="timeline"><p class="hint">Load ho raha hai…</p></div>
+      <p class="hint" style="margin-top:10px;">Green = khaali waqt · Gulabi = book hai · Grey = band / guzar gaya</p>
+    </div>
+
+    <div class="card">
+      <h2>➕ Phone / Walk-in Booking Add Karein</h2>
+      <div class="row">
+        <input type="text" id="abName" placeholder="Client ka naam" style="flex:1;min-width:140px;margin:0;">
+        <input type="text" id="abPhone" placeholder="WhatsApp 03XX…" style="flex:1;min-width:140px;margin:0;">
+      </div>
+      <div class="row">
+        <select id="abService" style="flex:2;min-width:180px;margin:0;"></select>
+        <input type="date" id="abDate" style="flex:1;min-width:140px;margin:0;">
+        <input type="time" id="abTime" style="flex:1;min-width:110px;margin:0;">
+        <button class="small" onclick="adminBook()">Booking add karein</button>
+      </div>
+      <div class="ok" id="abMsg"></div>
+    </div>
+
+    <div class="card">
+      <h2>📅 Bookings <span class="hint" id="bkSummary"></span></h2>
+      <div class="chips" id="bkFilters">
+        <div class="chip on" data-f="all" onclick="bkFilter('all')">Sab</div>
+        <div class="chip" data-f="pending" onclick="bkFilter('pending')">⏳ Pending</div>
+        <div class="chip" data-f="today" onclick="bkFilter('today')">Aaj ki</div>
+        <div class="chip" data-f="confirmed" onclick="bkFilter('confirmed')">✅ Confirmed</div>
+        <div class="chip" data-f="done" onclick="bkFilter('done')">💄 Done</div>
+      </div>
+      <div style="overflow-x:auto;"><table>
+        <thead><tr><th>Client</th><th>Services</th><th>Total</th><th>Din / Waqt</th><th>Status</th><th></th></tr></thead>
+        <tbody id="bookingRows"></tbody>
+      </table></div>
+      <p class="hint">Nayi booking par client ko WhatsApp confirm bhejein (naam ke neeche 💬), phir <b>Confirm</b> dabayen — client ke status page par ✅ aa jaye ga. Kaam ho jaye to <b>Done</b>, paisay hisab mein khud jud jayen ge.</p>
+    </div>
+  </section>
+
+  <!-- ============ CLIENTS ============ -->
+  <section id="tab-clients" class="hidden">
+    <div class="card">
+      <h2>🎁 Discount Code Check Karein</h2>
+      <p class="hint">Client code dikhaye to yahan likhein — foran pata chal jaye ga code sahi hai ya pehle use ho chuka.</p>
+      <div class="checker" style="margin-top:12px;">
+        <input type="text" id="codeCheck" placeholder="DPLUS-XXXX" onkeydown="if(event.key==='Enter')checkCode()">
+        <button onclick="checkCode()">Check</button>
+      </div>
+      <div id="codeResult" style="margin-top:12px;"></div>
+    </div>
 
     <div class="card">
       <h2>👩 Clients &amp; Discount Codes</h2>
       <div class="stats">
-        <div class="stat"><b id="totalCount">0</b><span>Total clients</span></div>
-        <div class="stat"><b id="todayCount">0</b><span>Aaj join hue</span></div>
-        <div class="stat"><b id="redeemedCount">0</b><span>Codes used</span></div>
-        <div class="stat"><b id="convCount">0%</b><span>Wapas aaye</span></div>
+        <div class="stat"><div class="ic">👩</div><b id="totalCount">0</b><span>Total clients</span></div>
+        <div class="stat"><div class="ic">✨</div><b id="todayCount">0</b><span>Aaj join hue</span></div>
+        <div class="stat"><div class="ic">🎁</div><b id="redeemedCount">0</b><span>Codes used</span></div>
+        <div class="stat"><div class="ic">↩️</div><b id="convCount">0%</b><span>Wapas aaye</span></div>
       </div>
       <input type="text" id="search" placeholder="Naam, code ya number search karein" style="margin-top:14px;" oninput="renderClients()">
       <div class="row">
         <button class="alt small" onclick="downloadExcel()">⬇ Excel download</button>
         <button class="alt small" onclick="copyNumbers()">Copy all numbers</button>
       </div>
-      <h2 style="margin-top:18px;">📲 Sab ko message bhejein</h2>
-      <p class="hint">Template chunein — har client ke samne WhatsApp button aa jaye ga, message us ke naam aur code ke saath tayyar hoga. Ek ek kar ke dabayen aur send karein. (WhatsApp khud-ba-khud sab ko nahi bhejta, ye us ka rule hai — lekin yahan har message ek tap mein tayyar milta hai.)</p>
+      <h2 style="margin-top:20px;">📲 Sab ko message bhejein</h2>
+      <p class="hint">Template chunein — har client ke samne WhatsApp button hai, message us ke naam aur code ke saath tayyar. Ek ek kar ke dabayen aur send karein.</p>
       <select id="msgTemplate" style="margin-top:10px;" onchange="renderClients()"></select>
       <div style="overflow-x:auto; margin-top:10px;"><table>
         <thead><tr><th>Name</th><th>WhatsApp</th><th>Code</th><th>Joined</th><th>Status</th><th>Message</th><th></th></tr></thead>
@@ -173,17 +274,26 @@
     </div>
 
     <div class="card">
+      <h2>💌 Purani Clients Ko Wapas Bulayen</h2>
+      <p class="hint">Ye clients 30 din se zyada se nahi aayi. Ek pyara sa message bhejein, aksar wapas aa jati hain.</p>
+      <div id="inactiveList" style="margin-top:10px;"><p class="hint">Load ho raha hai…</p></div>
+    </div>
+  </section>
+
+  <!-- ============ MENU ============ -->
+  <section id="tab-menu" class="hidden">
+    <div class="card">
       <h2>💄 Menu Services &amp; Prices</h2>
-      <p class="hint">Yahan price badlein — <b>client menu page par foran naya price dikhe ga</b>. Jo service band karni ho us ka <b>On</b> hata dein. Note: shuru wale prices example hain, asal prices yahan likh dein.</p>
+      <p class="hint">Yahan price badlein — <b>client menu page par foran naya price dikhe ga</b>. Waqt (minutes) se booking slot ka size banta hai. Jo service band karni ho us ka <b>On</b> hata dein.</p>
       <div style="overflow-x:auto; margin-top:10px;"><table>
         <thead><tr><th>Category</th><th>Service</th><th>Price (Rs)</th><th>Waqt (min)</th><th>On</th><th></th></tr></thead>
         <tbody id="serviceRows"></tbody>
       </table></div>
       <h2 style="margin-top:18px;">Nayi service add karein</h2>
       <div class="row">
-        <input type="text" id="newCat" placeholder="Category (e.g. Hair)" style="flex:1;min-width:130px;">
-        <input type="text" id="newName" placeholder="Service ka naam" style="flex:2;min-width:160px;">
-        <input type="number" id="newPrice" placeholder="Price" style="flex:1;min-width:100px;">
+        <input type="text" id="newCat" placeholder="Category (e.g. Hair)" style="flex:1;min-width:130px;margin:0;">
+        <input type="text" id="newName" placeholder="Service ka naam" style="flex:2;min-width:160px;margin:0;">
+        <input type="number" id="newPrice" placeholder="Price" style="flex:1;min-width:100px;margin:0;">
         <button class="small" onclick="addService()">Add</button>
       </div>
       <div class="ok" id="svcMsg"></div>
@@ -197,7 +307,51 @@
       <input type="text" id="offerSubtext" maxlength="120">
       <button class="small" onclick="saveOffer()">Offer save karein</button>
       <div class="ok" id="offerMsg"></div>
-      <p class="hint" style="margin-top:8px;">Offer badalne se QR wahi rehta hai — sirf page ka text badal jata hai. Client page: <a href="../offer/" target="_blank">Offer page</a> · Menu page: <a href="../" target="_blank">Menu page</a></p>
+      <p class="hint" style="margin-top:8px;">Offer badalne se QR wahi rehta hai — sirf page ka text badal jata hai.</p>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section id="tab-settings" class="hidden">
+    <div class="card">
+      <h2>🕐 Booking Timings &amp; Slots</h2>
+      <p class="hint">Client ko yehi timings dikhti hain. Jo waqt book ho jaye woh sab ke liye band ho jata hai; cancel ho to dobara khul jata hai.</p>
+      <div class="row" style="margin-top:12px;">
+        <div style="flex:1;min-width:120px;"><label class="hint"><b>Khulne ka waqt</b></label>
+          <input type="time" id="setOpen"></div>
+        <div style="flex:1;min-width:120px;"><label class="hint"><b>Band hone ka waqt</b></label>
+          <input type="time" id="setClose"></div>
+        <div style="flex:1;min-width:120px;"><label class="hint"><b>Slot size</b></label>
+          <select id="setSlot">
+            <option value="30">30 minute</option><option value="45">45 minute</option>
+            <option value="60">1 ghanta</option><option value="90">1.5 ghanta</option>
+            <option value="120">2 ghante</option></select></div>
+        <div style="flex:1;min-width:120px;"><label class="hint"><b>Ek waqt mein kitni clients</b></label>
+          <input type="number" id="setCap" min="1" max="10"></div>
+      </div>
+      <p class="hint" style="margin-top:12px;"><b>Hafta band din:</b>
+        <label><input type="checkbox" class="closedDay" value="0"> Itwaar</label>
+        <label><input type="checkbox" class="closedDay" value="1"> Peer</label>
+        <label><input type="checkbox" class="closedDay" value="2"> Mangal</label>
+        <label><input type="checkbox" class="closedDay" value="3"> Budh</label>
+        <label><input type="checkbox" class="closedDay" value="4"> Jumerat</label>
+        <label><input type="checkbox" class="closedDay" value="5"> Juma</label>
+        <label><input type="checkbox" class="closedDay" value="6"> Hafta</label>
+      </p>
+      <div class="row"><button class="small" onclick="saveSettings()">Timings save karein</button></div>
+      <div class="ok" id="setMsg"></div>
+
+      <h2 style="margin-top:22px;">🚫 Waqt Band Karein (break / chhutti)</h2>
+      <div class="row">
+        <input type="date" id="blkDay" style="flex:1;min-width:140px;margin:0;">
+        <input type="time" id="blkTime" style="flex:1;min-width:110px;margin:0;">
+        <select id="blkDur" style="flex:1;min-width:110px;margin:0;">
+          <option value="60">1 ghanta</option><option value="120">2 ghante</option>
+          <option value="180">3 ghante</option><option value="480">Poora din</option></select>
+        <input type="text" id="blkReason" placeholder="Wajah (e.g. break)" style="flex:1;min-width:130px;margin:0;">
+        <button class="small" onclick="addBlock()">Band karein</button>
+      </div>
+      <table style="margin-top:10px;"><tbody id="blockRows"></tbody></table>
     </div>
 
     <div class="card">
@@ -227,15 +381,28 @@
       <div class="ok" id="tplMsg"></div>
     </div>
 
+    <div class="card">
+      <h2>🔗 Salon Ke Links</h2>
+      <p class="hint">
+        Menu + Booking: <b>shayankhancadet.dpdns.org/d-plus/</b><br>
+        Mirror QR Offer: <b>shayankhancadet.dpdns.org/d-plus/offer/</b><br>
+        Ye links clients ko WhatsApp/Instagram par bhejein.
+      </p>
+      <div class="row"><button class="alt small" onclick="logout()">Logout</button></div>
+    </div>
+  </section>
+
   </div>
 </div>
 
 <script>
 var PW = sessionStorage.getItem('dplus_pw') || '';
 var clients = [], templates = [], services = [], bookings = [];
+var settings = null, report = null, bkFilterState = 'all';
 
 function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function rs(n) { return 'Rs ' + Number(n || 0).toLocaleString('en-PK'); }
+function pktToday() { return new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10); }
 async function api(path, opts) {
   opts = opts || {};
   var res = await fetch('https://dplus-vip.reshape404.workers.dev' + path, { method: opts.method || 'GET', body: opts.body,
@@ -244,12 +411,26 @@ async function api(path, opts) {
 }
 function post(path, obj) { return api(path, { method: 'POST', body: JSON.stringify(obj) }); }
 
+function showTab(name) {
+  ['hisab','bookings','clients','menu','settings'].forEach(function (t) {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+  });
+  document.querySelectorAll('.tab').forEach(function (el) {
+    el.classList.toggle('on', el.getAttribute('data-tab') === name);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function logout() {
+  sessionStorage.removeItem('dplus_pw');
+  location.reload();
+}
+
 async function login() {
   PW = document.getElementById('pw').value;
   var r = await api('/api/stats');
   if (!r.ok) { document.getElementById('loginErr').textContent = 'Ghalat password.'; return; }
   sessionStorage.setItem('dplus_pw', PW);
-  document.getElementById('loginCard').classList.add('hidden');
+  document.getElementById('loginCard').parentElement.classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   refreshAll();
 }
@@ -260,50 +441,167 @@ async function refreshAll() {
   var b = await api('/api/bookings');
   if (b.ok) { bookings = b.bookings; renderBookings(); }
   var c = await api('/api/list');
-  if (c.ok) { clients = c.clients; }
+  if (c.ok) clients = c.clients;
   var t = await api('/api/templates');
   templates = t.templates || []; renderTemplates(); renderMsgTemplates();
   renderClients();
   var sv = await api('/api/services-admin');
-  if (sv.ok) { services = sv.services; renderServices(); renderSaleServices(); }
+  if (sv.ok) { services = sv.services; renderServices(); renderSaleServices(); renderAdminServices(); }
   var o = await api('/api/offer');
   if (o.ok) {
     document.getElementById('offerHeadline').value = o.offer.headline;
     document.getElementById('offerSubtext').value = o.offer.subtext;
   }
+  var st = await api('/api/settings');
+  if (st.ok) { settings = st.settings; renderSettings(); }
+  var rp = await api('/api/report?days=30');
+  if (rp.ok) { report = rp; renderReport(); }
   renderSales(); renderExpenses();
-  loadNotifySettings();
-  loadSettings(); renderBlocks();
+  loadNotifySettings(); renderBlocks(); renderTimeline();
   startAlerts(s);
 }
 
-// ---- Booking timings, slots, blocks ----
-async function loadSettings() {
-  var r = await api('/api/settings');
-  if (!r.ok) return;
-  var s = r.settings;
-  document.getElementById('setOpen').value = s.open;
-  document.getElementById('setClose').value = s.close;
-  document.getElementById('setSlot').value = String(s.slotMin);
-  document.getElementById('setCap').value = s.capacity;
-  document.querySelectorAll('.closedDay').forEach(function (cb) {
-    cb.checked = (s.closedDays || []).indexOf(Number(cb.value)) >= 0;
+function renderStats(s) {
+  document.getElementById('stSales').textContent = rs(s.today.sales);
+  document.getElementById('stExp').textContent = rs(s.today.expenses);
+  document.getElementById('stProfit').textContent = rs(s.today.profit);
+  document.getElementById('headProfit').textContent = rs(s.today.profit);
+  document.getElementById('stBkToday').textContent = s.bookingsToday;
+  document.getElementById('stPending').textContent = s.bookingsPending;
+  document.getElementById('stClients').textContent = s.clientsTotal;
+  document.getElementById('stWeek').textContent = rs(s.week.sales);
+  document.getElementById('stMonth').textContent = rs(s.month.profit);
+  document.getElementById('bkSummary').textContent =
+    '— aaj ' + s.bookingsToday + ' booking, ' + s.bookingsPending + ' pending';
+  var badge = document.getElementById('pendingBadge');
+  badge.textContent = s.bookingsPending;
+  badge.classList.toggle('hidden', !s.bookingsPending);
+  document.getElementById('totalCount').textContent = s.clientsTotal;
+  document.getElementById('todayCount').textContent = s.clientsToday;
+  document.getElementById('redeemedCount').textContent = s.codesUsed;
+  document.getElementById('convCount').textContent =
+    s.clientsTotal ? Math.round(s.codesUsed / s.clientsTotal * 100) + '%' : '0%';
+  var now = new Date(Date.now() + 5 * 3600e3);
+  var DOW = ['Itwaar','Peer','Mangal','Budh','Jumerat','Juma','Hafta'];
+  document.getElementById('todayLabel').textContent =
+    DOW[now.getUTCDay()] + ', ' + now.getUTCDate() + '/' + (now.getUTCMonth() + 1) + '/' + now.getUTCFullYear();
+  renderTarget(s.today.profit);
+}
+
+function renderTarget(profit) {
+  var target = settings ? (settings.dailyTarget || 0) : 0;
+  document.getElementById('targetInput').value = target || '';
+  var box = document.getElementById('targetBox');
+  if (!target) { box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  var pct = Math.min(100, Math.round(profit / target * 100));
+  document.getElementById('targetBar').style.width = pct + '%';
+  document.getElementById('targetText').textContent =
+    rs(profit) + ' / ' + rs(target) + ' (' + pct + '%)' +
+    (profit >= target ? ' — target pura! 🎉' : ' — ' + rs(target - profit) + ' aur chahiye');
+}
+async function saveTarget() {
+  var v = Number(document.getElementById('targetInput').value) || 0;
+  var r = await post('/api/settings', { dailyTarget: v });
+  document.getElementById('targetMsg').textContent = r.ok ? 'Target set ho gaya ✓' : 'Set nahi hua.';
+  if (r.ok) { settings = r.settings; refreshAll(); }
+}
+
+function renderReport() {
+  var days = [], map = {}, emap = {};
+  (report.series || []).forEach(function (r) { map[r.day] = r.sales; });
+  (report.expSeries || []).forEach(function (r) { emap[r.day] = r.expenses; });
+  for (var i = 29; i >= 0; i--) {
+    var d = new Date(Date.now() + 5 * 3600e3 - i * 86400e3);
+    var key = d.toISOString().slice(0, 10);
+    days.push({ key: key, label: key.slice(8) + '/' + key.slice(5, 7),
+                sales: map[key] || 0, exp: emap[key] || 0 });
+  }
+  drawChart(days);
+  var monthSales = days.reduce(function (a, d) { return a + d.sales; }, 0);
+  document.getElementById('stMonthSales').textContent = rs(monthSales);
+  var best = days.reduce(function (a, d) { return d.sales > a.sales ? d : a; }, days[0]);
+  document.getElementById('stBestDay').textContent =
+    best.sales ? best.label + ' · ' + rs(best.sales) : '—';
+  var thisWeek = days.slice(23).reduce(function (a, d) { return a + d.sales; }, 0);
+  var lastWeek = days.slice(16, 23).reduce(function (a, d) { return a + d.sales; }, 0);
+  var delta = document.getElementById('weekDelta');
+  if (lastWeek > 0) {
+    var pct = Math.round((thisWeek - lastWeek) / lastWeek * 100);
+    delta.textContent = (pct >= 0 ? '▲ ' : '▼ ') + Math.abs(pct) + '% pichle hafte se';
+    delta.className = 'delta ' + (pct >= 0 ? 'up' : 'down');
+  } else delta.textContent = '';
+  var top = (report.topBooked || []).length ? report.topBooked : (report.topSales || []);
+  document.getElementById('topServices').innerHTML = top.length ? top.map(function (s, i) {
+    return '<div class="rank"><div class="no">' + (i + 1) + '</div>' +
+      '<div><b>' + esc(s.name || s.label) + '</b><br><span class="hint">' + s.n + ' dafa</span></div>' +
+      '<div class="amt">' + rs(s.amt) + '</div></div>';
+  }).join('') : '<p class="hint">Abhi data nahi hai — bookings aur sales aane par yahan top services dikhen gi.</p>';
+  document.getElementById('tomorrowText').innerHTML = report.tomorrowBookings
+    ? 'Kal <b>' + report.tomorrowBookings + ' booking</b> hai. Clients ko reminder bhejna na bhoolen.'
+    : 'Kal abhi koi booking nahi hai.';
+  renderInactive();
+}
+
+function drawChart(days) {
+  var cv = document.getElementById('chart');
+  var ctx = cv.getContext('2d');
+  var W = cv.width, H = cv.height, pad = 34;
+  ctx.clearRect(0, 0, W, H);
+  var max = Math.max.apply(null, days.map(function (d) { return d.sales; }).concat([1]));
+  var bw = (W - pad * 2) / days.length;
+  ctx.strokeStyle = '#f0d5dd'; ctx.lineWidth = 1;
+  for (var g = 0; g <= 3; g++) {
+    var gy = H - 44 - (H - 90) * g / 3;
+    ctx.beginPath(); ctx.moveTo(pad, gy); ctx.lineTo(W - pad, gy); ctx.stroke();
+    ctx.fillStyle = '#b08b97'; ctx.font = '19px system-ui'; ctx.textAlign = 'left';
+    ctx.fillText(rs(Math.round(max * g / 3)), 2, gy - 5);
+  }
+  days.forEach(function (d, i) {
+    var x = pad + i * bw;
+    var h = d.sales / max * (H - 90);
+    var grad = ctx.createLinearGradient(0, H - 44 - h, 0, H - 44);
+    grad.addColorStop(0, '#a02c52'); grad.addColorStop(1, '#7a1f3d');
+    ctx.fillStyle = d.sales ? grad : '#f6e3e9';
+    var bh = Math.max(4, h);
+    ctx.beginPath();
+    ctx.roundRect(x + 2, H - 44 - bh, bw - 4, bh, 5);
+    ctx.fill();
+    if (i % 5 === 0 || i === days.length - 1) {
+      ctx.fillStyle = '#8a6d76'; ctx.font = '18px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText(d.label, x + bw / 2, H - 14);
+    }
   });
 }
-async function saveSettings() {
-  var closedDays = [];
-  document.querySelectorAll('.closedDay').forEach(function (cb) {
-    if (cb.checked) closedDays.push(Number(cb.value));
-  });
-  var r = await post('/api/settings', {
-    open: document.getElementById('setOpen').value,
-    close: document.getElementById('setClose').value,
-    slotMin: Number(document.getElementById('setSlot').value),
-    capacity: Number(document.getElementById('setCap').value),
-    closedDays: closedDays });
-  document.getElementById('setMsg').textContent = r.ok
-    ? 'Timings save ho gayi — client page par nayi timings dikhen gi ✓'
-    : 'Save nahi hua — band hone ka waqt khulne ke baad hona chahiye.';
+
+function renderInactive() {
+  var list = report.inactive || [];
+  document.getElementById('inactiveList').innerHTML = list.length ? list.map(function (c) {
+    var msg = 'Assalam-o-Alaikum ' + c.name + '! 💄 D Plus Beauty Saloon se — aap ko boht miss kiya. ' +
+      'Is hafte aayen to aap ke liye khaas khayal rakhen ge. Booking: 0312 5871965';
+    return '<div class="rank"><div class="no">💌</div>' +
+      '<div><b>' + esc(c.name) + '</b><br><span class="hint">Aakhri visit: ' + esc(c.last_seen) + '</span></div>' +
+      '<div class="amt"><a href="https://wa.me/92' + c.phone + '?text=' + encodeURIComponent(msg) +
+      '" target="_blank"><button class="wa small">WhatsApp 💬</button></a></div></div>';
+  }).join('') : '<p class="hint">Koi purani client nahi — sab clients haal hi mein aayi hain. 🎉</p>';
+}
+
+async function renderTimeline() {
+  var box = document.getElementById('timeline');
+  try {
+    var r = await (await fetch('https://dplus-vip.reshape404.workers.dev/api/slots?date=' + pktToday() + '&duration=60')).json();
+    if (r.closed) { box.innerHTML = '<p class="hint">Aaj salon band hai.</p>'; return; }
+    var today = bookings.filter(function (b) {
+      return b.appt_date === pktToday() && (b.status === 'pending' || b.status === 'confirmed');
+    });
+    box.innerHTML = r.slots.map(function (s) {
+      var bk = today.filter(function (b) { return b.appt_time === s.time; })[0];
+      var cls = bk ? 'booked' : s.state === 'past' ? 'past' : s.state === 'free' ? '' : 'blocked';
+      var label = bk ? esc(bk.name) + (bk.status === 'pending' ? ' (pending)' : '')
+        : s.state === 'free' ? 'Khaali ✓' : s.state === 'past' ? 'Guzar gaya' : 'Band';
+      return '<div class="tslot ' + cls + '"><b>' + fmtTime(s.startMin) + '</b>' + label + '</div>';
+    }).join('');
+  } catch (e) { box.innerHTML = '<p class="hint">Slots load nahi hue.</p>'; }
 }
 function fmtTime(min) {
   var h = Math.floor(min / 60), m = min % 60;
@@ -311,140 +609,25 @@ function fmtTime(min) {
   var h12 = h % 12 === 0 ? 12 : h % 12;
   return h12 + ':' + String(m).padStart(2, '0') + ' ' + ap;
 }
-async function renderBlocks() {
-  var r = await api('/api/blocks');
-  if (!r.ok) return;
-  document.getElementById('blockRows').innerHTML = r.blocks.map(function (b) {
-    return '<tr><td>' + esc(b.day) + '</td><td>' + fmtTime(b.start_min) +
-      ' (' + b.duration_min + ' min)</td><td>' + esc(b.reason || '') + '</td>' +
-      '<td><button class="alt small" onclick="delBlock(' + b.id + ')">Kholein ✕</button></td></tr>';
-  }).join('') || '<tr><td class="hint">Koi waqt band nahi hai.</td></tr>';
-}
-async function addBlock() {
-  var r = await post('/api/block', {
-    day: document.getElementById('blkDay').value,
-    time: document.getElementById('blkTime').value,
-    duration: Number(document.getElementById('blkDur').value),
-    reason: document.getElementById('blkReason').value.trim() });
-  if (!r.ok) alert('Din aur waqt select karein.');
-  renderBlocks();
-}
-async function delBlock(id) { await post('/api/block-delete', { id: id }); renderBlocks(); }
 
-// ---- Live alerts: new booking / new client while dashboard is open ----
-var lastCounts = null, alertTimer = null;
-function startAlerts(s) {
-  if (s && s.ok) lastCounts = { pending: s.bookingsPending, clients: s.clientsTotal, bookings: bookings.length };
-  if (alertTimer) return;
-  alertTimer = setInterval(checkAlerts, 25000);
+function bkFilter(f) {
+  bkFilterState = f;
+  document.querySelectorAll('#bkFilters .chip').forEach(function (el) {
+    el.classList.toggle('on', el.getAttribute('data-f') === f);
+  });
+  renderBookings();
 }
-async function checkAlerts() {
-  try {
-    var s = await api('/api/stats');
-    if (!s.ok) return;
-    var b = await api('/api/bookings');
-    var nb = b.ok ? b.bookings.length : (lastCounts ? lastCounts.bookings : 0);
-    if (lastCounts) {
-      if (nb > lastCounts.bookings) {
-        var newest = b.bookings[0];
-        alertUser('📅 Nayi booking! ' + (newest ? newest.name + ' — ' + rs(newest.total) : ''));
-      } else if (s.clientsTotal > lastCounts.clients) {
-        alertUser('🎁 Naya VIP client join hua hai!');
-      }
-    }
-    lastCounts = { pending: s.bookingsPending, clients: s.clientsTotal, bookings: nb };
-    if (b.ok) { bookings = b.bookings; renderBookings(); }
-    renderStats(s);
-    var c = await api('/api/list');
-    if (c.ok) { clients = c.clients; renderClients(); }
-  } catch (e) { /* offline, try again next tick */ }
-}
-function alertUser(text) {
-  var t = document.getElementById('toast');
-  t.textContent = text;
-  t.classList.remove('hidden');
-  setTimeout(function () { t.classList.add('hidden'); }, 9000);
-  try {
-    var ctx = new (window.AudioContext || window.webkitAudioContext)();
-    [880, 1174].forEach(function (f, i) {
-      var o = ctx.createOscillator(), g = ctx.createGain();
-      o.frequency.value = f; o.type = 'sine';
-      o.connect(g); g.connect(ctx.destination);
-      var start = ctx.currentTime + i * 0.22;
-      g.gain.setValueAtTime(0.25, start);
-      g.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
-      o.start(start); o.stop(start + 0.4);
-    });
-  } catch (e) {}
-  if (window.Notification && Notification.permission === 'granted') {
-    new Notification('D Plus Beauty Saloon', { body: text });
-  }
-}
-async function enableBrowserNotify() {
-  if (!window.Notification) { alert('Ye browser notifications support nahi karta.'); return; }
-  var p = await Notification.requestPermission();
-  alert(p === 'granted'
-    ? 'Notifications ON ho gayi hain — dashboard khula rakhein, nayi booking par khabar mile gi.'
-    : 'Permission nahi mili. Browser ki site settings se notifications allow karein.');
-}
-
-// ---- Telegram notification settings ----
-async function loadNotifySettings() {
-  var r = await api('/api/notify-settings');
-  if (!r.ok) return;
-  document.getElementById('tgChat').value = r.chatId || '';
-  document.getElementById('tgToken').placeholder = r.hasToken
-    ? 'Token save hai ✓ (badalna ho to naya likhein)' : 'Bot token (e.g. 123456:ABC-DEF...)';
-}
-async function saveNotify() {
-  var r = await post('/api/notify-settings', {
-    token: document.getElementById('tgToken').value.trim(),
-    chatId: document.getElementById('tgChat').value.trim() });
-  document.getElementById('tgMsg').textContent = r.ok
-    ? 'Save ho gaya ✓ Ab Test message dabayen.' : 'Save nahi hua.';
-  document.getElementById('tgToken').value = '';
-  loadNotifySettings();
-}
-async function testNotify() {
-  var r = await post('/api/notify-test', {});
-  document.getElementById('tgMsg').textContent = r.ok
-    ? 'Test message bhej diya — Telegram check karein ✓'
-    : 'Message nahi gaya. Token aur Chat ID check karein, aur pehle apne bot ko Telegram par ek message bhejein.';
-}
-
-function renderStats(s) {
-  document.getElementById('stSales').textContent = rs(s.today.sales);
-  document.getElementById('stExp').textContent = rs(s.today.expenses);
-  document.getElementById('stProfit').textContent = rs(s.today.profit);
-  document.getElementById('stWeek').textContent = rs(s.week.sales);
-  document.getElementById('stMonth').textContent = rs(s.month.profit);
-  document.getElementById('bkSummary').textContent =
-    '— aaj ' + s.bookingsToday + ' booking, ' + s.bookingsPending + ' pending';
-  document.getElementById('totalCount').textContent = s.clientsTotal;
-  document.getElementById('todayCount').textContent = s.clientsToday;
-  document.getElementById('redeemedCount').textContent = s.codesUsed;
-  document.getElementById('convCount').textContent =
-    s.clientsTotal ? Math.round(s.codesUsed / s.clientsTotal * 100) + '%' : '0%';
-  var days = [], map = {};
-  (s.last7 || []).forEach(function (r) { map[r.day] = r.amt; });
-  for (var i = 6; i >= 0; i--) {
-    var d = new Date(Date.now() + 5 * 3600e3 - i * 86400e3);
-    var key = d.toISOString().slice(0, 10);
-    days.push({ key: key, label: key.slice(8) + '/' + key.slice(5, 7), amt: map[key] || 0 });
-  }
-  var max = Math.max.apply(null, days.map(function (d) { return d.amt; }).concat([1]));
-  document.getElementById('bars').innerHTML = days.map(function (d) {
-    return '<div class="barcol"><div>' + (d.amt ? rs(d.amt) : '') + '</div>' +
-      '<div class="barfill" style="height:' + Math.max(3, Math.round(d.amt / max * 62)) + 'px;"></div>' +
-      '<div>' + d.label + '</div></div>';
-  }).join('');
-}
-
 function renderBookings() {
-  document.getElementById('bookingRows').innerHTML = bookings.map(function (b) {
+  var list = bookings.filter(function (b) {
+    if (bkFilterState === 'all') return true;
+    if (bkFilterState === 'today') return b.appt_date === pktToday() && b.status !== 'cancelled';
+    return b.status === bkFilterState;
+  });
+  document.getElementById('bookingRows').innerHTML = list.map(function (b) {
     var svcs = '';
     try { svcs = JSON.parse(b.services).map(function (x) { return x.name; }).join(', '); } catch (e) {}
-    var when = (b.appt_date || '—') + (b.appt_time ? ' ' + b.appt_time : '');
+    var when = (b.appt_date || '—') + (b.appt_time ? ' ' + fmtTime(
+      Number(b.appt_time.slice(0, 2)) * 60 + Number(b.appt_time.slice(3, 5))) : '');
     var msg = b.status === 'confirmed'
       ? 'Assalam-o-Alaikum ' + b.name + '! ✅ Aap ki booking #' + b.id + ' D Plus Beauty Saloon par CONFIRM ho gayi hai: ' +
         svcs + ' — ' + rs(b.total) + (b.appt_date ? ', ' + b.appt_date : '') +
@@ -461,13 +644,36 @@ function renderBookings() {
       '?text=' + encodeURIComponent(msg) + '" target="_blank">0' + b.phone + ' 💬</a></td>' +
       '<td>' + esc(svcs) + '</td><td>' + rs(b.total) + '</td><td>' + esc(when) + '</td>' +
       '<td><span class="pill ' + b.status + '">' + b.status + '</span></td><td>' + btns + '</td></tr>';
-  }).join('') || '<tr><td colspan="6">Abhi koi booking nahi. Client menu page se booking kare ga to yahan aaye gi.</td></tr>';
+  }).join('') || '<tr><td colspan="6">Is filter mein koi booking nahi.</td></tr>';
 }
 async function bkStatus(id, status) {
   await post('/api/booking-status', { id: id, status: status });
   refreshAll();
 }
-
+function renderAdminServices() {
+  document.getElementById('abService').innerHTML = services
+    .filter(function (s) { return s.active; })
+    .map(function (s) {
+      return '<option value="' + s.id + '">' + esc(s.name) + ' — ' + rs(s.price) + '</option>';
+    }).join('');
+  document.getElementById('abDate').value = pktToday();
+}
+async function adminBook() {
+  var r = await post('/api/admin-book', {
+    name: document.getElementById('abName').value.trim(),
+    phone: document.getElementById('abPhone').value.trim(),
+    serviceId: Number(document.getElementById('abService').value),
+    date: document.getElementById('abDate').value,
+    time: document.getElementById('abTime').value });
+  document.getElementById('abMsg').textContent = r.ok
+    ? 'Booking add ho gayi ✓ (#' + r.bookingId + ')'
+    : (r.message || 'Booking nahi hui — naam, number, din aur waqt check karein.');
+  if (r.ok) {
+    document.getElementById('abName').value = '';
+    document.getElementById('abPhone').value = '';
+    refreshAll();
+  }
+}
 function renderSaleServices() {
   document.getElementById('saleService').innerHTML =
     '<option value="">— Service chunein (ya neeche khud likhein) —</option>' +
@@ -503,6 +709,14 @@ async function renderSales() {
   }).join('') || '<tr><td class="hint">Aaj abhi koi sale nahi.</td></tr>';
 }
 async function delSale(id) { await post('/api/sale-delete', { id: id }); refreshAll(); }
+async function downloadSales() {
+  var res = await fetch('https://dplus-vip.reshape404.workers.dev/api/export-sales.csv', { headers: { 'X-Owner-Password': PW } });
+  var blob = await res.blob();
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'dplus-sales.csv';
+  a.click();
+}
 
 async function addExpense() {
   var label = document.getElementById('expLabel').value.trim();
@@ -523,6 +737,31 @@ async function renderExpenses() {
   }).join('') || '<tr><td class="hint">Aaj abhi koi kharcha nahi.</td></tr>';
 }
 async function delExpense(id) { await post('/api/expense-delete', { id: id }); refreshAll(); }
+
+function checkCode() {
+  var q = document.getElementById('codeCheck').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  var box = document.getElementById('codeResult');
+  if (!q) { box.innerHTML = ''; return; }
+  var c = clients.filter(function (x) {
+    return (x.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '') === q;
+  })[0];
+  if (!c) {
+    box.innerHTML = '<div class="status" style="background:#fdecec;border:2px solid #f0a8a8;border-radius:14px;padding:16px;text-align:center;">' +
+      '<b style="color:#8a1420;font-size:18px;">❌ Ye code nahi mila</b>' +
+      '<p class="hint">Code dobara check karein — client se screenshot mangwayen.</p></div>';
+    return;
+  }
+  if (c.redeemed) {
+    box.innerHTML = '<div style="background:#fff8e1;border:2px solid #f0d48a;border-radius:14px;padding:16px;text-align:center;">' +
+      '<b style="color:#7a5b00;font-size:18px;">⚠️ Ye code pehle use ho chuka hai</b>' +
+      '<p class="hint">' + esc(c.name) + ' · 0' + c.phone + ' · ' + esc(c.code) + '</p></div>';
+    return;
+  }
+  box.innerHTML = '<div style="background:#e6f7ec;border:2px solid #7fd6a0;border-radius:14px;padding:16px;text-align:center;">' +
+    '<b style="color:#14632a;font-size:19px;">✅ Code sahi hai — discount dein!</b>' +
+    '<p class="hint">' + esc(c.name) + ' · 0' + c.phone + ' · ' + esc(c.code) + '</p>' +
+    '<button class="done small" style="margin-top:10px;" onclick="setRedeemed(\'' + c.phone + '\',true);document.getElementById(\'codeResult\').innerHTML=\'<p class=hint>Code used mark ho gaya ✓</p>\';">Discount de diya — Used mark karein</button></div>';
+}
 
 function renderMsgTemplates() {
   document.getElementById('msgTemplate').innerHTML = templates.map(function (t, i) {
@@ -621,6 +860,52 @@ async function saveOffer() {
     r.ok ? 'Offer save ho gaya — QR page par naya offer dikhe ga ✓' : 'Save nahi hua.';
 }
 
+function renderSettings() {
+  if (!settings) return;
+  document.getElementById('setOpen').value = settings.open;
+  document.getElementById('setClose').value = settings.close;
+  document.getElementById('setSlot').value = String(settings.slotMin);
+  document.getElementById('setCap').value = settings.capacity;
+  document.querySelectorAll('.closedDay').forEach(function (cb) {
+    cb.checked = (settings.closedDays || []).indexOf(Number(cb.value)) >= 0;
+  });
+}
+async function saveSettings() {
+  var closedDays = [];
+  document.querySelectorAll('.closedDay').forEach(function (cb) {
+    if (cb.checked) closedDays.push(Number(cb.value));
+  });
+  var r = await post('/api/settings', {
+    open: document.getElementById('setOpen').value,
+    close: document.getElementById('setClose').value,
+    slotMin: Number(document.getElementById('setSlot').value),
+    capacity: Number(document.getElementById('setCap').value),
+    closedDays: closedDays });
+  document.getElementById('setMsg').textContent = r.ok
+    ? 'Timings save ho gayi — client page par nayi timings dikhen gi ✓'
+    : 'Save nahi hua — band hone ka waqt khulne ke baad hona chahiye.';
+  if (r.ok) { settings = r.settings; renderTimeline(); }
+}
+async function renderBlocks() {
+  var r = await api('/api/blocks');
+  if (!r.ok) return;
+  document.getElementById('blockRows').innerHTML = r.blocks.map(function (b) {
+    return '<tr><td>' + esc(b.day) + '</td><td>' + fmtTime(b.start_min) +
+      ' (' + b.duration_min + ' min)</td><td>' + esc(b.reason || '') + '</td>' +
+      '<td><button class="alt small" onclick="delBlock(' + b.id + ')">Kholein ✕</button></td></tr>';
+  }).join('') || '<tr><td class="hint">Koi waqt band nahi hai.</td></tr>';
+}
+async function addBlock() {
+  var r = await post('/api/block', {
+    day: document.getElementById('blkDay').value,
+    time: document.getElementById('blkTime').value,
+    duration: Number(document.getElementById('blkDur').value),
+    reason: document.getElementById('blkReason').value.trim() });
+  if (!r.ok) alert('Din aur waqt select karein.');
+  renderBlocks(); renderTimeline();
+}
+async function delBlock(id) { await post('/api/block-delete', { id: id }); renderBlocks(); renderTimeline(); }
+
 function renderTemplates() {
   document.getElementById('templates').innerHTML = templates.map(function (t, i) {
     return '<div class="tpl"><h3>' + esc(t.name) + '</h3>' +
@@ -653,5 +938,86 @@ async function saveTemplates() {
   renderMsgTemplates(); renderClients();
 }
 
+async function loadNotifySettings() {
+  var r = await api('/api/notify-settings');
+  if (!r.ok) return;
+  document.getElementById('tgChat').value = r.chatId || '';
+  document.getElementById('tgToken').placeholder = r.hasToken
+    ? 'Token save hai ✓ (badalna ho to naya likhein)' : 'Bot token (e.g. 123456:ABC-DEF...)';
+}
+async function saveNotify() {
+  var r = await post('/api/notify-settings', {
+    token: document.getElementById('tgToken').value.trim(),
+    chatId: document.getElementById('tgChat').value.trim() });
+  document.getElementById('tgMsg').textContent = r.ok
+    ? 'Save ho gaya ✓ Ab Test message dabayen.' : 'Save nahi hua.';
+  document.getElementById('tgToken').value = '';
+  loadNotifySettings();
+}
+async function testNotify() {
+  var r = await post('/api/notify-test', {});
+  document.getElementById('tgMsg').textContent = r.ok
+    ? 'Test message bhej diya — Telegram check karein ✓'
+    : 'Message nahi gaya. Token aur Chat ID check karein, aur pehle apne bot ko Telegram par ek message bhejein.';
+}
+async function enableBrowserNotify() {
+  if (!window.Notification) { alert('Ye browser notifications support nahi karta.'); return; }
+  var p = await Notification.requestPermission();
+  alert(p === 'granted'
+    ? 'Notifications ON ho gayi hain — dashboard khula rakhein, nayi booking par khabar mile gi.'
+    : 'Permission nahi mili. Browser ki site settings se notifications allow karein.');
+}
+
+// ---- Live alerts: new booking / new client while dashboard is open ----
+var lastCounts = null, alertTimer = null;
+function startAlerts(s) {
+  if (s && s.ok) lastCounts = { clients: s.clientsTotal, bookings: bookings.length };
+  if (alertTimer) return;
+  alertTimer = setInterval(checkAlerts, 25000);
+}
+async function checkAlerts() {
+  try {
+    var s = await api('/api/stats');
+    if (!s.ok) return;
+    var b = await api('/api/bookings');
+    var nb = b.ok ? b.bookings.length : (lastCounts ? lastCounts.bookings : 0);
+    if (lastCounts) {
+      if (nb > lastCounts.bookings) {
+        var newest = b.bookings[0];
+        alertUser('📅 Nayi booking! ' + (newest ? newest.name + ' — ' + rs(newest.total) : ''));
+      } else if (s.clientsTotal > lastCounts.clients) {
+        alertUser('🎁 Naya VIP client join hua hai!');
+      }
+    }
+    lastCounts = { clients: s.clientsTotal, bookings: nb };
+    if (b.ok) { bookings = b.bookings; renderBookings(); renderTimeline(); }
+    renderStats(s);
+    var c = await api('/api/list');
+    if (c.ok) { clients = c.clients; renderClients(); }
+  } catch (e) { /* offline, try again next tick */ }
+}
+function alertUser(text) {
+  var t = document.getElementById('toast');
+  t.textContent = text;
+  t.classList.remove('hidden');
+  setTimeout(function () { t.classList.add('hidden'); }, 9000);
+  try {
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [880, 1174].forEach(function (f, i) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = f; o.type = 'sine';
+      o.connect(g); g.connect(ctx.destination);
+      var start = ctx.currentTime + i * 0.22;
+      g.gain.setValueAtTime(0.25, start);
+      g.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+      o.start(start); o.stop(start + 0.4);
+    });
+  } catch (e) {}
+  if (window.Notification && Notification.permission === 'granted') {
+    new Notification('D Plus Beauty Saloon', { body: text });
+  }
+}
+
 if (PW) { document.getElementById('pw').value = PW; login(); }
-</script></body></html>
+</script>
+</body></html>
