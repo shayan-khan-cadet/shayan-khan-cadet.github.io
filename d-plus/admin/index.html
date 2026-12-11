@@ -1,7 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>D Plus Salon — Owner Dashboard</title><style>
+<title>D Plus Salon — Owner Dashboard</title>
+<link rel="manifest" href="../manifest-admin.json">
+<meta name="theme-color" content="#7a1f3d">
+<link rel="apple-touch-icon" href="../icon-admin-192.png">
+<meta name="mobile-web-app-capable" content="yes"><style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root { --burg:#7a1f3d; --burg2:#a02c52; --gold:#c9a24b; --pink:#fdf2f5; --mut:#8a6d76; --green:#14632a; }
   body { font-family: system-ui, -apple-system, sans-serif; background: linear-gradient(180deg,#fdf2f5,#fbe9ef); color:#2b2b2b; min-height:100vh; }
@@ -421,7 +425,11 @@
         Mirror QR Offer: <b>shayankhancadet.dpdns.org/d-plus/offer/</b><br>
         Ye links clients ko WhatsApp/Instagram par bhejein.
       </p>
-      <div class="row"><button class="alt small" onclick="logout()">Logout</button></div>
+      <div class="row">
+        <button class="small hidden" id="installBtn" onclick="installApp()">📱 App Install Karein</button>
+        <button class="alt small" onclick="logout()">Logout</button>
+      </div>
+      <p class="hint" style="margin-top:8px;">Phone par app ki tarah lagane ke liye: browser menu (⋮) → <b>Add to Home Screen / Install app</b>. Phir home screen par D Plus Admin ka icon aa jaye ga.</p>
     </div>
   </section>
 
@@ -1120,6 +1128,28 @@ async function loadCalls() {
 async function ackCall(id) {
   await post('/api/call-ack', { id: id });
   loadCalls();
+}
+
+// ---- App install (PWA) ----
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('../sw.js').catch(function () {});
+}
+var installPrompt = null;
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  installPrompt = e;
+  var b = document.getElementById('installBtn');
+  if (b) b.classList.remove('hidden');
+});
+async function installApp() {
+  if (!installPrompt) {
+    alert('Browser ke menu (⋮) mein "Add to Home Screen" ya "Install app" dabayen.');
+    return;
+  }
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  document.getElementById('installBtn').classList.add('hidden');
 }
 
 if (PW) { document.getElementById('pw').value = PW; login(); }
