@@ -220,6 +220,7 @@
       </div>
       <div class="row">
         <button class="alt small" onclick="downloadSales()">⬇ Sales Excel download</button>
+        <button class="alt small" onclick="openBill(null)">🧾 Naya Bill banayen</button>
       </div>
     </div>
 
@@ -502,6 +503,41 @@
   </div>
 </div>
 
+<div id="billModal" class="hidden" style="position:fixed;inset:0;z-index:90;background:rgba(60,8,28,.55);overflow-y:auto;padding:16px 10px;">
+  <div style="background:#fff;border-radius:20px;max-width:560px;margin:0 auto;padding:20px 16px;">
+    <h2 style="color:var(--burg);font-size:20px;margin-bottom:4px;">🧾 Bill Banayen</h2>
+    <p class="hint">Sab kuch khud bhar gaya hai — jo badalna hai badal dein, neeche bill ki tasveer khud banti rahe gi.</p>
+    <div class="row" style="margin-top:12px;">
+      <input type="text" id="billName" placeholder="Client ka naam" style="flex:1;min-width:140px;margin:0;" oninput="drawBill()">
+      <input type="text" id="billPhone" placeholder="WhatsApp 03XX…" style="flex:1;min-width:140px;margin:0;">
+    </div>
+    <div class="row">
+      <input type="date" id="billDate" style="flex:1;min-width:130px;margin:0;" onchange="drawBill()">
+      <input type="text" id="billStaff" placeholder="Staff ka naam (optional)" style="flex:1;min-width:130px;margin:0;" oninput="drawBill()">
+    </div>
+    <div id="billItems" style="margin-top:6px;"></div>
+    <div class="row"><button class="alt small" onclick="addBillItem('','')">+ Service add karein</button></div>
+    <div class="row" style="margin-top:10px;">
+      <div style="flex:1;min-width:120px;"><label class="hint"><b>Discount %</b></label>
+        <input type="number" id="billDiscPct" value="0" min="0" max="100" oninput="drawBill()"></div>
+      <div style="flex:1;min-width:120px;"><label class="hint"><b>Discount wajah</b></label>
+        <input type="text" id="billDiscWhy" placeholder="e.g. VIP code" oninput="drawBill()"></div>
+      <div style="flex:1;min-width:120px;"><label class="hint"><b>Payment</b></label>
+        <select id="billPaid" onchange="drawBill()">
+          <option value="paid">✓ Paid</option>
+          <option value="unpaid">Baqi hai</option>
+        </select></div>
+    </div>
+    <img id="billPreview" style="width:100%;border-radius:14px;border:1px solid #f3d7de;margin-top:8px;" alt="Bill preview">
+    <div class="row" style="margin-top:14px;">
+      <button class="wa" style="flex:1;" onclick="shareBill()">📲 WhatsApp par bhejein</button>
+      <button class="alt" style="flex:1;" onclick="downloadBill()">⬇ Tasveer download</button>
+    </div>
+    <div class="row"><button class="alt small" onclick="closeBill()">Band karein</button></div>
+    <p class="hint" id="billMsg"></p>
+  </div>
+</div>
+
 <script>
 var PW = localStorage.getItem('dplus_pw') || '';
 var clients = [], templates = [], services = [], bookings = [];
@@ -771,6 +807,7 @@ function renderBookings() {
     if (b.status === 'pending' || b.status === 'confirmed' || b.status === 'in-progress')
       btns += '<button class="done small" onclick="bkStatus(' + b.id + ',\'done\')">Done ✓</button> ' +
               '<button class="warn small" onclick="bkStatus(' + b.id + ',\'cancelled\')">Cancel</button>';
+    btns += ' <button class="alt small" onclick="openBill(' + b.id + ')">🧾 Bill</button>';
     var staffOpts = '<option value="">— Staff assign karein —</option>' +
       staffList.filter(function (x) { return x.active; }).map(function (x) {
         return '<option value="' + x.id + '"' + (b.staff_id === x.id ? ' selected' : '') + '>' +
@@ -1152,37 +1189,97 @@ async function enableBrowserNotify() {
     : 'Permission nahi mili. Browser ki site settings se notifications allow karein.');
 }
 
-// ---- Live alerts: new booking / new client while dashboard is open ----
-var lastCounts = null, alertTimer = null;
+// ---- Live alerts: har nayi cheez par popup + awaaz ----
+// Seen-state phone par save rehta hai: jo cheez ek dafa dikh gayi,
+// dobara alert nahi aata; jo app band hone par hua, khulne par dikhta hai.
+var alertTimer = null;
+function loadSeen() {
+  try {
+    return JSON.parse(localStorage.getItem('dplus_seen') || 'null') ||
+      { bookings: {}, clients: -1, calls: [] };
+  } catch (e) { return { bookings: {}, clients: -1, calls: [] }; }
+}
+function saveSeen(seen) {
+  try { localStorage.setItem('dplus_seen', JSON.stringify(seen)); } catch (e) {}
+}
 function startAlerts(s) {
-  if (s && s.ok) lastCounts = { clients: s.clientsTotal, bookings: bookings.length, calls: s.callsPending || 0 };
   if (alertTimer) return;
   alertTimer = setInterval(checkAlerts, 8000);
+  setTimeout(checkAlerts, 1500);
 }
 async function checkAlerts() {
   try {
     var s = await api('/api/stats');
     if (!s.ok) return;
     var b = await api('/api/bookings');
-    var nb = b.ok ? b.bookings.length : (lastCounts ? lastCounts.bookings : 0);
-    if (lastCounts) {
-      if ((s.callsPending || 0) > (lastCounts.calls || 0)) {
-        alertUser('🔔 Client ne staff ko bulaya hai! Bookings tab dekhein.');
-        loadCalls();
-      }
-      if (nb > lastCounts.bookings) {
-        var newest = b.bookings[0];
-        alertUser('📅 Nayi booking! ' + (newest ? newest.name + ' — ' + rs(newest.total) : ''));
-      } else if (s.clientsTotal > lastCounts.clients) {
-        alertUser('🎁 Naya VIP client join hua hai!');
-      }
+    var callsRes = await api('/api/calls');
+    var seen = loadSeen();
+    var firstRun = seen.clients < 0;
+    var events = [];
+
+    if (b.ok) {
+      b.bookings.forEach(function (bk) {
+        var prev = seen.bookings[bk.id];
+        if (prev === undefined) {
+          if (!firstRun && bk.status !== 'cancelled') {
+            events.push({ icon: '📅', text: 'Nayi booking! Token D-' + (bk.token || bk.id) +
+              ' · ' + bk.name + ' — ' + rs(bk.total) +
+              (bk.appt_date ? ' · ' + bk.appt_date : '') +
+              (bk.appt_time ? ' ' + bk.appt_time : '') });
+          }
+        } else if (prev !== bk.status) {
+          if (bk.status === 'cancelled') {
+            events.push({ icon: '❌', text: 'Booking cancel ho gayi: Token D-' +
+              (bk.token || bk.id) + ' · ' + bk.name + ' — slot khul gaya hai.' });
+          } else if (bk.status === 'done' && prev === 'in-progress') {
+            events.push({ icon: '💄', text: 'Service mukammal: Token D-' +
+              (bk.token || bk.id) + ' · ' + bk.name + ' — ' + rs(bk.total) + ' hisab mein jud gaye.' });
+          }
+        }
+        seen.bookings[bk.id] = bk.status;
+      });
+      bookings = b.bookings;
+      renderBookings(); renderTimeline();
     }
-    lastCounts = { clients: s.clientsTotal, bookings: nb, calls: s.callsPending || 0 };
-    if (b.ok) { bookings = b.bookings; renderBookings(); renderTimeline(); }
+    if (!firstRun && s.clientsTotal > seen.clients) {
+      events.push({ icon: '🎁', text: 'Naya VIP client join hua hai! Total clients: ' + s.clientsTotal });
+    }
+    seen.clients = s.clientsTotal;
+
+    if (callsRes.ok) {
+      var newCalls = callsRes.calls.filter(function (c) {
+        return seen.calls.indexOf(c.id) < 0;
+      });
+      if (!firstRun) {
+        newCalls.forEach(function (c) {
+          events.push({ icon: '🔔', text: 'Client ne bulaya hai! Token D-' + (c.token || '') +
+            ' · ' + c.name + ' — ' + c.message });
+        });
+      }
+      seen.calls = callsRes.calls.map(function (c) { return c.id; });
+      renderCallsList(callsRes.calls);
+    }
+    saveSeen(seen);
     renderStats(s);
     var c = await api('/api/list');
     if (c.ok) { clients = c.clients; renderClients(); }
-  } catch (e) { /* offline, try again next tick */ }
+    // Ek waqt mein ek popup; baqi line mein
+    events.forEach(function (ev, i) {
+      setTimeout(function () { alertUser(ev.icon + ' ' + ev.text); }, i * 2500);
+    });
+  } catch (e) { /* offline, agli dafa try */ }
+}
+function renderCallsList(calls) {
+  var card = document.getElementById('callsCard');
+  if (!card) return;
+  card.classList.toggle('hidden', !calls.length);
+  document.getElementById('callsList').innerHTML = calls.map(function (c) {
+    return '<div class="rank"><div class="no">🔔</div>' +
+      '<div><b>Token D-' + (c.token || '') + ' · ' + esc(c.name) + '</b>' +
+      (c.staff_name ? ' <span class="hint">(staff: ' + esc(c.staff_name) + ')</span>' : '') +
+      '<br><span class="hint">' + esc(c.message) + '</span></div>' +
+      '<div class="amt"><button class="done small" onclick="ackCall(' + c.id + ')">Ho gaya ✓</button></div></div>';
+  }).join('');
 }
 function alertUser(text) {
   var icon = text.indexOf('🔔') >= 0 ? '🔔' : text.indexOf('🎁') >= 0 ? '🎁' : '📅';
@@ -1276,16 +1373,7 @@ async function assignStaff(bookingId, staffId) {
 }
 async function loadCalls() {
   var r = await api('/api/calls');
-  if (!r.ok) return;
-  var card = document.getElementById('callsCard');
-  card.classList.toggle('hidden', !r.calls.length);
-  document.getElementById('callsList').innerHTML = r.calls.map(function (c) {
-    return '<div class="rank"><div class="no">🔔</div>' +
-      '<div><b>Token D-' + (c.token || '') + ' · ' + esc(c.name) + '</b>' +
-      (c.staff_name ? ' <span class="hint">(staff: ' + esc(c.staff_name) + ')</span>' : '') +
-      '<br><span class="hint">' + esc(c.message) + '</span></div>' +
-      '<div class="amt"><button class="done small" onclick="ackCall(' + c.id + ')">Ho gaya ✓</button></div></div>';
-  }).join('');
+  if (r.ok) renderCallsList(r.calls);
 }
 async function ackCall(id) {
   await post('/api/call-ack', { id: id });
@@ -1338,6 +1426,206 @@ async function installApp() {
 }
 
 document.getElementById('appVer').textContent = APP_VERSION;
+
+// ================= Invoice (bill ki tasveer) =================
+var billBooking = null;
+function openBill(bookingId) {
+  billBooking = bookingId ? bookings.filter(function (b) { return b.id === bookingId; })[0] : null;
+  var today = pktToday();
+  document.getElementById('billDate').value = today;
+  document.getElementById('billDiscPct').value = 0;
+  document.getElementById('billDiscWhy').value = '';
+  document.getElementById('billPaid').value = 'paid';
+  document.getElementById('billMsg').textContent = '';
+  document.getElementById('billItems').innerHTML = '';
+  if (billBooking) {
+    document.getElementById('billName').value = billBooking.name;
+    document.getElementById('billPhone').value = '0' + billBooking.phone;
+    document.getElementById('billStaff').value = billBooking.staff_name || '';
+    var svcs = [];
+    try { svcs = JSON.parse(billBooking.services); } catch (e) {}
+    if (!svcs.length) svcs = [{ name: 'Service', price: billBooking.total }];
+    svcs.forEach(function (x) { addBillItem(x.name, x.price); });
+  } else {
+    document.getElementById('billName').value = '';
+    document.getElementById('billPhone').value = '';
+    document.getElementById('billStaff').value = '';
+    addBillItem('', '');
+  }
+  document.getElementById('billModal').classList.remove('hidden');
+  drawBill();
+}
+function closeBill() { document.getElementById('billModal').classList.add('hidden'); }
+function addBillItem(name, price) {
+  var row = document.createElement('div');
+  row.className = 'row bill-item';
+  row.innerHTML = '<input type="text" placeholder="Service" value="' + esc(name) +
+    '" style="flex:2;min-width:150px;margin:0;" oninput="drawBill()">' +
+    '<input type="number" placeholder="Price" value="' + (price || '') +
+    '" style="flex:1;min-width:90px;margin:0;" oninput="drawBill()">' +
+    '<button class="alt small" onclick="this.parentElement.remove();drawBill()">✕</button>';
+  document.getElementById('billItems').appendChild(row);
+}
+function billData() {
+  var items = [];
+  document.querySelectorAll('#billItems .bill-item').forEach(function (row) {
+    var ins = row.querySelectorAll('input');
+    var name = ins[0].value.trim();
+    var price = Number(ins[1].value) || 0;
+    if (name || price) items.push({ name: name || 'Service', price: price });
+  });
+  var subtotal = items.reduce(function (a, x) { return a + x.price; }, 0);
+  var pct = Math.min(100, Math.max(0, Number(document.getElementById('billDiscPct').value) || 0));
+  var discount = Math.round(subtotal * pct / 100);
+  return {
+    name: document.getElementById('billName').value.trim() || 'Client',
+    phone: document.getElementById('billPhone').value.trim(),
+    staff: document.getElementById('billStaff').value.trim(),
+    date: document.getElementById('billDate').value || pktToday(),
+    items: items, subtotal: subtotal, pct: pct, discount: discount,
+    why: document.getElementById('billDiscWhy').value.trim(),
+    total: subtotal - discount,
+    paid: document.getElementById('billPaid').value === 'paid',
+    invoiceNo: billBooking ? 'DPL-' + billBooking.id : 'DPL-' + Date.now().toString().slice(-6),
+    token: billBooking ? (billBooking.token || billBooking.id) : null
+  };
+}
+function fmtBillDate(iso) {
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var p = iso.split('-');
+  return Number(p[2]) + ' ' + MON[Number(p[1]) - 1] + ' ' + p[0];
+}
+function drawBill() {
+  var d = billData();
+  var W = 1080;
+  var H = 1180 + Math.max(0, d.items.length - 3) * 64;
+  var cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  var x = cv.getContext('2d');
+  var BURG = '#7a1f3d', BURG2 = '#a02c52', GOLD = '#c9a24b', GOLDL = '#e8c766';
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+  var grad = x.createLinearGradient(0, 0, 0, 300);
+  grad.addColorStop(0, BURG); grad.addColorStop(1, BURG2);
+  x.fillStyle = grad; x.fillRect(0, 0, W, 300);
+  x.fillStyle = GOLD; x.fillRect(0, 300, W, 8);
+  function tc(y, s, font, color) {
+    x.font = font; x.fillStyle = color; x.textAlign = 'center';
+    x.fillText(s, W / 2, y); x.textAlign = 'left';
+  }
+  x.strokeStyle = GOLDL; x.lineWidth = 4;
+  x.beginPath(); x.arc(W / 2, 92, 58, 0, Math.PI * 2); x.stroke();
+  tc(112, 'D+', 'bold 54px Georgia, serif', GOLDL);
+  tc(212, 'D PLUS BEAUTY SALOON', 'bold 46px Georgia, serif', '#ffffff');
+  tc(252, 'House 173, Street 5, Sector D, Sheikh Maltoon Town, Mardan', '25px system-ui, sans-serif', '#f5dce4');
+  tc(286, 'Booking: 0312 5871965', '25px system-ui, sans-serif', GOLDL);
+  x.fillStyle = BURG; x.font = 'bold 54px Georgia, serif';
+  x.fillText('INVOICE', 70, 400);
+  var meta = [['Invoice No', d.invoiceNo]];
+  if (d.token) meta.push(['Token', 'D-' + d.token]);
+  meta.push(['Date', fmtBillDate(d.date)]);
+  meta.forEach(function (m, i) {
+    var y = 372 + i * 40;
+    x.font = '27px system-ui, sans-serif'; x.fillStyle = '#8a6d76';
+    x.fillText(m[0] + ':', W - 430, y);
+    x.font = 'bold 27px system-ui, sans-serif'; x.fillStyle = '#2b2b2b';
+    x.fillText(m[1], W - 250, y);
+  });
+  x.strokeStyle = '#f3d7de'; x.lineWidth = 3;
+  x.beginPath(); x.moveTo(70, 492); x.lineTo(W - 70, 492); x.stroke();
+  x.fillStyle = BURG; x.font = 'bold 25px system-ui, sans-serif';
+  x.fillText('BILLED TO', 70, 538);
+  x.fillStyle = '#2b2b2b'; x.font = 'bold 36px system-ui, sans-serif';
+  x.fillText(d.name, 70, 582);
+  x.fillStyle = '#8a6d76'; x.font = '27px system-ui, sans-serif';
+  x.fillText((d.phone ? 'WhatsApp: ' + d.phone : '') +
+    (d.staff ? (d.phone ? '  ·  ' : '') + 'Staff: ' + d.staff : ''), 70, 624);
+  var y = 656;
+  x.fillStyle = BURG;
+  x.beginPath(); x.roundRect(70, y, W - 140, 58, 12); x.fill();
+  x.fillStyle = '#ffffff'; x.font = 'bold 26px system-ui, sans-serif';
+  x.fillText('SERVICE', 96, y + 38);
+  x.textAlign = 'right'; x.fillText('AMOUNT', W - 96, y + 38); x.textAlign = 'left';
+  y += 58;
+  d.items.forEach(function (it, i) {
+    if (i % 2 === 0) { x.fillStyle = '#fdf2f5'; x.fillRect(70, y, W - 140, 64); }
+    x.fillStyle = '#2b2b2b'; x.font = '29px system-ui, sans-serif';
+    x.fillText(it.name, 96, y + 42);
+    x.font = 'bold 29px system-ui, sans-serif'; x.textAlign = 'right';
+    x.fillText(rs(it.price), W - 96, y + 42); x.textAlign = 'left';
+    y += 64;
+  });
+  function trow(yy, label, val, bold, color) {
+    x.font = (bold ? 'bold ' : '') + '30px system-ui, sans-serif';
+    x.fillStyle = color || '#2b2b2b';
+    x.fillText(label, W - 500, yy);
+    x.textAlign = 'right'; x.fillText(val, W - 96, yy); x.textAlign = 'left';
+  }
+  y += 52; trow(y, 'Subtotal', rs(d.subtotal));
+  if (d.discount > 0) {
+    y += 48;
+    trow(y, 'Discount' + (d.pct ? ' (' + d.pct + '%)' : '') +
+      (d.why ? ' ' + d.why : ''), '- ' + rs(d.discount), false, '#14632a');
+  }
+  y += 34;
+  x.strokeStyle = GOLD; x.lineWidth = 3;
+  x.beginPath(); x.moveTo(W - 500, y); x.lineTo(W - 70, y); x.stroke();
+  y += 16;
+  x.beginPath(); x.roundRect(W - 520, y, 450, 76, 14); x.stroke();
+  trow(y + 50, 'TOTAL', rs(d.total), true, BURG);
+  // paid / unpaid stamp
+  var stampColor = d.paid ? '#14632a' : '#b00020';
+  x.strokeStyle = stampColor; x.lineWidth = 4;
+  x.beginPath(); x.roundRect(70, y, 270, 76, 14); x.stroke();
+  x.fillStyle = stampColor; x.font = 'bold 38px system-ui, sans-serif';
+  x.fillText(d.paid ? '✓ PAID' : 'BAQI HAI', 104, y + 52);
+  // footer
+  x.fillStyle = BURG; x.fillRect(0, H - 170, W, 170);
+  x.fillStyle = GOLD; x.fillRect(0, H - 170, W, 8);
+  tc(H - 104, 'Shukriya! Aap ki khidmat hamari khushi hai', 'italic 34px Georgia, serif', GOLDL);
+  tc(H - 58, 'Agli visit par apna VIP code layen aur 20% OFF payen', '26px system-ui, sans-serif', '#ffffff');
+  tc(H - 20, 'Menu & Booking: shayankhancadet.dpdns.org/d-plus', '24px system-ui, sans-serif', '#f5dce4');
+  window._billCanvas = cv;
+  document.getElementById('billPreview').src = cv.toDataURL('image/png');
+  return d;
+}
+function billFile(cb) {
+  drawBill();
+  window._billCanvas.toBlob(function (blob) {
+    cb(new File([blob], 'dplus-bill.png', { type: 'image/png' }));
+  }, 'image/png');
+}
+function downloadBill() {
+  billFile(function (file) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(file);
+    a.download = 'dplus-bill.png';
+    a.click();
+  });
+}
+async function shareBill() {
+  var d = billData();
+  var msg = document.getElementById('billMsg');
+  billFile(async function (file) {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file],
+          title: 'D Plus Beauty Saloon — Bill',
+          text: 'Assalam-o-Alaikum ' + d.name + '! Aap ka bill: ' + rs(d.total) +
+            '. Shukriya! 💄 D Plus Beauty Saloon' });
+        msg.textContent = 'Bill bhej diya gaya ✓';
+        return;
+      } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    // Fallback: tasveer download + WhatsApp text
+    downloadBill();
+    var phone = d.phone.replace(/[^0-9]/g, '').replace(/^0/, '92');
+    var text = 'Assalam-o-Alaikum ' + d.name + '! Aap ka bill ' + rs(d.total) +
+      ' hai. Bill ki tasveer abhi bhej rahe hain. Shukriya! 💄 D Plus Beauty Saloon';
+    window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(text), '_blank');
+    msg.textContent = 'Tasveer download ho gayi hai — WhatsApp chat mein attach kar ke bhej dein.';
+  });
+}
+
 if (PW) { document.getElementById('pw').value = PW; login(); }
 </script>
 </body></html>
