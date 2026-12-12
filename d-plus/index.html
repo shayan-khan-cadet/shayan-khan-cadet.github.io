@@ -89,6 +89,51 @@
   .bar button { width: auto; margin: 0; padding: 14px 24px; }
   footer { text-align: center; padding: 30px 18px 10px; color: var(--mut); font-size: 14px; line-height: 1.8; }
   footer b { color: var(--burg); }
+  /* ---------- Mobile: phone par saaf aur compact ---------- */
+  @media (max-width: 640px) {
+    body { padding-bottom: 96px; }
+    .hero img { height: 215px; }
+    .hero .txt { padding: 16px 14px; }
+    .hero .brand { font-size: 11px; letter-spacing: 3px; }
+    .hero h1 { font-size: 29px; }
+    .hero .tag { font-size: 13px; }
+    .wrap { padding: 0 10px; }
+    .offer { flex-wrap: wrap; gap: 8px 12px; padding: 14px; margin-top: 14px; }
+    .offer .big { font-size: 27px; }
+    .offer .sm { font-size: 13px; flex: 1; min-width: 150px; }
+    .offer .go { width: 100%; text-align: center; margin-left: 0; padding: 11px; }
+    .chips { padding: 13px 2px 4px; gap: 7px; }
+    .chip { padding: 8px 13px; font-size: 13px; }
+    h2.cat { font-size: 22px; margin: 24px 2px 3px; }
+    .catline { margin-bottom: 12px; }
+    .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card { border-radius: 14px; }
+    .card img { height: 96px; }
+    .card .body { padding: 10px 11px 12px; }
+    .card .nm { font-size: 13.5px; line-height: 1.3; }
+    .card .pr { font-size: 15px; margin-top: 3px; }
+    .card .add { margin-top: 8px; font-size: 12px; padding: 7px 4px; }
+    .tick { width: 25px; height: 25px; top: 7px; right: 7px; font-size: 13px; }
+    .book { padding: 18px 14px; margin-top: 26px; border-radius: 16px; }
+    .book h2 { font-size: 22px; }
+    .row2 { flex-direction: column; gap: 0; }
+    .datechip { min-width: 57px; padding: 8px 10px; }
+    .datechip .dnum { font-size: 17px; }
+    .slots { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .slot { padding: 11px 3px; font-size: 14px; }
+    button, .btn { padding: 14px; font-size: 16px; }
+    .codebox b { font-size: 23px; }
+    .bar { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+    .bar .tot b { font-size: 18px; }
+    .bar button { padding: 13px 18px; font-size: 15px; }
+    footer { padding: 24px 14px 8px; font-size: 13px; }
+  }
+  @media (max-width: 360px) {
+    .grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .card img { height: 82px; }
+    .hero h1 { font-size: 25px; }
+  }
+
 </style>
 </head>
 <body>
