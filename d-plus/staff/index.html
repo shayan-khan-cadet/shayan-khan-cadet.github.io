@@ -232,10 +232,20 @@ function alertUser(text) {
   bigAlert(icon, 'D Plus Beauty Saloon', text, 'Dekhein →', null);
 }
 
+var audioCtx = null;
+function unlockAudio() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+}
+document.addEventListener('pointerdown', unlockAudio);
+document.addEventListener('keydown', unlockAudio);
 function playChime() {
   try {
-    var ctx = new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === 'suspended') ctx.resume();
+    unlockAudio();
+    var ctx = audioCtx;
+    if (!ctx) return;
     var notes = [1318.5, 1661.2, 1975.5, 2637.0, 1975.5, 2637.0];
     notes.forEach(function (f, i) {
       var t = ctx.currentTime + i * 0.16;
@@ -271,7 +281,14 @@ function bigAlert(icon, title, text, btnText, onBtn) {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('../sw.js').then(function (reg) {
     reg.update();
+    setInterval(function () { reg.update(); }, 60000);
   }).catch(function () {});
+  var swReloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (swReloaded) return;
+    swReloaded = true;
+    location.reload();
+  });
 }
 async function ensurePush() {
   try {
