@@ -30,7 +30,7 @@
 </style></head><body>
 <div class="logo">D PLUS BEAUTY SALOON</div>
 <h1>💄 Token Display</h1>
-<p class="sub">Apna token number dekhein — bari aane par staff aap ko bulaye gi</p>
+<p class="sub">Baari appointment ke waqt se hai — aaj ki confirmed bookings, waqt ki tartib mein</p>
 <div id="nowBox"></div>
 <div class="grid" id="grid"></div>
 <div class="empty hidden" id="empty">Aaj ki bookings yahan dikhen gi.<br>
@@ -59,9 +59,10 @@ async function load() {
         }).join('') + '</div>'
       : '';
     document.getElementById('grid').innerHTML = next.map(function (x) {
-      return '<div class="cell"><div class="tok">D-' + x.token + '</div>' +
+      return '<div class="cell"><div class="meta">BAARI ' + x.position + '</div>' +
+        '<div class="tok">D-' + x.token + '</div>' +
         '<div class="who">' + esc(x.name) + '</div>' +
-        '<div class="meta">' + fmtTime(x.time) +
+        '<div class="meta">🕐 ' + fmtTime(x.time) +
         (x.staff ? ' · ' + esc(x.staff) : '') +
         (x.status === 'pending' ? ' · confirmation baqi' : '') + '</div></div>';
     }).join('');
