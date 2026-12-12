@@ -72,6 +72,17 @@
   #toast { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:60; background:#b00020;
            color:#fff; padding:14px 20px; border-radius:14px; font-weight:700;
            box-shadow:0 10px 30px rgba(0,0,0,.3); max-width:92vw; text-align:center; }
+
+  /* ===== Professional polish (Dec 12) ===== */
+  body { -webkit-font-smoothing:antialiased; letter-spacing:.1px; }
+  button { transition:transform .12s ease, box-shadow .12s ease, filter .12s ease; }
+  button:active { transform:scale(.97); }
+  button:hover { filter:brightness(1.06); }
+  input, select, textarea { transition:border-color .15s ease, box-shadow .15s ease; }
+  input:focus, select:focus, textarea:focus {
+    outline:none; border-color:#c9a24b !important;
+    box-shadow:0 0 0 3px rgba(201,162,75,.22); }
+  .card { box-shadow:0 6px 22px rgba(122,31,61,.08); }
 </style></head><body>
 <div id="toast" class="hidden"></div>
 <div class="wrap">
