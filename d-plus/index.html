@@ -134,9 +134,36 @@
     .hero h1 { font-size: 25px; }
   }
 
+
+  /* ===== Professional polish (Dec 12) ===== */
+  body { -webkit-font-smoothing:antialiased; letter-spacing:.1px; }
+  button { transition:transform .12s ease, box-shadow .12s ease, filter .12s ease; }
+  button:active { transform:scale(.97); }
+  button:hover { filter:brightness(1.06); }
+  input, select, textarea { transition:border-color .15s ease, box-shadow .15s ease; }
+  input:focus, select:focus, textarea:focus {
+    outline:none; border-color:#c9a24b !important;
+    box-shadow:0 0 0 3px rgba(201,162,75,.22); }
+  .card { box-shadow:0 6px 22px rgba(122,31,61,.08); }
+
+  /* LED token board */
+  .led { background:#14060c; border-bottom:3px solid #c9a24b; overflow:hidden;
+         padding:9px 0; position:relative; }
+  .led-track { display:inline-block; white-space:nowrap; padding-left:100%;
+    animation:ledscroll 22s linear infinite;
+    font-family:'Courier New',monospace; font-weight:700; font-size:16px;
+    letter-spacing:2px; color:#ffd76a;
+    text-shadow:0 0 6px rgba(255,180,0,.85), 0 0 14px rgba(255,140,0,.5); }
+  .led-track .dot { color:#ff5a5a; text-shadow:0 0 8px rgba(255,60,60,.9); }
+  @keyframes ledscroll { from { transform:translateX(0); }
+                         to { transform:translateX(-100%); } }
+  .svc { transition:transform .15s ease, box-shadow .15s ease; }
+  .svc:active { transform:scale(.98); }
 </style>
 </head>
 <body>
+<div class="led" id="ledBoard"><div class="led-track" id="ledTrack">TOKEN SYSTEM ON HAI — APNI BAARI YAHAN DEKHEIN</div></div>
+
 <div class="hero">
   <img src="img/hero-interior.jpg" alt="D Plus Beauty Saloon interior">
   <div class="shade"></div>
@@ -405,6 +432,44 @@ async function book() {
 }
 renderDates();
 loadMenu().then(function () { loadSlots(); });
+</script>
+
+<script>
+// LED token board: abhi kis ki baari hai, agli kis ki
+(function () {
+  var API = 'https://dplus-vip.reshape404.workers.dev';
+  function first(n) { return String(n || '').split(' ')[0]; }
+  async function loadLed() {
+    try {
+      var r = await (await fetch(API + '/api/display')).json();
+      if (!r.ok) return;
+      var q = r.queue || [];
+      var now = q.filter(function (x) { return x.status === 'in-progress'; });
+      var next = q.filter(function (x) { return x.status !== 'in-progress'; });
+      var parts = [];
+      if (now.length) {
+        parts.push('ABHI BAARI: ' + now.map(function (x) {
+          return 'TOKEN D-' + x.token + ' (' + first(x.name) + ')';
+        }).join('  •  '));
+      } else {
+        parts.push('TOKEN SYSTEM ON HAI');
+      }
+      if (next.length) {
+        parts.push('AGLI BAARI: ' + next.slice(0, 4).map(function (x) {
+          return 'D-' + x.token + ' (' + first(x.name) + ')';
+        }).join('  •  '));
+      } else if (!now.length) {
+        parts.push('AAJ KI BOOKING KHULI HAI — APNA TOKEN LEIN');
+      }
+      parts.push('BOOKING: 0312 5871965');
+      document.getElementById('ledTrack').innerHTML =
+        '<span class="dot">●</span> ' + parts.join(' &nbsp;&nbsp;★&nbsp;&nbsp; ') +
+        ' &nbsp;&nbsp;★&nbsp;&nbsp; ';
+    } catch (e) {}
+  }
+  loadLed();
+  setInterval(loadLed, 15000);
+})();
 </script>
 </body>
 </html>
