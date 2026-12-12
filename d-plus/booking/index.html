@@ -201,7 +201,7 @@ async function refresh(first) {
       document.getElementById('lookupCard').classList.add('hidden');
       document.getElementById('result').classList.remove('hidden');
       if (pollTimer) clearInterval(pollTimer);
-      pollTimer = setInterval(function () { refresh(false); }, 20000);
+      pollTimer = setInterval(function () { refresh(false); }, 10000);
     }
     return true;
   } catch (e) { return false; }
