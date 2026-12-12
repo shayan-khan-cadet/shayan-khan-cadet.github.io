@@ -207,6 +207,9 @@
 
   <!-- ============ HISAB ============ -->
   <section id="tab-hisab">
+    <div id="pendingBanner" class="hidden" onclick="showTab('bookings')"
+         style="background:#b00020;color:#fff;border-radius:14px;padding:14px 16px;
+                margin-bottom:14px;font-weight:700;cursor:pointer;font-size:15px;"></div>
     <div class="card">
       <h2>💰 Aaj Ka Hisab
         <span class="sp"><button class="alt small" onclick="refreshAll()">↻ Refresh</button></span></h2>
@@ -658,6 +661,12 @@ function renderStats(s) {
   var badge = document.getElementById('pendingBadge');
   badge.textContent = s.bookingsPending;
   badge.classList.toggle('hidden', !s.bookingsPending);
+  var pb = document.getElementById('pendingBanner');
+  if (pb) {
+    pb.classList.toggle('hidden', !s.bookingsPending);
+    pb.textContent = '⏳ ' + s.bookingsPending +
+      ' booking confirmation ki muntazir hai — yahan dabayen aur confirm karein →';
+  }
   document.getElementById('totalCount').textContent = s.clientsTotal;
   document.getElementById('todayCount').textContent = s.clientsToday;
   document.getElementById('redeemedCount').textContent = s.codesUsed;
