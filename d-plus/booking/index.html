@@ -110,7 +110,15 @@
       <button class="bell" onclick="callStaff(document.getElementById('callMsg').value.trim() || 'Staff ko bulaya hai')">🔔 Bhejein</button>
       <p class="note" id="callNote"></p>
     </div>
-    <div class="card">
+    <div class="card hidden" id="reviewCard" style="text-align:center;">
+    <h2 style="color:var(--burg);font-size:20px;">💄 Shukriya!</h2>
+    <p class="hint" style="margin:8px 0 14px;">Agar service pasand aayi ho to Google par
+    apna honest review zaroor dein — is se salon ko boht madad milti hai.</p>
+    <a class="btn wa" target="_blank" rel="noopener"
+       href="https://search.google.com/local/writereview?placeid=ChIJ04viX-PL3jgRGGcywKEVhNA"
+       style="display:block;text-decoration:none;">⭐ Google Review Dein</a>
+  </div>
+  <div class="card">
       <div class="detail"><span>Booking</span><b id="dId"></b></div>
       <div class="detail"><span>Naam</span><b id="dName"></b></div>
       <div class="detail"><span>Services</span><b id="dServices"></b></div>
@@ -250,7 +258,9 @@ function render(b) {
       (b.staff_role ? b.staff_role + ' · ' : '') + 'aap ki service ye karein gi';
   } else staffCard.classList.add('hidden');
   document.getElementById('bellCard').classList.toggle('hidden',
-    !(b.status === 'confirmed' || b.status === 'in-progress'));
+    b.status !== 'in-progress');
+  document.getElementById('reviewCard').classList.toggle('hidden',
+    b.status !== 'done');
   var note = document.getElementById('callNote');
   if (b.last_call && b.last_call.seen) {
     note.textContent = '✅ Staff ko khabar mil gayi hai, woh aa rahi hai. Dobara chahiye ho to phir dabayen.';
