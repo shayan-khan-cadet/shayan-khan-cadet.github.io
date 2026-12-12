@@ -494,6 +494,7 @@
         <button class="small hidden" id="installBtn" onclick="installApp()">📱 App Install Karein</button>
         <button class="alt small" onclick="logout()">Logout</button>
       </div>
+      <p class="hint" style="margin-top:8px;">App version: <b id="appVer"></b></p>
       <p class="hint" style="margin-top:8px;">Phone par app ki tarah lagane ke liye: browser menu (⋮) → <b>Add to Home Screen / Install app</b>. Phir home screen par D Plus Admin ka icon aa jaye ga.</p>
     </div>
   </section>
@@ -531,13 +532,30 @@ function logout() {
   location.reload();
 }
 
-async function login() {
-  PW = document.getElementById('pw').value;
-  var r = await api('/api/stats');
-  if (!r.ok) { document.getElementById('loginErr').textContent = 'Ghalat password.'; return; }
-  localStorage.setItem('dplus_pw', PW);
+var APP_VERSION = 'v12.4';
+function enterApp() {
   document.getElementById('loginCard').parentElement.classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
+}
+async function login() {
+  PW = document.getElementById('pw').value || PW;
+  if (!PW) return;
+  // Saved password: seedha andar, peeche verify hota rahe ga.
+  // Sirf asal 401 (ghalat password) par login page dikhe ga —
+  // slow internet par logout nahi hoga.
+  enterApp();
+  try {
+    var res = await fetch('https://dplus-vip.reshape404.workers.dev/api/stats', { headers: { 'X-Owner-Password': PW } });
+    if (res.status === 401) {
+      localStorage.removeItem('dplus_pw');
+      PW = '';
+      document.getElementById('app').classList.add('hidden');
+      document.getElementById('loginCard').parentElement.classList.remove('hidden');
+      document.getElementById('loginErr').textContent = 'Ghalat password.';
+      return;
+    }
+  } catch (e) { /* offline: app khula rakho, data baad mein aa jaye ga */ }
+  try { localStorage.setItem('dplus_pw', PW); } catch (e) {}
   refreshAll();
 }
 
@@ -1174,10 +1192,20 @@ function alertUser(text) {
   }
 }
 
+var audioCtx = null;
+function unlockAudio() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+}
+document.addEventListener('pointerdown', unlockAudio);
+document.addEventListener('keydown', unlockAudio);
 function playChime() {
   try {
-    var ctx = new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === 'suspended') ctx.resume();
+    unlockAudio();
+    var ctx = audioCtx;
+    if (!ctx) return;
     var notes = [1318.5, 1661.2, 1975.5, 2637.0, 1975.5, 2637.0];
     notes.forEach(function (f, i) {
       var t = ctx.currentTime + i * 0.16;
@@ -1268,7 +1296,14 @@ async function ackCall(id) {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('../sw.js').then(function (reg) {
     reg.update();
+    setInterval(function () { reg.update(); }, 60000);
   }).catch(function () {});
+  var swReloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (swReloaded) return;
+    swReloaded = true;
+    location.reload();
+  });
 }
 async function ensurePush() {
   try {
@@ -1302,6 +1337,7 @@ async function installApp() {
   document.getElementById('installBtn').classList.add('hidden');
 }
 
+document.getElementById('appVer').textContent = APP_VERSION;
 if (PW) { document.getElementById('pw').value = PW; login(); }
 </script>
 </body></html>
