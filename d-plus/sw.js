@@ -1,5 +1,5 @@
 // D Plus Salon app shell: pages cached for instant open, API always live.
-var CACHE = 'dplus-v2';
+var CACHE = 'dplus-v3';
 var SHELL = ['/d-plus/admin/', '/d-plus/staff/',
              '/d-plus/icon-admin-192.png', '/d-plus/icon-staff-192.png'];
 self.addEventListener('install', function (e) {
@@ -42,7 +42,10 @@ self.addEventListener('push', function (e) {
       body: body,
       icon: '/d-plus/icon-admin-192.png',
       badge: '/d-plus/icon-admin-192.png',
-      vibrate: [200, 100, 200],
+      vibrate: [250, 90, 250, 90, 400],
+      requireInteraction: true,
+      renotify: true,
+      tag: 'dplus-alert',
       data: { url: url }
     });
   })());
