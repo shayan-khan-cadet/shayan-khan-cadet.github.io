@@ -530,8 +530,11 @@
     </div>
     <img id="billPreview" style="width:100%;border-radius:14px;border:1px solid #f3d7de;margin-top:8px;" alt="Bill preview">
     <div class="row" style="margin-top:14px;">
-      <button class="wa" style="flex:1;" onclick="shareBill()">📲 WhatsApp par bhejein</button>
-      <button class="alt" style="flex:1;" onclick="downloadBill()">⬇ Tasveer download</button>
+      <button class="wa" style="flex:1;" onclick="whatsappBill()">📲 WhatsApp par bhejein</button>
+    </div>
+    <div class="row">
+      <button class="alt small" style="flex:1;" onclick="shareBill()">Tasveer share karein</button>
+      <button class="alt small" style="flex:1;" onclick="downloadBill()">⬇ Tasveer download</button>
     </div>
     <div class="row"><button class="alt small" onclick="closeBill()">Band karein</button></div>
     <p class="hint" id="billMsg"></p>
@@ -1601,6 +1604,28 @@ function downloadBill() {
     a.download = 'dplus-bill.png';
     a.click();
   });
+}
+function whatsappBill() {
+  var d = billData();
+  var msg = document.getElementById('billMsg');
+  var phone = d.phone.replace(/[^0-9]/g, '').replace(/^0/, '92');
+  if (!phone || phone.length < 11) {
+    msg.textContent = 'Pehle client ka sahi WhatsApp number likhein.';
+    return;
+  }
+  // Tasveer pehle download, phir seedha usi client ki chat khulti hai.
+  downloadBill();
+  var text = 'Assalam-o-Alaikum ' + d.name + '! 💄\n' +
+    'D Plus Beauty Saloon se aap ka bill:\n' +
+    d.items.map(function (it) { return '• ' + it.name + ' — ' + rs(it.price); }).join('\n') +
+    (d.discount > 0 ? '\nDiscount: - ' + rs(d.discount) : '') +
+    '\n*Total: ' + rs(d.total) + '*' +
+    (d.paid ? ' (Paid ✓)' : ' (Baqi hai)') +
+    '\nBill ki tasveer bhi bhej rahe hain. Shukriya!';
+  setTimeout(function () {
+    window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(text), '_blank');
+  }, 600);
+  msg.textContent = 'Bill ki tasveer download ho gayi hai aur client ki WhatsApp chat khul rahi hai — chat mein 📎 se tasveer attach kar ke Send dabayen.';
 }
 async function shareBill() {
   var d = billData();
