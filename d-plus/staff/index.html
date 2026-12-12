@@ -176,11 +176,21 @@ async function refresh(first) {
 }
 
 function renderCalls(calls) {
-  var ids = calls.map(function (c) { return c.id; }).join(',');
-  if (lastCallIds !== null && calls.length && ids !== lastCallIds) {
-    alertUser('🔔 Client ne bulaya hai!');
+  var seenCalls = [];
+  try { seenCalls = JSON.parse(localStorage.getItem('dplus_staff_seen_calls') || '[]'); } catch (e) {}
+  var fresh = calls.filter(function (c) { return seenCalls.indexOf(c.id) < 0; });
+  if (fresh.length && lastCallIds !== null) {
+    fresh.forEach(function (c, i) {
+      setTimeout(function () {
+        alertUser('🔔 Token D-' + (c.token || '') + ' · ' + c.name + ' ne bulaya hai: ' + c.message);
+      }, i * 2500);
+    });
   }
-  lastCallIds = ids;
+  lastCallIds = calls.map(function (c) { return c.id; }).join(',');
+  try {
+    localStorage.setItem('dplus_staff_seen_calls',
+      JSON.stringify(calls.map(function (c) { return c.id; })));
+  } catch (e) {}
   document.getElementById('callsBox').innerHTML = calls.map(function (c) {
     return '<div class="call"><b>🔔 Token D-' + (c.token || '') + ' · ' + esc(c.name) + ' ne bulaya hai</b>' +
       '<p>' + esc(c.message) + '</p>' +
@@ -195,11 +205,22 @@ async function ackCall(id) {
 }
 
 function renderJobs(jobs) {
-  var ids = jobs.map(function (b) { return b.id; }).join(',');
-  if (lastJobIds !== null && jobs.length > (lastJobIds ? lastJobIds.split(',').length : 0)) {
-    alertUser('📅 Aap ko nayi client mili hai!');
+  var seenJobs = [];
+  try { seenJobs = JSON.parse(localStorage.getItem('dplus_staff_seen_jobs') || '[]'); } catch (e) {}
+  var fresh = jobs.filter(function (b) { return seenJobs.indexOf(b.id) < 0; });
+  if (fresh.length && lastJobIds !== null) {
+    fresh.forEach(function (b, i) {
+      setTimeout(function () {
+        alertUser('📅 Nayi client mili hai! Token D-' + (b.token || b.id) + ' · ' + b.name +
+          (b.appt_time ? ' · ' + fmtTime(b.appt_time) : ''));
+      }, i * 2500);
+    });
   }
-  lastJobIds = ids;
+  lastJobIds = jobs.map(function (b) { return b.id; }).join(',');
+  try {
+    localStorage.setItem('dplus_staff_seen_jobs',
+      JSON.stringify(jobs.map(function (b) { return b.id; })));
+  } catch (e) {}
   document.getElementById('jobs').innerHTML = jobs.length ? jobs.map(function (b) {
     var svcs = '';
     try { svcs = JSON.parse(b.services).map(function (s) { return s.name; }).join(', '); } catch (e) {}
