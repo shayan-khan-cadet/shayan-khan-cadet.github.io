@@ -93,6 +93,20 @@
   .checker { display:flex; gap:9px; }
   .checker input { flex:1; margin:0; font-size:18px; letter-spacing:2px; text-transform:uppercase; font-weight:700; }
   .checker button { flex:none; }
+
+  #bigAlert { position:fixed; inset:0; z-index:100; display:flex; align-items:flex-start;
+    justify-content:center; padding:18px 14px; background:rgba(60,8,28,.45); backdrop-filter:blur(3px); }
+  #bigAlert .box { background:#fff; border-radius:22px; padding:26px 22px 20px; max-width:420px; width:100%;
+    text-align:center; box-shadow:0 24px 60px rgba(0,0,0,.4); border-top:8px solid var(--burg);
+    animation:dropIn .45s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes dropIn { from { transform:translateY(-70px) scale(.94); opacity:0; }
+                      to { transform:translateY(0) scale(1); opacity:1; } }
+  #bigAlert .ic { font-size:56px; animation:ring .6s ease-in-out 3; display:inline-block; }
+  @keyframes ring { 0%,100% { transform:rotate(0); } 25% { transform:rotate(14deg); }
+                    75% { transform:rotate(-14deg); } }
+  #bigAlert h3 { font-family:Georgia,serif; color:var(--burg); font-size:23px; margin:8px 0 6px; }
+  #bigAlert p { font-size:15px; color:#555; line-height:1.55; margin-bottom:16px; }
+  #bigAlert button { width:100%; }
   #toast { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:60; background:var(--burg);
     color:#fff; padding:14px 20px; border-radius:14px; font-weight:700; box-shadow:0 10px 30px rgba(0,0,0,.3);
     max-width:92vw; text-align:center; }
@@ -441,7 +455,10 @@
       <h2>🔔 Notifications</h2>
       <p class="hint">Nayi booking ya naya client aaye to <b>foran khabar</b> mile gi — do tareeqon se:</p>
       <p class="hint" style="margin-top:8px;"><b>1) Isi dashboard par:</b> ye page khula rakhein, nayi booking/client par awaaz aur upar message aaye ga.</p>
-      <div class="row"><button class="small" onclick="enablePush()">🔔 Phone notifications ON karein</button></div>
+      <div class="row">
+        <button class="small" onclick="enablePush()">🔔 Phone notifications ON karein</button>
+        <button class="alt small" onclick="testPush()">Test notification bhejein</button>
+      </div>
       <p class="hint">App band ho tab bhi phone par notification aaye gi — nayi booking, naya client, client ka bell. Pehle app install kar lein, phir ye button dabayen aur Allow karein.</p>
       <div class="ok" id="pushMsg"></div>
       <p class="hint" style="margin-top:14px;"><b>2) Phone par (Telegram, bilkul free):</b> dashboard band ho tab bhi phone par message aaye ga.</p>
@@ -551,6 +568,7 @@ async function refreshAll() {
   loadCalls();
   loadNotifySettings(); renderBlocks(); renderTimeline();
   startAlerts(s);
+  ensurePush();
 }
 
 function renderStats(s) {
@@ -1097,6 +1115,17 @@ async function enablePush() {
     msg.textContent = 'Notifications ON nahi hui — app install kar ke dobara try karein.';
   }
 }
+async function testPush() {
+  var msg = document.getElementById('pushMsg');
+  msg.textContent = 'Test bhej rahe hain…';
+  var r = await post('/api/push-test', {});
+  if (!r.ok) { msg.textContent = 'Test nahi gaya.'; return; }
+  var subs = (r.subscriptions || []).map(function (x) { return x.role + ': ' + x.n; }).join(', ');
+  var sent = (r.sent || []).map(function (x) { return x.role + ' → ' + x.status; }).join(', ');
+  msg.textContent = 'Phones registered: ' + (subs || 'koi nahi') +
+    '. Bheja: ' + (sent || 'kuch nahi') +
+    '. 201/200 ka matlab hai notification phone tak pohanch gayi.';
+}
 async function enableBrowserNotify() {
   if (!window.Notification) { alert('Ye browser notifications support nahi karta.'); return; }
   var p = await Notification.requestPermission();
@@ -1110,7 +1139,7 @@ var lastCounts = null, alertTimer = null;
 function startAlerts(s) {
   if (s && s.ok) lastCounts = { clients: s.clientsTotal, bookings: bookings.length, calls: s.callsPending || 0 };
   if (alertTimer) return;
-  alertTimer = setInterval(checkAlerts, 25000);
+  alertTimer = setInterval(checkAlerts, 8000);
 }
 async function checkAlerts() {
   try {
@@ -1138,25 +1167,47 @@ async function checkAlerts() {
   } catch (e) { /* offline, try again next tick */ }
 }
 function alertUser(text) {
-  var t = document.getElementById('toast');
-  t.textContent = text;
-  t.classList.remove('hidden');
-  setTimeout(function () { t.classList.add('hidden'); }, 9000);
+  var icon = text.indexOf('🔔') >= 0 ? '🔔' : text.indexOf('🎁') >= 0 ? '🎁' : '📅';
+  bigAlert(icon, 'D Plus Beauty Saloon', text, 'Dekhein →', function () { showTab('bookings'); });
+  if (window.Notification && Notification.permission === 'granted' && document.hidden) {
+    new Notification('D Plus Beauty Saloon', { body: text, icon: '../icon-admin-192.png' });
+  }
+}
+
+function playChime() {
   try {
     var ctx = new (window.AudioContext || window.webkitAudioContext)();
-    [880, 1174].forEach(function (f, i) {
-      var o = ctx.createOscillator(), g = ctx.createGain();
-      o.frequency.value = f; o.type = 'sine';
-      o.connect(g); g.connect(ctx.destination);
-      var start = ctx.currentTime + i * 0.22;
-      g.gain.setValueAtTime(0.25, start);
-      g.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
-      o.start(start); o.stop(start + 0.4);
+    if (ctx.state === 'suspended') ctx.resume();
+    var notes = [1318.5, 1661.2, 1975.5, 2637.0, 1975.5, 2637.0];
+    notes.forEach(function (f, i) {
+      var t = ctx.currentTime + i * 0.16;
+      [1, 2].forEach(function (mult) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = f * mult; o.type = 'sine';
+        o.connect(g); g.connect(ctx.destination);
+        var vol = mult === 1 ? 0.55 : 0.16;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+        o.start(t); o.stop(t + 0.9);
+      });
     });
   } catch (e) {}
-  if (window.Notification && Notification.permission === 'granted') {
-    new Notification('D Plus Beauty Saloon', { body: text });
-  }
+  if (navigator.vibrate) navigator.vibrate([250, 90, 250, 90, 400]);
+}
+function bigAlert(icon, title, text, btnText, onBtn) {
+  var old = document.getElementById('bigAlert');
+  if (old) old.remove();
+  var d = document.createElement('div');
+  d.id = 'bigAlert';
+  d.innerHTML = '<div class="box"><div class="ic">' + icon + '</div><h3>' + title +
+    '</h3><p>' + text + '</p><button id="bigAlertBtn">' + btnText + '</button></div>';
+  document.body.appendChild(d);
+  playChime();
+  var close = function () { d.remove(); };
+  document.getElementById('bigAlertBtn').onclick = function () { close(); if (onBtn) onBtn(); };
+  d.onclick = function (e) { if (e.target === d) close(); };
+  setTimeout(function () { if (document.body.contains(d)) close(); }, 20000);
 }
 
 function renderStaff() {
@@ -1215,7 +1266,23 @@ async function ackCall(id) {
 
 // ---- App install (PWA) ----
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('../sw.js').catch(function () {});
+  navigator.serviceWorker.register('../sw.js').then(function (reg) {
+    reg.update();
+  }).catch(function () {});
+}
+async function ensurePush() {
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+    if (Notification.permission !== 'granted') return;
+    var reg = await navigator.serviceWorker.ready;
+    var sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      var keyRes = await (await fetch('https://dplus-vip.reshape404.workers.dev/api/vapid-public')).json();
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true, applicationServerKey: urlB64ToUint8(keyRes.key) });
+    }
+    await post('/api/push-subscribe', { endpoint: sub.endpoint });
+  } catch (e) {}
 }
 var installPrompt = null;
 window.addEventListener('beforeinstallprompt', function (e) {
