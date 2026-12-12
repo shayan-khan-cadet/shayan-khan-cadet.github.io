@@ -1,5 +1,5 @@
 // D Plus Salon app shell: pages cached for instant open, API always live.
-var CACHE = 'dplus-v3';
+var CACHE = 'dplus-v4';
 var SHELL = ['/d-plus/admin/', '/d-plus/staff/',
              '/d-plus/icon-admin-192.png', '/d-plus/icon-staff-192.png'];
 self.addEventListener('install', function (e) {
@@ -15,8 +15,10 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var url = new URL(e.request.url);
   if (url.hostname.indexOf('workers.dev') >= 0) return; // API: always network
+  var isPage = e.request.mode === 'navigate' ||
+    url.pathname.endsWith('.html') || url.pathname.endsWith('/');
   e.respondWith(
-    fetch(e.request).then(function (res) {
+    fetch(e.request, isPage ? { cache: 'no-store' } : undefined).then(function (res) {
       var copy = res.clone();
       caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
       return res;
