@@ -502,7 +502,7 @@
 </div>
 
 <script>
-var PW = sessionStorage.getItem('dplus_pw') || '';
+var PW = localStorage.getItem('dplus_pw') || '';
 var clients = [], templates = [], services = [], bookings = [];
 var settings = null, report = null, bkFilterState = 'all', staffList = [];
 
@@ -527,7 +527,7 @@ function showTab(name) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function logout() {
-  sessionStorage.removeItem('dplus_pw');
+  localStorage.removeItem('dplus_pw');
   location.reload();
 }
 
@@ -535,7 +535,7 @@ async function login() {
   PW = document.getElementById('pw').value;
   var r = await api('/api/stats');
   if (!r.ok) { document.getElementById('loginErr').textContent = 'Ghalat password.'; return; }
-  sessionStorage.setItem('dplus_pw', PW);
+  localStorage.setItem('dplus_pw', PW);
   document.getElementById('loginCard').parentElement.classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   refreshAll();
