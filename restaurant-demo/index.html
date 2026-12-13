@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example Restaurant — Digital Menu (Demo)</title>
+<meta name="description" content="Demo digital menu for restaurants — scan, see menu with photos and prices, order on WhatsApp.">
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  :root { --dark:#1a120b; --amber:#e07a1f; --gold:#f2b705; --cream:#fff8ef; --mut:#8a7a68; }
+  body { font-family:system-ui,-apple-system,sans-serif; background:var(--cream); color:#2b2118;
+         -webkit-font-smoothing:antialiased; }
+  .hero { position:relative; height:300px; overflow:hidden; }
+  .hero img { width:100%; height:100%; object-fit:cover; }
+  .hero .shade { position:absolute; inset:0;
+    background:linear-gradient(180deg,rgba(26,18,11,.25),rgba(26,18,11,.88)); }
+  .hero .txt { position:absolute; left:0; right:0; bottom:0; padding:22px 18px; color:#fff;
+    max-width:880px; margin:0 auto; }
+  .demo-badge { display:inline-block; background:var(--gold); color:#3a2c00; font-size:11px;
+    font-weight:800; letter-spacing:1px; padding:4px 10px; border-radius:999px; margin-bottom:9px; }
+  .hero h1 { font-family:Georgia,serif; font-size:36px; line-height:1.1; }
+  .hero p { opacity:.92; font-size:14px; margin-top:6px; }
+  .wrap { max-width:880px; margin:0 auto; padding:16px 14px 110px; }
+  .info { display:flex; gap:9px; flex-wrap:wrap; margin-bottom:16px; }
+  .info span { background:#fff; border:1px solid #f0e2cf; border-radius:999px;
+    padding:8px 13px; font-size:13px; font-weight:600; }
+  .cats { display:flex; gap:8px; overflow-x:auto; padding-bottom:12px; scrollbar-width:none; }
+  .cats::-webkit-scrollbar { display:none; }
+  .cat-btn { flex:0 0 auto; background:#fff; border:1.5px solid #ecdcc4; color:#6b5636;
+    padding:10px 17px; border-radius:999px; font-weight:700; font-size:14px; cursor:pointer;
+    font-family:inherit; }
+  .cat-btn.on { background:var(--amber); border-color:var(--amber); color:#fff; }
+  .cat-title { font-family:Georgia,serif; font-size:24px; color:var(--dark); margin:20px 0 12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:13px; }
+  .dish { background:#fff; border-radius:17px; overflow:hidden;
+          box-shadow:0 5px 18px rgba(90,55,10,.09); }
+  .dish img { width:100%; height:155px; object-fit:cover; display:block; }
+  .dish .body { padding:13px 14px 15px; }
+  .dish h3 { font-size:16.5px; display:flex; justify-content:space-between; gap:8px; }
+  .dish .price { color:var(--amber); white-space:nowrap; }
+  .dish p { font-size:13px; color:var(--mut); line-height:1.55; margin-top:5px; }
+  .tag { display:inline-block; background:#fff3df; color:#9a5a12; font-size:11px; font-weight:800;
+    padding:3px 8px; border-radius:999px; margin-top:9px; }
+  .reviews { margin-top:34px; }
+  .rev { background:#fff; border-radius:15px; padding:15px; margin-bottom:11px;
+         box-shadow:0 4px 14px rgba(90,55,10,.07); }
+  .rev .stars { color:var(--gold); letter-spacing:2px; }
+  .rev p { font-size:14px; line-height:1.6; margin-top:5px; }
+  .rev b { font-size:13px; color:var(--mut); }
+  .order-bar { position:fixed; left:0; right:0; bottom:0; padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,transparent,rgba(255,248,239,.96) 35%); }
+  .order-bar a { display:block; max-width:880px; margin:0 auto; background:#22a75a; color:#fff;
+    text-align:center; text-decoration:none; font-weight:800; font-size:16.5px;
+    padding:16px; border-radius:15px; box-shadow:0 10px 26px rgba(34,167,90,.35); }
+  .foot { text-align:center; color:var(--mut); font-size:12.5px; margin-top:30px; line-height:1.7; }
+</style></head><body>
+
+<div class="hero">
+  <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1400&q=80" alt="Restaurant">
+  <div class="shade"></div>
+  <div class="txt">
+    <span class="demo-badge">DEMO — EXAMPLE MENU</span>
+    <h1>Example Restaurant</h1>
+    <p>Desi · BBQ · Fast Food — Mardan</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="info">
+    <span>🕐 11 AM – 12 AM</span><span>📍 Main Road, Mardan</span>
+    <span>🛵 Home Delivery</span><span>⭐ 4.6 Google Rating</span>
+  </div>
+
+  <div class="cats" id="cats"></div>
+  <div id="menu"></div>
+
+  <div class="reviews">
+    <h2 class="cat-title">Customer Reviews</h2>
+    <div class="rev"><div class="stars">★★★★★</div>
+      <p>"Chapli kabab boht mazay ka tha, aur service bhi tez. Family ke saath dobara aayein ge."</p>
+      <b>— Ahmed K. (example review)</b></div>
+    <div class="rev"><div class="stars">★★★★★</div>
+      <p>"Menu phone par dekh kar order karna boht asan ho gaya, qeematein pehle se pata hoti hain."</p>
+      <b>— Fatima S. (example review)</b></div>
+    <div class="rev"><div class="stars">★★★★☆</div>
+      <p>"BBQ platter 4 logon ke liye kaafi tha. Weekend par rush hota hai, pehle order kar dein."</p>
+      <b>— Usman R. (example review)</b></div>
+  </div>
+
+  <p class="foot">Ye ek <b>demo menu</b> hai — tamam dishes, qeematein aur reviews example hain.<br>
+  Aap ke restaurant ke naam, photos aur qeematon ke saath aisa hi menu ban sakta hai.</p>
+</div>
+
+<div class="order-bar">
+  <a href="https://wa.me/923183233628?text=Assalam-o-Alaikum%2C%20mujhe%20apne%20restaurant%20ke%20liye%20aisa%20digital%20menu%20chahiye" target="_blank">
+    💬 WhatsApp par Order Karein</a>
+</div>
+
+<script>
+var MENU = [
+  { cat: '🔥 BBQ & Grill', items: [
+    ['Chicken Tikka (Leg)', 380, 'Angaaron par bhuna hua, raita aur naan ke saath.',
+     'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=800&q=80', 'Most Ordered'],
+    ['Seekh Kabab (6 pc)', 650, 'Beef seekh kabab, hari chutney ke saath.',
+     'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=800&q=80', ''],
+    ['BBQ Platter (4 Persons)', 3200, 'Tikka, kabab, malai boti aur wings — family ke liye.',
+     'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&q=80', 'Family Deal'],
+    ['Malai Boti', 720, 'Creamy malai boti, paratha ke saath.',
+     'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=800&q=80', '']
+  ]},
+  { cat: '🍛 Desi & Karahi', items: [
+    ['Chicken Karahi (Half)', 1450, 'Desi ghee mein bani, adrak aur hari mirch ke saath.',
+     'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=800&q=80', 'Chef Special'],
+    ['Chapli Kabab (2 pc)', 500, 'Mardan style chapli kabab, naan aur chutney.',
+     'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=800&q=80', ''],
+    ['Chicken Biryani', 350, 'Sindhi masala biryani, raita aur salad ke saath.',
+     'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&q=80', 'Most Ordered'],
+    ['Dal Mash Fry', 300, 'Ghee tarka dal, naan ke saath.',
+     'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=800&q=80', '']
+  ]},
+  { cat: '🍔 Fast Food', items: [
+    ['Zinger Burger', 450, 'Crispy zinger, fries aur drink ke saath.',
+     'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&q=80', ''],
+    ['Chicken Pizza (Medium)', 1100, 'Cheesy chicken pizza, 8 slices.',
+     'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&q=80', ''],
+    ['Loaded Fries', 550, 'Cheese, chicken chunks aur sauce ke saath.',
+     'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=800&q=80', 'New'],
+    ['Chicken Shawarma', 280, 'Garlic sauce wala shawarma.',
+     'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=800&q=80', '']
+  ]},
+  { cat: '🥤 Drinks & Dessert', items: [
+    ['Mint Margarita', 250, 'Thanda mint margarita.',
+     'https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=800&q=80', ''],
+    ['Sweet Lassi', 200, 'Desi meethi lassi, malai ke saath.',
+     'https://images.unsplash.com/photo-1626200419199-391ae4be7a41?w=800&q=80', ''],
+    ['Kulfa Falooda', 350, 'Kulfa, falooda aur rooh afza.',
+     'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=800&q=80', ''],
+    ['Gulab Jamun (4 pc)', 280, 'Garam gulab jamun.',
+     'https://images.unsplash.com/photo-1551024506-0bccd828d307?w=800&q=80', '']
+  ]}
+];
+var active = 'Sab';
+function rs(n) { return 'Rs ' + n.toLocaleString('en-PK'); }
+function renderCats() {
+  var names = ['Sab'].concat(MENU.map(function(m){ return m.cat; }));
+  document.getElementById('cats').innerHTML = names.map(function(n) {
+    return '<button class="cat-btn' + (active === n ? ' on' : '') +
+      '" onclick="active=\'' + n.replace(/'/g, '') + '\';renderCats();renderMenu()">' + n + '</button>';
+  }).join('');
+}
+function renderMenu() {
+  document.getElementById('menu').innerHTML = MENU
+    .filter(function(m){ return active === 'Sab' || active === m.cat; })
+    .map(function(m) {
+      return '<h2 class="cat-title">' + m.cat + '</h2><div class="grid">' +
+        m.items.map(function(it) {
+          return '<div class="dish"><img src="' + it[3] + '" alt="' + it[0] + '" loading="lazy">' +
+            '<div class="body"><h3>' + it[0] + '<span class="price">' + rs(it[1]) + '</span></h3>' +
+            '<p>' + it[2] + '</p>' +
+            (it[4] ? '<span class="tag">' + it[4] + '</span>' : '') +
+            '</div></div>';
+        }).join('') + '</div>';
+    }).join('');
+}
+renderCats(); renderMenu();
+</script>
+</body></html>
