@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bright Future School — Management System Demo</title><style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  :root { --navy:#123a6d; --navy2:#1b5cb8; --gold:#f2b705; --bg:#eef3fa; --mut:#64748b; }
+  body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:#1e293b; }
+  .head { background:linear-gradient(120deg,var(--navy),var(--navy2)); color:#fff; padding:20px 18px; }
+  .head h1 { font-size:24px; } .head p { font-size:13px; opacity:.88; margin-top:3px; }
+  .wrap { max-width:980px; margin:0 auto; padding:16px 12px 70px; }
+  .card { background:#fff; border-radius:16px; padding:18px 14px; margin-bottom:14px;
+          box-shadow:0 4px 16px rgba(18,58,109,.08); }
+  h2 { font-size:19px; color:var(--navy); margin-bottom:10px; }
+  .hint { font-size:13px; color:var(--mut); line-height:1.6; }
+  button { background:var(--navy); color:#fff; border:0; padding:11px 16px; border-radius:11px;
+           font-size:14px; font-weight:700; cursor:pointer; font-family:inherit; }
+  button.alt { background:#fff; color:var(--navy); border:1.5px solid var(--navy); }
+  button.small { padding:7px 11px; font-size:12.5px; }
+  button.gold { background:var(--gold); color:#3a2c00; }
+  input, select { padding:11px; border:1px solid #cbd5e1; border-radius:11px; font-size:15px;
+                  font-family:inherit; background:#fff; width:100%; }
+  .roles { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:11px; }
+  .role { background:#fff; border:2px solid #dbe7f7; border-radius:16px; padding:18px 10px;
+          text-align:center; cursor:pointer; }
+  .role:hover { border-color:var(--navy2); }
+  .role .ic { font-size:36px; } .role b { display:block; margin-top:7px; color:var(--navy); }
+  .role span { font-size:12px; color:var(--mut); }
+  .stats { display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:11px; }
+  .stat { background:#fff; border-radius:15px; padding:15px 12px; text-align:center;
+          box-shadow:0 4px 14px rgba(18,58,109,.07); }
+  .stat .n { font-size:27px; font-weight:800; color:var(--navy); }
+  .stat .l { font-size:12px; color:var(--mut); margin-top:2px; }
+  .tabs { display:flex; gap:7px; flex-wrap:wrap; margin:14px 0; }
+  .tab { padding:9px 14px; border-radius:999px; background:#fff; border:1.5px solid #dbe7f7;
+         font-weight:700; font-size:13.5px; cursor:pointer; color:var(--navy); }
+  .tab.on { background:var(--navy); color:#fff; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th { text-align:left; color:var(--mut); font-size:11.5px; letter-spacing:.5px; padding:8px 6px;
+       border-bottom:2px solid #e2e8f0; }
+  td { padding:8px 6px; border-bottom:1px solid #eef2f7; vertical-align:middle; }
+  .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:11.5px; font-weight:700; }
+  .pill.g { background:#dcfce7; color:#166534; } .pill.r { background:#fee2e2; color:#991b1b; }
+  .pill.y { background:#fef9c3; color:#854d0e; } .pill.b { background:#dbeafe; color:#1e40af; }
+  .row { display:flex; gap:9px; flex-wrap:wrap; align-items:center; }
+  .hidden { display:none !important; }
+  .bar { height:9px; background:#e2e8f0; border-radius:99px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:linear-gradient(90deg,var(--navy2),var(--gold)); }
+  @media (max-width:640px) { .hideM { display:none; } td, th { padding:7px 4px; } }
+</style></head><body>
+<div class="head">
+  <h1>🎓 Bright Future School</h1>
+  <p>School Management System — Demo · <span id="whoami">Login karein</span></p>
+</div>
+<div class="wrap">
+
+  <div id="loginView">
+    <div class="card">
+      <h2>Portal Chunein</h2>
+      <p class="hint">Ye demo hai — 500 students, 15 teachers ka demo data pehle se bhara hua hai.
+      Jis portal par click karein ge, wahi dashboard khule ga. Asal system mein har bande ka
+      apna ID aur password hoga.</p>
+    </div>
+    <div class="roles">
+      <div class="role" onclick="login('principal')"><div class="ic">👑</div><b>Principal</b><span>Poora school ek nazar mein</span></div>
+      <div class="role" onclick="login('clerk')"><div class="ic">🗂️</div><b>Clerk / Office</b><span>Fees, admission, records</span></div>
+      <div class="role" onclick="login('teacher')"><div class="ic">👩‍🏫</div><b>Class Teacher</b><span>Apni class, attendance, marks</span></div>
+      <div class="role" onclick="login('student')"><div class="ic">🧑‍🎓</div><b>Student</b><span>Apna result, attendance, fees</span></div>
+      <div class="role" onclick="login('parent')"><div class="ic">👨‍👩‍👧</div><b>Parent</b><span>Bachay ki progress</span></div>
+    </div>
+    <div class="card" style="margin-top:14px;">
+      <h2>ID se Login (asal tareeqa)</h2>
+      <p class="hint">Demo IDs: Principal <b>P-001</b> · Clerk <b>C-001</b> · Teacher <b>T-001</b> se
+      <b>T-015</b> · Student <b>S-0001</b> se <b>S-0500</b>. Parent bachay ki ID se login kare ga.</p>
+      <div class="row" style="margin-top:10px;">
+        <input id="loginId" placeholder="Apni ID likhein, e.g. S-0042" style="flex:1;min-width:180px;">
+        <button onclick="loginById()">Login</button>
+      </div>
+      <p class="hint" id="loginErr" style="color:#b00020;"></p>
+    </div>
+  </div>
+
+  <div id="appView" class="hidden">
+    <div class="row" style="justify-content:space-between;">
+      <h2 id="dashTitle" style="margin:0;"></h2>
+      <button class="alt small" onclick="logout()">Logout</button>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div id="content"></div>
+  </div>
+</div>
+
+<script>
+// ---------- Demo data (500 students, 15 teachers) ----------
+var FIRST_M = ['Ali','Ahmed','Hassan','Usman','Bilal','Hamza','Omar','Yusuf','Ibrahim','Abdullah','Zain','Arham','Rayyan','Huzaifa','Saad','Talha','Umer','Fahad','Shayan','Ayan'];
+var FIRST_F = ['Fatima','Ayesha','Maryam','Zainab','Hira','Mahnoor','Amna','Iqra','Noor','Areeba','Khadija','Sana','Rabia','Laiba','Eman','Hafsa','Maha','Alina','Zoya','Anaya'];
+var LAST = ['Khan','Ahmed','Ali','Hussain','Shah','Malik','Raza','Iqbal','Aslam','Nawaz','Akhtar','Mehmood','Tariq','Aziz','Rehman','Siddiqui','Qureshi','Butt','Chaudhry','Mirza'];
+var CLASSES = ['1','2','3','4','5','6','7','8','9','10'];
+function rng(seed) { return function() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }; }
+var R = rng(42);
+function pick(a) { return a[Math.floor(R() * a.length)]; }
+var SUBJECTS = ['English','Urdu','Maths','Science','Islamiat','Social Studies'];
+
+var teachers = [];
+var T_SUBJ = ['English','Maths','Science','Urdu','Islamiat','Computer','Social Studies','English','Maths','Science','Urdu','Physics','Chemistry','Biology','English'];
+for (var i = 0; i < 15; i++) {
+  var female = i % 2 === 0;
+  teachers.push({
+    id: 'T-' + String(i + 1).padStart(3, '0'),
+    name: (female ? 'Miss ' : 'Sir ') + pick(female ? FIRST_F : FIRST_M) + ' ' + pick(LAST),
+    subject: T_SUBJ[i],
+    classTeacherOf: i < 10 ? CLASSES[i] + '-A' : null,
+    salary: 35000 + Math.floor(R() * 30) * 1000,
+    phone: '03' + (10 + Math.floor(R() * 89)) + '-' + (1000000 + Math.floor(R() * 8999999))
+  });
+}
+var students = [];
+for (var n = 0; n < 500; n++) {
+  var cls = CLASSES[Math.floor(n / 50)];
+  var female2 = R() > 0.48;
+  var fee = 2500 + Number(cls) * 350;
+  var paidMonths = R() > 0.22 ? 3 : Math.floor(R() * 3);
+  students.push({
+    id: 'S-' + String(n + 1).padStart(4, '0'),
+    name: pick(female2 ? FIRST_F : FIRST_M) + ' ' + pick(LAST),
+    gender: female2 ? 'F' : 'M',
+    cls: cls + '-A', roll: (n % 50) + 1,
+    father: pick(FIRST_M) + ' ' + pick(LAST),
+    phone: '03' + (10 + Math.floor(R() * 89)) + '-' + (1000000 + Math.floor(R() * 8999999)),
+    fee: fee, due: fee * (3 - paidMonths),
+    attendance: 72 + Math.floor(R() * 28),
+    marks: SUBJECTS.map(function() { return 35 + Math.floor(R() * 65); })
+  });
+}
+var notices = [
+  { date: '12 Dec 2026', title: 'Winter holidays', text: 'School 25 Dec se 5 Jan tak band rahe ga.' },
+  { date: '10 Dec 2026', title: 'Fee reminder', text: 'December ki fee 15 Dec tak jama karwayen.' },
+  { date: '08 Dec 2026', title: 'Sports day', text: 'Sports day 20 Dec ko hoga, tamam students hissa lein.' }
+];
+
+// ---------- State ----------
+var me = null; // {role, teacher?, student?}
+var tab = 'home';
+function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function rs(n) { return 'Rs ' + Number(n).toLocaleString('en-PK'); }
+function avg(a) { return Math.round(a.reduce(function(x,y){return x+y;},0) / a.length); }
+function grade(p) { return p >= 90 ? 'A+' : p >= 80 ? 'A' : p >= 70 ? 'B' : p >= 60 ? 'C' : p >= 50 ? 'D' : 'F'; }
+
+function login(role) {
+  if (role === 'teacher') me = { role: role, teacher: teachers[4] };
+  else if (role === 'student' || role === 'parent') me = { role: role, student: students[41] };
+  else me = { role: role };
+  enter();
+}
+function loginById() {
+  var id = document.getElementById('loginId').value.trim().toUpperCase();
+  var err = document.getElementById('loginErr');
+  if (id === 'P-001') me = { role: 'principal' };
+  else if (id === 'C-001') me = { role: 'clerk' };
+  else if (/^T-\d{3}$/.test(id)) {
+    var t = teachers.filter(function(x){ return x.id === id; })[0];
+    if (!t) { err.textContent = 'Teacher ID nahi mili.'; return; }
+    me = { role: 'teacher', teacher: t };
+  } else if (/^S-\d{4}$/.test(id)) {
+    var s = students.filter(function(x){ return x.id === id; })[0];
+    if (!s) { err.textContent = 'Student ID nahi mili.'; return; }
+    me = { role: 'student', student: s };
+  } else { err.textContent = 'ID ghalat hai. Demo IDs upar likhi hain.'; return; }
+  err.textContent = '';
+  enter();
+}
+function logout() {
+  me = null;
+  document.getElementById('appView').classList.add('hidden');
+  document.getElementById('loginView').classList.remove('hidden');
+  document.getElementById('whoami').textContent = 'Login karein';
+}
+var ROLE_TITLES = { principal: '👑 Principal Portal', clerk: '🗂️ Clerk / Office Portal',
+  teacher: '👩‍🏫 Class Teacher Portal', student: '🧑‍🎓 Student Portal', parent: '👨‍👩‍👧 Parent Portal' };
+var ROLE_TABS = {
+  principal: [['home','🏠 Overview'],['students','🧑‍🎓 Students'],['teachers','👩‍🏫 Teachers'],['fees','💰 Fees'],['results','📊 Results'],['notices','📢 Notices']],
+  clerk: [['home','🏠 Overview'],['students','🧑‍🎓 Students'],['fees','💰 Fees'],['admission','📝 Admission']],
+  teacher: [['home','🏠 Meri Class'],['attendance','✅ Attendance'],['marks','📊 Marks'],['notices','📢 Notices']],
+  student: [['home','🏠 Mera Dashboard'],['results','📊 Result'],['fees','💰 Fees'],['notices','📢 Notices']],
+  parent: [['home','🏠 Bachay ki Progress'],['results','📊 Result'],['fees','💰 Fees'],['notices','📢 Notices']]
+};
+function enter() {
+  tab = 'home';
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('appView').classList.remove('hidden');
+  var who = ROLE_TITLES[me.role];
+  if (me.teacher) who += ' — ' + me.teacher.name + ' (' + me.teacher.id + ')';
+  if (me.student) who += ' — ' + me.student.name + ' (' + me.student.id + ', Class ' + me.student.cls + ')';
+  document.getElementById('dashTitle').textContent = who;
+  document.getElementById('whoami').textContent = who;
+  renderTabs(); render();
+}
+function renderTabs() {
+  document.getElementById('tabs').innerHTML = ROLE_TABS[me.role].map(function(t) {
+    return '<div class="tab' + (tab === t[0] ? ' on' : '') + '" onclick="setTab(\'' + t[0] + '\')">' + t[1] + '</div>';
+  }).join('');
+}
+function setTab(t) { tab = t; renderTabs(); render(); }
+function render() {
+  var c = document.getElementById('content');
+  if (tab === 'home') c.innerHTML = viewHome();
+  else if (tab === 'students') c.innerHTML = viewStudents();
+  else if (tab === 'teachers') c.innerHTML = viewTeachers();
+  else if (tab === 'fees') c.innerHTML = viewFees();
+  else if (tab === 'results') c.innerHTML = viewResults();
+  else if (tab === 'notices') c.innerHTML = viewNotices();
+  else if (tab === 'attendance') c.innerHTML = viewAttendance();
+  else if (tab === 'marks') c.innerHTML = viewMarks();
+  else if (tab === 'admission') c.innerHTML = viewAdmission();
+}
+function stat(n, l) { return '<div class="stat"><div class="n">' + n + '</div><div class="l">' + l + '</div></div>'; }
+
+function viewHome() {
+  var totalDue = students.reduce(function(a,s){ return a + s.due; }, 0);
+  var defaulters = students.filter(function(s){ return s.due > 0; }).length;
+  var avgAtt = avg(students.map(function(s){ return s.attendance; }));
+  if (me.role === 'principal' || me.role === 'clerk') {
+    return '<div class="stats">' +
+      stat('500', 'Total Students') + stat('15', 'Teachers') +
+      stat('10', 'Classes (1–10)') + stat(avgAtt + '%', 'Avg Attendance') +
+      stat(rs(totalDue), 'Fee Baqi (total)') + stat(defaulters, 'Fee Defaulters') +
+      '</div>' +
+      '<div class="card" style="margin-top:14px;"><h2>Class-wise Students</h2>' +
+      CLASSES.map(function(cl) {
+        var list = students.filter(function(s){ return s.cls === cl + '-A'; });
+        var ct = teachers.filter(function(t){ return t.classTeacherOf === cl + '-A'; })[0];
+        return '<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid #eef2f7;">' +
+          '<b>Class ' + cl + '-A</b><span class="hint">' + list.length + ' students · Class teacher: ' +
+          (ct ? esc(ct.name) : '—') + '</span></div>';
+      }).join('') + '</div>';
+  }
+  if (me.role === 'teacher') {
+    var myClass = me.teacher.classTeacherOf || '5-A';
+    var list = students.filter(function(s){ return s.cls === myClass; });
+    return '<div class="stats">' + stat(myClass, 'Meri Class') +
+      stat(list.length, 'Students') + stat(me.teacher.subject, 'Mera Subject') +
+      stat(avg(list.map(function(s){return s.attendance;})) + '%', 'Class Attendance') + '</div>' +
+      '<div class="card" style="margin-top:14px;"><h2>Aaj ke kaam</h2>' +
+      '<p class="hint">1. Attendance tab se aaj ki hazri lagayen<br>' +
+      '2. Marks tab mein test ke number daalein<br>' +
+      '3. Jo student ghair hazir ho, us ke parent ko WhatsApp message tayyar milta hai</p></div>';
+  }
+  var s = me.student;
+  return '<div class="stats">' +
+    stat(s.cls, 'Class') + stat(s.roll, 'Roll No') +
+    stat(s.attendance + '%', 'Attendance') +
+    stat(avg(s.marks) + '%', 'Result (' + grade(avg(s.marks)) + ')') +
+    stat(s.due ? rs(s.due) : 'Clear ✓', 'Fee Baqi') + '</div>' +
+    '<div class="card" style="margin-top:14px;"><h2>' + esc(s.name) + '</h2>' +
+    '<p class="hint">ID: ' + s.id + ' · Walid: ' + esc(s.father) + ' · Rabta: ' + s.phone + '</p>' +
+    '<div style="margin-top:12px;"><div class="hint">Attendance</div>' +
+    '<div class="bar"><i style="width:' + s.attendance + '%"></i></div></div>' +
+    '<div style="margin-top:12px;"><div class="hint">Result</div>' +
+    '<div class="bar"><i style="width:' + avg(s.marks) + '%"></i></div></div></div>';
+}
+
+var stuFilter = { q: '', cls: '' };
+function viewStudents() {
+  return '<div class="card"><h2>Students (500)</h2>' +
+    '<div class="row"><input placeholder="🔍 Naam ya ID search karein" style="flex:2;min-width:170px;" ' +
+    'value="' + esc(stuFilter.q) + '" oninput="stuFilter.q=this.value;renderStudentRows()">' +
+    '<select style="flex:1;min-width:120px;" onchange="stuFilter.cls=this.value;renderStudentRows()">' +
+    '<option value="">Sab Classes</option>' +
+    CLASSES.map(function(cl){ return '<option' + (stuFilter.cls === cl ? ' selected' : '') + '>' + cl + '</option>'; }).join('') +
+    '</select></div><div id="stuRows" style="margin-top:10px;">' + studentRows() + '</div></div>';
+}
+function studentRows() {
+  var list = students.filter(function(s) {
+    return (!stuFilter.cls || s.cls === stuFilter.cls + '-A') &&
+      (!stuFilter.q || s.name.toLowerCase().indexOf(stuFilter.q.toLowerCase()) >= 0 ||
+       s.id.toLowerCase().indexOf(stuFilter.q.toLowerCase()) >= 0);
+  }).slice(0, 60);
+  return '<table><tr><th>ID</th><th>Naam</th><th>Class</th><th class="hideM">Walid</th><th>Attendance</th><th>Fee</th></tr>' +
+    list.map(function(s) {
+      return '<tr><td>' + s.id + '</td><td><b>' + esc(s.name) + '</b></td><td>' + s.cls + ' · ' + s.roll + '</td>' +
+        '<td class="hideM">' + esc(s.father) + '</td><td>' + s.attendance + '%</td>' +
+        '<td>' + (s.due ? '<span class="pill r">' + rs(s.due) + ' baqi</span>' : '<span class="pill g">Clear</span>') + '</td></tr>';
+    }).join('') + '</table><p class="hint" style="margin-top:8px;">Pehle 60 dikha rahe hain — search ya class filter se dhoondein.</p>';
+}
+function renderStudentRows() { document.getElementById('stuRows').innerHTML = studentRows(); }
+
+function viewTeachers() {
+  return '<div class="card"><h2>Teachers (15)</h2><table>' +
+    '<tr><th>ID</th><th>Naam</th><th>Subject</th><th class="hideM">Class Teacher</th><th class="hideM">Salary</th></tr>' +
+    teachers.map(function(t) {
+      return '<tr><td>' + t.id + '</td><td><b>' + esc(t.name) + '</b></td><td>' + t.subject + '</td>' +
+        '<td class="hideM">' + (t.classTeacherOf || '—') + '</td><td class="hideM">' + rs(t.salary) + '</td></tr>';
+    }).join('') + '</table></div>';
+}
+
+function viewFees() {
+  if (me.role === 'student' || me.role === 'parent') {
+    var s = me.student;
+    return '<div class="card"><h2>Fee ki Tafseel</h2>' +
+      '<p class="hint">Mahina fee: <b>' + rs(s.fee) + '</b><br>Baqi: <b>' +
+      (s.due ? rs(s.due) : 'Koi baqi nahi ✓') + '</b></p>' +
+      (s.due ? '<button class="gold" style="margin-top:12px;" onclick="alert(\'Demo: asal system mein yahan online payment / challan download hoga.\')">Fee Jama Karein</button>' : '') +
+      '</div>';
+  }
+  var def = students.filter(function(s){ return s.due > 0; })
+    .sort(function(a,b){ return b.due - a.due; }).slice(0, 40);
+  var totalDue = students.reduce(function(a,s){ return a + s.due; }, 0);
+  return '<div class="stats">' + stat(rs(totalDue), 'Total Baqi') +
+    stat(students.filter(function(s){return s.due>0;}).length, 'Defaulters') +
+    stat(500 - students.filter(function(s){return s.due>0;}).length, 'Fee Clear') + '</div>' +
+    '<div class="card" style="margin-top:14px;"><h2>Fee Defaulters</h2>' +
+    '<table><tr><th>Student</th><th>Class</th><th>Baqi</th><th></th></tr>' +
+    def.map(function(s) {
+      return '<tr><td><b>' + esc(s.name) + '</b><br><span class="hint">' + s.id + ' · ' + s.phone + '</span></td>' +
+        '<td>' + s.cls + '</td><td><span class="pill r">' + rs(s.due) + '</span></td>' +
+        '<td><button class="small" onclick="collectFee(\'' + s.id + '\')">Fee Lein</button> ' +
+        '<a href="https://wa.me/92' + s.phone.replace(/[^0-9]/g,'').slice(1) +
+        '?text=' + encodeURIComponent('Assalam-o-Alaikum, ' + s.name + ' (Class ' + s.cls +
+          ') ki fee ' + rs(s.due) + ' baqi hai. Meharbani kar ke jama karwa dein. Shukriya — Bright Future School') +
+        '" target="_blank"><button class="small alt">WhatsApp Reminder</button></a></td></tr>';
+    }).join('') + '</table></div>';
+}
+function collectFee(id) {
+  var s = students.filter(function(x){ return x.id === id; })[0];
+  if (s) { s.due = 0; render(); }
+}
+
+function viewResults() {
+  if (me.role === 'student' || me.role === 'parent') {
+    var s = me.student;
+    return '<div class="card"><h2>Result Card — ' + esc(s.name) + '</h2>' +
+      '<p class="hint">Class ' + s.cls + ' · Roll ' + s.roll + ' · ' + s.id + '</p>' +
+      '<table style="margin-top:10px;"><tr><th>Subject</th><th>Number</th><th>Grade</th></tr>' +
+      SUBJECTS.map(function(sub, i) {
+        return '<tr><td>' + sub + '</td><td>' + s.marks[i] + ' / 100</td>' +
+          '<td><span class="pill b">' + grade(s.marks[i]) + '</span></td></tr>';
+      }).join('') +
+      '<tr><td><b>Total / Average</b></td><td><b>' + avg(s.marks) + '%</b></td>' +
+      '<td><span class="pill g">' + grade(avg(s.marks)) + '</span></td></tr></table></div>';
+  }
+  var toppers = students.slice().sort(function(a,b){ return avg(b.marks) - avg(a.marks); }).slice(0, 10);
+  return '<div class="card"><h2>🏆 School ke Top 10 Students</h2>' +
+    '<table><tr><th>#</th><th>Student</th><th>Class</th><th>Average</th><th>Grade</th></tr>' +
+    toppers.map(function(s, i) {
+      return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(s.name) + '</b></td><td>' + s.cls + '</td>' +
+        '<td>' + avg(s.marks) + '%</td><td><span class="pill g">' + grade(avg(s.marks)) + '</span></td></tr>';
+    }).join('') + '</table></div>';
+}
+
+function viewNotices() {
+  return '<div class="card"><h2>📢 School Notices</h2>' +
+    notices.map(function(n) {
+      return '<div style="padding:11px 0;border-bottom:1px solid #eef2f7;">' +
+        '<b>' + esc(n.title) + '</b> <span class="hint">· ' + n.date + '</span>' +
+        '<p class="hint" style="margin-top:3px;">' + esc(n.text) + '</p></div>';
+    }).join('') + '</div>';
+}
+
+var attState = {};
+function viewAttendance() {
+  var myClass = me.teacher.classTeacherOf || '5-A';
+  var list = students.filter(function(s){ return s.cls === myClass; });
+  return '<div class="card"><h2>Aaj ki Attendance — Class ' + myClass + '</h2>' +
+    '<p class="hint">Har student ke saamne Hazir/Ghair Hazir dabayen. Ghair hazir ke parent ko WhatsApp message tayyar mile ga.</p>' +
+    '<div style="margin-top:10px;">' +
+    list.map(function(s) {
+      var st = attState[s.id];
+      return '<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid #eef2f7;">' +
+        '<span><b>' + s.roll + '. ' + esc(s.name) + '</b> <span class="hint">' + s.id + '</span></span>' +
+        '<span><button class="small' + (st === 'P' ? '' : ' alt') + '" onclick="markAtt(\'' + s.id + '\',\'P\')">Hazir ✓</button> ' +
+        '<button class="small' + (st === 'A' ? '' : ' alt') + '" onclick="markAtt(\'' + s.id + '\',\'A\')">Ghair Hazir</button>' +
+        (st === 'A' ? ' <a href="https://wa.me/92' + s.phone.replace(/[^0-9]/g,'').slice(1) +
+          '?text=' + encodeURIComponent('Assalam-o-Alaikum, aaj ' + s.name + ' (Class ' + s.cls +
+            ') school nahi aaya/aayi. Khairiyat hai? — Bright Future School') +
+          '" target="_blank"><button class="small gold">Parent ko WhatsApp</button></a>' : '') +
+        '</span></div>';
+    }).join('') + '</div>' +
+    '<button style="margin-top:14px;" onclick="alert(\'Demo: attendance save ho gayi. Asal system mein ye principal ko bhi dikhe gi.\')">Attendance Save Karein</button></div>';
+}
+function markAtt(id, st) { attState[id] = st; render(); }
+
+function viewMarks() {
+  var myClass = me.teacher.classTeacherOf || '5-A';
+  var list = students.filter(function(s){ return s.cls === myClass; }).slice(0, 20);
+  var si = SUBJECTS.indexOf(me.teacher.subject);
+  if (si < 0) si = 0;
+  return '<div class="card"><h2>Marks — ' + me.teacher.subject + ' (Class ' + myClass + ')</h2>' +
+    '<table><tr><th>Roll</th><th>Student</th><th>Number / 100</th></tr>' +
+    list.map(function(s) {
+      return '<tr><td>' + s.roll + '</td><td><b>' + esc(s.name) + '</b></td>' +
+        '<td><input type="number" value="' + s.marks[si] + '" style="width:90px;padding:7px;" ' +
+        'onchange="setMark(\'' + s.id + '\',' + si + ',this.value)"></td></tr>';
+    }).join('') + '</table>' +
+    '<p class="hint" style="margin-top:8px;">Number badalte hi student aur parent ke portal par result update ho jata hai.</p></div>';
+}
+function setMark(id, si, v) {
+  var s = students.filter(function(x){ return x.id === id; })[0];
+  if (s) s.marks[si] = Math.max(0, Math.min(100, Number(v) || 0));
+}
+
+function viewAdmission() {
+  return '<div class="card"><h2>📝 Naya Admission</h2>' +
+    '<div class="row"><input id="admName" placeholder="Student ka naam" style="flex:2;min-width:170px;">' +
+    '<select id="admCls" style="flex:1;min-width:110px;">' +
+    CLASSES.map(function(cl){ return '<option>Class ' + cl + '</option>'; }).join('') + '</select></div>' +
+    '<div class="row" style="margin-top:9px;"><input id="admFather" placeholder="Walid ka naam" style="flex:2;min-width:170px;">' +
+    '<input id="admPhone" placeholder="WhatsApp 03XX…" style="flex:1;min-width:140px;"></div>' +
+    '<button style="margin-top:13px;" onclick="admit()">Admission Karein — ID Khud Banegi</button>' +
+    '<p class="hint" id="admMsg" style="margin-top:9px;"></p></div>';
+}
+function admit() {
+  var name = document.getElementById('admName').value.trim();
+  if (!name) { document.getElementById('admMsg').textContent = 'Naam likhein.'; return; }
+  var id = 'S-' + String(students.length + 1).padStart(4, '0');
+  students.push({ id: id, name: name, gender: 'M',
+    cls: document.getElementById('admCls').value.replace('Class ', '') + '-A',
+    roll: 51, father: document.getElementById('admFather').value.trim() || '—',
+    phone: document.getElementById('admPhone').value.trim() || '—',
+    fee: 3000, due: 3000, attendance: 100, marks: [0,0,0,0,0,0] });
+  document.getElementById('admMsg').innerHTML =
+    '✅ Admission ho gaya! Student ID: <b>' + id + '</b> — isi ID se student aur parent login karein ge.';
+}
+</script>
+</body></html>
