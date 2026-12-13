@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shayan Education Academy — Management System</title><style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  :root { --navy:#0f2f5c; --blue:#1b5cb8; --gold:#f2b705; --bg:#eef3fa; --mut:#64748b; }
+  body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:#1e293b;
+         -webkit-font-smoothing:antialiased; }
+  button { background:var(--navy); color:#fff; border:0; padding:11px 16px; border-radius:11px;
+           font-size:14px; font-weight:700; cursor:pointer; font-family:inherit;
+           transition:transform .12s, filter .12s; }
+  button:hover { filter:brightness(1.12); } button:active { transform:scale(.97); }
+  button.alt { background:#fff; color:var(--navy); border:1.5px solid var(--navy); }
+  button.small { padding:7px 11px; font-size:12.5px; }
+  button.gold { background:var(--gold); color:#3a2c00; }
+  input, select, textarea { padding:11px; border:1px solid #cbd5e1; border-radius:11px;
+    font-size:15px; font-family:inherit; background:#fff; width:100%; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--gold);
+    box-shadow:0 0 0 3px rgba(242,183,5,.25); }
+  .hint { font-size:13px; color:var(--mut); line-height:1.6; }
+  .hidden { display:none !important; }
+  .row { display:flex; gap:9px; flex-wrap:wrap; align-items:center; }
+
+  /* Login */
+  .login-wrap { min-height:100vh; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(150deg,#0a2144,#1b5cb8 70%,#2f7fe0); padding:18px; }
+  .login-card { background:#fff; border-radius:22px; max-width:440px; width:100%;
+    padding:30px 24px; box-shadow:0 24px 60px rgba(0,0,0,.35); }
+  .crest { width:74px; height:74px; margin:0 auto 12px; border-radius:50%;
+    background:linear-gradient(145deg,var(--navy),var(--blue)); color:var(--gold);
+    display:flex; align-items:center; justify-content:center; font-size:36px;
+    border:3px solid var(--gold); }
+  .login-card h1 { text-align:center; font-family:Georgia,serif; color:var(--navy); font-size:26px; }
+  .login-card .sub { text-align:center; color:var(--mut); font-size:13px; margin:5px 0 20px; }
+  .demo-ids { background:#f8fafc; border:1px dashed #cbd5e1; border-radius:12px;
+    padding:11px 13px; font-size:12.5px; color:var(--mut); line-height:1.75; margin-top:16px; }
+  .demo-ids b { color:var(--navy); cursor:pointer; }
+
+  /* App shell */
+  .shell { display:flex; min-height:100vh; }
+  .side { width:228px; flex:0 0 auto; background:linear-gradient(180deg,#0a2144,var(--navy));
+    color:#fff; padding:20px 14px; position:sticky; top:0; height:100vh; }
+  .side .brand { text-align:center; margin-bottom:18px; }
+  .side .brand .crest { width:58px; height:58px; font-size:28px; margin-bottom:8px; }
+  .side .brand b { font-family:Georgia,serif; font-size:16px; display:block; }
+  .side .brand span { font-size:11.5px; opacity:.75; }
+  .nav-item { padding:11px 13px; border-radius:11px; cursor:pointer; font-weight:600;
+    font-size:14.5px; margin-bottom:5px; }
+  .nav-item:hover { background:rgba(255,255,255,.12); }
+  .nav-item.on { background:var(--gold); color:#3a2c00; }
+  .main { flex:1; min-width:0; padding:20px 18px 70px; max-width:1080px; margin:0 auto; width:100%; }
+  .topbar { display:flex; justify-content:space-between; align-items:center; gap:10px;
+    flex-wrap:wrap; margin-bottom:16px; }
+  .topbar h2 { color:var(--navy); font-size:22px; }
+  .card { background:#fff; border-radius:16px; padding:18px 15px; margin-bottom:14px;
+          box-shadow:0 4px 16px rgba(15,47,92,.08); }
+  .card h3 { color:var(--navy); font-size:17px; margin-bottom:10px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:11px; }
+  .stat { background:#fff; border-radius:15px; padding:16px 12px; text-align:center;
+          box-shadow:0 4px 14px rgba(15,47,92,.07); border-top:4px solid var(--gold); }
+  .stat .n { font-size:26px; font-weight:800; color:var(--navy); }
+  .stat .l { font-size:12px; color:var(--mut); margin-top:2px; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th { text-align:left; color:var(--mut); font-size:11.5px; letter-spacing:.5px; padding:8px 6px;
+       border-bottom:2px solid #e2e8f0; }
+  td { padding:8px 6px; border-bottom:1px solid #eef2f7; vertical-align:middle; }
+  .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:11.5px; font-weight:700; }
+  .pill.g { background:#dcfce7; color:#166534; } .pill.r { background:#fee2e2; color:#991b1b; }
+  .pill.b { background:#dbeafe; color:#1e40af; }
+  .bar { height:10px; background:#e2e8f0; border-radius:99px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:linear-gradient(90deg,var(--blue),var(--gold)); }
+  @media (max-width:760px) {
+    .shell { flex-direction:column; }
+    .side { width:100%; height:auto; position:static; padding:14px 12px 8px; }
+    .side .brand { display:flex; align-items:center; gap:11px; text-align:left; margin-bottom:10px; }
+    .side .brand .crest { margin:0; width:44px; height:44px; font-size:21px; }
+    #nav { display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; }
+    .nav-item { white-space:nowrap; margin:0; padding:9px 13px; }
+    .hideM { display:none; }
+  }
+</style></head><body>
+
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="crest">🎓</div>
+    <h1>Shayan Education Academy</h1>
+    <p class="sub">School Management System · Apni ID se login karein</p>
+    <label class="hint"><b>ID</b></label>
+    <input id="loginId" placeholder="e.g. P-001, T-005, S-0042" style="margin:5px 0 12px;">
+    <label class="hint"><b>Password</b></label>
+    <input id="loginPw" type="password" placeholder="Password" style="margin:5px 0 6px;"
+           onkeydown="if(event.key==='Enter')doLogin()">
+    <label class="hint" style="display:flex;gap:7px;align-items:center;margin:8px 0;">
+      <input type="checkbox" id="asParent" style="width:18px;height:18px;">
+      Main parent hoon (bachay ki ID se login)
+    </label>
+    <button style="width:100%;padding:14px;font-size:16px;" onclick="doLogin()">Login →</button>
+    <p class="hint" id="loginErr" style="color:#b00020;margin-top:9px;"></p>
+    <div class="demo-ids">
+      <b>Demo login (tap karein):</b><br>
+      👑 Principal: <b onclick="fillLogin('P-001','principal123')">P-001 / principal123</b><br>
+      🗂️ Clerk: <b onclick="fillLogin('C-001','clerk123')">C-001 / clerk123</b><br>
+      👩‍🏫 Teacher: <b onclick="fillLogin('T-005','teacher123')">T-005 / teacher123</b><br>
+      🧑‍🎓 Student: <b onclick="fillLogin('S-0042','1234')">S-0042 / 1234</b>
+    </div>
+  </div>
+</div>
+
+<div id="appView" class="shell hidden">
+  <aside class="side">
+    <div class="brand">
+      <div class="crest">🎓</div>
+      <div><b>Shayan Education Academy</b><span id="sideWho"></span></div>
+    </div>
+    <div id="nav"></div>
+    <div class="nav-item" onclick="logout()">🚪 Logout</div>
+  </aside>
+  <main class="main">
+    <div class="topbar"><h2 id="pageTitle"></h2><span class="hint" id="todayLbl"></span></div>
+    <div id="content"><p class="hint">Load ho raha hai…</p></div>
+  </main>
+</div>
+
+<script>
+var API = 'https://academy-system.reshape404.workers.dev';
+var session = null;
+try { session = JSON.parse(localStorage.getItem('academy_session') || 'null'); } catch (e) {}
+var tab = 'home';
+var SUBJECTS = ['English','Urdu','Maths','Science','Islamiat','Social Studies'];
+var CLASSES = ['1','2','3','4','5','6','7','8','9','10'];
+
+function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function rs(n) { return 'Rs ' + Number(n).toLocaleString('en-PK'); }
+function grade(p) { return p >= 90 ? 'A+' : p >= 80 ? 'A' : p >= 70 ? 'B' : p >= 60 ? 'C' : p >= 50 ? 'D' : 'F'; }
+async function api(path, opts) {
+  opts = opts || {};
+  var res = await fetch(API + path, { method: opts.method || 'GET', body: opts.body,
+    headers: { 'Content-Type': 'application/json',
+               'X-Session': session ? session.token : '' } });
+  return { status: res.status, data: await res.json() };
+}
+function fillLogin(id, pw) {
+  document.getElementById('loginId').value = id;
+  document.getElementById('loginPw').value = pw;
+  doLogin();
+}
+async function doLogin() {
+  var err = document.getElementById('loginErr');
+  err.textContent = 'Login ho raha hai…';
+  var r = await api('/api/login', { method: 'POST', body: JSON.stringify({
+    id: document.getElementById('loginId').value,
+    password: document.getElementById('loginPw').value,
+    asParent: document.getElementById('asParent').checked }) });
+  if (!r.data.ok) { err.textContent = r.data.error || 'Login nahi hua.'; return; }
+  session = r.data;
+  try { localStorage.setItem('academy_session', JSON.stringify(session)); } catch (e) {}
+  err.textContent = '';
+  enter();
+}
+function logout() {
+  session = null;
+  try { localStorage.removeItem('academy_session'); } catch (e) {}
+  document.getElementById('appView').classList.add('hidden');
+  document.getElementById('loginView').classList.remove('hidden');
+}
+var ROLE_LABEL = { principal: '👑 Principal', clerk: '🗂️ Clerk / Office',
+  teacher: '👩‍🏫 Class Teacher', student: '🧑‍🎓 Student', parent: '👨‍👩‍👧 Parent' };
+var ROLE_TABS = {
+  principal: [['home','🏠 Dashboard'],['students','🧑‍🎓 Students'],['teachers','👩‍🏫 Teachers'],['fees','💰 Fees'],['results','🏆 Results'],['notices','📢 Notices'],['settings','⚙️ Settings']],
+  clerk: [['home','🏠 Dashboard'],['students','🧑‍🎓 Students'],['fees','💰 Fees'],['admission','📝 Admission'],['notices','📢 Notices'],['settings','⚙️ Settings']],
+  teacher: [['home','🏠 Meri Class'],['attendance','✅ Attendance'],['marks','📊 Marks'],['students','🧑‍🎓 Students'],['notices','📢 Notices'],['settings','⚙️ Settings']],
+  student: [['home','🏠 Mera Dashboard'],['results','📊 Result Card'],['fees','💰 Fees'],['notices','📢 Notices'],['settings','⚙️ Settings']],
+  parent: [['home','🏠 Bachay ki Progress'],['results','📊 Result Card'],['fees','💰 Fees'],['notices','📢 Notices'],['settings','⚙️ Settings']]
+};
+var profile = null;
+async function enter() {
+  var r = await api('/api/me');
+  if (!r.data.ok) { logout(); return; }
+  profile = r.data.profile;
+  tab = 'home';
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('appView').classList.remove('hidden');
+  document.getElementById('sideWho').textContent =
+    ROLE_LABEL[session.role] + ' · ' + session.name + ' (' + session.id + ')';
+  document.getElementById('todayLbl').textContent =
+    new Date().toLocaleDateString('en-PK', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  renderNav(); render();
+}
+function renderNav() {
+  document.getElementById('nav').innerHTML = ROLE_TABS[session.role].map(function(t) {
+    return '<div class="nav-item' + (tab === t[0] ? ' on' : '') +
+      '" onclick="setTab(\'' + t[0] + '\')">' + t[1] + '</div>';
+  }).join('');
+  var cur = ROLE_TABS[session.role].filter(function(t){ return t[0] === tab; })[0];
+  document.getElementById('pageTitle').textContent = cur ? cur[1] : '';
+}
+function setTab(t) { tab = t; renderNav(); render(); }
+function stat(n, l) { return '<div class="stat"><div class="n">' + n + '</div><div class="l">' + l + '</div></div>'; }
+function loading() { document.getElementById('content').innerHTML = '<p class="hint">Load ho raha hai…</p>'; }
+
+async function render() {
+  loading();
+  if (tab === 'home') return viewHome();
+  if (tab === 'students') return viewStudents();
+  if (tab === 'teachers') return viewTeachers();
+  if (tab === 'fees') return viewFees();
+  if (tab === 'results') return viewResults();
+  if (tab === 'notices') return viewNotices();
+  if (tab === 'attendance') return viewAttendance();
+  if (tab === 'marks') return viewMarks();
+  if (tab === 'admission') return viewAdmission();
+  if (tab === 'settings') return viewSettings();
+}
+
+async function viewHome() {
+  var c = document.getElementById('content');
+  if (session.role === 'student' || session.role === 'parent') {
+    var m = await api('/api/marks');
+    var marks = m.data.marks || [];
+    var avg = marks.length ? Math.round(marks.reduce(function(a,x){return a+x.obtained;},0) / marks.length) : 0;
+    var f = await api('/api/fees');
+    c.innerHTML = '<div class="stats">' +
+      stat(profile.cls, 'Class') + stat(profile.roll, 'Roll No') +
+      stat(avg + '%', 'Result (' + grade(avg) + ')') +
+      stat(f.data.due ? rs(f.data.due) : 'Clear ✓', 'Fee Baqi') + '</div>' +
+      '<div class="card" style="margin-top:14px;"><h3>' + esc(profile.name) + '</h3>' +
+      '<p class="hint">ID: ' + profile.id + ' · Walid: ' + esc(profile.father) +
+      ' · Rabta: ' + esc(profile.phone) + '</p>' +
+      '<div style="margin-top:12px;"><div class="hint">Result progress</div>' +
+      '<div class="bar"><i style="width:' + avg + '%"></i></div></div></div>';
+    return;
+  }
+  if (session.role === 'teacher') {
+    var cls = profile.class_teacher_of || '5-A';
+    var s = await api('/api/students?cls=' + encodeURIComponent(cls));
+    var list = s.data.students || [];
+    var att = list.length ? Math.round(list.reduce(function(a,x){return a+(x.attendance||0);},0)/list.length) : 0;
+    c.innerHTML = '<div class="stats">' + stat(cls, 'Meri Class') +
+      stat(list.length, 'Students') + stat(profile.subject, 'Mera Subject') +
+      stat(att + '%', 'Class Attendance') + '</div>' +
+      '<div class="card" style="margin-top:14px;"><h3>Aaj ke kaam</h3>' +
+      '<p class="hint">1. <b>Attendance</b> tab se aaj ki hazri lagayen<br>' +
+      '2. <b>Marks</b> tab mein apne subject ke number daalein<br>' +
+      '3. Ghair hazir student ke parent ko WhatsApp message tayyar milta hai</p></div>';
+    return;
+  }
+  var r = await api('/api/summary');
+  var d = r.data;
+  c.innerHTML = '<div class="stats">' +
+    stat(d.students, 'Total Students') + stat(d.teachers, 'Teachers') +
+    stat(d.attendanceToday == null ? '—' : d.attendanceToday + '%', 'Aaj ki Attendance') +
+    stat(rs(d.feeCollected), 'Is Mahinay Fee Jama') +
+    stat(rs(d.feeExpected), 'Is Mahinay Fee Kul') +
+    stat(d.defaulters, 'Fee Defaulters') + '</div>' +
+    '<div class="card" style="margin-top:14px;"><h3>Fee Collection — is mahina</h3>' +
+    '<div class="bar"><i style="width:' +
+    (d.feeExpected ? Math.round(d.feeCollected * 100 / d.feeExpected) : 0) + '%"></i></div>' +
+    '<p class="hint" style="margin-top:7px;">' + rs(d.feeCollected) + ' / ' + rs(d.feeExpected) + ' jama ho chuki hai.</p></div>' +
+    '<div class="card"><h3>Class-wise Students</h3>' +
+    (d.byClass || []).map(function(x) {
+      return '<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid #eef2f7;">' +
+        '<b>Class ' + x.cls + '</b><span class="hint">' + x.n + ' students</span></div>';
+    }).join('') + '</div>';
+}
+
+var stuQ = '', stuCls = '';
+async function viewStudents() {
+  var c = document.getElementById('content');
+  c.innerHTML = '<div class="card"><h3>Students</h3>' +
+    '<div class="row"><input placeholder="🔍 Naam ya ID search karein" style="flex:2;min-width:170px;" ' +
+    'value="' + esc(stuQ) + '" oninput="stuQ=this.value;loadStudentRows()">' +
+    (session.role === 'teacher' ? '' :
+      '<select style="flex:1;min-width:120px;" onchange="stuCls=this.value;loadStudentRows()">' +
+      '<option value="">Sab Classes</option>' +
+      CLASSES.map(function(cl){ return '<option value="' + cl + '-A"' +
+        (stuCls === cl + '-A' ? ' selected' : '') + '>Class ' + cl + '</option>'; }).join('') +
+      '</select>') + '</div><div id="stuRows" style="margin-top:10px;"></div></div>';
+  loadStudentRows();
+}
+async function loadStudentRows() {
+  var r = await api('/api/students?q=' + encodeURIComponent(stuQ) +
+    '&cls=' + encodeURIComponent(stuCls));
+  var list = r.data.students || [];
+  document.getElementById('stuRows').innerHTML =
+    '<table><tr><th>ID</th><th>Naam</th><th>Class</th><th class="hideM">Walid</th><th>Attendance</th><th>Fee</th></tr>' +
+    list.map(function(s) {
+      return '<tr><td>' + s.id + '</td><td><b>' + esc(s.name) + '</b></td>' +
+        '<td>' + s.cls + ' · ' + s.roll + '</td><td class="hideM">' + esc(s.father) + '</td>' +
+        '<td>' + (s.attendance == null ? '—' : s.attendance + '%') + '</td>' +
+        '<td>' + (s.due > 0 ? '<span class="pill r">' + rs(s.due) + ' baqi</span>'
+                            : '<span class="pill g">Clear</span>') + '</td></tr>';
+    }).join('') + '</table>' +
+    '<p class="hint" style="margin-top:8px;">' + list.length + ' students dikha rahe hain.</p>';
+}
+
+async function viewTeachers() {
+  var r = await api('/api/teachers');
+  document.getElementById('content').innerHTML =
+    '<div class="card"><h3>Teachers</h3><table>' +
+    '<tr><th>ID</th><th>Naam</th><th>Subject</th><th class="hideM">Class Teacher</th><th class="hideM">Salary</th><th class="hideM">Phone</th></tr>' +
+    (r.data.teachers || []).map(function(t) {
+      return '<tr><td>' + t.id + '</td><td><b>' + esc(t.name) + '</b></td><td>' + t.subject + '</td>' +
+        '<td class="hideM">' + (t.class_teacher_of || '—') + '</td>' +
+        '<td class="hideM">' + rs(t.salary) + '</td><td class="hideM">' + esc(t.phone) + '</td></tr>';
+    }).join('') + '</table></div>';
+}
+
+async function viewFees() {
+  var c = document.getElementById('content');
+  if (session.role === 'student' || session.role === 'parent') {
+    var r = await api('/api/fees');
+    c.innerHTML = '<div class="card"><h3>Fee ki Tafseel</h3>' +
+      '<p class="hint">Mahina fee: <b>' + rs(r.data.fee) + '</b> · Baqi: <b>' +
+      (r.data.due ? rs(r.data.due) : 'Koi baqi nahi ✓') + '</b></p>' +
+      '<table style="margin-top:12px;"><tr><th>Mahina</th><th>Rakam</th><th>Tareekh</th></tr>' +
+      (r.data.payments || []).map(function(p) {
+        return '<tr><td>' + p.month + '</td><td>' + rs(p.amount) + '</td><td>' + p.paid_on + '</td></tr>';
+      }).join('') + '</table></div>';
+    return;
+  }
+  var r2 = await api('/api/fees');
+  var def = r2.data.defaulters || [];
+  c.innerHTML = '<div class="card"><h3>Fee Defaulters (' + def.length + ')</h3>' +
+    '<table><tr><th>Student</th><th>Class</th><th>Baqi</th><th></th></tr>' +
+    def.map(function(s) {
+      return '<tr><td><b>' + esc(s.name) + '</b><br><span class="hint">' + s.id + ' · ' + esc(s.phone) + '</span></td>' +
+        '<td>' + s.cls + '</td><td><span class="pill r">' + rs(s.due) + '</span></td>' +
+        '<td><button class="small" onclick="collectFee(\'' + s.id + '\')">Fee Lein</button> ' +
+        '<a href="https://wa.me/92' + String(s.phone).replace(/[^0-9]/g,'').slice(1) +
+        '?text=' + encodeURIComponent('Assalam-o-Alaikum, ' + s.name + ' (Class ' + s.cls +
+          ') ki fee ' + rs(s.due) + ' baqi hai. Meharbani kar ke jama karwa dein. Shukriya — Shayan Education Academy') +
+        '" target="_blank"><button class="small alt">WhatsApp</button></a></td></tr>';
+    }).join('') + '</table></div>';
+}
+async function collectFee(id) {
+  var r = await api('/api/fees/collect', { method: 'POST',
+    body: JSON.stringify({ student_id: id }) });
+  alert(r.data.ok ? 'Fee jama ho gayi: ' + rs(r.data.amount) + ' (' + r.data.month + ')'
+                  : (r.data.error || 'Nahi hua'));
+  render();
+}
+
+async function viewResults() {
+  var c = document.getElementById('content');
+  if (session.role === 'student' || session.role === 'parent') {
+    var r = await api('/api/marks');
+    var marks = r.data.marks || [];
+    var avg = marks.length ? Math.round(marks.reduce(function(a,x){return a+x.obtained;},0)/marks.length) : 0;
+    c.innerHTML = '<div class="card"><h3>Result Card — ' + esc(profile.name) + '</h3>' +
+      '<p class="hint">Class ' + profile.cls + ' · Roll ' + profile.roll + ' · ' + profile.id + ' · Term 1</p>' +
+      '<table style="margin-top:10px;"><tr><th>Subject</th><th>Number</th><th>Grade</th></tr>' +
+      marks.map(function(m) {
+        return '<tr><td>' + m.subject + '</td><td>' + m.obtained + ' / ' + m.total + '</td>' +
+          '<td><span class="pill b">' + grade(m.obtained) + '</span></td></tr>';
+      }).join('') +
+      '<tr><td><b>Average</b></td><td><b>' + avg + '%</b></td>' +
+      '<td><span class="pill g">' + grade(avg) + '</span></td></tr></table></div>';
+    return;
+  }
+  var r2 = await api('/api/toppers');
+  c.innerHTML = '<div class="card"><h3>🏆 Academy ke Top 10 Students</h3>' +
+    '<table><tr><th>#</th><th>Student</th><th>Class</th><th>Average</th><th>Grade</th></tr>' +
+    (r2.data.toppers || []).map(function(s, i) {
+      return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(s.name) + '</b></td><td>' + s.cls + '</td>' +
+        '<td>' + s.avg + '%</td><td><span class="pill g">' + grade(s.avg) + '</span></td></tr>';
+    }).join('') + '</table></div>';
+}
+
+async function viewNotices() {
+  var r = await api('/api/notices');
+  var canPost = session.role === 'principal' || session.role === 'clerk';
+  document.getElementById('content').innerHTML =
+    (canPost ? '<div class="card"><h3>Naya Notice</h3>' +
+      '<input id="ntTitle" placeholder="Title" style="margin-bottom:9px;">' +
+      '<textarea id="ntText" placeholder="Notice likhein" rows="2"></textarea>' +
+      '<button style="margin-top:11px;" onclick="postNotice()">Notice Lagayen</button></div>' : '') +
+    '<div class="card"><h3>📢 Notices</h3>' +
+    (r.data.notices || []).map(function(n) {
+      return '<div style="padding:11px 0;border-bottom:1px solid #eef2f7;">' +
+        '<b>' + esc(n.title) + '</b><p class="hint" style="margin-top:3px;">' + esc(n.text) + '</p></div>';
+    }).join('') + '</div>';
+}
+async function postNotice() {
+  await api('/api/notices', { method: 'POST', body: JSON.stringify({
+    title: document.getElementById('ntTitle').value,
+    text: document.getElementById('ntText').value }) });
+  render();
+}
+
+var attState = {};
+async function viewAttendance() {
+  var cls = profile.class_teacher_of || '5-A';
+  var r = await api('/api/attendance?cls=' + encodeURIComponent(cls));
+  var rows = r.data.rows || [];
+  attState = {};
+  rows.forEach(function(x) { if (x.status) attState[x.id] = x.status; });
+  document.getElementById('content').innerHTML =
+    '<div class="card"><h3>Aaj ki Attendance — Class ' + cls + ' (' + r.data.day + ')</h3>' +
+    '<p class="hint">Hazir/Ghair Hazir dabayen, phir Save karein. Ghair hazir ke parent ko WhatsApp tayyar mile ga.</p>' +
+    '<div style="margin-top:10px;">' +
+    rows.map(function(s) {
+      var st = attState[s.id];
+      return '<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid #eef2f7;">' +
+        '<span><b>' + s.roll + '. ' + esc(s.name) + '</b> <span class="hint">' + s.id + '</span></span>' +
+        '<span><button class="small' + (st === 'P' ? '' : ' alt') + '" onclick="markAtt(\'' + s.id + '\',\'P\')">Hazir ✓</button> ' +
+        '<button class="small' + (st === 'A' ? '' : ' alt') + '" onclick="markAtt(\'' + s.id + '\',\'A\')">Ghair Hazir</button>' +
+        (st === 'A' ? ' <a href="https://wa.me/92' + String(s.phone).replace(/[^0-9]/g,'').slice(1) +
+          '?text=' + encodeURIComponent('Assalam-o-Alaikum, aaj ' + s.name + ' academy nahi aaya/aayi. Khairiyat hai? — Shayan Education Academy') +
+          '" target="_blank"><button class="small gold">Parent WhatsApp</button></a>' : '') +
+        '</span></div>';
+    }).join('') + '</div>' +
+    '<button style="margin-top:14px;" onclick="saveAttendance()">Attendance Save Karein</button></div>';
+}
+function markAtt(id, st) { attState[id] = st; viewAttendanceKeep(); }
+function viewAttendanceKeep() {
+  // sirf button rang badalna hai, dobara load nahi
+  render();
+}
+async function saveAttendance() {
+  var rows = Object.keys(attState).map(function(id) {
+    return { id: id, status: attState[id] };
+  });
+  var r = await api('/api/attendance', { method: 'POST',
+    body: JSON.stringify({ rows: rows }) });
+  alert(r.data.ok ? 'Attendance save ho gayi (' + r.data.saved + ' students).' : 'Save nahi hui.');
+}
+
+async function viewMarks() {
+  var cls = profile.class_teacher_of || '5-A';
+  var subject = SUBJECTS.indexOf(profile.subject) >= 0 ? profile.subject : 'English';
+  var r = await api('/api/marks?cls=' + encodeURIComponent(cls) +
+    '&subject=' + encodeURIComponent(subject));
+  var rows = r.data.rows || [];
+  document.getElementById('content').innerHTML =
+    '<div class="card"><h3>Marks — ' + subject + ' (Class ' + cls + ', Term 1)</h3>' +
+    '<table><tr><th>Roll</th><th>Student</th><th>Number / 100</th></tr>' +
+    rows.map(function(s) {
+      return '<tr><td>' + s.roll + '</td><td><b>' + esc(s.name) + '</b></td>' +
+        '<td><input type="number" class="markInp" data-id="' + s.id + '" value="' +
+        (s.obtained == null ? '' : s.obtained) + '" style="width:92px;padding:7px;"></td></tr>';
+    }).join('') + '</table>' +
+    '<button style="margin-top:13px;" onclick="saveMarks(\'' + subject + '\')">Marks Save Karein</button>' +
+    '<p class="hint" style="margin-top:8px;">Save karte hi student aur parent ke portal par result update ho jaye ga.</p></div>';
+}
+async function saveMarks(subject) {
+  var rows = [];
+  document.querySelectorAll('.markInp').forEach(function(inp) {
+    if (inp.value !== '') rows.push({ id: inp.dataset.id, obtained: Number(inp.value) });
+  });
+  var r = await api('/api/marks', { method: 'POST',
+    body: JSON.stringify({ subject: subject, rows: rows }) });
+  alert(r.data.ok ? 'Marks save ho gaye (' + r.data.saved + ' students).' : 'Save nahi hue.');
+}
+
+function viewAdmission() {
+  document.getElementById('content').innerHTML =
+    '<div class="card"><h3>📝 Naya Admission</h3>' +
+    '<div class="row"><input id="admName" placeholder="Student ka naam" style="flex:2;min-width:170px;">' +
+    '<select id="admCls" style="flex:1;min-width:110px;">' +
+    CLASSES.map(function(cl){ return '<option value="' + cl + '">Class ' + cl + '</option>'; }).join('') +
+    '</select></div>' +
+    '<div class="row" style="margin-top:9px;"><input id="admFather" placeholder="Walid ka naam" style="flex:2;min-width:170px;">' +
+    '<input id="admPhone" placeholder="WhatsApp 03XX…" style="flex:1;min-width:140px;"></div>' +
+    '<button style="margin-top:13px;" onclick="admit()">Admission Karein — ID Khud Banegi</button>' +
+    '<p class="hint" id="admMsg" style="margin-top:9px;"></p></div>';
+}
+async function admit() {
+  var r = await api('/api/admission', { method: 'POST', body: JSON.stringify({
+    name: document.getElementById('admName').value,
+    cls: document.getElementById('admCls').value,
+    father: document.getElementById('admFather').value,
+    phone: document.getElementById('admPhone').value }) });
+  document.getElementById('admMsg').innerHTML = r.data.ok
+    ? '✅ Admission ho gaya! Student ID: <b>' + r.data.id + '</b> · Class ' + r.data.cls +
+      ' · Roll ' + r.data.roll + ' · Mahina fee ' + rs(r.data.fee) +
+      '<br>Login: ID <b>' + r.data.id + '</b>, password <b>1234</b> (student khud badal sakta hai).'
+    : '❌ ' + (r.data.error || 'Admission nahi hua.');
+}
+
+function viewSettings() {
+  document.getElementById('content').innerHTML =
+    '<div class="card"><h3>⚙️ Password Badlein</h3>' +
+    '<p class="hint">Aap ki ID: <b>' + session.id + '</b> · ' + esc(session.name) + '</p>' +
+    '<div class="row" style="margin-top:11px;">' +
+    '<input id="newPw" type="password" placeholder="Naya password" style="flex:1;min-width:180px;">' +
+    '<button onclick="changePw()">Password Set Karein</button></div>' +
+    '<p class="hint" id="pwMsg" style="margin-top:9px;"></p></div>';
+}
+async function changePw() {
+  var r = await api('/api/password', { method: 'POST',
+    body: JSON.stringify({ password: document.getElementById('newPw').value }) });
+  document.getElementById('pwMsg').textContent = r.data.ok
+    ? '✅ Password badal gaya hai.' : '❌ ' + (r.data.error || 'Nahi badla.');
+}
+
+if (session && session.token) enter();
+</script>
+</body></html>
