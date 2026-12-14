@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Style Lounge — Price Admin</title><style>
+<title>Style Lounge — Owner Admin</title><style>
   * { box-sizing:border-box; margin:0; padding:0; }
-  :root { --gold:#b8912f; --dark:#1a1a1a; --mut:#8a7a5c; }
-  body { font-family:system-ui,-apple-system,sans-serif; background:#faf6ec; color:#2b2b2b; padding-bottom:90px; }
+  :root { --gold:#b8912f; --dark:#1a1a1a; --mut:#8a7a5c; --rose:#9d2c54; }
+  body { font-family:system-ui,-apple-system,sans-serif; background:#faf6ec; color:#2b2b2b; padding-bottom:96px; }
   .head { background:linear-gradient(120deg,#141414,#2c2410); color:#fff; padding:22px 18px; text-align:center; }
   .head .k { font-family:Georgia,serif; font-size:40px; color:#e8c766; }
   .head h1 { font-family:Georgia,serif; font-size:24px; }
@@ -12,44 +12,64 @@
   .wrap { max-width:760px; margin:0 auto; padding:16px 12px; }
   .card { background:#fff; border:1px solid #eee0bd; border-radius:16px; padding:18px 14px; margin-bottom:14px;
           box-shadow:0 4px 16px rgba(120,90,20,.08); }
-  input[type=password], input[type=text], input[type=number] {
-    width:100%; padding:12px; border:1px solid #e3d3a8; border-radius:11px; font-size:16px;
+  .card h2 { font-size:18px; margin-bottom:6px; }
+  input[type=password], input[type=text], textarea, select {
+    width:100%; padding:11px; border:1px solid #e3d3a8; border-radius:11px; font-size:15px;
     font-family:inherit; background:#fff; }
+  textarea { resize:vertical; min-height:44px; }
+  label.lbl { display:block; font-size:12px; font-weight:700; color:var(--mut);
+              letter-spacing:.4px; margin:10px 0 4px; text-transform:uppercase; }
   button { background:var(--dark); color:#e8c766; border:0; padding:12px 18px; border-radius:11px;
            font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; }
   button.alt { background:#fff; color:var(--dark); border:1.5px solid var(--dark); }
   button.small { padding:8px 12px; font-size:13px; }
+  button.danger { background:#fff; color:#b00020; border:1.5px solid #b00020; }
   .err { color:#b00020; font-size:14px; margin-top:8px; }
   .ok { color:#14632a; font-size:14px; margin-top:8px; }
   .hint { font-size:13px; color:var(--mut); line-height:1.6; }
   .hidden { display:none !important; }
-  h2.cat { font-family:Georgia,serif; color:var(--gold); font-size:21px; margin:22px 2px 10px; }
-  .svc { display:flex; align-items:center; gap:9px; padding:10px 4px; border-bottom:1px solid #f3ead2; }
-  .svc .nm { flex:1; font-size:14.5px; font-weight:600; line-height:1.35; }
-  .svc input { width:104px; padding:9px; font-size:15px; }
-  .svc .was { width:96px; }
-  .svc label.on { font-size:12px; color:var(--mut); text-align:center; }
-  .svc input[type=checkbox] { width:22px; height:22px; }
-  .svc.off { opacity:.45; }
+  h2.cat { font-family:Georgia,serif; color:var(--gold); font-size:21px; margin:22px 2px 10px;
+           display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .svc { border-bottom:1px solid #f3ead2; padding:12px 2px; }
+  .svc.off { opacity:.5; }
+  .svc-top { display:flex; gap:11px; align-items:flex-start; }
+  .thumb { width:64px; height:64px; flex:0 0 auto; object-fit:cover; border-radius:11px;
+           border:1px solid #eee0bd; background:#f7efdb; }
+  .svc-main { flex:1; min-width:0; }
+  .svc-main input.name { font-weight:700; font-size:15.5px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+  .svc-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center; }
+  .svc-actions label.on { font-size:12.5px; color:var(--mut); display:flex; gap:5px; align-items:center; }
+  .svc-actions input[type=checkbox] { width:21px; height:21px; }
+  .photo-row { display:flex; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid #f3ead2; }
+  .photo-row img { width:76px; height:76px; object-fit:cover; border-radius:12px; border:1px solid #eee0bd; }
+  .photo-row .pr-main { flex:1; min-width:0; }
+  .photo-row b { font-size:15px; }
+  .gal { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:10px; margin-top:10px; }
+  .gal figure { position:relative; margin:0; }
+  .gal img { width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:11px; border:1px solid #eee0bd; }
+  .gal button { position:absolute; top:6px; right:6px; padding:4px 9px; font-size:12px;
+                background:#b00020; color:#fff; border-radius:8px; }
   .bar { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid #eee0bd;
          padding:12px 14px calc(12px + env(safe-area-inset-bottom)); display:flex; gap:10px;
          align-items:center; box-shadow:0 -4px 18px rgba(120,90,20,.14); z-index:10; }
   .bar .msg { flex:1; font-size:13px; color:var(--mut); }
   .bar button { padding:14px 26px; font-size:16px; }
-  @media (max-width:640px) {
-    .svc { flex-wrap:wrap; }
-    .svc .nm { flex:1 1 100%; }
-    .svc input { flex:1; width:auto; }
-  }
+  #toast { position:fixed; left:50%; bottom:92px; transform:translateX(-50%) translateY(20px);
+           background:var(--dark); color:#e8c766; padding:12px 20px; border-radius:12px;
+           font-weight:700; font-size:14.5px; opacity:0; pointer-events:none; transition:.25s; z-index:20;
+           max-width:92vw; text-align:center; }
+  #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  @media (max-width:560px) { .grid2 { grid-template-columns:1fr; } }
 </style></head><body>
 <div class="head">
   <div class="k">S</div>
   <h1>Style Lounge Beauty Saloon</h1>
-  <p>Price Admin — menu ki qeematein khud badlein</p>
+  <p>Owner Admin — menu ki har cheez khud badlein</p>
 </div>
 <div class="wrap">
   <div class="card" id="loginCard" style="max-width:420px;margin:24px auto;">
-    <h2 style="font-size:19px;margin-bottom:12px;">🔐 Owner Login</h2>
+    <h2>🔐 Owner Login</h2>
     <input type="password" id="pw" placeholder="Password" onkeydown="if(event.key==='Enter')login()">
     <button style="width:100%;margin-top:12px;" onclick="login()">Login</button>
     <div class="err" id="loginErr"></div>
@@ -57,15 +77,89 @@
 
   <div id="app" class="hidden">
     <div class="card">
-      <p class="hint">Price badlein aur neeche <b>Save</b> dabayen — menu page par <b>foran naya price</b> dikhe ga.
-      Price jis tarah likhein gi waisa hi dikhe ga, maslan <b>Rs. 3,000</b> ya <b>Rs. 2,500 – 3,000</b>.
-      Tasveer badalne ke liye <b>📷 Tasveer</b> dabayen aur phone se photo chunein.
-      Jo service band karni ho us ka <b>On</b> hata dein, woh menu se gayab ho jaye gi.</p>
+      <p class="hint">Yahan se <b>har cheez</b> badal sakti hain: service ka <b>naam</b>, <b>price</b>,
+      <b>tasveer</b>, offer badge — aur <b>nayi service</b> bhi add kar sakti hain.
+      Tabdeeli ke baad neeche <b>💾 Save</b> dabayen, menu par foran lag jaye gi.</p>
+      <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px;">
+        <a href="../" target="_blank" rel="noopener"><button class="alt small" type="button">👀 Menu Dekhein (Live)</button></a>
+        <button class="alt small" onclick="document.getElementById('addCard').scrollIntoView({behavior:'smooth'})">➕ Nayi Service</button>
+      </div>
       <input type="text" id="search" placeholder="🔍 Service search karein" style="margin-top:12px;" oninput="render()">
     </div>
+
+    <div class="card" id="photosCard">
+      <h2>👰 Bari Tasveerein</h2>
+      <p class="hint">Menu ke sab se upar wali dulhan ki tasveer aur neeche bridal section wali tasveer yahan se badlein.</p>
+      <div class="photo-row">
+        <img id="heroThumb" src="../img/bride-real-closeup.jpg" alt="">
+        <div class="pr-main"><b>Upar wali dulhan ki tasveer</b>
+          <p class="hint">Menu khulte hi sab se pehle yehi dikhti hai.</p></div>
+        <button class="alt small" onclick="pickSettingPhoto('hero_photo','heroThumb')">📷 Badlein</button>
+      </div>
+      <div class="photo-row">
+        <img id="bridalThumb" src="../img/mehndi-real-hands.jpg" alt="">
+        <div class="pr-main"><b>Bridal section ki tasveer</b>
+          <p class="hint">Bridal deals ke saath wali bari tasveer.</p></div>
+        <button class="alt small" onclick="pickSettingPhoto('bridal_photo','bridalThumb')">📷 Badlein</button>
+      </div>
+      <div class="photo-row" style="border-bottom:0;">
+        <img id="logoThumb" src="../img/logo-crop.jpg" alt="">
+        <div class="pr-main"><b>Salon ka logo</b>
+          <p class="hint">Naam ke upar wala logo.</p></div>
+        <button class="alt small" onclick="pickSettingPhoto('logo_photo','logoThumb')">📷 Badlein</button>
+      </div>
+    </div>
+
+    <div class="card" id="galleryCard">
+      <h2>🖼️ Our Work — Apne Kaam ki Tasveerein</h2>
+      <p class="hint">Apni dulhanon aur kaam ki tasveerein lagayen, menu mein "Our Work" section ban jaye ga. Zyada se zyada 12 tasveerein.</p>
+      <div class="gal" id="galleryList"></div>
+      <button class="alt small" style="margin-top:12px;" onclick="addGalleryPhoto()">➕ Tasveer Lagayen</button>
+    </div>
+
+    <div class="card" id="addCard">
+      <h2>➕ Nayi Service Add Karein</h2>
+      <label class="lbl">Service ka naam</label>
+      <input type="text" id="newName" placeholder="Maslan: Hydra Glow Facial">
+      <div class="grid2">
+        <div><label class="lbl">Category</label>
+          <select id="newCat" onchange="toggleNewCat()"></select>
+          <input type="text" id="newCatText" placeholder="Nayi category ka naam" style="margin-top:8px;display:none;">
+        </div>
+        <div><label class="lbl">Price</label>
+          <input type="text" id="newPrice" placeholder="Maslan: Rs. 5,000"></div>
+      </div>
+      <div class="grid2">
+        <div><label class="lbl">Purani price (offer ho to)</label>
+          <input type="text" id="newWas" placeholder="Maslan: Rs. 7,000"></div>
+        <div><label class="lbl">Badge (maslan: 20% OFF)</label>
+          <input type="text" id="newBadge" placeholder="Khali chhor dein agar nahi"></div>
+      </div>
+      <label class="lbl">Tafseel (description)</label>
+      <textarea id="newDesc" placeholder="Service ke baare mein ek line"></textarea>
+      <div class="svc-actions">
+        <img class="thumb hidden" id="newThumb" alt="">
+        <button class="alt small" onclick="pickNewPhoto()">📷 Tasveer Chunein</button>
+        <button class="small" onclick="addService()">✅ Service Add Karein</button>
+      </div>
+      <div class="ok" id="addMsg"></div>
+    </div>
+
     <div id="list"></div>
+
     <div class="card">
-      <h2 style="font-size:17px;margin-bottom:10px;">🔑 Password Badlein</h2>
+      <h2>🏠 Salon ki Maloomat</h2>
+      <p class="hint">Ye maloomat menu par dikhti hai. Badal kar Save dabayen.</p>
+      <label class="lbl">WhatsApp / Phone number</label>
+      <input type="text" id="setPhone" placeholder="0312 9881020">
+      <label class="lbl">Timing (hours)</label>
+      <input type="text" id="setHours" placeholder="10:00 AM – 7:30 PM">
+      <label class="lbl">Address</label>
+      <input type="text" id="setAddress" placeholder="House 231, Street 5, Sector H, Sheikh Maltoon Town, Mardan">
+    </div>
+
+    <div class="card">
+      <h2>🔑 Password Badlein</h2>
       <div style="display:flex;gap:9px;flex-wrap:wrap;">
         <input type="text" id="newPw" placeholder="Naya password (kam az kam 6 harf)" style="flex:1;min-width:200px;">
         <button class="alt small" onclick="changePw()">Password set karein</button>
@@ -76,15 +170,17 @@
   </div>
 </div>
 <div class="bar hidden" id="saveBar">
-  <div class="msg" id="saveMsg">Price badal kar Save dabayen</div>
+  <div class="msg" id="saveMsg">Tabdeeli kar ke Save dabayen</div>
   <button onclick="saveAll()">💾 Save Karein</button>
 </div>
+<div id="toast"></div>
 
 <script>
 var API = 'https://stylelounge-prices.reshape404.workers.dev';
 var PW = '';
 try { PW = localStorage.getItem('style_pw') || ''; } catch (e) {}
-var services = [], dirty = {};
+var services = [], settings = {}, dirty = {}, settingsDirty = false;
+var newPhoto = '';
 
 function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
 async function api(path, opts) {
@@ -93,6 +189,24 @@ async function api(path, opts) {
     headers: { 'Content-Type': 'application/json', 'X-Owner-Password': PW } });
   return { status: res.status, data: await res.json() };
 }
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(function () { t.classList.remove('show'); }, 3200);
+}
+function dirtyCount() {
+  return Object.keys(dirty).length + (settingsDirty ? 1 : 0);
+}
+function refreshSaveMsg() {
+  var n = dirtyCount();
+  document.getElementById('saveMsg').textContent = n
+    ? '⚠️ ' + n + ' tabdeeli save nahi hui — Save dabayen'
+    : 'Sab save hai ✅';
+}
+window.addEventListener('beforeunload', function (e) {
+  if (dirtyCount()) { e.preventDefault(); e.returnValue = ''; }
+});
+
 async function login() {
   PW = document.getElementById('pw').value || PW;
   if (!PW) return;
@@ -108,76 +222,271 @@ async function login() {
   }
   try { localStorage.setItem('style_pw', PW); } catch (e) {}
   services = r.data.services;
+  settings = r.data.settings || {};
   document.getElementById('loginCard').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   document.getElementById('saveBar').classList.remove('hidden');
+  initSettingsUI();
   render();
+  refreshSaveMsg();
 }
 function logout() {
+  if (dirtyCount() && !confirm('Tabdeeli save nahi hui. Phir bhi logout karein?')) return;
   try { localStorage.removeItem('style_pw'); } catch (e) {}
   location.reload();
 }
-function render() {
-  var q = (document.getElementById('search').value || '').toLowerCase();
+function categories() {
   var cats = [];
   services.forEach(function (s) { if (cats.indexOf(s.category) < 0) cats.push(s.category); });
-  document.getElementById('list').innerHTML = cats.map(function (cat) {
+  return cats;
+}
+function initSettingsUI() {
+  if (settings.hero_photo) document.getElementById('heroThumb').src = settings.hero_photo;
+  if (settings.bridal_photo) document.getElementById('bridalThumb').src = settings.bridal_photo;
+  if (settings.logo_photo) document.getElementById('logoThumb').src = settings.logo_photo;
+  document.getElementById('setPhone').value = settings.phone || '';
+  document.getElementById('setHours').value = settings.hours || '';
+  document.getElementById('setAddress').value = settings.address || '';
+  ['setPhone','setHours','setAddress'].forEach(function (id) {
+    document.getElementById(id).oninput = function () {
+      settingsDirty = true; refreshSaveMsg();
+    };
+  });
+  renderGallery();
+  renderCatOptions();
+}
+function renderCatOptions() {
+  var sel = document.getElementById('newCat');
+  var cur = sel.value;
+  sel.innerHTML = categories().map(function (c) {
+    return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
+  }).join('') + '<option value="__new__">➕ Nayi category banayen…</option>';
+  if (cur) sel.value = cur;
+  toggleNewCat();
+}
+function toggleNewCat() {
+  document.getElementById('newCatText').style.display =
+    document.getElementById('newCat').value === '__new__' ? '' : 'none';
+}
+function renderGallery() {
+  var g = Array.isArray(settings.gallery) ? settings.gallery : [];
+  document.getElementById('galleryList').innerHTML = g.length ? g.map(function (p, i) {
+    return '<figure><img src="' + p + '" alt="">' +
+      '<button onclick="removeGalleryPhoto(' + i + ')">✕ Hatayen</button></figure>';
+  }).join('') : '<p class="hint">Abhi koi tasveer nahi lagi.</p>';
+}
+function removeGalleryPhoto(i) {
+  settings.gallery.splice(i, 1);
+  settingsDirty = true;
+  renderGallery(); refreshSaveMsg();
+}
+function pickImage(maxDim, cb) {
+  var inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = function () {
+    var file = inp.files[0];
+    if (!file) return;
+    var img = new Image();
+    img.onload = function () {
+      var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      var cv = document.createElement('canvas');
+      cv.width = Math.round(img.width * scale);
+      cv.height = Math.round(img.height * scale);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      cb(cv.toDataURL('image/jpeg', 0.82));
+    };
+    img.src = URL.createObjectURL(file);
+  };
+  inp.click();
+}
+function pickSettingPhoto(key, thumbId) {
+  pickImage(1000, function (dataUrl) {
+    settings[key] = dataUrl;
+    document.getElementById(thumbId).src = dataUrl;
+    settingsDirty = true; refreshSaveMsg();
+    toast('Tasveer lag gayi — Save dabayen to menu par aa jaye gi.');
+  });
+}
+function addGalleryPhoto() {
+  if (!Array.isArray(settings.gallery)) settings.gallery = [];
+  if (settings.gallery.length >= 12) { toast('Zyada se zyada 12 tasveerein lag sakti hain.'); return; }
+  pickImage(900, function (dataUrl) {
+    settings.gallery.push(dataUrl);
+    settingsDirty = true;
+    renderGallery(); refreshSaveMsg();
+    toast('Tasveer lag gayi — Save dabayen.');
+  });
+}
+function pickNewPhoto() {
+  pickImage(800, function (dataUrl) {
+    newPhoto = dataUrl;
+    var t = document.getElementById('newThumb');
+    t.src = dataUrl; t.classList.remove('hidden');
+  });
+}
+function val(s, field) {
+  var d = dirty[s.id] || {};
+  return d[field] !== undefined ? d[field] : (s[field] || '');
+}
+function render() {
+  var q = (document.getElementById('search').value || '').toLowerCase();
+  document.getElementById('list').innerHTML = categories().map(function (cat) {
     var rows = services.filter(function (s) {
-      return s.category === cat && (!q || s.name.toLowerCase().indexOf(q) >= 0);
+      return s.category === cat && (!q || String(val(s,'name')).toLowerCase().indexOf(q) >= 0);
     });
     if (!rows.length) return '';
-    return '<h2 class="cat">' + esc(cat) + '</h2><div class="card">' + rows.map(function (s) {
-      var d = dirty[s.id] || {};
-      var price = d.price_text !== undefined ? d.price_text : s.price_text;
-      var active = d.active !== undefined ? d.active : !!s.active;
-      var hasPhoto = d.photo !== undefined ? !!d.photo : !!s.photo;
-      return '<div class="svc' + (active ? '' : ' off') + '">' +
-        '<div class="nm">' + esc(s.name) + (hasPhoto ? ' 📷' : '') + '</div>' +
-        '<input type="text" value="' + esc(price) + '" title="Price" ' +
-          'oninput="markDirty(' + s.id + ',\'price_text\',this.value)">' +
-        '<button class="alt small" onclick="pickPhoto(' + s.id + ')">📷 Tasveer</button>' +
-        '<label class="on"><input type="checkbox"' + (active ? ' checked' : '') +
-          ' onchange="markDirty(' + s.id + ',\'active\',this.checked)"><br>On</label></div>';
-    }).join('') + '</div>';
+    return '<h2 class="cat">' + esc(cat) +
+      ' <button class="alt small" onclick="renameCategory(\'' + esc(cat).replace(/'/g, "\\'") + '\')">✏️ Category ka naam</button></h2>' +
+      '<div class="card">' + rows.map(function (s) {
+        var active = val(s, 'active') !== undefined && dirty[s.id] && dirty[s.id].active !== undefined
+          ? dirty[s.id].active : !!s.active;
+        var photo = dirty[s.id] && dirty[s.id].photo !== undefined ? dirty[s.id].photo : s.photo;
+        return '<div class="svc' + (active ? '' : ' off') + '">' +
+          '<div class="svc-top">' +
+          (photo ? '<img class="thumb" src="' + photo + '" alt="">'
+                 : '<div class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:22px;">💄</div>') +
+          '<div class="svc-main">' +
+          '<label class="lbl" style="margin-top:0;">Naam</label>' +
+          '<input type="text" class="name" value="' + esc(val(s,'name')) + '" ' +
+            'oninput="markDirty(' + s.id + ',\'name\',this.value)">' +
+          '<div class="grid2">' +
+          '<div><label class="lbl">Price</label>' +
+          '<input type="text" value="' + esc(val(s,'price_text')) + '" ' +
+            'oninput="markDirty(' + s.id + ',\'price_text\',this.value)"></div>' +
+          '<div><label class="lbl">Purani price (offer)</label>' +
+          '<input type="text" value="' + esc(val(s,'was_price')) + '" placeholder="Maslan Rs. 7,000" ' +
+            'oninput="markDirty(' + s.id + ',\'was_price\',this.value)"></div>' +
+          '</div>' +
+          '<div class="grid2">' +
+          '<div><label class="lbl">Badge</label>' +
+          '<input type="text" value="' + esc(val(s,'badge')) + '" placeholder="Maslan 20% OFF" ' +
+            'oninput="markDirty(' + s.id + ',\'badge\',this.value)"></div>' +
+          '<div><label class="lbl">Category</label>' +
+          '<select onchange="markDirty(' + s.id + ',\'category\',this.value)">' +
+          categories().map(function (c) {
+            return '<option value="' + esc(c) + '"' +
+              (val(s,'category') === c ? ' selected' : '') + '>' + esc(c) + '</option>';
+          }).join('') + '</select></div>' +
+          '</div>' +
+          '<label class="lbl">Tafseel (description)</label>' +
+          '<textarea oninput="markDirty(' + s.id + ',\'description\',this.value)">' +
+            esc(val(s,'description')) + '</textarea>' +
+          '</div></div>' +
+          '<div class="svc-actions">' +
+          '<button class="alt small" onclick="pickPhoto(' + s.id + ')">📷 Tasveer Badlein</button>' +
+          '<label class="on"><input type="checkbox"' + (active ? ' checked' : '') +
+            ' onchange="markDirty(' + s.id + ',\'active\',this.checked);render()"> Menu par dikhayen</label>' +
+          '<span style="flex:1"></span>' +
+          '<button class="danger small" onclick="deleteService(' + s.id + ')">🗑️ Delete</button>' +
+          '</div></div>';
+      }).join('') + '</div>';
   }).join('') || '<div class="card"><p class="hint">Koi service nahi mili.</p></div>';
 }
 function markDirty(id, field, value) {
   dirty[id] = dirty[id] || {};
-  dirty[id][field] = field === 'active' ? value : value;
-  var n = Object.keys(dirty).length;
-  document.getElementById('saveMsg').textContent =
-    n + ' service mein tabdeeli hai — Save dabayen';
+  dirty[id][field] = value;
+  refreshSaveMsg();
+}
+function pickPhoto(id) {
+  pickImage(800, function (dataUrl) {
+    markDirty(id, 'photo', dataUrl);
+    render();
+    toast('Tasveer lag gayi — Save dabayen to menu par aa jaye gi.');
+  });
 }
 async function saveAll() {
   var ids = Object.keys(dirty);
-  if (!ids.length) {
-    document.getElementById('saveMsg').textContent = 'Koi tabdeeli nahi hai.';
-    return;
-  }
-  var items = ids.map(function (id) {
-    var s = services.filter(function (x) { return x.id === Number(id); })[0];
-    var d = dirty[id];
-    var it = { id: Number(id),
-      price_text: d.price_text !== undefined ? d.price_text : s.price_text,
-      active: d.active !== undefined ? d.active : !!s.active };
-    if (d.photo !== undefined) it.photo = d.photo;
-    return it;
-  });
+  if (!ids.length && !settingsDirty) { toast('Koi tabdeeli nahi hai.'); return; }
   document.getElementById('saveMsg').textContent = 'Save ho raha hai…';
-  var r = await api('/api/save', { method: 'POST', body: JSON.stringify({ items: items }) });
-  if (r.data.ok) {
+  if (ids.length) {
+    var items = ids.map(function (id) {
+      var s = services.filter(function (x) { return x.id === Number(id); })[0];
+      var it = { id: Number(id),
+        name: val(s,'name'), category: val(s,'category'),
+        price_text: val(s,'price_text'), was_price: val(s,'was_price'),
+        badge: val(s,'badge'), description: val(s,'description'),
+        active: dirty[id].active !== undefined ? dirty[id].active : !!s.active };
+      if (dirty[id].photo !== undefined) it.photo = dirty[id].photo;
+      return it;
+    });
+    var r = await api('/api/save', { method: 'POST', body: JSON.stringify({ items: items }) });
+    if (!r.data.ok) { toast('Save nahi hua — dobara try karein.'); refreshSaveMsg(); return; }
     items.forEach(function (it) {
       var s = services.filter(function (x) { return x.id === it.id; })[0];
-      s.price_text = it.price_text; s.active = it.active ? 1 : 0;
+      s.name = it.name; s.category = it.category; s.price_text = it.price_text;
+      s.was_price = it.was_price; s.badge = it.badge; s.description = it.description;
+      s.active = it.active ? 1 : 0;
       if (it.photo !== undefined) s.photo = it.photo;
     });
     dirty = {};
-    render();
-    document.getElementById('saveMsg').textContent =
-      '✅ Save ho gaya! Menu page par nayi qeematein lag gayi hain.';
-  } else {
-    document.getElementById('saveMsg').textContent = 'Save nahi hua — dobara try karein.';
   }
+  if (settingsDirty) {
+    var payload = {
+      hero_photo: settings.hero_photo || '',
+      bridal_photo: settings.bridal_photo || '',
+      logo_photo: settings.logo_photo || '',
+      gallery: Array.isArray(settings.gallery) ? settings.gallery : [],
+      phone: document.getElementById('setPhone').value.trim(),
+      hours: document.getElementById('setHours').value.trim(),
+      address: document.getElementById('setAddress').value.trim()
+    };
+    var r2 = await api('/api/settings', { method: 'POST', body: JSON.stringify(payload) });
+    if (!r2.data.ok) { toast('Tasveerein/maloomat save nahi hui — dobara try karein.'); refreshSaveMsg(); return; }
+    settingsDirty = false;
+  }
+  render(); renderCatOptions(); refreshSaveMsg();
+  toast('✅ Save ho gaya! Menu par tabdeeli lag gayi hai.');
+}
+async function addService() {
+  var name = document.getElementById('newName').value.trim();
+  var catSel = document.getElementById('newCat').value;
+  var category = catSel === '__new__'
+    ? document.getElementById('newCatText').value.trim() : catSel;
+  var msg = document.getElementById('addMsg');
+  if (!name || !category) { msg.textContent = 'Naam aur category lazmi hai.'; return; }
+  var body = { name: name, category: category,
+    price_text: document.getElementById('newPrice').value.trim(),
+    was_price: document.getElementById('newWas').value.trim(),
+    badge: document.getElementById('newBadge').value.trim(),
+    description: document.getElementById('newDesc').value.trim(),
+    photo: newPhoto };
+  var r = await api('/api/add', { method: 'POST', body: JSON.stringify(body) });
+  if (!r.data.ok) { msg.textContent = 'Add nahi hui — dobara try karein.'; return; }
+  services.push({ id: r.data.id, slug: r.data.slug, category: category, name: name,
+    price_text: body.price_text, was_price: body.was_price, badge: body.badge,
+    description: body.description, photo: newPhoto || null, active: 1, is_custom: 1 });
+  ['newName','newPrice','newWas','newBadge','newDesc','newCatText'].forEach(function (id) {
+    document.getElementById(id).value = '';
+  });
+  newPhoto = '';
+  document.getElementById('newThumb').classList.add('hidden');
+  msg.textContent = '✅ "' + name + '" menu par lag gayi hai!';
+  toast('✅ Nayi service add ho gayi!');
+  render(); renderCatOptions();
+}
+async function deleteService(id) {
+  var s = services.filter(function (x) { return x.id === id; })[0];
+  if (!confirm('"' + s.name + '" delete kar dein? Ye menu se hat jaye gi.')) return;
+  var r = await api('/api/delete', { method: 'POST', body: JSON.stringify({ id: id }) });
+  if (!r.data.ok) { toast('Delete nahi hui — dobara try karein.'); return; }
+  services = services.filter(function (x) { return x.id !== id; });
+  delete dirty[id];
+  render(); renderCatOptions(); refreshSaveMsg();
+  toast('🗑️ "' + s.name + '" menu se hat gayi.');
+}
+async function renameCategory(from) {
+  var to = prompt('Category "' + from + '" ka naya naam likhein:', from);
+  if (!to || to.trim() === from) return;
+  to = to.trim();
+  var r = await api('/api/category-rename', { method: 'POST',
+    body: JSON.stringify({ from: from, to: to }) });
+  if (!r.data.ok) { toast('Naam nahi badla — dobara try karein.'); return; }
+  services.forEach(function (s) { if (s.category === from) s.category = to; });
+  Object.keys(dirty).forEach(function (id) {
+    if (dirty[id].category === from) dirty[id].category = to;
+  });
+  render(); renderCatOptions();
+  toast('✅ Category ka naam badal gaya.');
 }
 async function changePw() {
   var np = document.getElementById('newPw').value.trim();
@@ -190,28 +499,6 @@ async function changePw() {
     try { localStorage.setItem('style_pw', PW); } catch (e) {}
     document.getElementById('newPw').value = '';
   }
-}
-function pickPhoto(id) {
-  var inp = document.createElement('input');
-  inp.type = 'file'; inp.accept = 'image/*';
-  inp.onchange = function () {
-    var file = inp.files[0];
-    if (!file) return;
-    var img = new Image();
-    img.onload = function () {
-      var scale = Math.min(1, 800 / Math.max(img.width, img.height));
-      var cv = document.createElement('canvas');
-      cv.width = Math.round(img.width * scale);
-      cv.height = Math.round(img.height * scale);
-      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-      markDirty(id, 'photo', cv.toDataURL('image/jpeg', 0.8));
-      render();
-      document.getElementById('saveMsg').textContent =
-        'Tasveer lag gayi hai — Save dabayen to menu par aa jaye gi.';
-    };
-    img.src = URL.createObjectURL(file);
-  };
-  inp.click();
 }
 if (PW) { document.getElementById('pw').value = PW; login(); }
 </script>
