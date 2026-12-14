@@ -103,6 +103,16 @@
       .book:hover svg{fill:#fff}
       @media (prefers-color-scheme: dark){ .book{color:#7ddba4} .book svg{fill:#7ddba4} }
       .menu-note{color:var(--ink-soft); font-size:.92rem; margin:2px 2px 0}
+      .card{position:relative}
+      .cbadge{position:absolute; top:10px; left:10px; z-index:2; background:var(--rose); color:#fff;
+        font-weight:700; font-size:.78rem; padding:4px 10px; border-radius:999px; box-shadow:var(--shadow)}
+      .cdesc{color:var(--ink-soft); font-size:.92rem; line-height:1.45}
+      .cwas{color:var(--ink-soft); text-decoration:line-through; font-size:.92rem; margin-right:6px}
+      .deal{position:relative}
+      .deal .cbadge{top:-9px; left:64px}
+      .pkg{position:relative}
+      .gallery-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr)); gap:14px}
+      .gallery-grid img{width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:16px; border:1px solid var(--line); box-shadow:var(--shadow)}
 
       /* ---------- Bridal ---------- */
       .bridal{margin-top:40px; background:#16100d; color:#f5ead2; border-top:3px solid var(--gold-bright); border-bottom:3px solid var(--gold-bright)}
@@ -189,7 +199,7 @@
     <header class="hero">
       <div class="wrap hero-inner">
         <div>
-          <img class="brand-logo" src="img/logo-crop.jpg" alt="Style Lounge logo — Craft Your Beauty" />
+          <img class="brand-logo" id="logoImg" src="img/logo-crop.jpg" alt="Style Lounge logo — Craft Your Beauty" />
           <h1 class="brand">STYLE <span>LOUNGE</span></h1>
           <p class="tagline">Look Good, Feel Good</p>
           <p class="craft">Craft Your Beauty</p>
@@ -197,17 +207,17 @@
             <span class="stars" aria-hidden="true">★★★★☆</span> 4.3 · 23 Google reviews
           </a>
           <div class="hero-meta">
-            <span><b>Open daily</b> · 10:00 AM – 7:30 PM</span>
-            <span>House 231, Street 5, Sector H, Sheikh Maltoon Town, Mardan</span>
+            <span><b>Open daily</b> · <span id="hoursText">10:00 AM – 7:30 PM</span></span>
+            <span id="addressText">House 231, Street 5, Sector H, Sheikh Maltoon Town, Mardan</span>
           </div>
           <div class="cta-row">
             <a class="btn btn-wa" href="https://wa.me/923129881020?text=Assalam-o-Alaikum!%20I%20would%20like%20to%20book%20an%20appointment%20at%20Style%20Lounge%2C%20Mardan." target="_blank" rel="noopener">Book on WhatsApp</a>
-            <a class="btn btn-call" href="tel:+923129881020">Call 0312 9881020</a>
+            <a class="btn btn-call" href="tel:+923129881020">Call <span class="phone-text">0312 9881020</span></a>
             <a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&amp;query=STYLE+LOUNGE+beauty+saloon+Sheikh+Maltoon+Town+Mardan" target="_blank" rel="noopener">Get Directions</a>
           </div>
         </div>
         <figure class="hero-photo" style="margin:0">
-          <img src="img/bride-real-closeup.jpg" alt="Style Lounge barat bride in maroon and gold with traditional jewellery — a bride in a soft glam finish with traditional jewellery" />
+          <img id="heroImg" src="img/bride-real-closeup.jpg" alt="Style Lounge barat bride in maroon and gold with traditional jewellery — a bride in a soft glam finish with traditional jewellery" />
         </figure>
       </div>
     </header>
@@ -244,7 +254,7 @@
       <div class="wrap">
         <div class="bridal-grid">
           <div class="bridal-photo">
-            <img src="img/mehndi-real-hands.jpg" alt="Bridal mehndi — hands decorated with intricate henna" loading="lazy" />
+            <img id="bridalImg" src="img/mehndi-real-hands.jpg" alt="Bridal mehndi — hands decorated with intricate henna" loading="lazy" />
           </div>
           <div>
             <p class="bridal-script">Bridal</p>
@@ -258,6 +268,13 @@
     </section>
 
     <main class="wrap">
+      <section class="menu" id="more-services" style="display:none">
+        <div id="dynamic-groups"></div>
+      </section>
+      <section class="menu" id="our-work" style="display:none">
+        <div class="sec-head"><h2 class="sec-title">Our Work</h2><div class="rule"></div></div>
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </section>
       <!-- ============ REVIEWS ============ -->
       <section class="reviews" id="reviews">
         <div class="sec-head"><h2 class="sec-title">Reviews</h2><div class="rule"></div></div>
@@ -282,8 +299,8 @@
       <section class="visit" id="visit">
         <div class="sec-head"><h2 class="sec-title">Visit Us</h2><div class="rule"></div></div>
         <div class="visit-grid">
-          <div class="v-card"><h3>Address</h3><p>House 231, Street 5, Sector H,<br/>Sheikh Maltoon Town, Mardan,<br/>KPK, Pakistan</p></div>
-          <div class="v-card"><h3>Hours &amp; Booking</h3><p>Open daily: 10:00 AM – 7:30 PM<br/>Call / WhatsApp: <a href="tel:+923129881020">0312 9881020</a></p></div>
+          <div class="v-card"><h3>Address</h3><p id="addressText2">House 231, Street 5, Sector H, Sheikh Maltoon Town, Mardan, KPK, Pakistan</p></div>
+          <div class="v-card"><h3>Hours &amp; Booking</h3><p>Open daily: <span id="hoursText2">10:00 AM – 7:30 PM</span><br/>Call / WhatsApp: <a href="tel:+923129881020"><span class="phone-text">0312 9881020</span></a></p></div>
           <div class="v-card"><h3>Follow Us</h3><p>Instagram: <a href="https://www.instagram.com/styleloungemardan" target="_blank" rel="noopener">@styleloungemardan</a><br/><a href="https://www.google.com/maps/search/?api=1&amp;query=STYLE+LOUNGE+beauty+saloon+Sheikh+Maltoon+Town+Mardan" target="_blank" rel="noopener">Find us on Google Maps →</a></p></div>
         </div>
       </section>
@@ -291,7 +308,7 @@
 
     <footer>
       <p class="f-script">Look Good, Feel Good</p>
-      <p>Style Lounge Beauty Saloon · Sheikh Maltoon Town, Mardan · 0312 9881020</p>
+      <p>Style Lounge Beauty Saloon · Sheikh Maltoon Town, Mardan · <span class="phone-text">0312 9881020</span></p>
     </footer>
 
     <!-- ============ BOTTOM BAR ============ -->
@@ -309,15 +326,18 @@
         var msg = "Assalam-o-Alaikum! I would like to book: " + name + " (" + price + ") at Style Lounge, Mardan. Please confirm availability.";
         return WA + encodeURIComponent(msg);
       }
+      function slugify(n){ return String(n||"").toLowerCase().trim().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""); }
       function cardHTML(s){
-        return '<article class="card">' +
+        return '<article class="card" data-slug="' + slugify(s[0]) + '">' +
+          '<span class="cbadge" style="display:none"></span>' +
           '<img src="' + s[2] + '" alt="' + s[3] + '" loading="lazy" />' +
           '<div class="cbody"><div class="cname">' + s[0] + '</div>' +
-          '<div class="crow"><span class="cprice">' + s[1] + '</span>' +
+          '<div class="cdesc" style="display:none"></div>' +
+          '<div class="crow"><span><span class="cwas" style="display:none"></span><span class="cprice">' + s[1] + '</span></span>' +
           '<a class="book" aria-label="Book ' + s[0] + ' on WhatsApp" target="_blank" rel="noopener" href="' + bookLink(s[0], s[1]) + '">' + WAICON + 'Book</a></div></div></article>';
       }
       function groupHTML(g){
-        return '<div class="group"><h3>' + g.title + '</h3><div class="cards">' + g.items.map(cardHTML).join("") + '</div></div>';
+        return '<div class="group" data-cat="' + g.title.replace(/"/g,"&quot;") + '"><h3>' + g.title + '</h3><div class="cards">' + g.items.map(cardHTML).join("") + '</div></div>';
       }
 
       var skinGroups = [
@@ -392,7 +412,7 @@
         ["Barat Makeup","Rs. 30,000","img/bride-real-closeup.jpg","Barat bride in maroon and gold with traditional jewellery"],
         ["Waleema Makeup","Rs. 28,000","img/svc-waleema-makeup.jpg","Waleema bride in silver with soft glam makeup"]];
       document.getElementById("bridal-deals").innerHTML = bridalDeals.map(function(d){
-        return '<div class="deal"><img class="dthumb" src="' + d[2] + '" alt="' + d[3] + '" loading="lazy" /><span class="dname">' + d[0] + '</span><span class="dprice">' + d[1] + '</span>' +
+        return '<div class="deal" data-slug="' + slugify(d[0]) + '"><span class="cbadge" style="display:none"></span><img class="dthumb" src="' + d[2] + '" alt="' + d[3] + '" loading="lazy" /><span class="dname">' + d[0] + '</span><span><span class="cwas" style="display:none"></span><span class="dprice">' + d[1] + '</span></span>' +
           '<a class="book" aria-label="Book ' + d[0] + ' on WhatsApp" target="_blank" rel="noopener" href="' + bookLink(d[0], d[1]) + '">' + WAICON + 'Book</a></div>';
       }).join("");
 
@@ -402,40 +422,148 @@
         ["Barat + Waleema Makeup","Rs. 69,000","img/bride-1.jpg","Bride in red and gold traditional bridal dress"],
         ["Mehndi + Barat + Waleema Makeup","Rs. 86,000","img/bride-real-closeup.jpg","Bride in maroon and gold with elaborate bridal jewellery"]];
       document.getElementById("bridal-pkgs").innerHTML = pkgs.map(function(p){
-        return '<div class="pkg"><img class="pphoto" src="' + p[2] + '" alt="' + p[3] + '" loading="lazy" />' + CROWN + '<h4>' + p[0] + '</h4><p class="with">(With Services)</p>' +
-          '<span class="pprice">' + p[1] + '</span>' +
+        return '<div class="pkg" data-slug="' + slugify(p[0]) + '"><span class="cbadge" style="display:none"></span><img class="pphoto" src="' + p[2] + '" alt="' + p[3] + '" loading="lazy" />' + CROWN + '<h4 class="dname">' + p[0] + '</h4><p class="with">(With Services)</p><div class="cdesc" style="display:none;color:#cbb27a;margin-bottom:10px"></div>' +
+          '<span class="pprice"><span class="cwas" style="display:none"></span>' + p[1] + '</span>' +
           '<a class="btn btn-wa" target="_blank" rel="noopener" href="' + bookLink(p[0] + " Package (With Services)", p[1]) + '">Book This Package</a></div>';
       }).join("");
     </script>
   
 <script>
-// Live prices/photos: owner admin se jo badle, yahan khud lag jata hai.
+// Live menu: owner admin se naam, price, tasveer, nayi services — sab khud lag jata hai.
 (function () {
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
   fetch('https://stylelounge-prices.reshape404.workers.dev/api/prices')
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (!d.ok) return;
+      var st = d.settings || {};
+      var phone = String(st.phone || "").replace(/[^0-9]/g, "");
+      if (phone && phone.charAt(0) === "0") phone = "92" + phone.slice(1);
+      var waNum = phone || "923129881020";
+      function bookHref(name, price) {
+        return 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(
+          'Assalam-o-Alaikum! Mujhe Style Lounge mein "' + name + '" (' + price +
+          ') book karna hai. Please timing confirm kar dein.');
+      }
+      // Salon maloomat
+      if (st.hero_photo) document.getElementById('heroImg').src = st.hero_photo;
+      if (st.bridal_photo) document.getElementById('bridalImg').src = st.bridal_photo;
+      if (st.logo_photo) document.getElementById('logoImg').src = st.logo_photo;
+      if (st.hours) {
+        document.getElementById('hoursText').textContent = st.hours;
+        document.getElementById('hoursText2').textContent = st.hours;
+      }
+      if (st.address) {
+        document.getElementById('addressText').textContent = st.address;
+        document.getElementById('addressText2').textContent = st.address;
+      }
+      if (phone) {
+        var disp = st.phone;
+        document.querySelectorAll('.phone-text').forEach(function (e) { e.textContent = disp; });
+        document.querySelectorAll('a[href^="tel:"]').forEach(function (a) { a.href = 'tel:+' + waNum; });
+        document.querySelectorAll('a[href*="wa.me/"]').forEach(function (a) {
+          a.href = a.href.replace(/wa\.me\/[0-9]+/, 'wa.me/' + waNum);
+        });
+      }
+      // Category display naam
+      var catNames = st.cat_names || {};
+      document.querySelectorAll('.group[data-cat]').forEach(function (g) {
+        var orig = g.getAttribute('data-cat');
+        if (catNames[orig]) g.querySelector('h3').textContent = catNames[orig];
+      });
+      // Services slug se match
       var map = {};
-      d.services.forEach(function (s) { map[s.name.trim().toLowerCase()] = s; });
-      document.querySelectorAll('article.card').forEach(function (card) {
-        var nameEl = card.querySelector('.cname');
-        if (!nameEl) return;
-        var s = map[nameEl.textContent.trim().toLowerCase()];
-        if (!s) return;
-        if (!s.active) { card.style.display = 'none'; return; }
-        var priceEl = card.querySelector('.cprice');
-        if (priceEl && s.price_text) priceEl.textContent = s.price_text;
+      d.services.forEach(function (s) { if (s.slug) map[s.slug] = s; });
+      function applyTo(el, s) {
+        if (!s.active || s.deleted) { el.style.display = 'none'; return; }
+        var nameEl = el.querySelector('.cname, .dname');
+        if (nameEl && s.name) nameEl.textContent = s.name;
+        var priceEl = el.querySelector('.cprice, .dprice, .pprice');
+        if (priceEl && s.price_text) {
+          var was = priceEl.querySelector('.cwas');
+          priceEl.textContent = s.price_text;
+          if (was) priceEl.insertBefore(was, priceEl.firstChild);
+        }
+        var wasEl = el.querySelector('.cwas');
+        if (wasEl) {
+          wasEl.textContent = s.was_price || '';
+          wasEl.style.display = s.was_price ? '' : 'none';
+        }
+        var badgeEl = el.querySelector('.cbadge');
+        if (badgeEl) {
+          badgeEl.textContent = s.badge || '';
+          badgeEl.style.display = s.badge ? '' : 'none';
+        }
+        var descEl = el.querySelector('.cdesc');
+        if (descEl) {
+          descEl.textContent = s.description || '';
+          descEl.style.display = s.description ? '' : 'none';
+        }
         if (s.photo) {
-          var img = card.querySelector('img');
+          var img = el.querySelector('img');
           if (img) img.src = s.photo;
         }
-        var book = card.querySelector('a.book');
-        if (book && s.price_text) {
-          book.href = 'https://wa.me/923129881020?text=' + encodeURIComponent(
-            'Assalam-o-Alaikum! Mujhe Style Lounge mein "' + s.name + '" (' +
-            s.price_text + ') book karna hai. Please timing confirm kar dein.');
+        var book = el.querySelector('a.book, a.btn-wa');
+        if (book && s.price_text) book.href = bookHref(s.name, s.price_text);
+      }
+      var seen = {};
+      document.querySelectorAll('[data-slug]').forEach(function (el) {
+        var slug = el.getAttribute('data-slug');
+        seen[slug] = true;
+        var s = map[slug];
+        if (s) applyTo(el, s);
+      });
+      // Nayi (owner-added) services: apni category mein card ban kar aati hain
+      var dyn = document.getElementById('dynamic-groups');
+      var newGroups = {};
+      d.services.forEach(function (s) {
+        if (!s.is_custom || !s.active || s.deleted || seen[s.slug]) return;
+        var cat = s.category;
+        var group = document.querySelector('.group[data-cat="' + cat.replace(/"/g, '\\"') + '"]');
+        if (!group) {
+          // Category ka display naam badla ho to asal group dhoondo
+          for (var orig in catNames) {
+            if (catNames[orig] === cat) {
+              group = document.querySelector('.group[data-cat="' + orig.replace(/"/g, '\\"') + '"]');
+              break;
+            }
+          }
+        }
+        var card = document.createElement('article');
+        card.className = 'card';
+        card.setAttribute('data-slug', s.slug);
+        card.innerHTML =
+          (s.badge ? '<span class="cbadge">' + esc(s.badge) + '</span>' : '') +
+          (s.photo ? '<img src="' + s.photo + '" alt="' + esc(s.name) + '" loading="lazy" />' : '') +
+          '<div class="cbody"><div class="cname">' + esc(s.name) + '</div>' +
+          (s.description ? '<div class="cdesc">' + esc(s.description) + '</div>' : '') +
+          '<div class="crow"><span>' +
+          (s.was_price ? '<span class="cwas">' + esc(s.was_price) + '</span>' : '') +
+          '<span class="cprice">' + esc(s.price_text) + '</span></span>' +
+          '<a class="book" target="_blank" rel="noopener" href="' + bookHref(s.name, s.price_text) + '">Book</a>' +
+          '</div></div>';
+        if (group) {
+          group.querySelector('.cards').appendChild(card);
+        } else {
+          if (!newGroups[cat]) {
+            var g = document.createElement('div');
+            g.className = 'group';
+            g.setAttribute('data-cat', cat);
+            g.innerHTML = '<h3>' + esc(cat) + '</h3><div class="cards"></div>';
+            dyn.appendChild(g);
+            newGroups[cat] = g;
+            document.getElementById('more-services').style.display = '';
+          }
+          newGroups[cat].querySelector('.cards').appendChild(card);
         }
       });
+      // Our Work gallery
+      if (Array.isArray(st.gallery) && st.gallery.length) {
+        document.getElementById('galleryGrid').innerHTML = st.gallery.map(function (p) {
+          return '<img src="' + p + '" alt="Style Lounge — our work" loading="lazy" />';
+        }).join('');
+        document.getElementById('our-work').style.display = '';
+      }
     }).catch(function () {});
 })();
 </script>
