@@ -149,6 +149,12 @@
            pointer-events:none; transition:.25s; z-index:30; max-width:92vw; text-align:center;
            box-shadow:0 8px 24px rgba(0,0,0,.25); }
   #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ---------- In-app browser hint ---------- */
+  .iab { background:#fff7e0; border:1.5px solid var(--gold); border-radius:16px;
+         padding:14px 16px; margin-bottom:14px; font-size:14px; line-height:1.6; }
+  .iab b { color:var(--maroon2); }
+  .iab button { margin-top:10px; }
 </style></head><body>
 
 <div class="head">
@@ -170,6 +176,14 @@
   </div>
 
   <div id="app" class="hidden">
+    <div class="iab hidden" id="iabHint">
+      <b>Note:</b> Aap ne admin WhatsApp ke andar khola hai. Is mein
+      <b>Tasveer Badlein</b> wala button aksar kaam nahi karta.
+      Behtar hai is link ko <b>Chrome</b> mein kholein — upar corner mein
+      <b>⋮</b> dabaa kar "Open in Chrome / Browser mein kholein" chunein,
+      ya neeche se link copy karke Chrome mein paste kar dein.
+      <br><button class="soft small" onclick="copyAdminLink()">Admin ka link copy karein</button>
+    </div>
     <!-- Dashboard -->
     <div class="stats">
       <div class="stat"><b id="statServices">–</b><span>Services</span></div>
@@ -488,24 +502,76 @@ function removeGalleryPhoto(i) {
   settingsDirty = true;
   renderGallery(); refreshSaveMsg();
 }
+/* Tasveer chunna: ek hi file input page ke andar rehta hai.
+   (Alag se banaya hua detached input WhatsApp ke in-app browser aur
+   kuch mobile browsers mein khulta hi nahi — button murda lagta tha.) */
+var pickCb = null, pickMaxDim = 800;
+var fileInp = document.createElement('input');
+fileInp.type = 'file';
+fileInp.accept = 'image/*';
+fileInp.setAttribute('aria-hidden', 'true');
+fileInp.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;';
+document.body.appendChild(fileInp);
+fileInp.addEventListener('change', function () {
+  var file = fileInp.files && fileInp.files[0];
+  var cb = pickCb; pickCb = null;
+  fileInp.value = '';
+  if (!file || !cb) return;
+  shrinkImage(file, pickMaxDim, cb);
+});
+fileInp.addEventListener('cancel', function () { pickCb = null; });
 function pickImage(maxDim, cb) {
-  var inp = document.createElement('input');
-  inp.type = 'file'; inp.accept = 'image/*';
-  inp.onchange = function () {
-    var file = inp.files[0];
-    if (!file) return;
-    var img = new Image();
-    img.onload = function () {
-      var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+  pickMaxDim = maxDim;
+  pickCb = cb;
+  fileInp.value = '';
+  fileInp.click();
+}
+function shrinkImage(file, maxDim, cb) {
+  var url = URL.createObjectURL(file);
+  var img = new Image();
+  img.onload = function () {
+    URL.revokeObjectURL(url);
+    var dim = maxDim, quality = 0.82, out = '';
+    for (var tries = 0; tries < 6; tries++) {
+      var scale = Math.min(1, dim / Math.max(img.width, img.height));
       var cv = document.createElement('canvas');
-      cv.width = Math.round(img.width * scale);
-      cv.height = Math.round(img.height * scale);
+      cv.width = Math.max(1, Math.round(img.width * scale));
+      cv.height = Math.max(1, Math.round(img.height * scale));
       cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-      cb(cv.toDataURL('image/jpeg', 0.82));
-    };
-    img.src = URL.createObjectURL(file);
+      out = cv.toDataURL('image/jpeg', quality);
+      if (out.length < 850000) break;
+      dim = Math.round(dim * 0.75); quality = Math.max(0.5, quality - 0.12);
+    }
+    if (out && out.length < 900000) cb(out);
+    else toast('Tasveer bohat bari hai, koi chhoti tasveer chunein.');
   };
-  inp.click();
+  img.onerror = function () {
+    URL.revokeObjectURL(url);
+    /* Kuch phones ki tasveer (maslan HEIC) browser mein nahi khulti.
+       Chhoti file ho to jaisi hai waisi bhej do, warna wazeh bata do. */
+    if (file.size < 650000 && /^image\//.test(file.type || '')) {
+      var rd = new FileReader();
+      rd.onload = function () { cb(rd.result); };
+      rd.onerror = function () { toast('Tasveer nahi khuli, doosri tasveer try karein.'); };
+      rd.readAsDataURL(file);
+    } else {
+      toast('Ye tasveer is phone par nahi khuli. Screenshot le kar wo lagayen, ya doosri tasveer chunein.');
+    }
+  };
+  img.src = url;
+}
+function copyAdminLink() {
+  var link = location.href.split('#')[0];
+  function done() { toast('Link copy ho gaya — Chrome mein paste karke kholein.'); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(link).then(done, function () { prompt('Link copy karein:', link); });
+  } else {
+    prompt('Link copy karein:', link);
+  }
+}
+/* WhatsApp / Facebook / Instagram ke andar wala browser pehchano */
+if (/WhatsApp|FBAN|FBAV|FB_IAB|Instagram|Line\//i.test(navigator.userAgent || '')) {
+  document.getElementById('iabHint').classList.remove('hidden');
 }
 function pickSettingPhoto(key, thumbId) {
   pickImage(1000, function (dataUrl) {
@@ -562,8 +628,8 @@ function render() {
         var open = !!expanded[s.id];
         return '<div class="svc' + (active ? '' : ' off') + '">' +
           '<div class="svc-top">' +
-          (photo ? '<img class="thumb" src="' + photo + '" alt="">'
-                 : '<div class="thumb ph">' + CAM + '</div>') +
+          (photo ? '<img class="thumb" src="' + photo + '" alt="" title="Tasveer badalne ke liye dabayen" style="cursor:pointer;" onclick="pickPhoto(' + s.id + ')">'
+                 : '<div class="thumb ph" title="Tasveer lagane ke liye dabayen" style="cursor:pointer;" onclick="pickPhoto(' + s.id + ')">' + CAM + '</div>') +
           '<div class="svc-main">' +
           '<input type="text" class="name" value="' + esc(val(s,'name')) + '" ' +
             'oninput="markDirty(' + s.id + ',\'name\',this.value)">' +
