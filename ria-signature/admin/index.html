@@ -1,178 +1,339 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ria Signature — Owner Admin</title><style>
-  * { box-sizing:border-box; margin:0; padding:0; }
-  :root { --gold:#b8912f; --dark:#1a1a1a; --mut:#8a7a5c; --rose:#9d2c54; }
-  body { font-family:system-ui,-apple-system,sans-serif; background:#faf6ec; color:#2b2b2b; padding-bottom:96px; }
-  .head { background:linear-gradient(120deg,#141414,#2c2410); color:#fff; padding:22px 18px; text-align:center; }
-  .head .k { font-family:Georgia,serif; font-size:40px; color:#e8c766; }
-  .head h1 { font-family:Georgia,serif; font-size:24px; }
-  .head p { font-size:13px; opacity:.85; margin-top:4px; }
-  .wrap { max-width:760px; margin:0 auto; padding:16px 12px; }
-  .card { background:#fff; border:1px solid #eee0bd; border-radius:16px; padding:18px 14px; margin-bottom:14px;
-          box-shadow:0 4px 16px rgba(120,90,20,.08); }
-  .card h2 { font-size:18px; margin-bottom:6px; }
-  input[type=password], input[type=text], textarea, select {
-    width:100%; padding:11px; border:1px solid #e3d3a8; border-radius:11px; font-size:15px;
-    font-family:inherit; background:#fff; }
-  textarea { resize:vertical; min-height:44px; }
-  label.lbl { display:block; font-size:12px; font-weight:700; color:var(--mut);
-              letter-spacing:.4px; margin:10px 0 4px; text-transform:uppercase; }
-  button { background:var(--dark); color:#e8c766; border:0; padding:12px 18px; border-radius:11px;
-           font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; }
-  button.alt { background:#fff; color:var(--dark); border:1.5px solid var(--dark); }
-  button.small { padding:8px 12px; font-size:13px; }
-  button.danger { background:#fff; color:#b00020; border:1.5px solid #b00020; }
-  .err { color:#b00020; font-size:14px; margin-top:8px; }
-  .ok { color:#14632a; font-size:14px; margin-top:8px; }
-  .hint { font-size:13px; color:var(--mut); line-height:1.6; }
+<title>Ria Signature — Salon Admin</title>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  :root {
+    --maroon:#a4134f; --maroon2:#7d0d3c; --gold:#c9a227;
+    --pink:#f7dce6; --pink2:#fdeef4; --ink:#3d1a26; --mut:#8a5f6e;
+    --line:#f0d3de; --green:#1c7a3d; --red:#b00020;
+  }
+  body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--pink2);
+         color:var(--ink); padding-bottom:150px; }
   .hidden { display:none !important; }
-  h2.cat { font-family:Georgia,serif; color:var(--gold); font-size:21px; margin:22px 2px 10px;
+
+  /* ---------- Header ---------- */
+  .head { background:linear-gradient(135deg,var(--maroon2),var(--maroon) 60%,#c42b6b);
+          color:#fff; text-align:center; padding:26px 16px 22px;
+          border-bottom:3px solid var(--gold); }
+  .head img.logo { width:92px; height:92px; object-fit:cover; border-radius:50%;
+          border:3px solid #fff; box-shadow:0 4px 16px rgba(0,0,0,.25); background:#fff; }
+  .head h1 { font-family:Georgia,serif; font-size:25px; margin-top:10px; letter-spacing:.3px; }
+  .head p { font-size:13.5px; opacity:.92; margin-top:3px; }
+  .head .tag { font-family:Georgia,serif; font-style:italic; color:#ffd9e8; font-size:14px; }
+
+  .wrap { max-width:720px; margin:0 auto; padding:16px 12px; }
+
+  /* ---------- Cards & inputs ---------- */
+  .card { background:#fff; border:1px solid var(--line); border-radius:18px;
+          padding:18px 16px; margin-bottom:14px; box-shadow:0 3px 14px rgba(164,19,79,.07); }
+  .card h2 { font-size:18px; color:var(--maroon); display:flex; align-items:center; gap:9px; }
+  .card h2 svg { width:22px; height:22px; flex:0 0 auto; }
+  .hint { font-size:13.5px; color:var(--mut); line-height:1.65; margin-top:6px; }
+  input[type=password], input[type=text], textarea, select {
+    width:100%; padding:13px 14px; border:1.5px solid var(--line); border-radius:13px;
+    font-size:16px; font-family:inherit; background:#fff; color:var(--ink); }
+  input:focus, textarea:focus, select:focus { outline:none; border-color:var(--maroon);
+    box-shadow:0 0 0 3px rgba(164,19,79,.14); }
+  textarea { resize:vertical; min-height:48px; }
+  label.lbl { display:block; font-size:12.5px; font-weight:700; color:var(--mut);
+              letter-spacing:.4px; margin:13px 0 5px; text-transform:uppercase; }
+  button { background:var(--maroon); color:#fff; border:0; padding:14px 20px; border-radius:13px;
+           font-size:15.5px; font-weight:700; cursor:pointer; font-family:inherit;
+           display:inline-flex; align-items:center; gap:8px; justify-content:center; }
+  button:active { transform:scale(.98); }
+  button svg { width:18px; height:18px; }
+  button.alt { background:#fff; color:var(--maroon); border:1.5px solid var(--maroon); }
+  button.soft { background:var(--pink); color:var(--maroon2); }
+  button.small { padding:10px 14px; font-size:14px; border-radius:11px; }
+  button.danger { background:#fff; color:var(--red); border:1.5px solid var(--red); }
+  button.wide { width:100%; }
+  .err { color:var(--red); font-size:14px; margin-top:10px; text-align:center; }
+  .ok { color:var(--green); font-size:14px; margin-top:10px; font-weight:600; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width:520px) { .grid2 { grid-template-columns:1fr; } }
+
+  /* ---------- Login ---------- */
+  #loginCard { max-width:400px; margin:26px auto; text-align:center; padding:26px 22px; }
+  #loginCard h2 { justify-content:center; font-size:20px; }
+  #loginCard input { text-align:center; margin-top:16px; }
+
+  /* ---------- Dashboard ---------- */
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+  .stat { background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 6px;
+          text-align:center; box-shadow:0 3px 14px rgba(164,19,79,.07); }
+  .stat b { display:block; font-size:26px; color:var(--maroon); font-family:Georgia,serif; }
+  .stat span { font-size:12px; color:var(--mut); font-weight:600; }
+  .quick { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+  .quick a, .quick button { text-decoration:none; }
+  .quick .qbtn { width:100%; padding:16px 10px; font-size:15px; border-radius:16px; }
+
+  /* ---------- Search + chips ---------- */
+  .searchbox { position:relative; margin-bottom:12px; }
+  .searchbox svg { position:absolute; left:14px; top:50%; transform:translateY(-50%);
+                   width:20px; height:20px; color:var(--mut); }
+  .searchbox input { padding-left:44px; border-radius:99px; }
+  .chips { display:flex; gap:8px; overflow-x:auto; padding:2px 2px 12px;
+           scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex:0 0 auto; background:#fff; color:var(--maroon2); border:1.5px solid var(--line);
+          padding:9px 16px; border-radius:99px; font-size:14px; font-weight:600; cursor:pointer; }
+  .chip.on { background:var(--maroon); color:#fff; border-color:var(--maroon); }
+
+  /* ---------- Service cards ---------- */
+  h2.cat { font-family:Georgia,serif; color:var(--maroon); font-size:21px; margin:20px 2px 10px;
            display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-  .svc { border-bottom:1px solid #f3ead2; padding:12px 2px; }
-  .svc.off { opacity:.5; }
-  .svc-top { display:flex; gap:11px; align-items:flex-start; }
-  .thumb { width:64px; height:64px; flex:0 0 auto; object-fit:cover; border-radius:11px;
-           border:1px solid #eee0bd; background:#f7efdb; }
+  h2.cat .cnt { font-family:system-ui,sans-serif; font-size:12px; background:var(--pink);
+                color:var(--maroon2); padding:3px 10px; border-radius:99px; font-weight:700; }
+  .svc { background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px;
+         margin-bottom:11px; box-shadow:0 2px 10px rgba(164,19,79,.05); }
+  .svc.off { opacity:.55; }
+  .svc-top { display:flex; gap:12px; align-items:flex-start; }
+  .thumb { width:72px; height:72px; flex:0 0 auto; object-fit:cover; border-radius:14px;
+           border:1px solid var(--line); background:var(--pink2); }
+  .thumb.ph { display:flex; align-items:center; justify-content:center; color:var(--maroon); }
+  .thumb.ph svg { width:30px; height:30px; }
   .svc-main { flex:1; min-width:0; }
-  .svc-main input.name { font-weight:700; font-size:15.5px; }
-  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
-  .svc-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center; }
-  .svc-actions label.on { font-size:12.5px; color:var(--mut); display:flex; gap:5px; align-items:center; }
-  .svc-actions input[type=checkbox] { width:21px; height:21px; }
-  .photo-row { display:flex; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid #f3ead2; }
-  .photo-row img { width:76px; height:76px; object-fit:cover; border-radius:12px; border:1px solid #eee0bd; }
+  .svc-main input.name { font-weight:700; font-size:16px; padding:11px 12px; }
+  .price-row { display:flex; gap:8px; align-items:center; margin-top:9px; }
+  .price-row .rs { font-weight:800; color:var(--maroon); font-size:15px; }
+  .price-row input { font-weight:700; color:var(--maroon2); padding:11px 12px; }
+  .svc-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:13px; align-items:center; }
+  .more { border-top:1px dashed var(--line); margin-top:13px; padding-top:4px; }
+
+  /* toggle switch */
+  .switch { display:inline-flex; align-items:center; gap:9px; cursor:pointer;
+            font-size:13.5px; font-weight:600; color:var(--ink); padding:6px 2px; }
+  .switch input { display:none; }
+  .switch .track { width:50px; height:28px; border-radius:99px; background:#d9c3cc;
+                   position:relative; transition:.2s; flex:0 0 auto; }
+  .switch .track::after { content:""; position:absolute; width:22px; height:22px; border-radius:50%;
+                   background:#fff; top:3px; left:3px; transition:.2s; box-shadow:0 1px 4px rgba(0,0,0,.25); }
+  .switch input:checked + .track { background:var(--green); }
+  .switch input:checked + .track::after { left:25px; }
+
+  /* ---------- Photos / gallery ---------- */
+  .photo-row { display:flex; gap:13px; align-items:center; padding:13px 0;
+               border-bottom:1px solid var(--pink); }
+  .photo-row:last-child { border-bottom:0; padding-bottom:2px; }
+  .photo-row img { width:80px; height:80px; object-fit:cover; border-radius:14px;
+                   border:1px solid var(--line); flex:0 0 auto; }
   .photo-row .pr-main { flex:1; min-width:0; }
-  .photo-row b { font-size:15px; }
-  .gal { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:10px; margin-top:10px; }
+  .photo-row b { font-size:15.5px; }
+  .gal { display:grid; grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); gap:10px; margin-top:12px; }
   .gal figure { position:relative; margin:0; }
-  .gal img { width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:11px; border:1px solid #eee0bd; }
-  .gal button { position:absolute; top:6px; right:6px; padding:4px 9px; font-size:12px;
-                background:#b00020; color:#fff; border-radius:8px; }
-  .bar { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid #eee0bd;
-         padding:12px 14px calc(12px + env(safe-area-inset-bottom)); display:flex; gap:10px;
-         align-items:center; box-shadow:0 -4px 18px rgba(120,90,20,.14); z-index:10; }
-  .bar .msg { flex:1; font-size:13px; color:var(--mut); }
-  .bar button { padding:14px 26px; font-size:16px; }
-  #toast { position:fixed; left:50%; bottom:92px; transform:translateX(-50%) translateY(20px);
-           background:var(--dark); color:#e8c766; padding:12px 20px; border-radius:12px;
-           font-weight:700; font-size:14.5px; opacity:0; pointer-events:none; transition:.25s; z-index:20;
-           max-width:92vw; text-align:center; }
+  .gal img { width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:13px; border:1px solid var(--line); }
+  .gal button { position:absolute; top:6px; right:6px; padding:6px 10px; font-size:12px;
+                background:var(--red); color:#fff; border-radius:9px; }
+
+  /* ---------- Bottom nav + save bar ---------- */
+  .nav { position:fixed; left:0; right:0; bottom:0; background:#fff; z-index:15;
+         border-top:1px solid var(--line); display:flex;
+         padding-bottom:env(safe-area-inset-bottom);
+         box-shadow:0 -4px 18px rgba(164,19,79,.10); }
+  .nav button { flex:1; background:none; color:var(--mut); border-radius:0; padding:9px 2px 8px;
+                flex-direction:column; gap:3px; font-size:11.5px; font-weight:700; }
+  .nav button svg { width:24px; height:24px; }
+  .nav button.on { color:var(--maroon); }
+  .nav button.on svg { color:var(--maroon); }
+  .bar { position:fixed; left:12px; right:12px; bottom:calc(76px + env(safe-area-inset-bottom));
+         background:var(--ink); color:#fff; border-radius:16px; z-index:14;
+         padding:11px 12px 11px 16px; display:flex; gap:10px; align-items:center;
+         box-shadow:0 8px 26px rgba(61,26,38,.35); max-width:696px; margin:0 auto; }
+  .bar .msg { flex:1; font-size:13.5px; line-height:1.4; }
+  .bar button { background:var(--gold); color:#2b1d00; padding:13px 22px; font-size:15.5px; }
+  #toast { position:fixed; left:50%; bottom:calc(150px + env(safe-area-inset-bottom));
+           transform:translateX(-50%) translateY(16px); background:var(--green); color:#fff;
+           padding:13px 22px; border-radius:13px; font-weight:700; font-size:15px; opacity:0;
+           pointer-events:none; transition:.25s; z-index:30; max-width:92vw; text-align:center;
+           box-shadow:0 8px 24px rgba(0,0,0,.25); }
   #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-  @media (max-width:560px) { .grid2 { grid-template-columns:1fr; } }
 </style></head><body>
+
 <div class="head">
-  <div class="k">S</div>
-  <h1>Ria Signature Salon & Academy</h1>
-  <p>Owner Admin — menu ki har cheez khud badlein</p>
+  <img class="logo" id="headLogo" src="../img/logo.jpg" alt="Ria Signature logo">
+  <h1>Ria Signature Salon &amp; Academy</h1>
+  <p class="tag">Beauty Beyond Limits</p>
+  <p>Salon Admin — menu ki har cheez yahan se badlein</p>
 </div>
+
 <div class="wrap">
-  <div class="card" id="loginCard" style="max-width:420px;margin:24px auto;">
-    <h2>🔐 Owner Login</h2>
-    <input type="password" id="pw" placeholder="Password" onkeydown="if(event.key==='Enter')login()">
-    <button style="width:100%;margin-top:12px;" onclick="login()">Login</button>
+  <!-- Login -->
+  <div class="card" id="loginCard">
+    <h2>Owner Login</h2>
+    <p class="hint">Apna password likhein</p>
+    <input type="password" id="pw" placeholder="Password" autocomplete="current-password"
+           onkeydown="if(event.key==='Enter')login()">
+    <button class="wide" style="margin-top:14px;" onclick="login()">Login Karein</button>
     <div class="err" id="loginErr"></div>
   </div>
 
   <div id="app" class="hidden">
-    <div class="card">
-      <p class="hint">Yahan se <b>har cheez</b> badal sakti hain: service ka <b>naam</b>, <b>price</b>,
-      <b>tasveer</b>, offer badge — aur <b>nayi service</b> bhi add kar sakti hain.
-      Tabdeeli ke baad neeche <b>💾 Save</b> dabayen, menu par foran lag jaye gi.</p>
-      <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px;">
-        <a href="../" target="_blank" rel="noopener"><button class="alt small" type="button">👀 Menu Dekhein (Live)</button></a>
-        <button class="alt small" onclick="document.getElementById('addCard').scrollIntoView({behavior:'smooth'})">➕ Nayi Service</button>
-      </div>
-      <input type="text" id="search" placeholder="🔍 Service search karein" style="margin-top:12px;" oninput="render()">
+    <!-- Dashboard -->
+    <div class="stats">
+      <div class="stat"><b id="statServices">–</b><span>Services</span></div>
+      <div class="stat"><b id="statCats">–</b><span>Categories</span></div>
+      <div class="stat"><b id="statGallery">–</b><span>Gallery Tasveerein</span></div>
+    </div>
+    <div class="quick">
+      <a href="../" target="_blank" rel="noopener">
+        <button class="qbtn alt" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          Menu Dekhein
+        </button></a>
+      <button class="qbtn" type="button" onclick="openAdd()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Nayi Service Dalein
+      </button>
     </div>
 
-    <div class="card" id="photosCard">
-      <h2>👰 Bari Tasveerein</h2>
-      <p class="hint">Menu ke sab se upar wali dulhan ki tasveer aur neeche bridal section wali tasveer yahan se badlein.</p>
-      <div class="photo-row">
-        <img id="heroThumb" src="../img/bride-real-closeup.jpg" alt="">
-        <div class="pr-main"><b>Upar wali dulhan ki tasveer</b>
-          <p class="hint">Menu khulte hi sab se pehle yehi dikhti hai.</p></div>
-        <button class="alt small" onclick="pickSettingPhoto('hero_photo','heroThumb')">📷 Badlein</button>
+    <!-- TAB: Services -->
+    <section id="tab-services">
+      <div class="searchbox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="text" id="search" placeholder="Service ka naam likhein…" oninput="render()">
       </div>
-      <div class="photo-row">
-        <img id="bridalThumb" src="../img/mehndi-real-hands.jpg" alt="">
-        <div class="pr-main"><b>Bridal section ki tasveer</b>
-          <p class="hint">Bridal deals ke saath wali bari tasveer.</p></div>
-        <button class="alt small" onclick="pickSettingPhoto('bridal_photo','bridalThumb')">📷 Badlein</button>
-      </div>
-      <div class="photo-row" style="border-bottom:0;">
-        <img id="logoThumb" src="../img/logo-crop.jpg" alt="">
-        <div class="pr-main"><b>Salon ka logo</b>
-          <p class="hint">Naam ke upar wala logo.</p></div>
-        <button class="alt small" onclick="pickSettingPhoto('logo_photo','logoThumb')">📷 Badlein</button>
-      </div>
-    </div>
+      <div class="chips" id="chips"></div>
 
-    <div class="card" id="galleryCard">
-      <h2>🖼️ Our Work — Apne Kaam ki Tasveerein</h2>
-      <p class="hint">Apni dulhanon aur kaam ki tasveerein lagayen, menu mein "Our Work" section ban jaye ga. Zyada se zyada 12 tasveerein.</p>
-      <div class="gal" id="galleryList"></div>
-      <button class="alt small" style="margin-top:12px;" onclick="addGalleryPhoto()">➕ Tasveer Lagayen</button>
-    </div>
-
-    <div class="card" id="addCard">
-      <h2>➕ Nayi Service Add Karein</h2>
-      <label class="lbl">Service ka naam</label>
-      <input type="text" id="newName" placeholder="Maslan: Hydra Glow Facial">
-      <div class="grid2">
-        <div><label class="lbl">Category</label>
-          <select id="newCat" onchange="toggleNewCat()"></select>
-          <input type="text" id="newCatText" placeholder="Nayi category ka naam" style="margin-top:8px;display:none;">
+      <div class="card hidden" id="addCard">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Nayi Service Dalein
+        </h2>
+        <label class="lbl">Service ka naam</label>
+        <input type="text" id="newName" placeholder="Maslan: Hydra Glow Facial">
+        <div class="grid2">
+          <div><label class="lbl">Category</label>
+            <select id="newCat" onchange="toggleNewCat()"></select>
+            <input type="text" id="newCatText" placeholder="Nayi category ka naam" style="margin-top:8px;display:none;">
+          </div>
+          <div><label class="lbl">Price</label>
+            <input type="text" id="newPrice" placeholder="Maslan: Rs. 5,000"></div>
         </div>
-        <div><label class="lbl">Price</label>
-          <input type="text" id="newPrice" placeholder="Maslan: Rs. 5,000"></div>
+        <div class="grid2">
+          <div><label class="lbl">Purani price (offer ho to)</label>
+            <input type="text" id="newWas" placeholder="Maslan: Rs. 7,000"></div>
+          <div><label class="lbl">Offer tag (maslan: 20% OFF)</label>
+            <input type="text" id="newBadge" placeholder="Khali chhor dein agar nahi"></div>
+        </div>
+        <label class="lbl">Tafseel (ek line)</label>
+        <textarea id="newDesc" placeholder="Service ke baare mein ek line"></textarea>
+        <div class="svc-actions">
+          <img class="thumb hidden" id="newThumb" alt="">
+          <button class="soft small" onclick="pickNewPhoto()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></svg>
+            Tasveer Chunein</button>
+          <button class="small" onclick="addService()">Service Add Karein</button>
+        </div>
+        <div class="ok" id="addMsg"></div>
       </div>
-      <div class="grid2">
-        <div><label class="lbl">Purani price (offer ho to)</label>
-          <input type="text" id="newWas" placeholder="Maslan: Rs. 7,000"></div>
-        <div><label class="lbl">Badge (maslan: 20% OFF)</label>
-          <input type="text" id="newBadge" placeholder="Khali chhor dein agar nahi"></div>
-      </div>
-      <label class="lbl">Tafseel (description)</label>
-      <textarea id="newDesc" placeholder="Service ke baare mein ek line"></textarea>
-      <div class="svc-actions">
-        <img class="thumb hidden" id="newThumb" alt="">
-        <button class="alt small" onclick="pickNewPhoto()">📷 Tasveer Chunein</button>
-        <button class="small" onclick="addService()">✅ Service Add Karein</button>
-      </div>
-      <div class="ok" id="addMsg"></div>
-    </div>
 
-    <div id="list"></div>
+      <div id="list"></div>
+    </section>
 
-    <div class="card">
-      <h2>🏠 Salon ki Maloomat</h2>
-      <p class="hint">Ye maloomat menu par dikhti hai. Badal kar Save dabayen.</p>
-      <label class="lbl">WhatsApp / Phone number</label>
-      <input type="text" id="setPhone" placeholder="0312 9881020">
-      <label class="lbl">Timing (hours)</label>
-      <input type="text" id="setHours" placeholder="10:00 AM – 7:30 PM">
-      <label class="lbl">Address</label>
-      <input type="text" id="setAddress" placeholder="House 231, Street 5, Sector H, Sheikh Maltoon Town, Mardan">
-    </div>
-
-    <div class="card">
-      <h2>🔑 Password Badlein</h2>
-      <div style="display:flex;gap:9px;flex-wrap:wrap;">
-        <input type="text" id="newPw" placeholder="Naya password (kam az kam 6 harf)" style="flex:1;min-width:200px;">
-        <button class="alt small" onclick="changePw()">Password set karein</button>
+    <!-- TAB: Tasveerein -->
+    <section id="tab-photos" class="hidden">
+      <div class="card">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          Bari Tasveerein
+        </h2>
+        <p class="hint">Menu ki sab se bari tasveerein yahan se badlein. Tasveer chunne ke baad neeche <b>Save</b> dabana na bhoolein.</p>
+        <div class="photo-row">
+          <img id="heroThumb" src="../img/hero.jpg" alt="">
+          <div class="pr-main"><b>Upar wali dulhan ki tasveer</b>
+            <p class="hint">Menu khulte hi sab se pehle yehi dikhti hai.</p></div>
+          <button class="soft small" onclick="pickSettingPhoto('hero_photo','heroThumb')">Badlein</button>
+        </div>
+        <div class="photo-row">
+          <img id="bridalThumb" src="../img/bridal-makeup.jpg" alt="">
+          <div class="pr-main"><b>Bridal section ki tasveer</b>
+            <p class="hint">Bridal deals ke saath wali bari tasveer.</p></div>
+          <button class="soft small" onclick="pickSettingPhoto('bridal_photo','bridalThumb')">Badlein</button>
+        </div>
+        <div class="photo-row">
+          <img id="logoThumb" src="../img/logo.jpg" alt="">
+          <div class="pr-main"><b>Salon ka logo</b>
+            <p class="hint">Naam ke upar wala logo.</p></div>
+          <button class="soft small" onclick="pickSettingPhoto('logo_photo','logoThumb')">Badlein</button>
+        </div>
       </div>
-      <div class="ok" id="pwMsg"></div>
-      <div style="margin-top:14px;"><button class="alt small" onclick="logout()">Logout</button></div>
-    </div>
+
+      <div class="card">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          Our Work — Apne Kaam ki Tasveerein
+        </h2>
+        <p class="hint">Apni dulhanon aur kaam ki tasveerein lagayen, menu mein "Our Work" mein dikhengi. Zyada se zyada 12 tasveerein.</p>
+        <div class="gal" id="galleryList"></div>
+        <button class="soft small" style="margin-top:14px;" onclick="addGalleryPhoto()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Tasveer Lagayen</button>
+      </div>
+    </section>
+
+    <!-- TAB: Maloomat -->
+    <section id="tab-info" class="hidden">
+      <div class="card">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>
+          Salon ki Maloomat
+        </h2>
+        <p class="hint">Ye maloomat menu par customers ko dikhti hai. Badal kar neeche <b>Save</b> dabayen.</p>
+        <label class="lbl">WhatsApp / Phone number</label>
+        <input type="text" id="setPhone" placeholder="0312 0535355">
+        <label class="lbl">Timing (hours)</label>
+        <input type="text" id="setHours" placeholder="Maslan: 10:00 AM – 8:00 PM">
+        <label class="lbl">Address</label>
+        <input type="text" id="setAddress" placeholder="House 1, Sector L1, Street 11, Phase 3, Hayatabad, Peshawar">
+      </div>
+    </section>
+
+    <!-- TAB: Password -->
+    <section id="tab-password" class="hidden">
+      <div class="card">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3"/><path d="M16 4l3 3M19 1l3 3" transform="translate(-1 1)"/></svg>
+          Password Badlein
+        </h2>
+        <p class="hint">Apna naya password likhein, kam az kam 6 harf ka ho. Agli dafa login mein yehi lage ga.</p>
+        <label class="lbl">Naya password</label>
+        <input type="text" id="newPw" placeholder="Naya password likhein">
+        <button class="wide" style="margin-top:14px;" onclick="changePw()">Password Set Karein</button>
+        <div class="ok" id="pwMsg"></div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <p class="hint" style="margin-bottom:12px;">Kaam ho gaya ho to logout kar dein.</p>
+        <button class="alt" onclick="logout()">Logout</button>
+      </div>
+    </section>
   </div>
 </div>
+
+<!-- Save bar (sirf tabdeeli par) -->
 <div class="bar hidden" id="saveBar">
-  <div class="msg" id="saveMsg">Tabdeeli kar ke Save dabayen</div>
-  <button onclick="saveAll()">💾 Save Karein</button>
+  <div class="msg" id="saveMsg"></div>
+  <button onclick="saveAll()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    Save Karein</button>
 </div>
+
+<!-- Bottom nav -->
+<nav class="nav hidden" id="bottomNav">
+  <button id="nav-services" class="on" onclick="showTab('services')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    Services</button>
+  <button id="nav-photos" onclick="showTab('photos')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+    Tasveerein</button>
+  <button id="nav-info" onclick="showTab('info')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>
+    Maloomat</button>
+  <button id="nav-password" onclick="showTab('password')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    Password</button>
+</nav>
 <div id="toast"></div>
 
 <script>
@@ -180,7 +341,7 @@ var API = 'https://ria-signature-prices.reshape404.workers.dev';
 var PW = '';
 try { PW = localStorage.getItem('style_pw') || ''; } catch (e) {}
 var services = [], settings = {}, dirty = {}, settingsDirty = false;
-var newPhoto = '';
+var newPhoto = '', activeCat = '__all__', expanded = {};
 
 function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
 async function api(path, opts) {
@@ -192,27 +353,55 @@ async function api(path, opts) {
 function toast(msg) {
   var t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('show');
-  setTimeout(function () { t.classList.remove('show'); }, 3200);
+  setTimeout(function () { t.classList.remove('show'); }, 3400);
 }
 function dirtyCount() {
   return Object.keys(dirty).length + (settingsDirty ? 1 : 0);
 }
 function refreshSaveMsg() {
   var n = dirtyCount();
-  document.getElementById('saveMsg').textContent = n
-    ? '⚠️ ' + n + ' tabdeeli save nahi hui — Save dabayen'
-    : 'Sab save hai ✅';
+  var bar = document.getElementById('saveBar');
+  if (n) {
+    bar.classList.remove('hidden');
+    document.getElementById('saveMsg').textContent =
+      n + ' tabdeeli save nahi hui — Save dabayen, menu par lag jaye gi.';
+  } else {
+    bar.classList.add('hidden');
+  }
 }
 window.addEventListener('beforeunload', function (e) {
   if (dirtyCount()) { e.preventDefault(); e.returnValue = ''; }
 });
+
+function showTab(name) {
+  ['services','photos','info','password'].forEach(function (t) {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+    document.getElementById('nav-' + t).classList.toggle('on', t === name);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function openAdd() {
+  showTab('services');
+  var card = document.getElementById('addCard');
+  card.classList.remove('hidden');
+  setTimeout(function () {
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('newName').focus();
+  }, 60);
+}
+function updateStats() {
+  document.getElementById('statServices').textContent = services.length;
+  document.getElementById('statCats').textContent = categories().length;
+  document.getElementById('statGallery').textContent =
+    Array.isArray(settings.gallery) ? settings.gallery.length : 0;
+}
 
 async function login() {
   PW = document.getElementById('pw').value || PW;
   if (!PW) return;
   var r = await api('/api/services');
   if (r.status === 401) {
-    document.getElementById('loginErr').textContent = 'Ghalat password.';
+    document.getElementById('loginErr').textContent = 'Ghalat password. Dobara likhein.';
     try { localStorage.removeItem('style_pw'); } catch (e) {}
     return;
   }
@@ -225,9 +414,11 @@ async function login() {
   settings = r.data.settings || {};
   document.getElementById('loginCard').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
-  document.getElementById('saveBar').classList.remove('hidden');
+  document.getElementById('bottomNav').classList.remove('hidden');
   initSettingsUI();
+  renderChips();
   render();
+  updateStats();
   refreshSaveMsg();
 }
 function logout() {
@@ -243,7 +434,10 @@ function categories() {
 function initSettingsUI() {
   if (settings.hero_photo) document.getElementById('heroThumb').src = settings.hero_photo;
   if (settings.bridal_photo) document.getElementById('bridalThumb').src = settings.bridal_photo;
-  if (settings.logo_photo) document.getElementById('logoThumb').src = settings.logo_photo;
+  if (settings.logo_photo) {
+    document.getElementById('logoThumb').src = settings.logo_photo;
+    document.getElementById('headLogo').src = settings.logo_photo;
+  }
   document.getElementById('setPhone').value = settings.phone || '';
   document.getElementById('setHours').value = settings.hours || '';
   document.getElementById('setAddress').value = settings.address || '';
@@ -255,12 +449,24 @@ function initSettingsUI() {
   renderGallery();
   renderCatOptions();
 }
+function renderChips() {
+  var cats = categories();
+  if (activeCat !== '__all__' && cats.indexOf(activeCat) < 0) activeCat = '__all__';
+  document.getElementById('chips').innerHTML =
+    '<button class="chip' + (activeCat === '__all__' ? ' on' : '') +
+      '" onclick="setCat(\'__all__\')">Sab Services</button>' +
+    cats.map(function (c) {
+      return '<button class="chip' + (activeCat === c ? ' on' : '') +
+        '" onclick="setCat(\'' + esc(c).replace(/'/g, "\\'") + '\')">' + esc(c) + '</button>';
+    }).join('');
+}
+function setCat(c) { activeCat = c; renderChips(); render(); }
 function renderCatOptions() {
   var sel = document.getElementById('newCat');
   var cur = sel.value;
   sel.innerHTML = categories().map(function (c) {
     return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
-  }).join('') + '<option value="__new__">➕ Nayi category banayen…</option>';
+  }).join('') + '<option value="__new__">+ Nayi category banayen…</option>';
   if (cur) sel.value = cur;
   toggleNewCat();
 }
@@ -272,10 +478,12 @@ function renderGallery() {
   var g = Array.isArray(settings.gallery) ? settings.gallery : [];
   document.getElementById('galleryList').innerHTML = g.length ? g.map(function (p, i) {
     return '<figure><img src="' + p + '" alt="">' +
-      '<button onclick="removeGalleryPhoto(' + i + ')">✕ Hatayen</button></figure>';
-  }).join('') : '<p class="hint">Abhi koi tasveer nahi lagi.</p>';
+      '<button onclick="removeGalleryPhoto(' + i + ')">Hatayen</button></figure>';
+  }).join('') : '<p class="hint">Abhi koi tasveer nahi lagi. Neeche wala button dabaa kar lagayen.</p>';
+  updateStats();
 }
 function removeGalleryPhoto(i) {
+  if (!confirm('Ye tasveer gallery se hata dein?')) return;
   settings.gallery.splice(i, 1);
   settingsDirty = true;
   renderGallery(); refreshSaveMsg();
@@ -303,6 +511,7 @@ function pickSettingPhoto(key, thumbId) {
   pickImage(1000, function (dataUrl) {
     settings[key] = dataUrl;
     document.getElementById(thumbId).src = dataUrl;
+    if (key === 'logo_photo') document.getElementById('headLogo').src = dataUrl;
     settingsDirty = true; refreshSaveMsg();
     toast('Tasveer lag gayi — Save dabayen to menu par aa jaye gi.');
   });
@@ -328,59 +537,76 @@ function val(s, field) {
   var d = dirty[s.id] || {};
   return d[field] !== undefined ? d[field] : (s[field] || '');
 }
+function toggleExpand(id) {
+  expanded[id] = !expanded[id];
+  render();
+}
+var CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></svg>';
 function render() {
   var q = (document.getElementById('search').value || '').toLowerCase();
-  document.getElementById('list').innerHTML = categories().map(function (cat) {
+  var cats = categories().filter(function (c) {
+    return activeCat === '__all__' || c === activeCat;
+  });
+  document.getElementById('list').innerHTML = cats.map(function (cat) {
     var rows = services.filter(function (s) {
       return s.category === cat && (!q || String(val(s,'name')).toLowerCase().indexOf(q) >= 0);
     });
     if (!rows.length) return '';
     return '<h2 class="cat">' + esc(cat) +
-      ' <button class="alt small" onclick="renameCategory(\'' + esc(cat).replace(/'/g, "\\'") + '\')">✏️ Category ka naam</button></h2>' +
-      '<div class="card">' + rows.map(function (s) {
-        var active = val(s, 'active') !== undefined && dirty[s.id] && dirty[s.id].active !== undefined
+      ' <span class="cnt">' + rows.length + ' services</span>' +
+      ' <button class="soft small" onclick="renameCategory(\'' + esc(cat).replace(/'/g, "\\'") + '\')">Naam Badlein</button></h2>' +
+      rows.map(function (s) {
+        var active = dirty[s.id] && dirty[s.id].active !== undefined
           ? dirty[s.id].active : !!s.active;
         var photo = dirty[s.id] && dirty[s.id].photo !== undefined ? dirty[s.id].photo : s.photo;
+        var open = !!expanded[s.id];
         return '<div class="svc' + (active ? '' : ' off') + '">' +
           '<div class="svc-top">' +
           (photo ? '<img class="thumb" src="' + photo + '" alt="">'
-                 : '<div class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:22px;">💄</div>') +
+                 : '<div class="thumb ph">' + CAM + '</div>') +
           '<div class="svc-main">' +
-          '<label class="lbl" style="margin-top:0;">Naam</label>' +
           '<input type="text" class="name" value="' + esc(val(s,'name')) + '" ' +
             'oninput="markDirty(' + s.id + ',\'name\',this.value)">' +
-          '<div class="grid2">' +
-          '<div><label class="lbl">Price</label>' +
-          '<input type="text" value="' + esc(val(s,'price_text')) + '" ' +
+          '<div class="price-row"><span class="rs">Price</span>' +
+          '<input type="text" value="' + esc(val(s,'price_text')) + '" placeholder="Rs. 0" ' +
             'oninput="markDirty(' + s.id + ',\'price_text\',this.value)"></div>' +
-          '<div><label class="lbl">Purani price (offer)</label>' +
+          '</div></div>' +
+          '<div class="svc-actions">' +
+          '<label class="switch"><input type="checkbox"' + (active ? ' checked' : '') +
+            ' onchange="markDirty(' + s.id + ',\'active\',this.checked);render()">' +
+            '<span class="track"></span> Menu par dikhayein</label>' +
+          '<span style="flex:1"></span>' +
+          '<button class="soft small" onclick="toggleExpand(' + s.id + ')">' +
+            (open ? 'Band Karein' : 'Aur Tabdeeli') + '</button>' +
+          '</div>' +
+          (open ?
+          '<div class="more">' +
+          '<div class="grid2">' +
+          '<div><label class="lbl">Purani price (offer ho to)</label>' +
           '<input type="text" value="' + esc(val(s,'was_price')) + '" placeholder="Maslan Rs. 7,000" ' +
             'oninput="markDirty(' + s.id + ',\'was_price\',this.value)"></div>' +
-          '</div>' +
-          '<div class="grid2">' +
-          '<div><label class="lbl">Badge</label>' +
-          '<input type="text" value="' + esc(val(s,'badge')) + '" placeholder="Maslan 20% OFF" ' +
+          '<div><label class="lbl">Offer tag (maslan: 20% OFF)</label>' +
+          '<input type="text" value="' + esc(val(s,'badge')) + '" placeholder="Khali chhor dein agar nahi" ' +
             'oninput="markDirty(' + s.id + ',\'badge\',this.value)"></div>' +
-          '<div><label class="lbl">Category</label>' +
+          '</div>' +
+          '<label class="lbl">Category</label>' +
           '<select onchange="markDirty(' + s.id + ',\'category\',this.value)">' +
           categories().map(function (c) {
             return '<option value="' + esc(c) + '"' +
               (val(s,'category') === c ? ' selected' : '') + '>' + esc(c) + '</option>';
-          }).join('') + '</select></div>' +
-          '</div>' +
-          '<label class="lbl">Tafseel (description)</label>' +
+          }).join('') + '</select>' +
+          '<label class="lbl">Tafseel (ek line)</label>' +
           '<textarea oninput="markDirty(' + s.id + ',\'description\',this.value)">' +
             esc(val(s,'description')) + '</textarea>' +
-          '</div></div>' +
           '<div class="svc-actions">' +
-          '<button class="alt small" onclick="pickPhoto(' + s.id + ')">📷 Tasveer Badlein</button>' +
-          '<label class="on"><input type="checkbox"' + (active ? ' checked' : '') +
-            ' onchange="markDirty(' + s.id + ',\'active\',this.checked);render()"> Menu par dikhayen</label>' +
+          '<button class="soft small" onclick="pickPhoto(' + s.id + ')">' + CAM + ' Tasveer Badlein</button>' +
           '<span style="flex:1"></span>' +
-          '<button class="danger small" onclick="deleteService(' + s.id + ')">🗑️ Delete</button>' +
-          '</div></div>';
-      }).join('') + '</div>';
-  }).join('') || '<div class="card"><p class="hint">Koi service nahi mili.</p></div>';
+          '<button class="danger small" onclick="deleteService(' + s.id + ')">Service Hatayen</button>' +
+          '</div></div>' : '') +
+          '</div>';
+      }).join('');
+  }).join('') || '<div class="card"><p class="hint">Is naam ki koi service nahi mili. Upar search mein doosra naam likhein.</p></div>';
+  updateStats();
 }
 function markDirty(id, field, value) {
   dirty[id] = dirty[id] || {};
@@ -432,10 +658,11 @@ async function saveAll() {
     };
     var r2 = await api('/api/settings', { method: 'POST', body: JSON.stringify(payload) });
     if (!r2.data.ok) { toast('Tasveerein/maloomat save nahi hui — dobara try karein.'); refreshSaveMsg(); return; }
+    settings.phone = payload.phone; settings.hours = payload.hours; settings.address = payload.address;
     settingsDirty = false;
   }
-  render(); renderCatOptions(); refreshSaveMsg();
-  toast('✅ Save ho gaya! Menu par tabdeeli lag gayi hai.');
+  renderChips(); render(); renderCatOptions(); refreshSaveMsg();
+  toast('Save ho gaya! Menu par tabdeeli lag gayi hai.');
 }
 async function addService() {
   var name = document.getElementById('newName').value.trim();
@@ -460,19 +687,19 @@ async function addService() {
   });
   newPhoto = '';
   document.getElementById('newThumb').classList.add('hidden');
-  msg.textContent = '✅ "' + name + '" menu par lag gayi hai!';
-  toast('✅ Nayi service add ho gayi!');
-  render(); renderCatOptions();
+  msg.textContent = '"' + name + '" menu par lag gayi hai!';
+  toast('Nayi service add ho gayi!');
+  renderChips(); render(); renderCatOptions();
 }
 async function deleteService(id) {
   var s = services.filter(function (x) { return x.id === id; })[0];
-  if (!confirm('"' + s.name + '" delete kar dein? Ye menu se hat jaye gi.')) return;
+  if (!confirm('"' + s.name + '" hata dein? Ye menu se gayab ho jaye gi.')) return;
   var r = await api('/api/delete', { method: 'POST', body: JSON.stringify({ id: id }) });
-  if (!r.data.ok) { toast('Delete nahi hui — dobara try karein.'); return; }
+  if (!r.data.ok) { toast('Nahi hati — dobara try karein.'); return; }
   services = services.filter(function (x) { return x.id !== id; });
   delete dirty[id];
-  render(); renderCatOptions(); refreshSaveMsg();
-  toast('🗑️ "' + s.name + '" menu se hat gayi.');
+  renderChips(); render(); renderCatOptions(); refreshSaveMsg();
+  toast('"' + s.name + '" menu se hat gayi.');
 }
 async function renameCategory(from) {
   var to = prompt('Category "' + from + '" ka naya naam likhein:', from);
@@ -485,14 +712,15 @@ async function renameCategory(from) {
   Object.keys(dirty).forEach(function (id) {
     if (dirty[id].category === from) dirty[id].category = to;
   });
-  render(); renderCatOptions();
-  toast('✅ Category ka naam badal gaya.');
+  if (activeCat === from) activeCat = to;
+  renderChips(); render(); renderCatOptions();
+  toast('Category ka naam badal gaya.');
 }
 async function changePw() {
   var np = document.getElementById('newPw').value.trim();
   var r = await api('/api/password', { method: 'POST', body: JSON.stringify({ password: np }) });
   document.getElementById('pwMsg').textContent = r.data.ok
-    ? '✅ Password badal gaya hai. Agli dafa naya password lage ga.'
+    ? 'Password badal gaya hai. Agli dafa naya password lage ga.'
     : 'Password kam az kam 6 harf ka rakhein.';
   if (r.data.ok) {
     PW = np;
