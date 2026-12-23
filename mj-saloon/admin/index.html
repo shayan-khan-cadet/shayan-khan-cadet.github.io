@@ -14,6 +14,12 @@ h1,h2,.serif{font-family:"Playfair Display",serif}
 label.fl{display:block;text-align:left;font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.4px;margin:14px 0 2px;text-transform:uppercase}
 input,select,textarea{width:100%;padding:15px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:16px;font-family:inherit;outline:none;margin:6px 0;min-height:52px}
 input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+input,select,textarea{pointer-events:auto;position:relative;z-index:1;-webkit-user-select:text;user-select:text}
+.suggestBox{display:none;background:var(--card2);border:1px solid var(--gold);border-radius:14px;margin:-2px 0 8px;overflow:hidden}
+.suggestBox.on{display:block}
+.suggestBox button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);padding:13px 16px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.suggestBox button:last-child{border-bottom:0}
+.suggestBox button small{display:block;color:var(--muted);font-weight:600}
 .btn{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#171106;border:0;padding:15px 22px;border-radius:14px;font-weight:800;cursor:pointer;font-family:inherit;font-size:16px;min-height:52px}
 .btn:active{transform:scale(.98)}
 .btn.ghost{background:transparent;border:1px solid var(--gold);color:var(--gold2)}
@@ -68,7 +74,7 @@ th{color:var(--gold2);font-size:12px;letter-spacing:1px;text-transform:uppercase
 .svcPick button.justAdded{animation:addPulse .45s ease}
 #billPickBar{display:none;margin-top:10px;background:rgba(37,211,102,.16);border:1.5px solid var(--green);color:#c9f7d8;font-weight:900;font-size:15px;padding:12px 16px;border-radius:14px}
 #billPickBar.on{display:block}
-#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--green);color:#06280f;font-weight:800;padding:14px 24px;border-radius:999px;z-index:99;display:none;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:92vw;text-align:center}
+#toast{pointer-events:none;position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--green);color:#06280f;font-weight:800;padding:14px 24px;border-radius:999px;z-index:99;display:none;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:92vw;text-align:center}
 .chips{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0;align-items:center}
 .chips button{background:var(--card2);border:1px solid var(--line);color:var(--text);padding:11px 18px;border-radius:999px;font-weight:800;cursor:pointer;font-family:inherit;font-size:15px;min-height:46px}
 .chips button.on{background:var(--gold);color:#171106;border-color:var(--gold)}
@@ -143,7 +149,7 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
 .switchRow button{flex:1;min-width:140px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.two{grid-template-columns:1fr}}
 
-#busyBar{position:fixed;top:0;left:0;height:5px;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2),var(--green));z-index:200;transition:width .3s;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+#busyBar{pointer-events:none;position:fixed;top:0;left:0;height:5px;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2),var(--green));z-index:200;transition:width .3s;box-shadow:0 2px 10px rgba(0,0,0,.4)}
 #busyBar.on{width:82%;animation:busySlide 1.1s ease-in-out infinite alternate}
 @keyframes busySlide{from{width:45%}to{width:88%}}
 .spin{display:inline-block;width:17px;height:17px;border:3px solid rgba(0,0,0,.25);border-top-color:currentColor;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px;margin-right:8px}
@@ -172,7 +178,6 @@ button:disabled{opacity:.68;cursor:wait}
 <p class="muted" style="font-weight:700">Admin Dashboard • Billing • Clients</p>
 <div class="topbar"><span class="clock clockTxt"></span><span id="netBadge">Online</span></div>
 <div class="topbar">
-<button class="btn small" onclick="installApp()">📲 App Install Karein</button>
 <button class="btn ghost small" onclick="syncNow(true)">Sync (<span id="qCount">0</span>)</button>
 <button class="btn ghost small" onclick="logout()">Logout</button></div></header>
 
@@ -181,7 +186,7 @@ button:disabled{opacity:.68;cursor:wait}
     <button onclick="goTab('pos')"><span class="ic">🧾</span>Naya Bill Banayein<small>Thermal print + WhatsApp receipt</small></button>
     <button onclick="goTab('clients')"><span class="ic">👥</span>Clients<small>Visits aur free visit</small></button>
     <button onclick="goTab('services')"><span class="ic">✂️</span>Services / Prices<small>Female + Male alag alag</small></button>
-    <button onclick="installApp()"><span class="ic">📲</span>App Install<small>Phone par app ki tarah chalegi</small></button>
+    <button onclick="goTab('news')"><span class="ic">📣</span>News / Promo Bhejein<small>Menu ticker + WhatsApp offers</small></button>
   </div>
   <h2 class="serif" style="font-size:23px;margin:20px 2px 2px">Aaj ka <span style="color:var(--gold2)">Hisaab</span></h2>
   <div class="stats" id="stats"></div>
@@ -197,12 +202,12 @@ button:disabled{opacity:.68;cursor:wait}
   <div class="card">
     <div class="step"><div class="n">1</div><div><h2>Client ka <span>Naam</span></h2><small>Receipt isi naam se banegi • <span class="clockTxt"></span></small></div></div>
     <label class="fl">Client ka naam *</label>
-    <input id="posName" placeholder="Maslan: Ayesha Khan" autocomplete="off" list="posClientList" onchange="posClientPick()" oninput="deb(posLoyaltyPreview)"><datalist id="posClientList"></datalist>
+    <input id="posName" placeholder="Maslan: Ayesha Khan" autocomplete="off" oninput="posNameTyped()"><div class="suggestBox" id="posSuggest"></div>
     <div class="row">
       <div><label class="fl">WhatsApp number</label><input id="posPhone" placeholder="03xx-xxxxxxx" inputmode="tel" oninput="deb(posLoyaltyPreview)"></div>
       <div><label class="fl">Female / Male</label>
       <select id="posGender"><option value="">Choose karein</option><option value="female">👩 Female</option><option value="male">👨 Male</option></select></div>
-      <div><label class="fl">Staff ka naam</label><input id="posStaff" placeholder="Staff" list="staffList"><datalist id="staffList"></datalist></div>
+      <div><label class="fl">Staff ka naam</label><input id="posStaff" placeholder="Staff" autocomplete="off"></div>
     </div>
     <div id="posLoyalty"></div>
   </div>
@@ -389,6 +394,13 @@ async function installApp(){
   toast("Chrome ⋮ menu → Install app / Add to Home screen dabayein");
   alert("App install karne ke liye:\n\n📱 Phone (Chrome): upar ⋮ menu → 'Install app' ya 'Add to Home screen'\n💻 Computer (Chrome): address bar ke right side install icon, ya ⋮ menu → 'Install MJ Salon Admin'\n\nAgar install ka option na aaye to page ko ek dafa refresh karke 10 second ruk kar dobara try karein.");
 }
+/* Input focus rescue: dobara click par bhi field lazmi focus ho (Electron datalist/overlay bug) */
+document.addEventListener("mousedown",e=>{const t=e.target;
+  if(t&&/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)&&t.type!=="file"&&t.type!=="hidden"&&document.activeElement!==t){
+    setTimeout(()=>{try{t.focus({preventScroll:true})}catch(_){t.focus()}},0)}},true);
+document.addEventListener("focusin",e=>{if(e.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))window.__lastInput=e.target});
+window.addEventListener("focus",()=>{const t=window.__lastInput;
+  if(t&&t.isConnected&&document.activeElement!==t&&t.offsetParent!==null)setTimeout(()=>{try{t.focus({preventScroll:true})}catch(_){}},50)});
 let __toastT=null;
 function toast(m,err){const t=$("toast");t.textContent=m;t.className=err?"err":"";t.style.display="block";
   clearTimeout(__toastT);__toastT=setTimeout(()=>t.style.display="none",arguments[2]||(err?5200:3600))}
@@ -472,8 +484,15 @@ function waBtn(phone,text,label){const n=waNum(phone);return n?`<a class="btn gr
 let __debT=null;function deb(fn){clearTimeout(__debT);__debT=setTimeout(fn,140)}
 let activeTab="dash";
 function clientPhone(c){return (c&&(c.phone||c.whatsapp||c.mobile))||""}
-function fillPosClients(){const dl=$("posClientList");if(!dl)return;
-  dl.innerHTML=(D.clients||[]).map(c=>`<option value="${esc(c.name)}">${esc(clientPhone(c))}</option>`).join("")}
+function fillPosClients(){/* custom suggestions, datalist nahi (Electron focus bug) */}
+function posNameTyped(){deb(posLoyaltyPreview);const box=$("posSuggest");if(!box)return;
+  const q=$("posName").value.trim().toLowerCase();
+  if(q.length<2){box.className="suggestBox";box.innerHTML="";return}
+  const hits=(D.clients||[]).filter(c=>String(c.name||"").toLowerCase().includes(q)).slice(0,6);
+  if(!hits.length){box.className="suggestBox";box.innerHTML="";return}
+  box.className="suggestBox on";
+  box.innerHTML=hits.map(c=>`<button type="button" onclick="posSuggestPick('${esc(String(c.name||"").replace(/'/g,"\\'"))}')">${esc(c.name)}<small>${esc(clientPhone(c)||"number save nahi")}</small></button>`).join("")}
+function posSuggestPick(name){$("posName").value=name;const box=$("posSuggest");if(box){box.className="suggestBox";box.innerHTML=""}posClientPick();$("posPhone").focus()}
 function posClientPick(){const name=$("posName").value.trim().toLowerCase();if(!name)return;
   const c=(D.clients||[]).find(x=>String(x.name||"").trim().toLowerCase()===name);if(!c)return;
   const ph=clientPhone(c);
@@ -521,7 +540,7 @@ let pickLimit=60;function renderPick(){
   const qtyMap={};cart.forEach(c=>qtyMap[c.id]=c.qty);
   $("svcPick").innerHTML=list.slice(0,pickLimit).map(s=>{const q=qtyMap[s.id]||0;return `<button data-svc="${s.id}" class="${q?"added":""}" aria-pressed="${q?"true":"false"}" onclick="addToCart(${s.id},this)">${svcPic(s)?`<img loading="lazy" decoding="async" src="${esc(svcPic(s))}" alt="" style="width:44px;height:34px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-right:7px" onerror="this.remove()">`:""}${s.fav?"⭐ ":""}${esc(s.name)} <span class="muted">(${s.gender==="male"?"M":"F"} • ${esc(s.cat)})</span><b>${esc(s.price_text)}</b><span class="addBadge">✅ Add ho gaya${q?" ×"+q:""}</span></button>`}).join("")+(list.length>pickLimit?`<button onclick="pickLimit+=90;renderPick()" style="text-align:center">⬇️ Aur services dikhayein (${list.length-pickLimit} baaki)</button>`:"")||'<p class="muted">Service nahi mili</p>';
   syncPickState();
-  $("staffList").innerHTML=(D.staff||[]).map(s=>`<option value="${esc(s.name)}">`).join("");
+
 }
 function syncPickState(){
   const qtyMap={};cart.forEach(c=>qtyMap[c.id]=c.qty);
@@ -898,7 +917,7 @@ function openSvcEditor(id){
   $("edDuration").value=s?(s.duration||""):"";$("edDesc").value=s?(s.desc||""):"";
   $("edGender").value=s?s.gender:(svcGender||"female");$("edCat").value=s?s.cat:"";
   $("edBadge").value=s?(s.badge||""):"";$("edSort").value=s&&s.sort!=null?s.sort:"";
-  $("edCatList").innerHTML=[...new Set(D.services.map(x=>x.cat))].sort().map(c=>`<option value="${esc(c)}">`).join("");
+  
   $("edDelBtn").style.display=s?"block":"none";
   $("edPicNote").textContent="Photo khud choti/compress ho kar save hogi, har phone par nazar aayegi.";
   edFavUI();edActiveUI();edPicShow();
@@ -1123,7 +1142,7 @@ if(token)enter();
   <label class="fl">Details / Tafseel</label><textarea id="edDesc" rows="3" placeholder="Service mein kya kya shamil hai…"></textarea>
   <div class="two">
     <div><label class="fl">Female / Male</label><select id="edGender"><option value="female">👩 Female</option><option value="male">👨 Male</option></select></div>
-    <div><label class="fl">Category</label><input id="edCat" list="edCatList" placeholder="Category"><datalist id="edCatList"></datalist></div>
+    <div><label class="fl">Category</label><input id="edCat" placeholder="Category" autocomplete="off"></div>
   </div>
   <label class="fl">Tag / Badge</label>
   <select id="edBadge"><option value="">Koi tag nahi</option><option>⭐ Favourite</option><option>🔥 Popular</option><option>🏆 Best Seller</option><option>🆕 New</option><option>💥 Offer</option><option>👑 Premium</option></select>
