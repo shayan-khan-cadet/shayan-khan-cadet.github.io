@@ -1,6 +1,8 @@
 <!DOCTYPE html><html lang="ur"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MJ Salon — Admin / POS</title><link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../img/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0c0a08">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>MJ Salon — Admin / POS</title><link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../img/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0c0a08"><link rel="icon" type="image/png" sizes="192x192" href="../img/icon-192.png">
+<script>window.__deferredInstall=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__deferredInstall=e});window.addEventListener("appinstalled",()=>{window.__deferredInstall=null});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(r=>r.update()).catch(()=>{}));</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}:root{--bg:#0c0a08;--card:#171310;--card2:#201913;--gold:#c9a227;--gold2:#e8c766;--text:#f5efe4;--muted:#b8ab94;--line:#2e261c;--green:#25d366;--red:#e05252}
 body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);padding-bottom:86px}
@@ -194,12 +196,10 @@ const uid=()=>crypto.randomUUID?crypto.randomUUID():"u"+Date.now()+Math.random()
 function tickClock(){const t=new Date().toLocaleString("en-PK",{weekday:"short",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true});
   document.querySelectorAll(".clockTxt").forEach(e=>e.textContent="📅 "+t)}
 setInterval(tickClock,1000);
-let deferredInstall=null;
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e});
-window.addEventListener("appinstalled",()=>{deferredInstall=null;toast("App install ho gayi ✓")});
+window.addEventListener("appinstalled",()=>toast("App install ho gayi ✓"));
 async function installApp(){
   if(window.matchMedia("(display-mode: standalone)").matches){toast("App pehle se install hai ✓");return}
-  if(deferredInstall){deferredInstall.prompt();const r=await deferredInstall.userChoice;if(r.outcome==="accepted")deferredInstall=null;return}
+  const d=window.__deferredInstall;if(d){d.prompt();const r=await d.userChoice;if(r.outcome==="accepted")window.__deferredInstall=null;return}
   toast("Chrome ⋮ menu → Install app / Add to Home screen dabayein");
   alert("App install karne ke liye:\n\n📱 Phone (Chrome): upar ⋮ menu → 'Install app' ya 'Add to Home screen'\n💻 Computer (Chrome): address bar ke right side install icon, ya ⋮ menu → 'Install MJ Salon Admin'\n\nAgar install ka option na aaye to page ko ek dafa refresh karke 10 second ruk kar dobara try karein.");
 }
@@ -465,5 +465,5 @@ async function changePw(){
   catch(e){toast(e.message)}
 }
 if(token)enter();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("../sw.js").catch(()=>{});
+
 </script></body></html>
