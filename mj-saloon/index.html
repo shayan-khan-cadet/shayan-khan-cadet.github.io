@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ur"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MJ Salon & Skin Care — Mardan</title><meta name="description" content="MJ Salon & Skin Care Mardan — Makeup, Laser, Skin Care, Hair Care, Nails. Male aur Female services, prices aur booking.">
 <link rel="manifest" href="menu-manifest.json"><meta name="theme-color" content="#0c0a08"><link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preconnect" href="https://mj-salon.reshape404.workers.dev" crossorigin><link rel="preload" as="image" href="img/female-hero-premium-v3.jpg" fetchpriority="high"><link rel="preload" as="image" href="img/male-hero-v2.jpg" fetchpriority="high">
+<link rel="preconnect" href="https://mj-salon.reshape404.workers.dev" crossorigin><link rel="preload" as="image" type="image/webp" imagesrcset="img/female-480.webp 480w,img/female-720.webp 720w" imagesizes="(max-width:560px) 50vw,340px" fetchpriority="high"><link rel="preload" as="image" type="image/webp" imagesrcset="img/male-480.webp 480w,img/male-720.webp 720w" imagesizes="(max-width:560px) 50vw,340px" fetchpriority="high">
 <script>window.__deferredInstall=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__deferredInstall=e;document.querySelectorAll(".installBtn").forEach(b=>b.style.display="inline-flex")});window.addEventListener("appinstalled",()=>{window.__deferredInstall=null;document.querySelectorAll(".installBtn").forEach(b=>b.style.display="none")});
 async function installApp(){if(matchMedia("(display-mode: standalone)").matches)return;const d=window.__deferredInstall;if(d){d.prompt();await d.userChoice;window.__deferredInstall=null}else alert("App install karne ke liye Chrome ke \u22ee menu mein 'Install app' ya 'Add to Home screen' dabayein.")}
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{scope:"./"}).then(r=>r.update()).catch(()=>{}));</script>
@@ -25,7 +25,7 @@ h1,h2,.serif{font-family:"Playfair Display",serif}
 @media(max-width:560px){.gateBtn span{font-size:19px;padding:13px}}
 #app{display:none}
 .hero{position:relative;min-height:68svh;display:flex;align-items:flex-end;overflow:hidden;background:#0c0a08}
-.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 16%}.hero .heroLogo{width:92px;height:auto;border-radius:14px;mix-blend-mode:screen;display:block;margin:0 auto 10px}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 16%}.hero picture{display:contents}.hero .heroLogo{width:92px;height:auto;border-radius:14px;mix-blend-mode:screen;display:block;margin:0 auto 10px}
 .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28),transparent 34%,rgba(0,0,0,.55) 68%,rgba(0,0,0,.92))}
 .hero-in{position:relative;z-index:2;width:100%;max-width:1100px;margin:0 auto;padding:28px 20px 34px;text-align:center;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.65)}
 .badge{display:inline-block;border:1px solid var(--gold2);color:var(--gold2);padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:2px;background:rgba(0,0,0,.5)}
@@ -44,6 +44,7 @@ body.male .tools{background:rgba(12,10,8,.94)}body.female .tools{background:rgba
 @media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:10px}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
 .card img{width:100%;aspect-ratio:4/3;height:auto;object-fit:cover;object-position:center 22%;display:block;background:#201913}
+.card picture,.gallery picture{display:block}.card img,.gallery img{opacity:0;transition:opacity .35s ease}.card img.ld,.gallery img.ld{opacity:1}
 .card-in{padding:14px;display:flex;flex-direction:column;gap:5px;flex:1}
 .card h3{font-size:16px;line-height:1.3}.desc{color:var(--muted);font-size:13px;flex:1}
 .price{color:var(--gold);font-weight:800;font-size:18px}
@@ -60,37 +61,23 @@ footer{text-align:center;color:var(--muted);padding:36px 16px;font-size:14px;lin
 .card{position:relative}.oldPrice{color:var(--muted);text-decoration:line-through;font-weight:600;font-size:14px;margin-right:7px}
 .dur{color:var(--muted);font-size:13px;font-weight:700}
 
-.promoGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:16px}
-@media(max-width:560px){.promoGrid{grid-template-columns:1fr}}
-.promoCard{position:relative;background:linear-gradient(160deg,#221a0e,#171310 55%);border:1px solid var(--gold);border-radius:20px;padding:20px;color:#f5efe4;overflow:hidden}
-body.female .promoCard{background:linear-gradient(160deg,#fff6e3,#fff 55%);color:#2a2118}
-.promoCard:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 88% -10%,rgba(232,199,102,.35),transparent 55%);pointer-events:none}
-.promoOffer{display:inline-block;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#171106;font-weight:900;font-size:15px;padding:6px 14px;border-radius:999px;position:relative}
-.promoTag{float:right;font-size:12px;font-weight:800;color:var(--gold);border:1px solid var(--gold);padding:5px 10px;border-radius:999px;position:relative}
-.promoCard h3{font-size:20px;line-height:1.3;margin:12px 0 6px;position:relative}
-.promoCard p{color:var(--muted);font-size:14px;line-height:1.6;position:relative}
-body.male .promoCard p{color:#cbbd9e}
-.promoValid{margin-top:10px;font-size:13px;font-weight:700;color:var(--gold);position:relative}
-.promoBtn{margin-top:14px;background:var(--green);color:#06280f;border:0;padding:11px 18px;min-height:44px;border-radius:999px;font-weight:800;cursor:pointer;font-family:inherit;font-size:14px;position:relative}
-.promoBtn:active{transform:scale(.97)}
 </style></head><body>
 <div id="ticker"><div id="tickerText"></div></div>
 <div id="gate">
-  <img class="logoImg" src="img/logo-v2.jpg" width="420" height="379" alt="MJ Salon &amp; Skin Care logo"><h1>MJ Salon &amp; Skin Care</h1>
+  <picture><source type="image/webp" srcset="img/logo-256.webp"><img class="logoImg" src="img/logo-v2.jpg" width="420" height="379" alt="MJ Salon &amp; Skin Care logo"></picture><h1>MJ Salon &amp; Skin Care</h1>
   <p>Makeup | Laser | Skin Care | Hair Care | Nails<br>Apni services dekhne ke liye choose karein:</p>
   <div class="gateBtns">
-    <button class="gateBtn" onclick="choose('male')"><img src="img/male-hero-v2.jpg" width="900" height="677" fetchpriority="high" alt="Male services"><span>MALE</span></button>
-    <button class="gateBtn femaleBtn" onclick="choose('female')"><img src="img/female-hero-premium-v3.jpg" width="900" height="1350" fetchpriority="high" alt="Female services"><span>FEMALE</span></button>
+    <button class="gateBtn" onclick="choose('male')"><picture><source type="image/webp" srcset="img/male-480.webp 480w,img/male-720.webp 720w" sizes="(max-width:560px) 50vw,340px"><img src="img/male-hero-v2.jpg" width="900" height="677" fetchpriority="high" decoding="async" alt="Male services"></picture><span>MALE</span></button>
+    <button class="gateBtn femaleBtn" onclick="choose('female')"><picture><source type="image/webp" srcset="img/female-480.webp 480w,img/female-720.webp 720w" sizes="(max-width:560px) 50vw,340px"><img src="img/female-hero-premium-v3.jpg" width="900" height="1350" fetchpriority="high" decoding="async" alt="Female services"></picture><span>FEMALE</span></button>
   </div><button class="installBtn" onclick="installApp()">📲 App Install Karein</button>
 </div>
 <div id="app">
-  <header class="hero"><img class="bg" id="heroImg" src="img/male-hero-v2.jpg" width="900" height="677" fetchpriority="high" alt="MJ Salon">
-    <div class="hero-in"><img class="heroLogo" src="img/logo-v2.jpg" width="420" height="379" alt="MJ Salon logo"><span class="badge" id="badge">MJ SALON &amp; SKIN CARE</span>
+  <header class="hero"><picture><source id="heroSrc" type="image/webp" srcset="img/male-480.webp 480w,img/male-720.webp 720w,img/male-900.webp 900w" sizes="100vw"><img class="bg" id="heroImg" src="img/male-hero-v2.jpg" width="900" height="677" fetchpriority="high" decoding="async" alt="MJ Salon"></picture>
+    <div class="hero-in"><picture><source type="image/webp" srcset="img/logo-256.webp"><img class="heroLogo" src="img/logo-v2.jpg" width="420" height="379" alt="MJ Salon logo"></picture><span class="badge" id="badge">MJ SALON &amp; SKIN CARE</span>
     <h1 id="heroTitle">MJ <span>Salon</span></h1><p class="tag" id="tagline"></p>
     <div class="meta"><span>📍 <b id="area">Mardan</b></span><span>🕙 <b id="hours"></b></span></div>
     <button class="switchBtn" id="switchBtn" onclick="backToGate()"></button> <button class="installBtn" onclick="installApp()">📲 App Install</button></div></header>
   <main class="wrap">
-    <section class="sec" id="promoSec" style="display:none"><h2>🎁 Khaas <span>Offers</span></h2><div class="promoGrid" id="promoGrid"></div></section>
     <div class="tools"><input class="search" id="search" placeholder="Service search karein… (maslan: facial, laser, haircut)" oninput="debRender()">
     <div class="chips" id="chips"></div></div>
     <div id="sections"></div>
@@ -121,41 +108,32 @@ function backToGate(){$("app").style.display="none";$("gate").style.display="fle
 function show(){
   $("gate").style.display="none";$("app").style.display="block";
   document.body.className=gender;
-  $("heroImg").src=gender==="male"?"img/male-hero-v2.jpg":"img/female-hero-premium-v3.jpg";
+  $("heroSrc").srcset=gender==="male"?"img/male-480.webp 480w,img/male-720.webp 720w,img/male-900.webp 900w":"img/female-480.webp 480w,img/female-720.webp 720w,img/female-900.webp 900w";$("heroImg").src=gender==="male"?"img/male-hero-v2.jpg":"img/female-hero-premium-v3.jpg";
   $("heroTitle").innerHTML=gender==="male"?'MJ <span>Salon</span> — Male':'MJ <span>Salon</span> — Female';
   $("switchBtn").textContent=gender==="male"?"Female services dekhein →":"Male services dekhein →";
   $("switchBtn").onclick=()=>choose(gender==="male"?"female":"male");
   $("workSec").style.display="block";
-  $("gallery").innerHTML=(gender==="female"?[1,2,3,4,5,6,7,8].map(i=>"img/work-"+i+".jpg"):[1,2,3,4].map(i=>"img/work-m"+i+".jpg")).map(src=>`<img loading="lazy" decoding="async" width="600" height="800" src="${src}" alt="MJ Salon work">`).join("");
+  $("gallery").innerHTML=(gender==="female"?[1,2,3,4,5,6,7,8].map(i=>"img/work-"+i):[1,2,3,4].map(i=>"img/work-m"+i)).map(src=>`<picture><source type="image/webp" srcset="${src}-400.webp"><img loading="lazy" decoding="async" width="600" height="800" src="${src}.jpg" alt="MJ Salon work" onload="this.classList.add('ld')" onerror="this.remove()"></picture>`).join("");
   const s=DATA.settings;$("tagline").textContent=s.tagline||"";$("area").textContent=s.area||"Mardan";$("hours").textContent=s.hours||"";
   $("foot").innerHTML=`<b>${s.shop||"MJ Salon & Skin Care"}</b><br>${s.area||"Mardan"} • ${s.hours||""}<br>Booking ke liye WhatsApp karein: <b>${s.whatsapp||"0316-0084022"}</b> ya salon visit karein.`;
   const wl=waLink("Assalamualaikum! Mujhe MJ Salon mein booking karni hai.");
   if(wl){$("waFloat").href=wl;$("waFloat").style.display="block"}else $("waFloat").style.display="none";
   updateNews(DATA.news,false);
-  renderPromos();
   render();
 }
 
-function bookPromo(id,btn){
-  const p=(DATA.promos||[]).find(x=>x.id===id);if(!p)return;
-  if(btn){if(btn.dataset.busy)return;btn.dataset.busy="1";btn.disabled=true;btn.textContent="⏳ WhatsApp khul raha hai…";
-    setTimeout(()=>{btn.disabled=false;delete btn.dataset.busy;btn.textContent="📲 WhatsApp par Book Karein"},4000)}
-  const shop=DATA.settings.shop||"MJ Salon & Skin Care";
-  const text=`Assalam-o-Alaikum ${shop}!\nMain promo offer book karna ${gender==="male"?"chahta":"chahti"} hoon:\n\nOffer: ${p.title}\n${p.offer?"Deal: "+p.offer+"\n":""}${p.validity?"Validity: "+p.validity+"\n":""}\nBaraye meharbani mera time confirm kar dein. Shukriya!`;
-  window.location.href=waLink(text);
-}
-function renderPromos(){
-  const sec=$("promoSec");if(!sec)return;
-  const list=(DATA.promos||[]).filter(p=>!p.gender||p.gender==="both"||p.gender===gender);
-  if(!list.length){sec.style.display="none";return}
-  sec.style.display="block";
-  const tag=g=>g==="female"?"👩 Female":g==="male"?"👨 Male":"👥 Sab ke liye";
-  $("promoGrid").innerHTML=list.map(p=>`<article class="promoCard"><span class="promoTag">${tag(p.gender)}</span>${p.offer?`<span class="promoOffer">${esc(p.offer)}</span>`:""}<h3>${esc(p.title)}</h3>${p.desc?`<p>${esc(p.desc)}</p>`:""}${p.validity?`<div class="promoValid">⏳ ${esc(p.validity)}</div>`:""}<button class="promoBtn" onclick="bookPromo(${p.id},this)">📲 WhatsApp par Book Karein</button></article>`).join("");
-}
 function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+const SVC_BG=["#66574c","#917d68","#46382e","#8d8275","#7c6f64","#9e7768","#9b8066","#7d6855","#736761","#836d5e","#a59d9a","#8f8981","#7f786a","#726154","#60554d","#796c63","#746361","#76665a","#8b745b","#645140","#8f867a","#7b6c5f","#595f5b","#b9a899","#9f9389","#aa9b91","#4c3e36","#907f76","#7f6c51","#b79c8e","#d3d0ce","#8d7258","#453c38","#8d7f71","#856c58","#725a44","#92877d","#836867","#2e2016","#caa390","#af8b8f","#916046","#bba18d","#b6a89d","#b4aaa9","#c7ada3","#b9aaa1","#442d1f","#b39682","#a7998a","#523627","#d6b4a5","#b5aba4","#e1dbd8","#ae9174","#b19a8b","#e4bfaa","#d1bda3","#dddedd","#a8a099","#9c8275","#957762","#946745","#a09586","#a79a9a","#d8b0a4","#dcac87","#b0a09e","#9b8b85","#a39384","#cfa590","#c08682","#cebdb7","#a69da0","#cebead","#dac2ab","#b5b1ae","#b38f7b","#ddb9a7","#a6877b","#935748","#a88067","#c3ab96","#9d7c63","#644c44","#9cafbb","#7a5b4b","#88673d","#a1787f","#8f7662","#b8a0a2","#a46c53","#b19185","#7d6056","#b38d71","#ac8e7e","#696261","#a07661","#8c7e7b","#968271","#8d8073","#b79b91","#a2908a","#bbb5b4","#c4b0a6","#9c8e8a","#808583","#cfbeb3","#c0a799","#6a5345","#c0bbba","#beb9b3","#9c9c9c","#e8e9e9","#af9889","#b8aba5","#b6a294","#e7e2e0","#a4836a","#918c8a","#cbb4a7","#c1c3c4","#a09992","#a6a4a0","#bd9e91","#c79e84","#c8a9a6","#977e69","#cdab94","#bb9e8b","#997359","#8c6d5c","#b7a89f","#b3a29f","#a48670","#ddbfa1","#b1a29b","#ab968c","#998473","#ae8e78","#d3bbad","#b1a3a1","#bb9f90","#cca786","#d0cdc9","#b2a698","#806f67","#c3bbbb","#b9977e","#c8a596","#c0a489","#ac8b76","#bb907d","#c9a898","#898177","#cdad9d","#3c2a1e","#9d7a6d","#d4c4ba","#967b72","#a8988f","#c1866f","#baa996","#d9c5be","#857164","#745345","#94786e","#5b4c40","#dec4b4","#86707a","#3a271f","#808187","#312c23","#7e726e","#2c2522","#6f6364","#a0968d","#624e3e","#5c5656","#4b423b","#988e83","#c8af9d","#78604d","#60524d","#76635a","#846f5f","#d2b5ac","#6d6256","#c0a296","#6a6669","#422e24","#2f261c","#6b6b6b"];
+function svcImgHTML(s){
+  if(!s.img)return "";
+  const m=String(s.img).match(/^img\/svc\/(\d+)\.jpg$/);
+  const bg=m&&SVC_BG[m[1]-1]?` style="background:${SVC_BG[m[1]-1]}"`:"";
+  const img=`<img loading="lazy" decoding="async" fetchpriority="low" width="600" height="450" src="${esc(s.img)}" alt="${esc(s.name)}"${bg} onload="this.classList.add('ld')" onerror="this.remove()">`;
+  return m?`<picture><source type="image/webp" srcset="img/svc/t/${m[1]}.webp">${img}</picture>`:img;
+}
 function cardHTML(s){
   const badge=s.badge||(s.fav?"⭐ Favourite":"");
-  return `<article class="card">${badge?`<span class="badgeTag">${esc(badge)}</span>`:""}${s.img?`<img loading="lazy" decoding="async" fetchpriority="low" width="600" height="450" src="${esc(s.img)}" alt="${esc(s.name)}" onerror="this.remove()">`:""}<div class="card-in"><h3>${esc(s.name)}</h3>${s.desc?`<p class="desc">${esc(s.desc)}</p>`:'<p class="desc"></p>'}${s.duration?`<div class="dur">⏱️ ${esc(s.duration)}</div>`:""}<div class="price">${s.old_price_num?`<span class="oldPrice">Rs. ${Number(s.old_price_num).toLocaleString("en-PK")}</span>`:""}${esc(s.price_text)}</div><button class="bookBtn" onclick="bookService(${s.id},this)">📲 Book Karein</button></div></article>`;
+  return `<article class="card">${badge?`<span class="badgeTag">${esc(badge)}</span>`:""}${svcImgHTML(s)}<div class="card-in"><h3>${esc(s.name)}</h3>${s.desc?`<p class="desc">${esc(s.desc)}</p>`:'<p class="desc"></p>'}${s.duration?`<div class="dur">⏱️ ${esc(s.duration)}</div>`:""}<div class="price">${s.old_price_num?`<span class="oldPrice">Rs. ${Number(s.old_price_num).toLocaleString("en-PK")}</span>`:""}${esc(s.price_text)}</div><button class="bookBtn" onclick="bookService(${s.id},this)">📲 Book Karein</button></div></article>`;
 }
 let renderLimit=36,debT=null;
 function debRender(){clearTimeout(debT);debT=setTimeout(()=>{renderLimit=36;render()},120)}

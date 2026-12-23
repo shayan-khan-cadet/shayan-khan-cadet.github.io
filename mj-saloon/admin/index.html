@@ -297,7 +297,7 @@ button:disabled{opacity:.68;cursor:wait}
     <textarea id="newsText" rows="2" placeholder="Maslan: Eid Sale — Hydra Facial par 20% OFF, sirf is haftay!"></textarea>
     <button class="btn" onclick="addNews()">News Live Karein</button><div id="newsList" style="margin-top:14px"></div></div>
   <div class="card"><h2>🎁 Promo <span>Offers</span></h2>
-    <p class="muted">Ye offers menu par <b>Khaas Offers</b> section mein nazar aate hain. Default offers pehle se daal diye hain — price/title apne hisaab se badal lein, jo offer band karna ho use <b>Band karein</b> dabayein (menu se chhup jayega, delete nahi hoga).</p>
+    <p class="muted">Ye offers <b>bhejne ke liye</b> hain — menu par nazar nahi aate. Har offer ke neeche <b>📲 Bhejein / Send Karein</b> dabayein: client choose karke WhatsApp par bhejein, share karein, message copy karein, ya offer ko menu ki <b>News</b> mein push kar dein. Default offers pehle se daal diye hain — price/title apne hisaab se badal lein.</p>
     <input type="hidden" id="prId">
     <label class="fl">Offer ka Title *</label><input id="prTitle" placeholder="Maslan: 🎉 30% OFF All Services">
     <div class="row"><div><label class="fl">Deal / Price</label><input id="prOffer" placeholder="Maslan: 30% OFF ya Rs. 3,499"></div>
@@ -887,9 +887,11 @@ function renderPromoOffers(){
     ${p.desc?`<p class="muted" style="margin:8px 0 0">${esc(p.desc)}</p>`:""}
     ${p.validity?`<p class="muted" style="margin:6px 0 0">⏳ ${esc(p.validity)}</p>`:""}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn green small" onclick="togglePromoSend(${p.id})">📲 Bhejein / Send Karein</button>
       <button class="btn ghost small" onclick="editPromo(${p.id})">✏️ Edit Karein</button>
       <button class="btn ghost small" onclick="promoAct(${p.id},'toggle')">${p.active?"Band karein":"Live karein"}</button>
-      <button class="btn red small" onclick="promoAct(${p.id},'del')">Hatayein</button></div></div>`).join("")
+      <button class="btn red small" onclick="promoAct(${p.id},'del')">Hatayein</button></div>
+    <div id="promoSend-${p.id}" style="display:none;margin-top:14px;border-top:1px dashed var(--line);padding-top:14px"></div></div>`).join("")
     :'<p class="muted">Abhi koi promo offer nahi hai. Upar se pehla offer dalein.</p>';
 }
 function resetPromoForm(){$("prId").value="";$("prTitle").value="";$("prOffer").value="";$("prGender").value="both";$("prDesc").value="";$("prValidity").value="";
@@ -905,13 +907,72 @@ async function savePromo(){
   const body={title,offer:$("prOffer").value.trim(),gender:$("prGender").value,desc:$("prDesc").value.trim(),validity:$("prValidity").value.trim()};
   const id=parseInt($("prId").value);if(id)body.id=id;
   try{await api("/api/promo",body);resetPromoForm();await refresh();
-    toast(id?"✅ Offer save ho gaya — menu par live hai 🎁":"✅ Naya offer live ho gaya 🎁")}
+    toast(id?"✅ Offer save ho gaya — bhejne ke liye tayyar hai 🎁":"✅ Naya offer ban gaya — Bhejein se send karein 🎁")}
   catch(e){toast("❌ Offer save NAHI hua: "+e.message+" — dobara try karein",1)}}
 async function promoAct(id,act){
   if(act==="del"&&!confirm("Ye offer hamesha ke liye hata dein?"))return;
   try{await api("/api/promo",{id,[act]:true});await refresh();
     toast(act==="del"?"✅ Offer hat gaya":"✅ Offer ki halat badal gayi")}
   catch(e){toast("❌ Nahi hua: "+e.message,1)}}
+function promoMsg(p){
+  const shop=(D.settings&&D.settings.shop)||"MJ Salon & Skin Care";
+  const wa=(D.settings&&D.settings.whatsapp)||"0316-0084022";
+  return `🎁 *${shop}* ki taraf se khaas offer!\n\n*${p.title}*${p.offer?"\nDeal: *"+p.offer+"*":""}${p.desc?"\n"+p.desc:""}${p.validity?"\n⏳ "+p.validity:""}\n\nBooking ke liye WhatsApp karein: ${wa}\nYa salon visit karein. Shukriya! 🌹`;
+}
+function togglePromoSend(id){
+  const box=$("promoSend-"+id);if(!box)return;
+  if(box.style.display!=="none"){box.style.display="none";return}
+  const clients=(D.clients||[]).filter(c=>waNum(c.phone));
+  box.innerHTML=`
+    <label class="fl">Client choose karein (ya neeche number likhein)</label>
+    <select id="promoClient-${id}"><option value="">— Client choose karein —</option>${clients.map(c=>`<option value="${esc(c.phone)}">${esc(c.name)} (${esc(c.phone)})</option>`).join("")}</select>
+    <input id="promoNum-${id}" placeholder="WhatsApp number (03xx-xxxxxxx)" inputmode="tel" style="margin-top:8px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn green small" onclick="promoWhatsApp(${id},this)">💬 WhatsApp par Bhejein</button>
+      <button class="btn small" onclick="promoShare(${id},this)">📤 Share Karein</button>
+      <button class="btn ghost small" onclick="promoCopy(${id},this)">📋 Message Copy Karein</button>
+      <button class="btn ghost small" onclick="promoToNews(${id},this)">📣 News mein Push Karein</button>
+    </div>
+    <p class="muted" style="margin-top:10px">WhatsApp wala button client ke number par message tayyar karke kholega — bas Send dabana hai. News wala button offer ko menu ke upar wali ticker mein live kar dega.</p>`;
+  box.style.display="block";box.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function promoWhatsApp(id,btn){
+  const p=(D.promos||[]).find(x=>x.id===id);if(!p)return;
+  const num=($("promoNum-"+id).value||"").trim()||$("promoClient-"+id).value;
+  const n=waNum(num);
+  if(!n){toast("❌ Pehle client choose karein ya WhatsApp number likhein",1);$("promoNum-"+id).focus();return}
+  if(btn){btn.disabled=true;const h=btn.innerHTML;btn.innerHTML='<span class="spin"></span>⏳ WhatsApp khul raha hai…';
+    setTimeout(()=>{btn.disabled=false;btn.innerHTML=h},2500)}
+  window.open("https://wa.me/"+n+"?text="+encodeURIComponent(promoMsg(p)),"_blank");
+  toast("✅ WhatsApp khul gaya — bas Send dabayein 💬");
+}
+async function promoShare(id,btn){
+  const p=(D.promos||[]).find(x=>x.id===id);if(!p)return;
+  const done=busyStart("⏳ Share khul raha hai…",btn);
+  try{
+    if(navigator.share){await navigator.share({title:p.title,text:promoMsg(p)});toast("✅ Offer share ho gaya 🎁")}
+    else{await navigator.clipboard.writeText(promoMsg(p));toast("✅ Message copy ho gaya — jahan chahein paste karke bhej dein 📋")}
+  }catch(e){if(e&&e.name!=="AbortError")toast("❌ Share nahi hua: "+e.message,1)}
+  finally{done()}
+}
+async function promoCopy(id,btn){
+  const p=(D.promos||[]).find(x=>x.id===id);if(!p)return;
+  const done=busyStart("⏳ Copy ho raha hai…",btn);
+  try{await navigator.clipboard.writeText(promoMsg(p));toast("✅ Promo message copy ho gaya 📋")}
+  catch(e){
+    const ta=document.createElement("textarea");ta.value=promoMsg(p);document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");toast("✅ Promo message copy ho gaya 📋")}
+    catch(_){toast("❌ Copy nahi hua — dobara try karein",1)}ta.remove();
+  }finally{done()}
+}
+async function promoToNews(id,btn){
+  const p=(D.promos||[]).find(x=>x.id===id);if(!p)return;
+  const wa=(D.settings&&D.settings.whatsapp)||"0316-0084022";
+  const text=`🎁 ${p.title}${p.offer?" — "+p.offer:""}${p.validity?" • "+p.validity:""} • Booking WhatsApp: ${wa}`;
+  try{await api("/api/news",{text});await refresh();
+    toast("✅ Offer News mein push ho gaya — menu ke upar live hai 📣")}
+  catch(e){toast("❌ News push NAHI hua: "+e.message+" — dobara try karein",1)}
+}
 function renderPromo(){
   const msg=$("promoText").value;
   $("promoList").innerHTML=D.clients.filter(c=>waNum(c.phone)).slice(0,100).map(c=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)">
