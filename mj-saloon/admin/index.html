@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="ur"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MJ Salon — Admin / POS</title><link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#0c0a08">
+<title>MJ Salon — Admin / POS</title><link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../img/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0c0a08">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}:root{--bg:#0c0a08;--card:#171310;--card2:#201913;--gold:#c9a227;--gold2:#e8c766;--text:#f5efe4;--muted:#b8ab94;--line:#2e261c;--green:#25d366;--red:#e05252}
@@ -40,6 +40,13 @@ th{color:var(--gold2);font-size:12px;letter-spacing:1px;text-transform:uppercase
 #billPrint{display:none}
 @media print{body>*{display:none!important}#billPrint{display:block!important;color:#000;background:#fff;font-family:Inter,sans-serif;padding:10px}}
 .billBox{max-width:380px;margin:0 auto;border:2px solid #c9a227;border-radius:14px;padding:22px;text-align:center}
+.clock{font-weight:800;color:var(--gold2);background:var(--card);border:1px solid var(--gold);padding:9px 16px;border-radius:999px;font-size:14px;white-space:nowrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chips button{background:var(--card2);border:1px solid var(--line);color:var(--text);padding:9px 16px;border-radius:999px;font-weight:800;cursor:pointer;font-family:inherit}
+.chips button.on{background:var(--gold);color:#171106;border-color:var(--gold)}
+.totals{background:var(--card2);border:1px solid var(--gold);border-radius:16px;padding:16px;margin-top:12px;font-size:16px;line-height:1.9}
+.totals .grand{font-size:24px;color:var(--gold2);font-weight:800}
+.badge.void{background:#4a1d1d;color:#ffb3b3}.badge.final{background:#123d22;color:#7ee2a8}
+tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:last-child{text-decoration:none}
 .billBox h2{font-family:"Playfair Display",serif}.billBox table{font-size:14px}.billBox th,.billBox td{border-bottom:1px dashed #ccc;color:#000}
 </style></head><body>
 <div id="toast"></div>
@@ -47,11 +54,14 @@ th{color:var(--gold2);font-size:12px;letter-spacing:1px;text-transform:uppercase
 <p class="muted" style="margin:8px 0 16px">POS • Clients • Bills • News<br>Password likhein</p>
 <input type="password" id="pw" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">
 <button class="btn" style="width:100%" onclick="doLogin()">Login Karein</button>
+<button class="btn ghost" style="width:100%;margin-top:10px" onclick="installApp()">📲 Web App Install Karein</button>
+<p class="muted clockTxt" style="margin-top:14px;font-weight:800;color:var(--gold2)"></p>
 <p class="muted" id="loginErr" style="color:#ffb3b3;margin-top:10px"></p></div></div>
 
 <div id="app">
 <header class="top"><h1>MJ <span>Salon</span> Admin / POS</h1>
-<div style="display:flex;gap:9px;align-items:center"><span id="netBadge">Online</span>
+<div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><span class="clock clockTxt"></span><span id="netBadge">Online</span>
+<button class="btn small" onclick="installApp()">📲 App Install</button>
 <button class="btn ghost small" onclick="syncNow(true)">Sync Karein (<span id="qCount">0</span>)</button>
 <button class="btn ghost small" onclick="logout()">Logout</button></div></header>
 
@@ -62,22 +72,39 @@ th{color:var(--gold2);font-size:12px;letter-spacing:1px;text-transform:uppercase
 </section>
 
 <section class="panel" id="p-pos">
-  <div class="card"><h2>🧾 Naya <span>Bill</span> (POS)</h2>
+  <div class="stats" id="billStats"></div>
+  <div class="card"><h2>🧾 Naya <span>Bill</span> (POS) — <span id="nextBillNo"></span></h2>
+    <p class="muted">🕐 <b class="clockTxt" style="color:var(--gold2)"></b> &nbsp;•&nbsp; Bill save honay ke baad edit/delete nahi ho sakta — ghalti ho to Void karein, record wajah ke saath reh jayega.</p>
     <div class="row"><input id="posName" placeholder="Client ka naam"><input id="posPhone" placeholder="WhatsApp number (03xx-xxxxxxx)">
     <select id="posGender"><option value="">Gender</option><option value="female">Female</option><option value="male">Male</option></select>
     <input id="posStaff" placeholder="Staff ka naam" list="staffList"><datalist id="staffList"></datalist></div>
-    <input id="posSearch" placeholder="Service search karein…" oninput="renderPick()">
+    <div class="chips" id="genderChips">
+      <button class="on" onclick="setPickGender('',this)">Sab Services</button>
+      <button onclick="setPickGender('female',this)">Female</button>
+      <button onclick="setPickGender('male',this)">Male</button>
+      <span class="muted" id="pickCount" style="align-self:center;font-weight:800"></span></div>
+    <input id="posSearch" placeholder="Service search karein… (sab services yahan hain)" oninput="renderPick()">
     <div class="svcPick" id="svcPick"></div>
     <div id="cartBox"></div>
-    <div class="row"><input id="posDiscount" type="number" placeholder="Discount (Rs.)" value="0" oninput="renderCart()">
-    <select id="posPayment"><option>Cash</option><option>EasyPaisa</option><option>JazzCash</option><option>Card</option><option>Bank Transfer</option><option>Free Visit</option></select></div>
+    <div class="chips"><span class="muted" style="align-self:center;font-weight:800">Discount %:</span>
+      <button onclick="setDiscPct(0)">0%</button><button onclick="setDiscPct(5)">5%</button>
+      <button onclick="setDiscPct(10)">10%</button><button onclick="setDiscPct(15)">15%</button>
+      <button onclick="setDiscPct(20)">20%</button><button onclick="setDiscPct(25)">25%</button>
+      <button onclick="setDiscPct(50)">50%</button></div>
+    <div class="row">
+      <label class="muted">Discount Percent (%)<input id="posDiscPct" type="number" min="0" max="100" step="0.5" placeholder="0" value="0" oninput="renderCart()"></label>
+      <label class="muted">Discount (Rs. — khud adjust hoga)<input id="posDiscount" type="number" placeholder="0" value="0" oninput="discRsEdited()"></label>
+      <label class="muted">Cash Mila (Rs.)<input id="posCash" type="number" placeholder="0" oninput="renderCart()"></label>
+      <label class="muted">Payment Tareeqa<select id="posPayment" onchange="renderCart()"><option>Cash</option><option>EasyPaisa</option><option>JazzCash</option><option>Card</option><option>Bank Transfer</option><option>Free Visit</option></select></label>
+    </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
       <button class="btn green" onclick="saveBill(false)">Bill Save Karein</button>
       <button class="btn" onclick="saveBill(true)">Bill Save + Print</button>
       <button class="btn ghost" onclick="cart=[];renderCart()">Cart Saaf</button></div>
-    <p class="muted" style="margin-top:10px">Internet na ho to bhi bill banega — data phone/computer mein save ho kar net aate hi khud sync ho jayega.</p>
+    <p class="muted" style="margin-top:10px">Internet na ho to bhi bill banega — data phone/computer mein save ho kar net aate hi khud sync ho jayega. Bill number har bill par agla number khud lagta hai, koi number skip ya repeat nahi hota.</p>
   </div>
-  <div class="card"><h2>Pichhle <span>Bills</span></h2><div id="billList"></div></div>
+  <div class="card"><h2>📒 Bill <span>Count / Aaj ka Hisaab</span></h2><div id="daySummary"></div></div>
+  <div class="card"><h2>Pichhle <span>Bills</span> (edit/delete band hai)</h2><div id="billList" style="overflow-x:auto"></div></div>
 </section>
 
 <section class="panel" id="p-clients">
@@ -139,7 +166,9 @@ th{color:var(--gold2);font-size:12px;letter-spacing:1px;text-transform:uppercase
     <input type="password" id="newPw" placeholder="Naya password (kam az kam 6 characters)">
     <button class="btn" onclick="changePw()">Password Badlein</button></div>
   <div class="card"><h2>🖥️ Desktop <span>App</span></h2>
-    <p class="muted">Computer par Chrome mein ye admin kholein → address bar ke right side <b>Install</b> icon (ya ⋮ menu → "Install MJ Salon Admin") dabayein. Desktop par app ban jayegi, offline bhi chalegi, billing sync khud hoga.</p></div>
+    <p class="muted">Neeche wala button dabayein — phone/computer par MJ Salon ki app install ho jayegi, offline bhi chalegi, billing sync khud hoga.</p>
+    <button class="btn" style="margin-top:10px" onclick="installApp()">📲 Web App Install Karein</button>
+    <p class="muted" style="margin-top:10px">Agar button se install na ho: Chrome ke ⋮ menu → <b>Install app</b> / <b>Add to Home screen</b> dabayein.</p></div>
 </section>
 </div>
 
@@ -157,6 +186,18 @@ let queue=JSON.parse(localStorage.getItem("mj_queue")||"[]");let cart=[];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const rs=n=>"Rs. "+Number(n||0).toLocaleString("en-PK");
 const uid=()=>crypto.randomUUID?crypto.randomUUID():"u"+Date.now()+Math.random().toString(16).slice(2);
+function tickClock(){const t=new Date().toLocaleString("en-PK",{weekday:"short",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true});
+  document.querySelectorAll(".clockTxt").forEach(e=>e.textContent="📅 "+t)}
+setInterval(tickClock,1000);
+let deferredInstall=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e});
+window.addEventListener("appinstalled",()=>{deferredInstall=null;toast("App install ho gayi ✓")});
+async function installApp(){
+  if(window.matchMedia("(display-mode: standalone)").matches){toast("App pehle se install hai ✓");return}
+  if(deferredInstall){deferredInstall.prompt();const r=await deferredInstall.userChoice;if(r.outcome==="accepted")deferredInstall=null;return}
+  toast("Chrome ⋮ menu → Install app / Add to Home screen dabayein");
+  alert("App install karne ke liye:\n\n📱 Phone (Chrome): upar ⋮ menu → 'Install app' ya 'Add to Home screen'\n💻 Computer (Chrome): address bar ke right side install icon, ya ⋮ menu → 'Install MJ Salon Admin'\n\nAgar install ka option na aaye to page ko ek dafa refresh karke 10 second ruk kar dobara try karein.");
+}
 function toast(m){$("toast").textContent=m;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",3200)}
 function saveLocal(){localStorage.setItem("mj_cache",JSON.stringify(D));localStorage.setItem("mj_queue",JSON.stringify(queue));$("qCount").textContent=queue.length}
 function netUI(){const on=navigator.onLine;$("netBadge").textContent=on?"Online":"Offline — data save ho raha hai";$("netBadge").className=on?"":"off";$("netBadge").id="netBadge"}
@@ -170,7 +211,7 @@ async function doLogin(){
   catch(e){$("loginErr").textContent=navigator.onLine?"Password ghalat hai":"Internet nahi hai — pehle ek dafa online login zaroori hai"}
 }
 function logout(){token="";localStorage.removeItem("mj_token");location.reload()}
-async function enter(){$("login").style.display="none";$("app").style.display="block";$("tabs").style.display="flex";netUI();renderAll();await refresh();syncNow()}
+async function enter(){tickClock();$("login").style.display="none";$("app").style.display="block";$("tabs").style.display="flex";netUI();renderAll();await refresh();syncNow()}
 async function refresh(){try{D=await api("/api/admin");saveLocal();renderAll()}catch(e){if(String(e.message).includes("Login"))logout()}}
 function tab(name,btn){document.querySelectorAll(".panel").forEach(p=>p.classList.remove("on"));$("p-"+name).classList.add("on");
   document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");window.scrollTo(0,0)}
@@ -185,13 +226,17 @@ function freeEvery(){return parseInt(D.settings.free_every||"6")||6}
 function isFreeNext(c){const n=c.visits||0;return n>0&&(n+1)%freeEvery()===0}
 function waNum(p){const n=String(p||"").replace(/\D/g,"");return n?(n.startsWith("92")?n:"92"+n.replace(/^0/,"")):""}
 function waBtn(phone,text,label){const n=waNum(phone);return n?`<a class="btn green small" style="text-decoration:none;display:inline-block" target="_blank" href="https://wa.me/${n}?text=${encodeURIComponent(text)}">${label||"WhatsApp"}</a>`:""}
-function renderAll(){renderDash();renderPick();renderCart();renderBills();renderClients();renderVisits();renderServices();renderNews();renderPromo();renderReports();fillSettings();$("qCount").textContent=queue.length}
+function renderAll(){tickClock();renderDash();renderPick();renderCart();renderBills();renderBillStats();renderClients();renderVisits();renderServices();renderNews();renderPromo();renderReports();fillSettings();$("qCount").textContent=queue.length}
 function renderDash(){
   const today=new Date().toDateString();
-  const tBills=D.bills.filter(b=>new Date(b.created).toDateString()===today);
+  const tBills=D.bills.filter(b=>new Date(b.created).toDateString()===today&&b.status!=="void");
+  const tVoid=D.bills.filter(b=>new Date(b.created).toDateString()===today&&b.status==="void");
   const pv={};(D.page_visits||[]).forEach(p=>pv[p.gender]=p.n);
   $("stats").innerHTML=`
-   <div class="stat"><b>${rs(tBills.reduce((a,b)=>a+b.total,0))}</b><span>Aaj ki Sales (${tBills.length} bills)</span></div>
+   <div class="stat"><b>${rs(tBills.reduce((a,b)=>a+b.total,0))}</b><span>Aaj ki Net Sales</span></div>
+   <div class="stat"><b>${tBills.length}</b><span>Aaj ke Bills (count)${tVoid.length?" • "+tVoid.length+" void":""}</span></div>
+   <div class="stat"><b>${rs(tBills.reduce((a,b)=>a+(b.discount||0),0))}</b><span>Aaj ka Discount</span></div>
+   <div class="stat"><b>#${nextBillNo()}</b><span>Agla Bill Number</span></div>
    <div class="stat"><b>${D.clients.length}</b><span>Total Clients</span></div>
    <div class="stat"><b>${D.visits.length}</b><span>Recorded Visits</span></div>
    <div class="stat"><b>${(pv.male||0)+(pv.female||0)}</b><span>Menu Visits (30 din) — M:${pv.male||0} F:${pv.female||0}</span></div>
@@ -202,51 +247,110 @@ function renderDash(){
   $("freeList").innerHTML=free.length?`<table><tr><th>Naam</th><th>Number</th><th>Visits</th><th></th></tr>${free.map(c=>`<tr><td><b>${esc(c.name)}</b> <span class="badge free">Agli visit FREE</span></td><td>${esc(c.phone)}</td><td>${c.visits}</td><td>${waBtn(c.phone,`Assalamualaikum ${c.name}! MJ Salon ki taraf se khushkhabri — aapki agli visit par ek service bilkul FREE hai. Booking ke liye reply karein.`,"Khushkhabri Bhejein")}</td></tr>`).join("")}</table>`:'<p class="muted">Abhi koi client free visit ke qareeb nahi.</p>';
   $("recentVisits").innerHTML=D.visits.length?`<table><tr><th>Client</th><th>Service</th><th>Amount</th><th>Waqt</th></tr>${D.visits.slice(0,10).map(v=>`<tr><td>${esc(v.client_name||"—")}</td><td>${esc(v.service)}</td><td>${rs(v.amount)}</td><td>${new Date(v.created).toLocaleString("en-PK")}</td></tr>`).join("")}</table>`:'<p class="muted">Abhi koi visit record nahi.</p>';
 }
+let pickGender="";
+function setPickGender(g,btn){pickGender=g;document.querySelectorAll("#genderChips button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");renderPick()}
 function renderPick(){
   const q=($("posSearch").value||"").toLowerCase();
-  const list=D.services.filter(s=>s.active&&(!q||(s.name+" "+s.cat+" "+s.gender).toLowerCase().includes(q))).slice(0,60);
+  const all=D.services.filter(s=>s.active);
+  const list=all.filter(s=>(!pickGender||s.gender===pickGender)&&(!q||(s.name+" "+s.cat+" "+s.gender).toLowerCase().includes(q)));
+  $("pickCount").textContent=list.length+" / "+all.length+" services";
   $("svcPick").innerHTML=list.map(s=>`<button onclick="addToCart(${s.id})">${esc(s.name)} <span class="muted">(${s.gender==="male"?"M":"F"} • ${esc(s.cat)})</span><b>${esc(s.price_text)}</b></button>`).join("")||'<p class="muted">Service nahi mili</p>';
   $("staffList").innerHTML=(D.staff||[]).map(s=>`<option value="${esc(s.name)}">`).join("");
 }
 function addToCart(id){const s=D.services.find(x=>x.id===id);if(!s)return;
   const ex=cart.find(c=>c.id===id);if(ex)ex.qty++;else cart.push({id,name:s.name,price:s.price_num||0,qty:1});renderCart()}
-function renderCart(){
-  const sub=cart.reduce((a,c)=>a+c.price*c.qty,0),disc=parseInt($("posDiscount").value||"0")||0;
-  $("cartBox").innerHTML=cart.length?`<table><tr><th>Service</th><th>Qty</th><th>Price</th><th></th></tr>${cart.map((c,i)=>`<tr><td>${esc(c.name)}</td><td><button class="btn ghost small" onclick="cart[${i}].qty=Math.max(1,cart[${i}].qty-1);renderCart()">−</button> ${c.qty} <button class="btn ghost small" onclick="cart[${i}].qty++;renderCart()">+</button></td><td>${rs(c.price*c.qty)}</td><td><button class="btn red small" onclick="cart.splice(${i},1);renderCart()">✕</button></td></tr>`).join("")}</table>
-  <p style="margin-top:10px;font-size:17px">Subtotal: <b>${rs(sub)}</b> &nbsp; Discount: <b>${rs(disc)}</b> &nbsp; Total: <b style="color:var(--gold2);font-size:21px">${rs(Math.max(0,sub-disc))}</b></p>`
+function billMath(){
+  const sub=cart.reduce((a,c)=>a+c.price*c.qty,0);
+  let pct=Math.min(100,Math.max(0,parseFloat($("posDiscPct").value)||0));
+  if($("posPayment").value==="Free Visit")pct=100;
+  const disc=Math.round(sub*pct/100);
+  const total=Math.max(0,sub-disc);
+  const cash=parseInt($("posCash").value||"0")||0;
+  return {sub,pct,disc,total,cash,balance:cash?cash-total:0};
+}
+function setDiscPct(p){$("posDiscPct").value=p;renderCart()}
+function discRsEdited(){const sub=cart.reduce((a,c)=>a+c.price*c.qty,0);
+  const d=Math.min(sub,Math.max(0,parseInt($("posDiscount").value||"0")||0));
+  $("posDiscPct").value=sub?Math.round(d/sub*1000)/10:0;renderCart(true)}
+function renderCart(keepDisc){
+  const m=billMath();
+  if(!keepDisc)$("posDiscount").value=m.disc;
+  $("cartBox").innerHTML=cart.length?`<table><tr><th>Service</th><th>Qty</th><th>Rate</th><th>Amount</th><th></th></tr>${cart.map((c,i)=>`<tr><td>${esc(c.name)}</td><td><button class="btn ghost small" onclick="cart[${i}].qty=Math.max(1,cart[${i}].qty-1);renderCart()">−</button> ${c.qty} <button class="btn ghost small" onclick="cart[${i}].qty++;renderCart()">+</button></td><td>${rs(c.price)}</td><td><b>${rs(c.price*c.qty)}</b></td><td><button class="btn red small" onclick="cart.splice(${i},1);renderCart()">✕</button></td></tr>`).join("")}</table>
+  <div class="totals">Subtotal: <b>${rs(m.sub)}</b><br>Discount (${m.pct}%): <b style="color:#ffb3b3">− ${rs(m.disc)}</b><br>
+  <span class="grand">Grand Total: ${rs(m.total)}</span>
+  ${m.cash?`<br>Cash Mila: <b>${rs(m.cash)}</b> &nbsp;•&nbsp; Baqi Wapas: <b style="color:${m.balance<0?"#ffb3b3":"#7ee2a8"}">${rs(m.balance)}</b>${m.balance<0?" (cash kam hai!)":""}`:""}</div>`
   :'<p class="muted" style="margin:12px 0">Upar se service choose karein, bill yahan banta jayega.</p>';
 }
 function billHTML(b){
   const s=D.settings;
   return `<div class="billBox"><div style="font-size:34px;color:#c9a227" class="serif"><b>MJ</b></div>
   <h2>${esc(s.shop||"MJ Salon & Skin Care")}</h2><p>${esc(s.area||"Mardan")} • ${esc(s.hours||"")}${s.whatsapp?"<br>WhatsApp: "+esc(s.whatsapp):""}</p>
-  <hr style="margin:14px 0;border-color:#c9a227"><p style="text-align:left"><b>Client:</b> ${esc(b.client_name||"Walk-in")}${b.phone?" • "+esc(b.phone):""}<br><b>Date:</b> ${new Date(b.created).toLocaleString("en-PK")}${b.staff?"<br><b>Staff:</b> "+esc(b.staff):""}</p>
+  <hr style="margin:14px 0;border-color:#c9a227"><p style="text-align:left"><b>Bill No:</b> #${b.bill_no||"—"}<br><b>Client:</b> ${esc(b.client_name||"Walk-in")}${b.phone?" • "+esc(b.phone):""}<br><b>Date & Time:</b> ${new Date(b.created).toLocaleString("en-PK",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true})}${b.staff?"<br><b>Staff:</b> "+esc(b.staff):""}${b.status==="void"?'<br><b style="color:#c00">VOID — '+esc(b.void_reason||"")+"</b>":""}</p>
   <table><tr><th>Service</th><th>Qty</th><th>Amount</th></tr>${b.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${rs(i.price*i.qty)}</td></tr>`).join("")}</table>
-  <p style="text-align:right;margin-top:12px">Subtotal: ${rs(b.subtotal)}<br>Discount: ${rs(b.discount)}<br><b style="font-size:19px">Total: ${rs(b.total)}</b><br>Payment: ${esc(b.payment)}</p>
+  <p style="text-align:right;margin-top:12px">Subtotal: ${rs(b.subtotal)}<br>Discount${b.discount_percent?" ("+b.discount_percent+"%)":""}: − ${rs(b.discount)}<br><b style="font-size:19px">Grand Total: ${rs(b.total)}</b><br>Payment: ${esc(b.payment)}${b.cash_received?"<br>Cash Mila: "+rs(b.cash_received)+"<br>Baqi Wapas: "+rs(b.balance):""}</p>
   <hr style="margin:14px 0;border-color:#c9a227"><p>Shukriya! Dobara zaroor aayein.<br>Har ${freeEvery()}th visit par ek service FREE!</p></div>`;
 }
+function nextBillNo(){return D.bills.reduce((a,b)=>Math.max(a,b.bill_no||0),0)+1}
+function simpleHash(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(16)}
 function saveBill(print){
   if(!cart.length){toast("Pehle service choose karein");return}
-  const sub=cart.reduce((a,c)=>a+c.price*c.qty,0),disc=parseInt($("posDiscount").value||"0")||0;
+  const m=billMath(),sub=m.sub,disc=m.disc;
   const name=$("posName").value.trim(),phone=$("posPhone").value.trim();
   let client=D.clients.find(c=>phone&&waNum(c.phone)===waNum(phone));
   let clientUuid=client?client.uuid:null;
   if(name&&phone&&!client){clientUuid=uid();queueOp("client",{name,phone,gender:$("posGender").value,created:new Date().toISOString()},clientUuid);
     D.clients.unshift({id:0,uuid:clientUuid,name,phone,gender:$("posGender").value,visits:0});}
+  const billNo=nextBillNo();
+  const prevHash=(D.bills.find(b=>b.hash)||{}).hash||"GENESIS";
+  const created=new Date().toISOString();
   const bill={client_id:client?client.id:null,client_uuid:clientUuid,client_name:name,phone,items:cart.slice(),
-    subtotal:sub,discount:disc,total:Math.max(0,sub-disc),payment:$("posPayment").value,staff:$("posStaff").value.trim(),created:new Date().toISOString()};
+    subtotal:sub,discount:disc,discount_percent:m.pct,total:m.total,cash_received:m.cash,balance:m.balance,
+    payment:$("posPayment").value,staff:$("posStaff").value.trim(),created,bill_no:billNo,status:"final",
+    prev_hash:prevHash,hash:simpleHash(prevHash+"|"+billNo+"|"+created+"|"+m.total+"|"+JSON.stringify(cart))};
   queueOp("bill",bill);
   D.bills.unshift({...bill,items:JSON.stringify(bill.items)});
   if(client)client.visits=(client.visits||0)+1;
-  saveLocal();cart=[];$("posDiscount").value=0;renderAll();
-  toast(navigator.onLine?"Bill save ho gaya ✓":"Bill offline save ho gaya — net aate hi sync hoga ✓");
+  saveLocal();cart=[];$("posDiscount").value=0;$("posDiscPct").value=0;$("posCash").value="";renderAll();
+  toast("Bill #"+billNo+" save ho gaya ✓"+(navigator.onLine?"":" (offline — net aate hi sync hoga)"));
   if(print){$("billPrint").innerHTML=billHTML(bill);setTimeout(()=>window.print(),150)}
 }
+function renderBillStats(){
+  const today=new Date().toDateString();
+  const t=D.bills.filter(b=>new Date(b.created).toDateString()===today);
+  const fin=t.filter(b=>b.status!=="void"),vd=t.filter(b=>b.status==="void");
+  const gross=fin.reduce((a,b)=>a+(b.subtotal||0),0),disc=fin.reduce((a,b)=>a+(b.discount||0),0),net=fin.reduce((a,b)=>a+(b.total||0),0);
+  $("billStats").innerHTML=`
+   <div class="stat"><b>${fin.length}</b><span>Aaj ke Bills (count)</span></div>
+   <div class="stat"><b>${rs(gross)}</b><span>Aaj ki Gross Sales</span></div>
+   <div class="stat"><b>${rs(disc)}</b><span>Aaj ka Discount</span></div>
+   <div class="stat"><b>${rs(net)}</b><span>Aaj ki Net Sales</span></div>
+   <div class="stat"><b>${vd.length}</b><span>Aaj ke Void Bills</span></div>
+   <div class="stat"><b>#${nextBillNo()}</b><span>Agla Bill Number</span></div>`;
+  $("nextBillNo").textContent="Bill #"+nextBillNo();
+  const byPay={};fin.forEach(b=>byPay[b.payment]=(byPay[b.payment]||0)+b.total);
+  $("daySummary").innerHTML=`<p style="line-height:2">📅 <b>${new Date().toLocaleDateString("en-PK",{weekday:"long",day:"2-digit",month:"long",year:"numeric"})}</b><br>
+   Bills count: <b>${fin.length}</b> final${vd.length?" + <b>"+vd.length+"</b> void":""} &nbsp;•&nbsp; Gross: <b>${rs(gross)}</b> &nbsp;•&nbsp; Discount: <b>${rs(disc)}</b> &nbsp;•&nbsp; <b style="color:var(--gold2)">Net: ${rs(net)}</b><br>
+   ${Object.entries(byPay).map(([k,v])=>esc(k)+": <b>"+rs(v)+"</b>").join(" &nbsp;•&nbsp ")||"Abhi aaj koi bill nahi."}<br>
+   <span class="muted">Har bill ka number sequential hai, save honay ke baad bill edit/delete nahi ho sakta. Void bill bhi record mein wajah ke saath rehta hai — count kabhi chhup nahi sakta.</span></p>`;
+}
 function renderBills(){
-  $("billList").innerHTML=D.bills.length?`<table><tr><th>Client</th><th>Items</th><th>Total</th><th>Payment</th><th>Waqt</th><th></th></tr>${D.bills.slice(0,30).map((b,i)=>{
+  $("billList").innerHTML=D.bills.length?`<table><tr><th>Bill #</th><th>Date & Time</th><th>Client</th><th>Items</th><th>Subtotal</th><th>Discount</th><th>Total</th><th>Payment</th><th>Status</th><th></th></tr>${D.bills.slice(0,50).map((b,i)=>{
     let items=[];try{items=JSON.parse(b.items)}catch(e){}
-    return `<tr><td>${esc(b.client_name||"Walk-in")}<br><span class="muted">${esc(b.phone||"")}</span></td><td>${items.map(x=>esc(x.name)).join(", ")}</td><td><b>${rs(b.total)}</b></td><td>${esc(b.payment)}</td><td>${new Date(b.created).toLocaleString("en-PK")}</td>
-    <td><button class="btn ghost small" onclick="reprint(${i})">Print</button></td></tr>`}).join("")}</table>`:'<p class="muted">Abhi koi bill nahi.</p>';
+    const vd=b.status==="void";
+    return `<tr class="${vd?"voidrow":""}"><td><b>#${b.bill_no||"—"}</b></td><td>${new Date(b.created).toLocaleString("en-PK",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",hour12:true})}</td>
+    <td>${esc(b.client_name||"Walk-in")}<br><span class="muted">${esc(b.phone||"")}</span></td><td>${items.map(x=>esc(x.name)+(x.qty>1?" ×"+x.qty:"")).join(", ")}</td>
+    <td>${rs(b.subtotal)}</td><td>${b.discount?"− "+rs(b.discount)+(b.discount_percent?" ("+b.discount_percent+"%)":""):"—"}</td><td><b>${rs(b.total)}</b></td><td>${esc(b.payment)}</td>
+    <td><span class="badge ${vd?"void":"final"}">${vd?"VOID":"Final"}</span>${vd?'<br><span class="muted">'+esc(b.void_reason||"")+"</span>":""}</td>
+    <td style="white-space:nowrap"><button class="btn ghost small" onclick="reprint(${i})">Print</button>
+    ${vd?"":`<button class="btn red small" onclick="voidBill(${i})">Void</button>`}</td></tr>`}).join("")}</table>`:'<p class="muted">Abhi koi bill nahi.</p>';
+}
+async function voidBill(i){
+  const b=D.bills[i];if(!b||b.status==="void")return;
+  const reason=prompt("Bill #"+(b.bill_no||"")+" VOID karne ki wajah likhein (record mein hamesha rahegi, bill delete nahi hoga):");
+  if(!reason||!reason.trim()){toast("Wajah likhna zaroori hai");return}
+  try{await api("/api/bill-void",{id:b.id||0,uuid:b.uuid||"",reason:reason.trim()});
+    b.status="void";b.void_reason=reason.trim();saveLocal();renderAll();toast("Bill #"+(b.bill_no||"")+" void ho gaya — record mehfooz hai");}
+  catch(e){toast("Void nahi hua — internet check karein ("+e.message+")")}
 }
 function reprint(i){const b={...D.bills[i]};try{b.items=JSON.parse(b.items)}catch(e){b.items=[]}$("billPrint").innerHTML=billHTML(b);setTimeout(()=>window.print(),150)}
 function addClient(){
@@ -315,15 +419,15 @@ function renderPromo(){
 $("promoText").addEventListener("input",renderPromo);
 function renderReports(){
   const now=Date.now(),day=864e5;
-  const sum=ms=>D.bills.filter(b=>now-new Date(b.created)<ms).reduce((a,b)=>a+b.total,0);
+  const finBills=D.bills.filter(b=>b.status!=="void");const sum=ms=>finBills.filter(b=>now-new Date(b.created)<ms).reduce((a,b)=>a+b.total,0);
   $("reportStats").innerHTML=`
    <div class="stat"><b>${rs(sum(day))}</b><span>Aaj (24 ghante)</span></div>
    <div class="stat"><b>${rs(sum(7*day))}</b><span>Is Haftay</span></div>
    <div class="stat"><b>${rs(sum(30*day))}</b><span>Is Mahinay</span></div>
-   <div class="stat"><b>${rs(D.bills.reduce((a,b)=>a+b.total,0))}</b><span>All-Time (recorded bills)</span></div>`;
-  const byStaff={};D.bills.forEach(b=>{const k=b.staff||"—";byStaff[k]=(byStaff[k]||0)+b.total});
+   <div class="stat"><b>${rs(finBills.reduce((a,b)=>a+b.total,0))}</b><span>All-Time (recorded bills)</span></div>`;
+  const byStaff={};finBills.forEach(b=>{const k=b.staff||"—";byStaff[k]=(byStaff[k]||0)+b.total});
   $("staffReport").innerHTML=Object.keys(byStaff).length?`<table><tr><th>Staff</th><th>Sales</th></tr>${Object.entries(byStaff).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${esc(k)}</td><td><b>${rs(v)}</b></td></tr>`).join("")}</table>`:'<p class="muted">Abhi bills nahi.</p>';
-  const bySvc={};D.bills.forEach(b=>{let items=[];try{items=JSON.parse(b.items)}catch(e){}items.forEach(i=>bySvc[i.name]=(bySvc[i.name]||0)+(i.qty||1))});
+  const bySvc={};finBills.forEach(b=>{let items=[];try{items=JSON.parse(b.items)}catch(e){}items.forEach(i=>bySvc[i.name]=(bySvc[i.name]||0)+(i.qty||1))});
   $("topServices").innerHTML=Object.keys(bySvc).length?`<table><tr><th>Service</th><th>Kitni Dafa</th></tr>${Object.entries(bySvc).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,v])=>`<tr><td>${esc(k)}</td><td><b>${v}</b></td></tr>`).join("")}</table>`:'<p class="muted">Abhi data nahi.</p>';
 }
 async function addStaff(){const n=$("newStaff").value.trim();if(!n)return;
