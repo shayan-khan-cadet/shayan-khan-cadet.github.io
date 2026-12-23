@@ -129,7 +129,12 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
     <input id="svPrice" placeholder="Price (maslan: Rs. 1,500 ya Rs. 5,000-9,000)"></div>
     <div class="row"><input id="svDesc" placeholder="Tafseel (optional)"><input id="svImg" placeholder="Photo link (optional)"></div>
     <button class="btn" onclick="addService()">Nayi Service Dalein</button>
-    <input id="svSearch" placeholder="Service search…" oninput="renderServices()" style="margin-top:14px">
+    <div class="chips" id="svcGenderChips" style="margin-top:14px">
+      <button class="on" onclick="setSvcGender('',this)">Sab Services</button>
+      <button onclick="setSvcGender('female',this)">👩 Female</button>
+      <button onclick="setSvcGender('male',this)">👨 Male</button>
+      <span class="muted" id="svcCount" style="align-self:center;font-weight:800"></span></div>
+    <input id="svSearch" placeholder="Service search…" oninput="renderServices()">
     <div id="serviceList"></div></div>
 </section>
 
@@ -254,6 +259,8 @@ function renderPick(){
   const all=D.services.filter(s=>s.active);
   const list=all.filter(s=>(!pickGender||s.gender===pickGender)&&(!q||(s.name+" "+s.cat+" "+s.gender).toLowerCase().includes(q)));
   $("pickCount").textContent=list.length+" / "+all.length+" services";
+  const gc=document.querySelectorAll("#genderChips button");
+  if(gc.length===3){gc[0].textContent="Sab Services ("+all.length+")";gc[1].textContent="👩 Female ("+all.filter(s=>s.gender==="female").length+")";gc[2].textContent="👨 Male ("+all.filter(s=>s.gender==="male").length+")"}
   $("svcPick").innerHTML=list.map(s=>`<button onclick="addToCart(${s.id})">${esc(s.name)} <span class="muted">(${s.gender==="male"?"M":"F"} • ${esc(s.cat)})</span><b>${esc(s.price_text)}</b></button>`).join("")||'<p class="muted">Service nahi mili</p>';
   $("staffList").innerHTML=(D.staff||[]).map(s=>`<option value="${esc(s.name)}">`).join("");
 }
@@ -387,15 +394,21 @@ async function addService(){
   try{await api("/api/service",{gender:$("svGender").value,cat:$("svCat").value.trim()||"General",name,price_text:price||"Rs. —",price_num:num,desc:$("svDesc").value,img:$("svImg").value.trim()});
   toast("Service add ho gayi ✓");refresh()}catch(e){toast("Online hona zaroori hai services ke liye")}
 }
+let svcGender="";
+function setSvcGender(g,btn){svcGender=g;document.querySelectorAll("#svcGenderChips button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");renderServices()}
 function renderServices(){
   const q=($("svSearch").value||"").toLowerCase();
-  const list=D.services.filter(s=>!q||(s.name+" "+s.cat+" "+s.gender).toLowerCase().includes(q)).slice(0,80);
+  const fN=D.services.filter(s=>s.gender==="female").length,mN=D.services.filter(s=>s.gender==="male").length;
+  const chips=document.querySelectorAll("#svcGenderChips button");
+  if(chips.length===3){chips[0].textContent="Sab Services ("+D.services.length+")";chips[1].textContent="👩 Female ("+fN+")";chips[2].textContent="👨 Male ("+mN+")"}
+  const list=D.services.filter(s=>(!svcGender||s.gender===svcGender)&&(!q||(s.name+" "+s.cat+" "+s.gender).toLowerCase().includes(q)));
+  $("svcCount").textContent=list.length+" services dikh rahi hain";
   $("serviceList").innerHTML=`<table><tr><th>Service</th><th>Price</th><th>Menu Par</th><th></th></tr>${list.map(s=>`<tr>
    <td>${(s.img||s.id<=193)?`<img loading="lazy" src="${esc(s.img||("../img/svc/"+s.id+".jpg"))}" alt="" style="width:54px;height:40px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:8px" onerror="this.remove()">`:""}<b>${esc(s.name)}</b><br><span class="muted">${s.gender==="male"?"Male":"Female"} • ${esc(s.cat)}</span></td>
    <td><input value="${esc(s.price_text)}" style="width:150px;padding:8px" onchange="editPrice(${s.id},this.value)"></td>
    <td><button class="btn ${s.active?"green":"ghost"} small" onclick="toggleSvc(${s.id})">${s.active?"Dikh rahi hai":"Chhupi hai"}</button></td>
    <td><button class="btn red small" onclick="delSvc(${s.id})">Hatayein</button></td></tr>`).join("")}</table>
-   <p class="muted">Price badal kar bahir click karein, save ho jayega. ${D.services.length} services total.</p>`;
+   <p class="muted">Price badal kar bahir click karein, save ho jayega. Total ${D.services.length} services — Female ${fN}, Male ${mN}.</p>`;
 }
 async function editPrice(id,val){const s=D.services.find(x=>x.id===id);s.price_text=val;s.price_num=parseInt(val.replace(/[^\d]/g,""))||null;
   try{await api("/api/service",{...s,active:s.active?1:0});toast("Price save ho gayi ✓")}catch(e){toast("Online hona zaroori hai")}}
