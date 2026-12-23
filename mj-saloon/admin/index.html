@@ -285,6 +285,19 @@ button:disabled{opacity:.68;cursor:wait}
     <p class="muted">Jo yahan likhenge wo menu ke sab se upar sliding ticker mein live ho jayega.</p>
     <textarea id="newsText" rows="2" placeholder="Maslan: Eid Sale — Hydra Facial par 20% OFF, sirf is haftay!"></textarea>
     <button class="btn" onclick="addNews()">News Live Karein</button><div id="newsList" style="margin-top:14px"></div></div>
+  <div class="card"><h2>🎁 Promo <span>Offers</span></h2>
+    <p class="muted">Ye offers menu par <b>Khaas Offers</b> section mein nazar aate hain. Default offers pehle se daal diye hain — price/title apne hisaab se badal lein, jo offer band karna ho use <b>Band karein</b> dabayein (menu se chhup jayega, delete nahi hoga).</p>
+    <input type="hidden" id="prId">
+    <label class="fl">Offer ka Title *</label><input id="prTitle" placeholder="Maslan: 🎉 30% OFF All Services">
+    <div class="row"><div><label class="fl">Deal / Price</label><input id="prOffer" placeholder="Maslan: 30% OFF ya Rs. 3,499"></div>
+    <div><label class="fl">Kis ke liye?</label><select id="prGender"><option value="both">👥 Sab ke liye</option><option value="female">👩 Female</option><option value="male">👨 Male</option></select></div></div>
+    <label class="fl">Details</label><textarea id="prDesc" rows="2" placeholder="Offer mein kya kya shamil hai…"></textarea>
+    <label class="fl">Validity</label><input id="prValidity" placeholder="Maslan: Limited time offer">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn" id="prSaveBtn" onclick="savePromo()">➕ Offer Dalein</button>
+      <button class="btn ghost" id="prCancelBtn" style="display:none" onclick="resetPromoForm()">Cancel</button></div>
+    <div id="promoOfferList" style="margin-top:16px"></div></div>
+
   <div class="card"><h2>💬 WhatsApp <span>Promo</span> Bhejein</h2>
     <p class="muted">Message likhein, phir har client ke saamne wale button se WhatsApp khulega — message tayyar milega, bas Send dabana hai. (WhatsApp ki policy ki wajah se bulk auto-send nahi hota; ek ek karke bhejna parta hai.)</p>
     <textarea id="promoText" rows="3">Assalamualaikum! MJ Salon &amp; Skin Care ki taraf se khaas offer hai. Booking ke liye reply karein.</textarea>
@@ -331,7 +344,7 @@ button:disabled{opacity:.68;cursor:wait}
 <script>
 const API="https://mj-salon.reshape404.workers.dev";const $=id=>document.getElementById(id);
 let token=localStorage.getItem("mj_token")||"";
-let D=JSON.parse(localStorage.getItem("mj_cache")||'{"services":[],"clients":[],"bills":[],"news":[],"staff":[],"visits":[],"page_visits":[],"settings":{}}');
+let D=JSON.parse(localStorage.getItem("mj_cache")||'{"services":[],"clients":[],"bills":[],"news":[],"promos":[],"staff":[],"visits":[],"page_visits":[],"settings":{}}');
 let queue=JSON.parse(localStorage.getItem("mj_queue")||"[]");let cart=[];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const rs=n=>"Rs. "+Number(n||0).toLocaleString("en-PK");
@@ -367,7 +380,7 @@ function busyStart(text,btn){
   return ()=>{if(done)return;done=true;__busyN=Math.max(0,__busyN-1);
     if(!__busyN&&bar)bar.classList.remove("on");if(restore)restore()};
 }
-const BUSY_TEXT={"/api/news":"⏳ News bhej raha hai…","/api/service":"⏳ Save ho raha hai…",
+const BUSY_TEXT={"/api/news":"⏳ News bhej raha hai…","/api/promo":"⏳ Offer save ho raha hai…","/api/service":"⏳ Save ho raha hai…",
 "/api/service-delete":"⏳ Hata raha hai…","/api/login":"⏳ Login ho raha hai…",
 "/api/settings":"⏳ Save ho raha hai…","/api/password":"⏳ Password badal raha hai…",
 "/api/bill-void":"⏳ Void ho raha hai…","/api/sync":"⏳ Save / Sync ho raha hai…",
@@ -409,7 +422,7 @@ function waNum(p){const n=String(p||"").replace(/\D/g,"");return n?(n.startsWith
 function waBtn(phone,text,label){const n=waNum(phone);return n?`<a class="btn green small" style="text-decoration:none;display:inline-block" target="_blank" href="https://wa.me/${n}?text=${encodeURIComponent(text)}">${label||"WhatsApp"}</a>`:""}
 let __debT=null;function deb(fn){clearTimeout(__debT);__debT=setTimeout(fn,140)}
 let activeTab="dash";
-function renderPanel(n){if(n==="pos"){renderPick();renderCart();renderBills();renderBillStats()}else if(n==="clients"){renderClients();renderVisits()}else if(n==="services")renderServices();else if(n==="news")renderNews();else if(n==="reports"){renderReports();renderPromo()}else if(n==="settings")fillSettings();else renderDash()}
+function renderPanel(n){if(n==="pos"){renderPick();renderCart();renderBills();renderBillStats()}else if(n==="clients"){renderClients();renderVisits()}else if(n==="services")renderServices();else if(n==="news"){renderNews();renderPromoOffers()}else if(n==="reports"){renderReports();renderPromo()}else if(n==="settings")fillSettings();else renderDash()}
 function renderAll(){tickClock();renderDash();renderPanel(activeTab);$("qCount").textContent=queue.length}
 function renderDash(){
   const today=new Date().toDateString();
@@ -830,6 +843,42 @@ function renderNews(){
 }
 async function newsAct(id,act){try{await api("/api/news",{id,[act]:true});await refresh();
   toast(act==="del"?"✅ News hat gayi":"✅ News ki halat badal gayi")}
+  catch(e){toast("❌ Nahi hua: "+e.message,1)}}
+
+function promoTag(g){return g==="female"?"👩 Female":g==="male"?"👨 Male":"👥 Sab ke liye"}
+function renderPromoOffers(){
+  const list=D.promos||[];
+  $("promoOfferList").innerHTML=list.length?list.map(p=>`<div style="border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;${p.active?"":"opacity:.55"}">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+      <b>${esc(p.title)}</b>
+      <span>${p.offer?`<span class="badge">${esc(p.offer)}</span> `:""}<span class="badge">${promoTag(p.gender)}</span> ${p.is_default?'<span class="badge">Default</span> ':""}<span class="badge ${p.active?"free":""}">${p.active?"✅ Live":"⏸️ Band"}</span></span></div>
+    ${p.desc?`<p class="muted" style="margin:8px 0 0">${esc(p.desc)}</p>`:""}
+    ${p.validity?`<p class="muted" style="margin:6px 0 0">⏳ ${esc(p.validity)}</p>`:""}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn ghost small" onclick="editPromo(${p.id})">✏️ Edit Karein</button>
+      <button class="btn ghost small" onclick="promoAct(${p.id},'toggle')">${p.active?"Band karein":"Live karein"}</button>
+      <button class="btn red small" onclick="promoAct(${p.id},'del')">Hatayein</button></div></div>`).join("")
+    :'<p class="muted">Abhi koi promo offer nahi hai. Upar se pehla offer dalein.</p>';
+}
+function resetPromoForm(){$("prId").value="";$("prTitle").value="";$("prOffer").value="";$("prGender").value="both";$("prDesc").value="";$("prValidity").value="";
+  $("prSaveBtn").textContent="➕ Offer Dalein";$("prCancelBtn").style.display="none"}
+function editPromo(id){const p=(D.promos||[]).find(x=>x.id===id);if(!p)return;
+  $("prId").value=p.id;$("prTitle").value=p.title||"";$("prOffer").value=p.offer||"";$("prGender").value=p.gender||"both";
+  $("prDesc").value=p.desc||"";$("prValidity").value=p.validity||"";
+  $("prSaveBtn").textContent="💾 Offer Save Karein";$("prCancelBtn").style.display="";
+  $("prTitle").scrollIntoView({behavior:"smooth",block:"center"});$("prTitle").focus()}
+async function savePromo(){
+  const title=$("prTitle").value.trim();
+  if(!title){toast("❌ Pehle offer ka title likhein",1);$("prTitle").focus();return}
+  const body={title,offer:$("prOffer").value.trim(),gender:$("prGender").value,desc:$("prDesc").value.trim(),validity:$("prValidity").value.trim()};
+  const id=parseInt($("prId").value);if(id)body.id=id;
+  try{await api("/api/promo",body);resetPromoForm();await refresh();
+    toast(id?"✅ Offer save ho gaya — menu par live hai 🎁":"✅ Naya offer live ho gaya 🎁")}
+  catch(e){toast("❌ Offer save NAHI hua: "+e.message+" — dobara try karein",1)}}
+async function promoAct(id,act){
+  if(act==="del"&&!confirm("Ye offer hamesha ke liye hata dein?"))return;
+  try{await api("/api/promo",{id,[act]:true});await refresh();
+    toast(act==="del"?"✅ Offer hat gaya":"✅ Offer ki halat badal gayi")}
   catch(e){toast("❌ Nahi hua: "+e.message,1)}}
 function renderPromo(){
   const msg=$("promoText").value;
