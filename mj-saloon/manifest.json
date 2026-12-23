@@ -1,0 +1,1 @@
+{"name": "MJ Salon Admin / POS", "short_name": "MJ Salon", "start_url": "admin/", "scope": "./", "display": "standalone", "background_color": "#0c0a08", "theme_color": "#0c0a08", "icons": [{"src": "img/male-hero.jpg", "sizes": "512x512", "type": "image/jpeg"}]}
