@@ -2,7 +2,7 @@
 <title>MJ Salon — Admin / POS</title><link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../img/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0c0a08"><link rel="icon" type="image/png" sizes="192x192" href="../img/icon-192.png">
 <script>window.__deferredInstall=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__deferredInstall=e});window.addEventListener("appinstalled",()=>{window.__deferredInstall=null});
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(r=>r.update()).catch(()=>{}));</script>
-<link rel="preconnect" href="https://mj-salon.reshape404.workers.dev" crossorigin><link rel="dns-prefetch" href="https://mj-salon.reshape404.workers.dev"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://mj-salon-api.pages.dev" crossorigin><link rel="dns-prefetch" href="https://mj-salon-api.pages.dev"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--bg:#0c0a08;--card:#171310;--card2:#211a13;--gold:#c9a227;--gold2:#e8c766;--text:#f7f1e5;--muted:#c2b299;--line:#33291b;--green:#25d366;--red:#e05252;--radius:20px}
@@ -371,7 +371,7 @@ button:disabled{opacity:.68;cursor:wait}
 <button data-tab="settings" onclick="tab('settings',this)"><span class="ic">⚙️</span>Maloomat</button></nav>
 <div id="billPrint"></div>
 <script>
-const API="https://mj-salon.reshape404.workers.dev";const $=id=>document.getElementById(id);
+const API="https://mj-salon-api.pages.dev";const $=id=>document.getElementById(id);
 let token=localStorage.getItem("mj_token")||"";
 let D=JSON.parse(localStorage.getItem("mj_cache")||'{"services":[],"clients":[],"bills":[],"news":[],"promos":[],"staff":[],"visits":[],"page_visits":[],"loyalty_alerts":[],"settings":{}}');
 let queue=JSON.parse(localStorage.getItem("mj_queue")||"[]");let cart=[];
