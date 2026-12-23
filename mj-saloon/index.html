@@ -164,12 +164,17 @@ function render(){
     io.observe(sen);
   }
 }
-let lastNewsKey="";
+let lastNewsKey=null,newsFromServer=false;
 function updateNews(news,highlight){
   const arr=Array.isArray(news)?news:[];
   const key=arr.join("\u0001");
-  if(key===lastNewsKey)return;
-  const first=lastNewsKey==="";
+  if(key===lastNewsKey){
+    // Same news: sirf ye pakka karo ke ticker screen par hai (refresh ke baad bhi)
+    if(arr.length&&$("ticker").style.display!=="block"){$("ticker").style.display="block";$("tickerText").textContent="✦ "+arr.join("   ✦   ")+"   ✦"}
+    if(!arr.length)$("ticker").style.display="none";
+    return;
+  }
+  const first=lastNewsKey===null;
   lastNewsKey=key;DATA.news=arr;
   if(arr.length){$("ticker").style.display="block";const t=$("tickerText");
     t.textContent="✦ "+arr.join("   ✦   ")+"   ✦";
@@ -180,13 +185,18 @@ function updateNews(news,highlight){
 let newsBusy=false;
 async function pollNews(){
   if(newsBusy||document.hidden)return;newsBusy=true;
-  try{const r=await fetch(API+"/api/news",{cache:"no-store"});if(r.ok){const d=await r.json();updateNews(d.news,true)}}catch(e){}
+  try{const r=await fetch(API+"/api/news",{cache:"no-store"});if(r.ok){const d=await r.json();newsFromServer=true;updateNews(d.news,true)}}catch(e){}
   newsBusy=false;
 }
 setInterval(pollNews,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollNews()});
 window.addEventListener("focus",pollNews);
 window.addEventListener("pageshow",pollNews);
-fetch(API+"/api/public").then(r=>r.json()).then(d=>{if(d.services&&d.services.length){d.services.forEach(s=>{if(!s.img&&s.id<=193)s.img="img/svc/"+s.id+".jpg"});DATA=d;lastNewsKey=(d.news||[]).join("\u0001")}if(gender)show()}).catch(()=>{});
+fetch(API+"/api/public").then(r=>r.json()).then(d=>{if(d.services&&d.services.length){d.services.forEach(s=>{if(!s.img&&s.id<=193)s.img="img/svc/"+s.id+".jpg"});const keepNews=DATA.news;DATA=d;DATA.news=keepNews;
+  // /api/public 60s cached hai — uski purani news live news ko overwrite NA kare.
+  // News ka asal source sirf no-store /api/news hai; public wali sirf fallback hai.
+  if(!newsFromServer)updateNews(d.news||[],false);
+ }if(gender)show()}).catch(()=>{});
+pollNews();
 if(gender)show();
 </script><div id="toast"></div></body></html>
