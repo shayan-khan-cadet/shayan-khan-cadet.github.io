@@ -91,8 +91,10 @@ let DATA={services:SEED.map((s,i)=>({id:i+1,gender:s[0],cat:s[1],name:s[2],price
 let gender=localStorage.getItem("mj_gender")||"",cat="Sab";
 const $=id=>document.getElementById(id);
 function waLink(text){let n=(DATA.settings.whatsapp||"").replace(/\D/g,"");if(!n)n="923183233628";return "https://wa.me/"+(n.startsWith("92")?n:"92"+n.replace(/^0/,""))+"?text="+encodeURIComponent(text)}
-function bookService(id){
+function bookService(id,btn){
   const sv=DATA.services.find(x=>x.id===id);if(!sv)return;
+  if(btn){if(btn.dataset.busy)return;btn.dataset.busy="1";btn.disabled=true;btn.textContent="⏳ WhatsApp khul raha hai…";
+    setTimeout(()=>{btn.disabled=false;delete btn.dataset.busy;btn.textContent="📲 Book Karein"},4000)}
   const shop=DATA.settings.shop||"MJ Salon & Skin Care";
   const text=`Assalam-o-Alaikum ${shop}!\nMain booking karna ${sv.gender==="male"?"chahta":"chahti"} hoon:\n\nService: ${sv.name}\nPrice: ${sv.price_text}\nCategory: ${sv.cat} (${sv.gender==="male"?"Male":"Female"})\n\nBaraye meharbani mera time confirm kar dein. Shukriya!`;
   window.location.href=waLink(text);
@@ -120,7 +122,7 @@ function show(){
 function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function cardHTML(s){
   const badge=s.badge||(s.fav?"⭐ Favourite":"");
-  return `<article class="card">${badge?`<span class="badgeTag">${esc(badge)}</span>`:""}${s.img?`<img loading="lazy" decoding="async" width="600" height="450" src="${esc(s.img)}" alt="${esc(s.name)}" onerror="this.remove()">`:""}<div class="card-in"><h3>${esc(s.name)}</h3>${s.desc?`<p class="desc">${esc(s.desc)}</p>`:'<p class="desc"></p>'}${s.duration?`<div class="dur">⏱️ ${esc(s.duration)}</div>`:""}<div class="price">${s.old_price_num?`<span class="oldPrice">Rs. ${Number(s.old_price_num).toLocaleString("en-PK")}</span>`:""}${esc(s.price_text)}</div><button class="bookBtn" onclick="bookService(${s.id})">📲 Book Karein</button></div></article>`;
+  return `<article class="card">${badge?`<span class="badgeTag">${esc(badge)}</span>`:""}${s.img?`<img loading="lazy" decoding="async" width="600" height="450" src="${esc(s.img)}" alt="${esc(s.name)}" onerror="this.remove()">`:""}<div class="card-in"><h3>${esc(s.name)}</h3>${s.desc?`<p class="desc">${esc(s.desc)}</p>`:'<p class="desc"></p>'}${s.duration?`<div class="dur">⏱️ ${esc(s.duration)}</div>`:""}<div class="price">${s.old_price_num?`<span class="oldPrice">Rs. ${Number(s.old_price_num).toLocaleString("en-PK")}</span>`:""}${esc(s.price_text)}</div><button class="bookBtn" onclick="bookService(${s.id},this)">📲 Book Karein</button></div></article>`;
 }
 function render(){
   const list=DATA.services.filter(s=>s.gender===gender);
