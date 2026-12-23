@@ -1,217 +1,125 @@
-<!DOCTYPE html>
-<html lang="ur">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MJ Saloon — Men's Grooming, Mardan</title>
-<meta name="description" content="MJ Saloon Mardan — men's haircut, beard, facial, colour aur groom packages. Prices aur booking ek hi jagah.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!DOCTYPE html><html lang="ur"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MJ Salon & Skin Care — Mardan</title><meta name="description" content="MJ Salon & Skin Care Mardan — Makeup, Laser, Skin Care, Hair Care, Nails. Male aur Female services, prices aur booking.">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0c0a08">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#0c0a08;--card:#171310;--card2:#1f1913;--gold:#e8c766;--gold2:#b8912f;--text:#f5efe4;--muted:#b8ab94;--line:#2e261c;--green:#25d366}
-body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);padding-bottom:96px}
-h1,h2,h3,.osw{font-family:Oswald,Inter,sans-serif;letter-spacing:.5px}
-.hero{position:relative;min-height:62vh;display:flex;align-items:flex-end;overflow:hidden}
-.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55)}
-.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,10,8,.25),rgba(12,10,8,.55) 55%,var(--bg))}
-.hero-in{position:relative;z-index:2;width:100%;max-width:1100px;margin:0 auto;padding:28px 20px 34px;text-align:center}
-.badge{display:inline-block;border:1px solid var(--gold);color:var(--gold);padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;background:rgba(0,0,0,.45)}
-.hero h1{font-size:clamp(48px,11vw,92px);line-height:1;text-transform:uppercase;margin:14px 0 6px}
-.hero h1 span{color:var(--gold)}
-.tag{color:#e9dfc9;font-size:clamp(15px,3.5vw,20px);font-weight:600}
-.meta{margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;color:var(--muted);font-size:14px;font-weight:600}
-.meta b{color:var(--text)}
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:Inter,system-ui,sans-serif;padding-bottom:90px;transition:background .3s,color .3s}
+body.male{--bg:#0c0a08;--card:#171310;--text:#f5efe4;--muted:#b8ab94;--line:#2e261c;background:var(--bg);color:var(--text)}
+body.female{--bg:#fffaf4;--card:#ffffff;--text:#2a2118;--muted:#7a6a55;--line:#eadfc9;background:var(--bg);color:var(--text)}
+:root{--gold:#c9a227;--gold2:#e8c766;--green:#25d366}
+h1,h2,.serif{font-family:"Playfair Display",serif}
+#ticker{display:none;background:linear-gradient(90deg,#8a6d14,#c9a227,#8a6d14);color:#171106;font-weight:800;overflow:hidden;white-space:nowrap;padding:9px 0;font-size:14px}
+#ticker div{display:inline-block;animation:tick 22s linear infinite}@keyframes tick{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
+#gate{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0c0a08;color:#f5efe4;padding:24px;text-align:center}
+#gate .logo{font-family:"Playfair Display",serif;font-size:64px;color:var(--gold2);line-height:1}
+#gate h1{font-size:clamp(30px,7vw,48px);margin:10px 0 4px}#gate p{color:#b8ab94;margin-bottom:26px}
+.gateBtns{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:min(680px,100%)}
+.gateBtn{border:2px solid var(--gold);border-radius:22px;overflow:hidden;cursor:pointer;background:#171310;color:#f5efe4;padding:0;text-align:center;font-family:inherit}
+.gateBtn img{width:100%;height:280px;object-fit:cover;object-position:top;display:block}
+.gateBtn span{display:block;font-size:24px;font-weight:800;padding:16px;letter-spacing:2px}
+.gateBtn.femaleBtn{background:#fffaf4;color:#2a2118}
+@media(max-width:560px){.gateBtn img{height:190px}.gateBtn span{font-size:19px}}
+#app{display:none}
+.hero{position:relative;min-height:56vh;display:flex;align-items:flex-end;overflow:hidden;background:#0c0a08}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.82))}
+.hero-in{position:relative;z-index:2;width:100%;max-width:1100px;margin:0 auto;padding:28px 20px 30px;text-align:center;color:#fff}
+.badge{display:inline-block;border:1px solid var(--gold2);color:var(--gold2);padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:2px;background:rgba(0,0,0,.5)}
+.hero h1{font-size:clamp(38px,9vw,72px);line-height:1.05;margin:12px 0 6px}.hero h1 span{color:var(--gold2)}
+.tag{color:#f0e4c8;font-weight:600}.meta{margin-top:12px;color:#d8cbb0;font-size:14px;font-weight:600;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.switchBtn{margin-top:16px;background:transparent;border:1px solid var(--gold2);color:var(--gold2);padding:9px 18px;border-radius:999px;font-weight:800;cursor:pointer;font-family:inherit}
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
-.sec{margin-top:38px}
-.sec h2{font-size:30px;text-transform:uppercase}
-.sec h2 span{color:var(--gold)}
-.sub{color:var(--muted);margin-top:4px;font-size:14px}
-.deals{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:18px}
-.deal{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-.deal img{width:100%;height:150px;object-fit:cover;display:block}
-.deal-in{padding:16px}
-.deal h3{font-size:20px;text-transform:uppercase}
-.deal p{color:var(--muted);font-size:14px;margin:6px 0 10px}
-.price{color:var(--gold);font-weight:800;font-size:20px}
-.was{color:var(--muted);text-decoration:line-through;font-size:14px;margin-left:8px}
-.off{background:var(--gold);color:#1a1405;font-weight:800;font-size:12px;padding:3px 8px;border-radius:999px;margin-left:8px;vertical-align:2px}
-.tools{position:sticky;top:0;z-index:20;background:rgba(12,10,8,.94);backdrop-filter:blur(8px);padding:14px 0 10px;margin-top:30px;border-bottom:1px solid var(--line)}
+.tools{position:sticky;top:0;z-index:20;padding:14px 0 10px;margin-top:26px;backdrop-filter:blur(8px)}
+body.male .tools{background:rgba(12,10,8,.94)}body.female .tools{background:rgba(255,250,244,.94)}
 .search{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px;outline:none}
-.search:focus{border-color:var(--gold2)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-weight:700;font-size:14px;cursor:pointer}
-.chip.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:20px}
-@media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:12px}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--gold);color:#171106;border-color:var(--gold)}
+.sec{margin-top:34px}.sec h2{font-size:28px}.sec h2 span{color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:16px}
+@media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:10px}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
-.card .ph{position:relative}
-.card img{width:100%;height:165px;object-fit:cover;display:block}
-@media(max-width:560px){.card img{height:120px}}
-.pop{position:absolute;top:10px;left:10px;background:var(--gold);color:#1a1405;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;letter-spacing:.5px}
-.card-in{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
-.card h3{font-size:17px;line-height:1.25}
-.cat{color:var(--gold2);font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
-.desc{color:var(--muted);font-size:13px;line-height:1.45;flex:1}
-.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
-.add{background:var(--gold);color:#1a1405;border:0;padding:10px 16px;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer}
-.add.added{background:#2e261c;color:var(--gold);border:1px solid var(--gold2)}
-.review{margin-top:44px;background:linear-gradient(135deg,#1d1608,#171310);border:1px solid var(--gold2);border-radius:22px;padding:28px 22px;text-align:center}
-.review .stars{color:var(--gold);font-size:26px;letter-spacing:4px}
-.review h2{font-size:28px;text-transform:uppercase;margin:8px 0}
-.review p{color:var(--muted);max-width:560px;margin:0 auto 18px;line-height:1.6}
-.btn{display:inline-block;background:var(--gold);color:#1a1405;font-weight:800;padding:14px 26px;border-radius:14px;text-decoration:none;border:0;font-size:16px;cursor:pointer}
-footer{text-align:center;color:var(--muted);padding:36px 16px 10px;font-size:13px;line-height:1.7}
-.demo-note{display:inline-block;margin-top:10px;border:1px dashed var(--gold2);color:var(--gold);padding:6px 14px;border-radius:999px;font-weight:700}
-.bar{position:fixed;left:12px;right:12px;bottom:12px;z-index:30;max-width:760px;margin:0 auto;background:#211a10;border:1px solid var(--gold2);border-radius:18px;padding:12px 14px;display:none;align-items:center;gap:12px;box-shadow:0 18px 40px rgba(0,0,0,.55)}
-.bar.show{display:flex}
-.bar .tot{flex:1}
-.bar .tot b{font-size:19px;color:var(--gold)}
-.bar .tot small{display:block;color:var(--muted);font-size:12px}
-.wa{background:var(--green);color:#062b16;border:0;padding:14px 20px;border-radius:14px;font-weight:800;font-size:15px;cursor:pointer;white-space:nowrap}
-.clear{background:none;border:0;color:var(--muted);font-weight:700;cursor:pointer}
-.empty{text-align:center;color:var(--muted);padding:50px 0;font-size:16px}
-</style>
-</head>
-<body>
-<header class="hero">
-  <img class="bg" src="https://barbearia.ninjadosplugins.com/wp-content/uploads/2021/03/mostafa-meraji-5npGPG0sSVk-unsplash-1024x682.jpg" alt="MJ Saloon">
-  <div class="hero-in">
-    <span class="badge">Men's Grooming</span>
-    <h1 id="shopName">MJ <span>Saloon</span></h1>
-    <p class="tag" id="tagline">Sharp look, saaf kaam — Mardan</p>
-    <div class="meta"><span>📍 <b id="area">Mardan</b></span><span>🕙 <b id="hours">Rozana 10:00 AM – 10:00 PM</b></span></div>
+.card img{width:100%;height:150px;object-fit:cover;display:block}
+.card-in{padding:14px;display:flex;flex-direction:column;gap:5px;flex:1}
+.card h3{font-size:16px;line-height:1.3}.desc{color:var(--muted);font-size:13px;flex:1}
+.price{color:var(--gold);font-weight:800;font-size:18px}
+.bookBtn{margin-top:8px;background:var(--green);color:#06280f;border:0;padding:11px;border-radius:12px;font-weight:800;cursor:pointer;font-family:inherit;font-size:14px}
+.note{margin:26px 0;padding:16px;border:1px dashed var(--gold);border-radius:16px;color:var(--muted);font-size:14px;line-height:1.6}
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}@media(max-width:560px){.gallery{grid-template-columns:repeat(2,1fr)}}
+.gallery img{width:100%;height:230px;object-fit:cover;object-position:top;border-radius:16px}
+footer{text-align:center;color:var(--muted);padding:36px 16px;font-size:14px;line-height:1.7}
+#waFloat{position:fixed;bottom:18px;right:18px;z-index:50;background:var(--green);color:#06280f;font-weight:800;padding:15px 22px;border-radius:999px;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.35);display:none}
+</style></head><body>
+<div id="ticker"><div id="tickerText"></div></div>
+<div id="gate">
+  <div class="logo">MJ</div><h1>MJ Salon &amp; Skin Care</h1>
+  <p>Makeup | Laser | Skin Care | Hair Care | Nails<br>Apni services dekhne ke liye choose karein:</p>
+  <div class="gateBtns">
+    <button class="gateBtn" onclick="choose('male')"><img src="img/male-hero.jpg" alt="Male services"><span>MALE</span></button>
+    <button class="gateBtn femaleBtn" onclick="choose('female')"><img src="img/female-hero.jpg" alt="Female services"><span>FEMALE</span></button>
   </div>
-</header>
-
-<main class="wrap">
-  <section class="sec" id="dealsSec">
-    <h2>Aaj Ki <span>Deals</span></h2>
-    <p class="sub">Limited time offers — booking par deal ka naam bata dein.</p>
-    <div class="deals" id="deals"></div>
-  </section>
-
-  <div class="tools">
-    <input class="search" id="q" type="search" placeholder="Service search karein… masalan fade, facial, beard">
-    <div class="chips" id="chips"></div>
-  </div>
-
-  <section class="sec" style="margin-top:8px">
-    <h2>Hamari <span>Services</span></h2>
-    <p class="sub">Jo service chahiye, <b>Add</b> dabayein — total neeche ban jayega, phir WhatsApp par booking bhej dein.</p>
-    <div class="grid" id="grid"></div>
-    <div class="empty" id="empty" style="display:none">Is naam ki service nahi mili. Kuch aur search karein.</div>
-  </section>
-
-  <section class="review">
-    <div class="stars">★★★★★</div>
-    <h2>Aapki Raaye, Hamari Pehchan</h2>
-    <p>Service achi lagi? Counter par lage stand ko scan karke Google par apna <b>honest review</b> dein. Aapke review se naye customers ko sahi faisla karne mein madad milti hai.</p>
-    <a class="btn" id="reviewBtn" href="#" target="_blank" rel="noopener">Google Par Review Dein</a>
-  </section>
-
-  <footer>
-    <div class="osw" style="font-size:20px;color:var(--text)">MJ SALOON</div>
-    <div id="footMeta">Mardan</div>
-    <div><span class="demo-note">Demo prices hain — asal prices shop se confirm karein</span></div>
-  </footer>
-</main>
-
-<div class="bar" id="bar">
-  <div class="tot"><small id="barCount"></small><b id="barTotal"></b></div>
-  <button class="clear" id="clearBtn">Saaf karein</button>
-  <button class="wa" id="waBtn">WhatsApp Booking</button>
 </div>
-
+<div id="app">
+  <header class="hero"><img class="bg" id="heroImg" src="img/male-hero.jpg" alt="">
+    <div class="hero-in"><span class="badge" id="badge">MJ SALON &amp; SKIN CARE</span>
+    <h1 id="heroTitle">MJ <span>Salon</span></h1><p class="tag" id="tagline"></p>
+    <div class="meta"><span>📍 <b id="area">Mardan</b></span><span>🕙 <b id="hours"></b></span></div>
+    <button class="switchBtn" id="switchBtn" onclick="backToGate()"></button></div></header>
+  <main class="wrap">
+    <div class="tools"><input class="search" id="search" placeholder="Service search karein… (maslan: facial, laser, haircut)" oninput="render()">
+    <div class="chips" id="chips"></div></div>
+    <div id="sections"></div>
+    <div class="note" id="laserNote" style="display:none"><b>Laser Note:</b> 6–10 sessions recommended hain. Up to 80% hair reduction achievable ho sakti hai. Maintenance sessions ki zaroorat par sakti hai. Results har shakhs ke hisaab se mukhtalif hote hain.</div>
+    <section class="sec" id="workSec"><h2>Hamara <span>Kaam</span></h2><div class="gallery" id="gallery"></div></section>
+  </main>
+  <footer id="foot"></footer>
+</div>
+<a id="waFloat" target="_blank" rel="noopener">WhatsApp Booking</a>
 <script>
-const SEED = {"settings": {"shop": "MJ Saloon", "tagline": "Men's Grooming • Mardan", "area": "Mardan", "whatsapp": "", "hours": "Rozana 10:00 AM – 10:00 PM", "review": ""}, "services": [{"id": 1, "name": "Classic Haircut", "cat": "Haircut", "price": 500, "was": 700, "img": "https://demo.phlox.pro/barber-2/wp-content/uploads/sites/288/2021/03/john-arano-CCTCHXEsan8-unsplash-637x478.jpg", "desc": "Saaf suthra classic cut, har age ke liye best.", "popular": true, "hidden": false}, {"id": 2, "name": "Skin Fade", "cat": "Haircut", "price": 700, "was": 1000, "img": "https://www.barbershops.net/images/styles/list/skin-fade.jpg", "desc": "Sharp fade finish, sides bilkul clean.", "popular": true, "hidden": false}, {"id": 3, "name": "Signature Cut & Style", "cat": "Haircut", "price": 800, "was": 1200, "img": "https://mrbcuts.com/wp-content/uploads/2022/01/salah-regouane-MRCdF3qUbp0-unsplash-768x1152.jpg", "desc": "Cut ke saath proper styling aur setting.", "popular": true, "hidden": false}, {"id": 4, "name": "Scissor Cut", "cat": "Haircut", "price": 600, "was": 900, "img": "https://texashairteam.com/wp-content/uploads/2024/07/fabio-alves-DYetcnz0jRY-unsplash-768x1152.jpg", "desc": "Qainchi se natural, soft finish wala cut.", "popular": false, "hidden": false}, {"id": 5, "name": "Beard Trim & Shape", "cat": "Beard & Shave", "price": 400, "was": 600, "img": "https://www.manify.nl/wp-content/uploads/2022/06/allef-vinicius-IvQeAVeJULw-unsplash.jpg", "desc": "Daarhi ki saaf shape aur line-up.", "popular": true, "hidden": false}, {"id": 6, "name": "Hot Towel Shave", "cat": "Beard & Shave", "price": 500, "was": 800, "img": "https://www.royalbarbershirley.co.uk/images/gallery-shave.png", "desc": "Garam towel ke saath smooth classic shave.", "popular": false, "hidden": false}, {"id": 7, "name": "Beard Colour", "cat": "Beard & Shave", "price": 800, "was": 1200, "img": "https://the-legend.ru/legend-assets/seo-beard-toning.jpg", "desc": "Safed baal chhupayein, natural black look.", "popular": false, "hidden": false}, {"id": 8, "name": "Hair Colour", "cat": "Colour & Treatment", "price": 2000, "was": 3000, "img": "https://www.barbershop-wendelstein.de/wp-content/uploads/go-x/u/43e99300-1a85-437c-b10d-c9e3b310c923/l0,t256,w1024,h1024/image-768x768.png", "desc": "Full hair colour, premium brands ke saath.", "popular": false, "hidden": false}, {"id": 9, "name": "Keratin / Rebonding", "cat": "Colour & Treatment", "price": 6000, "was": 9000, "img": "https://salondefreya.com/wp-content/uploads/2025/12/Straight-Perm-Down-Perm-Dandy-Cut-1024x917.png", "desc": "Ghungriyale baal seedhe aur smooth, dairpa result.", "popular": true, "hidden": false}, {"id": 10, "name": "Facial", "cat": "Skin Care", "price": 1500, "was": 2500, "img": "https://enrichedmedspa.com/wp-content/uploads/2025/05/handsome-man-having-face-treatment-at-spa-salon-2025-03-18-15-57-00-utc-1024x683.jpg", "desc": "Deep cleansing facial, fresh aur glowing skin.", "popular": true, "hidden": false}, {"id": 11, "name": "Clean-Up", "cat": "Skin Care", "price": 800, "was": 1200, "img": "https://www.menzig.style/images/f/8800/8815-f2.jpg", "desc": "Blackheads aur dead skin ki safai.", "popular": false, "hidden": false}, {"id": 12, "name": "Hair Wash & Blow Dry", "cat": "Hair Care", "price": 400, "was": 600, "img": "https://imaginehairreplacement.com/wp-content/uploads/2026/08/woma-washing-man-s-head-barbershop-scaled-e1786385933319.jpg", "desc": "Shampoo wash ke saath blow dry setting.", "popular": false, "hidden": false}, {"id": 13, "name": "Head Massage", "cat": "Hair Care", "price": 600, "was": 1000, "img": "https://arcadiabarbershop.com/wp-content/uploads/massage-card.jpg", "desc": "Oil head massage, sukoon aur relaxation.", "popular": false, "hidden": false}, {"id": 14, "name": "Hair Styling / Setting", "cat": "Haircut", "price": 500, "was": 800, "img": "https://media.hairtical.com/2026/03/styling-maintenance-barbering-69b39a5e67623.webp", "desc": "Party ya function ke liye perfect setting.", "popular": false, "hidden": false}, {"id": 15, "name": "Party Hair Style", "cat": "Haircut", "price": 1000, "was": 1500, "img": "https://blog.nailsrus.ca/wp-content/uploads/2025/04/professional-barber-using-hairspray-to-finish-hair-2025-01-16-23-53-32-utc-1200x798.jpg", "desc": "Spray finish ke saath dair tak rehne wala style.", "popular": false, "hidden": false}, {"id": 16, "name": "Threading", "cat": "Skin Care", "price": 200, "was": 300, "img": "https://www.herenhuysbarber.nl/wp-content/uploads/threading-of-harsen-gezicht-voor-mannen-featured.webp", "desc": "Brows aur face ki saaf threading.", "popular": false, "hidden": false}, {"id": 17, "name": "Mani Pedi", "cat": "Skin Care", "price": 1200, "was": 1800, "img": "https://neofairsalons.in/wp-content/uploads/2026/11/mens-manicure-pedicure-hand-foot-care-v2-1536x864.jpg", "desc": "Haathon paon ki mukammal safai aur care.", "popular": false, "hidden": false}, {"id": 18, "name": "Groom Package", "cat": "Packages", "price": 8000, "was": 12000, "img": "https://lon1.digitaloceanspaces.com/www-tedsgroomingroom-com/blog/105/cover-image/wedding-grooming-tips-105.jpg", "desc": "Shadi ke liye cut, shave, facial aur styling sab ek saath.", "popular": true, "hidden": false}], "deals": [{"id": 1, "title": "Cut + Beard Deal", "desc": "Classic Haircut + Beard Trim & Shape", "price": 799, "was": 1100, "img": "https://cdn.prod.website-files.com/6726a5ecae56b39e2463bdaa/6726a9f9401a975119e65ab6_salah-regouane-cFtUyJS0v20-unsplash.jpg"}, {"id": 2, "title": "Facial + Clean-Up", "desc": "Facial ke saath Clean-Up bilkul free jaisa package", "price": 1799, "was": 2700, "img": "https://www.welovehairandmore.gr/wp-content/uploads/2023/08/andrea-donato-MNu0n-3BIKs-unsplash-640x640.jpg"}, {"id": 3, "title": "Groom Special", "desc": "Groom Package par khaas riayat — pehle booking karein", "price": 6999, "was": 12000, "img": "https://images.pexels.com/photos/4969874/pexels-photo-4969874.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"}]};
-const KEY = "mjSaloonDataV1";
-function load(){
-  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && d.services) return d; }catch(e){}
-  return JSON.parse(JSON.stringify(SEED));
+const API="https://mj-salon.reshape404.workers.dev";const SEED=[["female", "Hair Cuts & Trimming", "Simple Haircut", "Rs. 1,000", 1000, ""], ["female", "Hair Cuts & Trimming", "Signature Luxury Haircut", "Rs. 2,000", 2000, ""], ["female", "Hair Cuts & Trimming", "Layer Cut", "Rs. 1,800", 1800, ""], ["female", "Hair Cuts & Trimming", "Butterfly Cut", "Rs. 2,500", 2500, ""], ["female", "Hair Cuts & Trimming", "U Shape / V Shape Cut", "Rs. 1,200", 1200, ""], ["female", "Hair Cuts & Trimming", "Hair Trimming", "Rs. 700", 700, ""], ["female", "Highlights & Streaks", "Highlights \u2014 Shoulder Length", "Rs. 4,000", 4000, ""], ["female", "Highlights & Streaks", "Highlights \u2014 Long Hair", "Rs. 10,000-15,000", 10000, ""], ["female", "Highlights & Streaks", "Fashion Streaks", "Rs. 6,000", 6000, ""], ["female", "Highlights & Streaks", "Money Piece Highlights", "Rs. 5,000", 5000, ""], ["female", "Highlights & Streaks", "Bleach & Toner", "Rs. 7,000", 7000, ""], ["female", "Highlights & Streaks", "Streaks", "Rs. 4,000-12,000", 4000, ""], ["female", "Highlights & Streaks", "Full Head Highlights", "Rs. 12,000", 12000, ""], ["female", "Hair Colors", "Grey Hair Coverage", "Rs. 3,500", 3500, ""], ["female", "Hair Colors", "Global Color (Shoulder Length)", "Rs. 5,000", 5000, ""], ["female", "Hair Colors", "Global Color (Long Hair)", "Rs. 10,000-15,000", 10000, ""], ["female", "Hair Colors", "Fashion Color", "Rs. 8,000", 8000, ""], ["female", "Hair Colors", "Root Touch Up", "Rs. 3,000", 3000, ""], ["female", "Hair Colors", "Apple Color", "Rs. 2,500", 2500, ""], ["female", "Straightening", "Straightening", "Rs. 1,500", 1500, ""], ["female", "Straightening", "Straight Iron Styling", "Rs. 2,000", 2000, ""], ["female", "Keratin & Botox", "Keratin (Shoulder Length)", "Rs. 8,000", 8000, ""], ["female", "Keratin & Botox", "Keratin (Long Hair)", "Rs. 15,000", 15000, ""], ["female", "Keratin & Botox", "Botox (Shoulder Length)", "Rs. 12,000", 12000, ""], ["female", "Keratin & Botox", "Botox (Long Hair)", "Rs. 20,000", 20000, ""], ["female", "Hair Wash & Styling", "Hair Wash", "Rs. 500", 500, ""], ["female", "Hair Wash & Styling", "Hair Wash With Mask", "Rs. 1,000", 1000, ""], ["female", "Hair Wash & Styling", "Anti Dandruff Scalp Treatment", "Rs. 3,500", 3500, ""], ["female", "Hair Wash & Styling", "Nourishing Oil Massage", "Rs. 1,500", 1500, ""], ["female", "Hair Wash & Styling", "Hair Fall Care Treatment", "Rs. 4,000", 4000, ""], ["female", "Hair Wash & Styling", "Blow Dry", "Rs. 1,500", 1500, ""], ["female", "Hair Wash & Styling", "Protein Treatment", "Rs. 4,000-6,000", 4000, ""], ["female", "Hair Wash & Styling", "Party Hair Style", "Rs. 2,500", 2500, ""], ["female", "Hair Wash & Styling", "Simple Style", "Rs. 1,500", 1500, ""], ["female", "Hair Wash & Styling", "Bridal Hair Style", "Rs. 5,000", 5000, ""], ["female", "Luxury Hair Packages", "Signature Hair Refresh", "Rs. 3,500", 3500, "Hair Wash + Hair Cut + Blow Dry"], ["female", "Luxury Hair Packages", "Royal Hair Spa", "Rs. 4,999", 4999, "Hair Wash + Deep Mask + Scalp Massage + Blow Dry"], ["female", "Luxury Hair Packages", "Color Transformation", "Rs. 9,999", 9999, "Consultation + Global Color + Toner + Styling"], ["female", "Luxury Hair Packages", "Silky Hair Transformation", "Rs. 9,999+", 9999, "Keratin + Protein (final price depends on length & density)"], ["female", "Face Wax", "Eyebrows Wax", "Rs. 300", 300, ""], ["female", "Face Wax", "Chin Wax", "Rs. 500", 500, ""], ["female", "Face Wax", "Forehead Wax", "Rs. 300", 300, ""], ["female", "Face Wax", "Side Face Wax", "Rs. 500", 500, ""], ["female", "Face Wax", "Full Face Wax", "Rs. 1,000", 1000, ""], ["female", "Face Wax", "Full Face Wax With Mask", "Rs. 1,500", 1500, ""], ["female", "Body Wax", "Hands With Fingers Wax", "Rs. 800", 800, ""], ["female", "Body Wax", "Full Arms Wax", "Rs. 1,500", 1500, ""], ["female", "Body Wax", "Under Arms Wax", "Rs. 800", 800, ""], ["female", "Body Wax", "Full Stomach Wax", "Rs. 1,500", 1500, ""], ["female", "Body Wax", "Full Back Wax", "Rs. 2,200", 2200, ""], ["female", "Body Wax", "Shoulders Wax", "Rs. 1,000", 1000, ""], ["female", "Body Wax", "Chest Wax", "Rs. 1,500", 1500, ""], ["female", "Body Wax", "Hips Wax", "Rs. 1,000", 1000, ""], ["female", "Body Wax", "Full Bikini Wax", "Rs. 3,000", 3000, ""], ["female", "Body Wax", "Lower Back Wax", "Rs. 800", 800, ""], ["female", "Body Wax", "Full Legs Wax", "Rs. 3,000", 3000, ""], ["female", "Luxury Wax Packages", "Signature Wax Refresh", "Rs. 3,999", 3999, "Full Arms + Full Legs + Under Arms"], ["female", "Luxury Wax Packages", "Premium Full Body Wax", "Rs. 6,999", 6999, "Arms + Legs + Under Arms + Stomach + Back"], ["female", "Luxury Wax Packages", "Royal Rice Full Body Wax", "Rs. 7,999", 7999, "Premium Wax + All Main Areas (confirm inclusions before booking)"], ["female", "Luxury Wax Packages", "Luxury Wax After Care", "Rs. 8,999", 8999, "Full Body Wax with Smoothing Aftercare"], ["female", "Facials", "Brightening Facial", "Rs. 3,999", 3999, ""], ["female", "Facials", "Premium Bridal Glow Facial", "Rs. 7,999", 7999, ""], ["female", "Facials", "Classic Glow Facial", "Rs. 2,999", 2999, ""], ["female", "Facials", "Acne Control Facial", "Rs. 3,500", 3500, ""], ["female", "Facials", "Hydra Facial (Depend On Step)", "Rs. 4,999-9,999", 4999, ""], ["female", "Facials", "Korean Glass Skin Facial", "Rs. 4,999", 4999, ""], ["female", "Facials", "Vitamin C Facial", "Rs. 3,999", 3999, ""], ["female", "Facials", "Oxygen Facial", "Rs. 4,500", 4500, ""], ["female", "Facials", "Deep Cleansing Facial", "Rs. 3,500", 3500, ""], ["female", "Facials", "Sensitive Skin Smoothing Facial", "Rs. 4,999", 4999, ""], ["female", "Facials", "Luxury Gold Facial", "Rs. 5,999", 5999, ""], ["female", "Facials", "Micro Needling", "Rs. 3,999", 3999, ""], ["female", "Facials", "Chemical Peel", "Rs. 3,999", 3999, ""], ["female", "Facials", "Carbon Peel", "Rs. 3,999", 3999, ""], ["female", "Facials", "Skin Polish", "Rs. 1,500", 1500, ""], ["female", "Facials", "Normal Facial", "Rs. 999", 999, ""], ["female", "Facials", "Two Cream Massage", "Rs. 599", 599, ""], ["female", "Facials", "Only Bleach", "Rs. 499", 499, ""], ["female", "Facials", "Manicure Pedicure", "Rs. 4,999", 4999, ""], ["female", "Luxury Facial Packages", "Signature Facial", "Rs. 3,999", 3999, "Hydra Facial 6 Steps"], ["female", "Luxury Facial Packages", "Premium Facial", "Rs. 4,999", 4999, "Enjoy a Customized Facial"], ["female", "Luxury Facial Packages", "Hydra Luxury Facial", "Rs. 9,999", 9999, "12 Steps Hydra Facial + Chemical Peel"], ["female", "Luxury Facial Packages", "Bridal Skin Facial", "Rs. 11,999", 11999, "Hydra Facial / Premium Product Facial + Manicure & Pedicure"], ["female", "Makeup", "Party Makeup", "Rs. 5,000-9,000", 5000, ""], ["female", "Makeup", "Engagement Makeup", "Rs. 10,000-15,000", 10000, ""], ["female", "Makeup", "Nikkah Makeup", "Rs. 10,000-15,000", 10000, ""], ["female", "Makeup", "Mehndi Makeup", "Rs. 10,000-18,000", 10000, ""], ["female", "Makeup", "Walima Makeup", "Rs. 20,000-35,000", 20000, ""], ["female", "Makeup", "Bridal Makeup", "Rs. 25,000-40,000", 25000, ""], ["female", "Makeup", "Bridal Makeup Trial", "Rs. 5,000-8,000", 5000, ""], ["female", "Makeup", "Airbrush Makeup", "Rs. 8,000-12,000", 8000, ""], ["female", "Makeup", "HD Makeup", "Rs. 7,000-10,000", 7000, ""], ["female", "Makeup", "Eye Makeup", "Rs. 2,500-4,500", 2500, ""], ["female", "Makeup", "Model & Photoshoot Makeup", "Rs. 8,000-15,000", 8000, ""], ["female", "Makeup", "Natural Skin Makeup", "Rs. 6,000-10,000", 6000, ""], ["female", "Makeup", "Natural / No-Makeup Look", "Rs. 4,000-6,000", 4000, ""], ["female", "Makeup Add-Ons", "Hairstyling (Add-On)", "Rs. 2,000-5,000", 2000, ""], ["female", "Makeup Add-Ons", "False Lashes", "Rs. 500-1,500", 500, ""], ["female", "Makeup Add-Ons", "Nail Extension", "Rs. 500-1,000", 500, ""], ["female", "Makeup Add-Ons", "Dupatta Setting", "Rs. 1,000-2,500", 1000, ""], ["female", "Makeup Add-Ons", "Jewellery Setting", "Rs. 1,000-2,000", 1000, ""], ["female", "Makeup Add-Ons", "HD Makeup Upgrade", "Rs. 2,000-4,000", 2000, ""], ["female", "Laser for Ladies", "Full Face Laser", "Rs. 4,000", 4000, ""], ["female", "Laser for Ladies", "Chin Laser", "Rs. 1,500", 1500, ""], ["female", "Laser for Ladies", "Upper Lips Laser", "Rs. 1,000", 1000, ""], ["female", "Laser for Ladies", "Forehead Laser", "Rs. 1,000", 1000, ""], ["female", "Laser for Ladies", "Under Neck Laser", "Rs. 1,500", 1500, ""], ["female", "Laser for Ladies", "Back Neck Laser", "Rs. 2,000", 2000, ""], ["female", "Laser for Ladies", "Under Arm Laser", "Rs. 2,000", 2000, ""], ["female", "Laser for Ladies", "Full Arms Laser", "Rs. 6,000", 6000, ""], ["female", "Laser for Ladies", "Half Arms Laser", "Rs. 3,500", 3500, ""], ["female", "Laser for Ladies", "Chest Laser", "Rs. 3,000", 3000, ""], ["female", "Laser for Ladies", "Bikini Laser", "Rs. 2,500", 2500, ""], ["female", "Laser for Ladies", "Full Chest + Bikini Laser", "Rs. 5,000", 5000, ""], ["female", "Laser for Ladies", "Shoulder Laser", "Rs. 3,000", 3000, ""], ["female", "Laser for Ladies", "Full Back Laser", "Rs. 5,000", 5000, ""], ["female", "Laser for Ladies", "Lower Back Laser", "Rs. 2,000", 2000, ""], ["female", "Laser for Ladies", "Hips Laser", "Rs. 2,000", 2000, ""], ["female", "Laser for Ladies", "Full Legs Laser", "Rs. 7,000", 7000, ""], ["female", "Laser for Ladies", "Full Body Laser", "Rs. 19,999", 19999, ""], ["female", "Laser for Ladies", "Half Body Laser", "Rs. 11,999", 11999, ""], ["female", "Luxury Laser Packages", "Signature Laser Package", "Rs. 7,999", 7999, "Face + Full Arms + Half Legs"], ["female", "Luxury Laser Packages", "Premium Laser Package", "Rs. 9,999", 9999, "Full Arms + Full Legs + Laser After Care"], ["female", "Luxury Laser Packages", "Full Body A-Z Laser", "Rs. 16,999", 16999, "Complete Body Laser \u2014 15% OFF"], ["male", "Laser for Male", "Face Laser", "Rs. 4,000", 4000, ""], ["male", "Laser for Male", "Beard Laser", "Rs. 4,000", 4000, ""], ["male", "Laser for Male", "Cheeks Laser", "Rs. 2,500", 2500, ""], ["male", "Laser for Male", "Neck (Front) Laser", "Rs. 2,500", 2500, ""], ["male", "Laser for Male", "Neck (Back) Laser", "Rs. 3,000", 3000, ""], ["male", "Laser for Male", "Full Chest Laser", "Rs. 10,000", 10000, ""], ["male", "Laser for Male", "Half Chest Laser", "Rs. 5,000", 5000, ""], ["male", "Laser for Male", "Hands (Both) Laser", "Rs. 8,000", 8000, ""], ["male", "Laser for Male", "Half Hands Laser", "Rs. 5,000", 5000, ""], ["male", "Laser for Male", "1 Hand Laser", "Rs. 4,000", 4000, ""], ["male", "Laser for Male", "Shoulder Laser", "Rs. 5,000", 5000, ""], ["male", "Laser for Male", "Under Arm Laser", "Rs. 3,500", 3500, ""], ["male", "Laser for Male", "Full Back Laser", "Rs. 8,000", 8000, ""], ["male", "Laser for Male", "Half Back Laser", "Rs. 5,000", 5000, ""], ["male", "Laser for Male", "Legs (Both) Laser", "Rs. 15,000", 15000, ""], ["male", "Laser for Male", "Half Leg (Upper) Laser", "Rs. 10,000", 10000, ""], ["male", "Laser for Male", "Half Leg (Lower) Laser", "Rs. 7,000", 7000, ""], ["male", "Laser for Male", "Full Body Laser", "Rs. 35,000", 35000, ""], ["male", "Laser for Male", "Half Body Laser", "Rs. 25,000", 25000, ""], ["male", "Luxury Laser Packages", "Signature Laser Package", "Rs. 11,999", 11999, "Face + Full Arms + Half Legs"], ["male", "Luxury Laser Packages", "Premium Laser Package", "Rs. 14,999", 14999, "Full Arms + Full Legs + Laser After Care"], ["male", "Luxury Laser Packages", "Full Body A-Z Laser", "Rs. 29,999", 29999, "Complete Body Laser \u2014 15% OFF"], ["male", "Facials", "Brightening Facial", "Rs. 3,999", 3999, ""], ["male", "Facials", "Premium Bridal Glow Facial", "Rs. 7,999", 7999, ""], ["male", "Facials", "Classic Glow Facial", "Rs. 2,999", 2999, ""], ["male", "Facials", "Acne Control Facial", "Rs. 3,500", 3500, ""], ["male", "Facials", "Hydra Facial (Depend On Step)", "Rs. 4,999-9,999", 4999, ""], ["male", "Facials", "Korean Glass Skin Facial", "Rs. 4,999", 4999, ""], ["male", "Facials", "Vitamin C Facial", "Rs. 3,999", 3999, ""], ["male", "Facials", "Oxygen Facial", "Rs. 4,500", 4500, ""], ["male", "Facials", "Deep Cleansing Facial", "Rs. 3,500", 3500, ""], ["male", "Facials", "Sensitive Skin Smoothing Facial", "Rs. 4,999", 4999, ""], ["male", "Facials", "Luxury Gold Facial", "Rs. 5,999", 5999, ""], ["male", "Facials", "Micro Needling", "Rs. 3,999", 3999, ""], ["male", "Facials", "Chemical Peel", "Rs. 3,999", 3999, ""], ["male", "Facials", "Carbon Peel", "Rs. 3,999", 3999, ""], ["male", "Facials", "Skin Polish", "Rs. 1,500", 1500, ""], ["male", "Facials", "Normal Facial", "Rs. 999", 999, ""], ["male", "Facials", "Two Cream Massage", "Rs. 599", 599, ""], ["male", "Facials", "Only Bleach", "Rs. 499", 499, ""], ["male", "Facials", "Manicure Pedicure", "Rs. 4,999", 4999, ""], ["male", "Luxury Facial Packages", "Signature Facial", "Rs. 3,999", 3999, "Hydra Facial 6 Steps"], ["male", "Luxury Facial Packages", "Premium Facial", "Rs. 4,999", 4999, "Enjoy a Customized Facial"], ["male", "Luxury Facial Packages", "Hydra Luxury Facial", "Rs. 9,999", 9999, "12 Steps Hydra Facial + Chemical Peel"], ["male", "Luxury Facial Packages", "Bridal Skin Facial", "Rs. 11,999", 11999, "Hydra Facial / Premium Product Facial + Manicure & Pedicure"], ["male", "Grooming", "Hair Cut (Normal)", "Rs. 700", 700, ""], ["male", "Grooming", "Hair Cut (Stylish)", "Rs. 1,000", 1000, ""], ["male", "Grooming", "Hair Protein", "Rs. 3,500", 3500, ""], ["male", "Grooming", "Beard Shaping", "Rs. 600", 600, ""], ["male", "Grooming", "Beard Styling", "Rs. 800", 800, ""], ["male", "Grooming", "Beard Color", "Rs. 1,000", 1000, ""], ["male", "Grooming", "Beard Protein", "Rs. 2,500", 2500, ""], ["male", "Grooming", "Face Cleansing + Scrub", "Rs. 700", 700, ""], ["male", "Grooming", "Hair Wash & Blow Dry", "Rs. 800", 800, ""], ["male", "Grooming", "Hair Color (Normal)", "Rs. 2,000", 2000, ""], ["male", "Grooming", "Hair Color (Premium)", "Rs. 3,500", 3500, ""], ["male", "Grooming", "Hair Botox Treatment", "Rs. 12,000-25,000", 12000, ""], ["male", "Grooming", "Skin Polish", "Rs. 1,000", 1000, ""], ["male", "Grooming", "Full Body Grooming (Package)", "Rs. 8,000", 8000, ""], ["male", "Grooming", "Hair Keratin Treatment (Men)", "Rs. 8,000-20,000", 8000, ""], ["male", "Grooming", "Hair Polish", "Rs. 2,500", 2500, ""], ["male", "Grooming", "Facial (Men)", "Rs. 5,000", 5000, ""], ["male", "Grooming", "Waxing (Men) \u2014 Chest / Back / Arms", "Rs. 3,000-8,000", 3000, ""], ["male", "Grooming", "Manicure & Pedicure (Men)", "Rs. 5,000", 5000, ""], ["male", "Grooming", "Beard Waxing (Full/Half)", "Rs. 500-1,200", 500, ""], ["male", "Luxury Grooming Packages", "Basic Grooming Package", "Rs. 1,999", 1999, "Hair Cut + Beard + Skin Polish"], ["male", "Luxury Grooming Packages", "Premium Package", "Rs. 4,999", 4999, "Hair Cut + Beard + Signature Facial + Hair Wash & Dry"], ["male", "Luxury Grooming Packages", "Diamond Package", "Rs. 11,999", 11999, "Hair Keratin + Beard + Mani/Pedi + Brightening Facial"], ["male", "Luxury Grooming Packages", "Signature Package", "Rs. 14,999", 14999, "Hair Cut + Beard + Botox + Hydra Facial + After Care"]];
+let DATA={services:SEED.map((s,i)=>({id:i+1,gender:s[0],cat:s[1],name:s[2],price_text:s[3],price_num:s[4],desc:s[5]||"",img:""})),news:[],settings:{shop:"MJ Salon & Skin Care",tagline:"Makeup | Laser | Skin Care | Hair Care | Nails",area:"Mardan",whatsapp:"",hours:"Rozana 10:00 AM – 10:00 PM"}};
+let gender=localStorage.getItem("mj_gender")||"",cat="Sab";
+const $=id=>document.getElementById(id);
+function waLink(text){const n=(DATA.settings.whatsapp||"").replace(/\D/g,"");if(!n)return null;return "https://wa.me/"+(n.startsWith("92")?n:"92"+n.replace(/^0/,""))+"?text="+encodeURIComponent(text)}
+function choose(g){gender=g;localStorage.setItem("mj_gender",g);cat="Sab";show();
+  const k="mj_track_"+g+"_"+new Date().toDateString();
+  if(!localStorage.getItem(k)){localStorage.setItem(k,"1");fetch(API+"/api/track",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({gender:g})}).catch(()=>{})}}
+function backToGate(){$("app").style.display="none";$("gate").style.display="flex";$("waFloat").style.display="none"}
+function show(){
+  $("gate").style.display="none";$("app").style.display="block";
+  document.body.className=gender;
+  $("heroImg").src=gender==="male"?"img/male-hero.jpg":"img/female-hero.jpg";
+  $("heroTitle").innerHTML=gender==="male"?'MJ <span>Salon</span> — Male':'MJ <span>Salon</span> — Female';
+  $("switchBtn").textContent=gender==="male"?"Female services dekhein →":"Male services dekhein →";
+  $("switchBtn").onclick=()=>choose(gender==="male"?"female":"male");
+  $("workSec").style.display=gender==="female"?"block":"none";
+  $("gallery").innerHTML=[1,2,3,4,5,6,7,8].map(i=>`<img loading="lazy" src="img/work-${i}.jpg" alt="MJ Salon work">`).join("");
+  const s=DATA.settings;$("tagline").textContent=s.tagline||"";$("area").textContent=s.area||"Mardan";$("hours").textContent=s.hours||"";
+  $("foot").innerHTML=`<b>${s.shop||"MJ Salon & Skin Care"}</b><br>${s.area||"Mardan"} • ${s.hours||""}<br>Booking ke liye WhatsApp karein ya salon visit karein.`;
+  const wl=waLink("Assalamualaikum! Mujhe MJ Salon mein booking karni hai.");
+  if(wl){$("waFloat").href=wl;$("waFloat").style.display="block"}else $("waFloat").style.display="none";
+  if(DATA.news&&DATA.news.length){$("ticker").style.display="block";$("tickerText").textContent="✦ "+DATA.news.join("   ✦   ")+"   ✦"}
+  render();
 }
-const data = load();
-const fmt = n => "Rs " + Number(n||0).toLocaleString("en-PK");
-const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const S = data.settings || {};
-document.getElementById("shopName").innerHTML = esc(S.shop||"MJ Saloon").replace(/(\S+)$/,'<span>$1</span>');
-document.getElementById("tagline").textContent = S.tagline || "Sharp look, saaf kaam — Mardan";
-document.getElementById("area").textContent = S.area || "Mardan";
-document.getElementById("hours").textContent = S.hours || "";
-document.getElementById("footMeta").textContent = (S.area||"Mardan") + " • " + (S.hours||"");
-const rb = document.getElementById("reviewBtn");
-if(S.review){ rb.href = S.review; } else { rb.addEventListener("click", e=>{ e.preventDefault(); alert("Review link jald aa raha hai. Counter par lage stand ko scan karke review dein."); }); }
-
-const dealsEl = document.getElementById("deals");
-const deals = (data.deals||[]).filter(d=>d.title);
-if(!deals.length) document.getElementById("dealsSec").style.display="none";
-dealsEl.innerHTML = deals.map(d=>{
-  const off = d.was>d.price ? Math.round((1-d.price/d.was)*100) : 0;
-  return `<article class="deal"><img src="${esc(d.img)}" alt="${esc(d.title)}" loading="lazy">
-  <div class="deal-in"><h3>${esc(d.title)}</h3><p>${esc(d.desc)}</p>
-  <span class="price">${fmt(d.price)}</span>${d.was?`<span class="was">${fmt(d.was)}</span>`:""}${off?`<span class="off">${off}% OFF</span>`:""}
-  </div></article>`;
-}).join("");
-
-let cat = "Sab";
-const services = (data.services||[]).filter(s=>!s.hidden);
-const cats = ["Sab", ...new Set(services.map(s=>s.cat).filter(Boolean))];
-const chipsEl = document.getElementById("chips");
-function renderChips(){
-  chipsEl.innerHTML = cats.map(c=>`<button class="chip ${c===cat?'on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
-  chipsEl.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;renderChips();render();});
-}
-const picked = new Map();
-const grid = document.getElementById("grid");
 function render(){
-  const q = document.getElementById("q").value.trim().toLowerCase();
-  const list = services.filter(s => (cat==="Sab"||s.cat===cat) && (!q || (s.name+" "+s.cat+" "+(s.desc||"")).toLowerCase().includes(q)));
-  document.getElementById("empty").style.display = list.length ? "none" : "block";
-  grid.innerHTML = list.map(s=>`
-    <article class="card">
-      <div class="ph"><img src="${esc(s.img)}" alt="${esc(s.name)}" loading="lazy">${s.popular?'<span class="pop">★ POPULAR</span>':""}</div>
-      <div class="card-in">
-        <div class="cat">${esc(s.cat)}</div>
-        <h3>${esc(s.name)}</h3>
-        <p class="desc">${esc(s.desc||"")}</p>
-        <div class="row">
-          <div><span class="price">${fmt(s.price)}</span>${s.was>s.price?`<span class="was">${fmt(s.was)}</span>`:""}</div>
-          <button class="add ${picked.has(s.id)?'added':''}" data-id="${s.id}">${picked.has(s.id)?"✓ Added":"Add +"}</button>
-        </div>
-      </div>
-    </article>`).join("");
-  grid.querySelectorAll(".add").forEach(b=>b.onclick=()=>{
-    const s = services.find(x=>String(x.id)===b.dataset.id);
-    if(picked.has(s.id)) picked.delete(s.id); else picked.set(s.id,s);
-    render(); renderBar();
-  });
-}
-function renderBar(){
-  const items=[...picked.values()];
-  const bar=document.getElementById("bar");
-  bar.classList.toggle("show", items.length>0);
-  document.getElementById("barCount").textContent = items.length + (items.length===1?" service select hui":" services select huin");
-  document.getElementById("barTotal").textContent = "Total: " + fmt(items.reduce((a,s)=>a+Number(s.price||0),0));
-}
-document.getElementById("q").addEventListener("input", render);
-document.getElementById("clearBtn").onclick=()=>{picked.clear();render();renderBar();};
-document.getElementById("waBtn").onclick=()=>{
-  const items=[...picked.values()];
-  const total=items.reduce((a,s)=>a+Number(s.price||0),0);
-  const msg = `Assalam-o-Alaikum ${S.shop||"MJ Saloon"}! Mujhe booking karni hai:\n` +
-    items.map(s=>`• ${s.name} — ${fmt(s.price)}`).join("\n") +
-    `\nTotal: ${fmt(total)}\nNaam: \nWaqt: `;
-  const num = String(S.whatsapp||"").replace(/\D/g,"");
-  if(num){
-    const intl = num.startsWith("0") ? "92"+num.slice(1) : num;
-    window.open(`https://wa.me/${intl}?text=${encodeURIComponent(msg)}`,"_blank");
-  } else {
-    navigator.clipboard && navigator.clipboard.writeText(msg);
-    alert("Booking tayyar hai:\n\n"+msg+"\n\n(Shop ka WhatsApp number admin se set ho jayega, phir ye seedha WhatsApp par jayegi.)");
+  const list=DATA.services.filter(s=>s.gender===gender);
+  const cats=["Sab",...new Set(list.map(s=>s.cat))];
+  $("chips").innerHTML=cats.map(c=>`<button class="chip ${c===cat?"on":""}" onclick="cat='${c.replace(/'/g,"\\'")}';render()">${c}</button>`).join("");
+  const q=($("search").value||"").toLowerCase();
+  const shown=list.filter(s=>(cat==="Sab"||s.cat===cat)&&(!q||(s.name+" "+s.cat).toLowerCase().includes(q)));
+  $("laserNote").style.display=shown.some(s=>/laser/i.test(s.cat))?"block":"none";
+  let html="";
+  for(const c of [...new Set(shown.map(s=>s.cat))]){
+    html+=`<section class="sec"><h2>${c}</h2><div class="grid">`;
+    for(const s of shown.filter(x=>x.cat===c)){
+      const wl=waLink(`Assalamualaikum! Mujhe "${s.name}" (${s.price_text}) ki booking karni hai.`);
+      html+=`<article class="card">${s.img?`<img loading="lazy" src="${s.img}" alt="${s.name}">`:""}<div class="card-in"><h3>${s.name}</h3>${s.desc?`<p class="desc">${s.desc}</p>`:'<p class="desc"></p>'}<div class="price">${s.price_text}</div>${wl?`<button class="bookBtn" onclick="window.open('${wl}','_blank')">WhatsApp Booking</button>`:""}</div></article>`;
+    }
+    html+="</div></section>";
   }
-};
-renderChips(); render();
-</script>
-</body>
-</html>
+  $("sections").innerHTML=html||'<div class="note">Koi service nahi mili. Search badal kar dekhein.</div>';
+}
+fetch(API+"/api/public").then(r=>r.json()).then(d=>{if(d.services&&d.services.length)DATA=d;if(gender)show()}).catch(()=>{});
+if(gender)show();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
