@@ -150,6 +150,13 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
 @keyframes sp{to{transform:rotate(360deg)}}
 button:disabled{opacity:.68;cursor:wait}
 #toast.err{background:var(--red);color:#fff}
+.badge.gift{background:#3b2a05;color:#ffd977;border:1px solid #a97c1c}
+.loyaltyBox{margin-top:12px;padding:13px 15px;border:1px solid #6b5316;border-radius:14px;background:linear-gradient(135deg,#241b05,#171208);line-height:1.55}
+.loyaltyBox.free{border-color:#2f9e5f;background:linear-gradient(135deg,#0d2b18,#10251a)}
+.stars{font-size:20px;letter-spacing:2px;color:var(--gold2)}
+.alertCard{border:1px solid #2f9e5f!important;background:linear-gradient(135deg,#0d2b18,#171208)!important}
+.navBadge{display:inline-block;min-width:20px;padding:1px 6px;border-radius:99px;background:#e5484d;color:#fff;font-size:11px;font-weight:900;vertical-align:top}
+.filterChips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.filterChips button{padding:9px 13px;border-radius:99px;border:1px solid #55451d;background:#1c160b;color:inherit;font-weight:800;cursor:pointer}.filterChips button.on{background:var(--gold2);color:#1c1403}
 </style></head><body><div id="busyBar"></div>
 <div id="toast"></div>
 <div id="login"><div class="loginCard"><div class="logo">MJ</div><h1 class="serif">MJ Salon Admin</h1>
@@ -178,7 +185,11 @@ button:disabled{opacity:.68;cursor:wait}
   </div>
   <h2 class="serif" style="font-size:23px;margin:20px 2px 2px">Aaj ka <span style="color:var(--gold2)">Hisaab</span></h2>
   <div class="stats" id="stats"></div>
-  <div class="card"><h2>🎁 <span>Free Visit</span> Wale Clients</h2><p class="muted">Jin ki agli visit free hai (har <span id="freeEveryLbl">6</span>th visit). WhatsApp par khabar dein ya POS mein free bill banayein.</p><div id="freeList"></div></div>
+  <div id="loyaltyAlerts"></div>
+  <div class="card"><h2>🎁 <span>Free Visit</span> Wale Clients</h2><p class="muted">Jin ki agli visit free hai (har <span id="freeEveryLbl">6</span>th visit). Visit sirf <b>bill</b> se count hoti hai — ek din mein ek visit, void bill count nahi hota. WhatsApp par khabar dein ya POS mein free bill banayein.</p><div id="freeList"></div></div>
+  <div class="card"><h2>🎁 Gift / Discount <span>Page</span></h2><p class="muted">Customer scan karke naam + WhatsApp dega, number khud Clients mein save ho jayega aur WhatsApp par discount ki request aapke number par aayegi.</p>
+  <p style="margin:10px 0;word-break:break-all"><b>https://shayankhancadet.dpdns.org/mj-saloon/gift/</b></p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn small" onclick="copyGiftLink()">📋 Link Copy Karein</button><a class="btn ghost small" style="text-decoration:none" href="../img/gift-qr.png" download>⬇️ QR Poster Download</a><a class="btn ghost small" style="text-decoration:none" target="_blank" href="../gift/">👀 Page Dekhein</a></div></div>
   <div class="card"><h2>Haal ki <span>Visits</span></h2><div id="recentVisits"></div></div>
 </section>
 
@@ -186,13 +197,14 @@ button:disabled{opacity:.68;cursor:wait}
   <div class="card">
     <div class="step"><div class="n">1</div><div><h2>Client ka <span>Naam</span></h2><small>Receipt isi naam se banegi • <span class="clockTxt"></span></small></div></div>
     <label class="fl">Client ka naam *</label>
-    <input id="posName" placeholder="Maslan: Ayesha Khan" autocomplete="off" list="posClientList" onchange="posClientPick()"><datalist id="posClientList"></datalist>
+    <input id="posName" placeholder="Maslan: Ayesha Khan" autocomplete="off" list="posClientList" onchange="posClientPick()" oninput="deb(posLoyaltyPreview)"><datalist id="posClientList"></datalist>
     <div class="row">
-      <div><label class="fl">WhatsApp number</label><input id="posPhone" placeholder="03xx-xxxxxxx" inputmode="tel"></div>
+      <div><label class="fl">WhatsApp number</label><input id="posPhone" placeholder="03xx-xxxxxxx" inputmode="tel" oninput="deb(posLoyaltyPreview)"></div>
       <div><label class="fl">Female / Male</label>
       <select id="posGender"><option value="">Choose karein</option><option value="female">👩 Female</option><option value="male">👨 Male</option></select></div>
       <div><label class="fl">Staff ka naam</label><input id="posStaff" placeholder="Staff" list="staffList"><datalist id="staffList"></datalist></div>
     </div>
+    <div id="posLoyalty"></div>
   </div>
 
   <div class="card">
@@ -270,8 +282,13 @@ button:disabled{opacity:.68;cursor:wait}
     <input id="clNotes" placeholder="Notes (pasandeeda service waghera)"></div>
     <button class="btn" onclick="addClient()">Client Save Karein</button></div>
   <div class="card"><h2>Saray <span>Clients</span> — Visits ke saath</h2>
+    <div class="filterChips" id="clientFilters">
+      <button class="on" onclick="setClientFilter('',this)">Sab Clients</button>
+      <button onclick="setClientFilter('gift',this)">🎁 Gift Page</button>
+      <button onclick="setClientFilter('free',this)">🎉 Free Visit Ready</button>
+    </div>
     <input id="clSearch" placeholder="Naam ya number search…" oninput="deb(renderClients)"><div id="clientList"></div></div>
-  <div class="card"><h2>Visit <span>Record</span> Karein</h2>
+  <div class="card"><h2>Visit <span>Note</span> Karein</h2><p class="muted">⚠️ Loyalty/free visit sirf <b>billing ke bill</b> se count hoti hai. Ye manual note sirf yaad-dasht hai, is se visit count nahi barhta — cheating rokne ke liye.</p>
     <div class="row"><select id="visitClient"></select><input id="visitService" placeholder="Service (maslan: Hydra Facial)">
     <input id="visitAmount" type="number" placeholder="Amount Rs."></div>
     <button class="btn" onclick="addVisit()">Visit Save Karein</button>
@@ -326,7 +343,8 @@ button:disabled{opacity:.68;cursor:wait}
   <div class="card"><h2>⚙️ Salon <span>Maloomat</span></h2>
     <div class="row"><input id="stShop" placeholder="Salon ka naam"><input id="stWhatsapp" placeholder="Booking WhatsApp number (03xx-xxxxxxx)"></div>
     <div class="row"><input id="stArea" placeholder="Area / Address"><input id="stHours" placeholder="Timings"></div>
-    <div class="row"><input id="stTagline" placeholder="Tagline"><input id="stFree" type="number" placeholder="Har kitni visit free? (6)"></div>
+    <div class="row"><input id="stTagline" placeholder="Tagline"><input id="stFree" type="number" min="2" max="20" placeholder="Har kitni visit free? (6)"></div>
+    <label class="fl">Free service ki limit / shart</label><input id="stFreeText" placeholder="Maslan: Rs. 1,500 tak ki selected service free">
     <button class="btn" onclick="saveSettings()">Save Karein</button></div>
   <div class="card"><h2>💾 Backup <span>/ Restore</span></h2>
     <p class="muted">Saara all-time data (clients, visits, bills, services) ek file mein download karein. Restore se wahi file wapas load ho jati hai — purana data delete nahi hota.</p>
@@ -346,7 +364,7 @@ button:disabled{opacity:.68;cursor:wait}
 <nav class="tabs" id="tabs" style="display:none">
 <button class="on" data-tab="dash" onclick="tab('dash',this)"><span class="ic">🏠</span>Dashboard</button>
 <button data-tab="pos" onclick="tab('pos',this)"><span class="ic">🧾</span>Billing</button>
-<button data-tab="clients" onclick="tab('clients',this)"><span class="ic">👥</span>Clients</button>
+<button data-tab="clients" onclick="tab('clients',this)"><span class="ic">👥</span>Clients <span id="clientNavBadge"></span></button>
 <button data-tab="services" onclick="tab('services',this)"><span class="ic">✂️</span>Services</button>
 <button data-tab="news" onclick="tab('news',this)"><span class="ic">📣</span>News</button>
 <button data-tab="reports" onclick="tab('reports',this)"><span class="ic">📊</span>Reports</button>
@@ -355,7 +373,7 @@ button:disabled{opacity:.68;cursor:wait}
 <script>
 const API="https://mj-salon.reshape404.workers.dev";const $=id=>document.getElementById(id);
 let token=localStorage.getItem("mj_token")||"";
-let D=JSON.parse(localStorage.getItem("mj_cache")||'{"services":[],"clients":[],"bills":[],"news":[],"promos":[],"staff":[],"visits":[],"page_visits":[],"settings":{}}');
+let D=JSON.parse(localStorage.getItem("mj_cache")||'{"services":[],"clients":[],"bills":[],"news":[],"promos":[],"staff":[],"visits":[],"page_visits":[],"loyalty_alerts":[],"settings":{}}');
 let queue=JSON.parse(localStorage.getItem("mj_queue")||"[]");let cart=[];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const rs=n=>"Rs. "+Number(n||0).toLocaleString("en-PK");
@@ -427,8 +445,23 @@ async function syncNow(manual){
   catch(e){if(manual)toast("❌ Sync nahi hua, dobara try karein",1)}
 }
 function queueOp(type,payload,uuid){queue.push({uuid:uuid||uid(),type,payload});saveLocal();syncNow()}
-function freeEvery(){return parseInt(D.settings.free_every||"6")||6}
-function isFreeNext(c){const n=c.visits||0;return n>0&&(n+1)%freeEvery()===0}
+function freeEvery(){return Math.max(2,parseInt(D.settings.free_every||"6")||6)}
+function loyalty(c){const need=freeEvery()-1,paid=(c&&c.paid_visit_days!=null)?c.paid_visit_days:Math.max(0,(c&&c.visits||0)-((c&&c.free_visit_days)||0));
+ const freeDays=(c&&c.free_visit_days)||0,earned=Math.floor(paid/need),redeemed=Math.min(earned,freeDays),pending=(c&&c.pending_free!=null)?c.pending_free:Math.max(0,earned-redeemed);
+ return {need,paid,freeDays,earned,redeemed,pending,progress:pending?need:(paid%need)}}
+function isFreeNext(c){return loyalty(c).pending>0}
+function stars(c){const l=loyalty(c);return "⭐".repeat(l.progress)+"☆".repeat(Math.max(0,l.need-l.progress))+" "+l.progress+"/"+l.need+" visits"}
+function freeText(){return D.settings.free_service_text||"Salon ki selected service (admin limit ke mutabiq)"}
+function copyGiftLink(){navigator.clipboard&&navigator.clipboard.writeText("https://shayankhancadet.dpdns.org/mj-saloon/gift/");toast("✅ Gift page ka link copy ho gaya")}
+async function loyaltyAlertAct(id,act){try{await api("/api/loyalty-alert",{id,action:act});
+ D.loyalty_alerts=(D.loyalty_alerts||[]).filter(a=>act==="done"?a.id!==id:true).map(a=>a.id===id?{...a,status:"reminded"}:a);
+ saveLocal();renderAll();toast(act==="done"?"✅ Free visit done mark ho gayi":"✅ Reminder bhej diya mark ho gaya")}catch(e){toast("❌ Nahi hua: "+e.message,1)}}
+function posLoyaltyPreview(){const box=$("posLoyalty");if(!box)return;
+ const name=$("posName").value.trim().toLowerCase(),phone=waNum($("posPhone").value);
+ const c=(D.clients||[]).find(x=>(phone&&waNum(x.phone)===phone)||(name&&String(x.name||"").trim().toLowerCase()===name));
+ if(!c){box.innerHTML=name||phone?'<div class="loyaltyBox">⭐ Naya client — pehla bill banne par loyalty visits shuru ho jayengi. Har alag din ka bill ek visit count hoga.</div>':"";return}
+ const l=loyalty(c);
+ box.innerHTML=`<div class="loyaltyBox ${l.pending?"free":""}"><b>${esc(c.name)}</b> ${c.source==="gift-page"?'<span class="badge gift">🎁 Gift Page</span>':""}<br><span class="stars">${stars(c)}</span><br>${l.pending?`🎉 <b>Is client ki ${freeEvery()}th visit FREE hai!</b> ${esc(freeText())}. Payment tareeqa "Free Visit" choose karke bill banayein. <button class="btn green small" onclick="document.getElementById('posPayment').value='Free Visit';renderCart();toast('✅ Free Visit payment lag gaya')">Free Visit Lagayein</button>`:`Agli free visit ke liye ${l.need-l.progress} aur bill-visit(s) chahiyein.`}</div>`}
 function waNum(p){const n=String(p||"").replace(/\D/g,"");return n?(n.startsWith("92")?n:"92"+n.replace(/^0/,"")):""}
 function waBtn(phone,text,label){const n=waNum(phone);return n?`<a class="btn green small" style="text-decoration:none;display:inline-block" target="_blank" href="https://wa.me/${n}?text=${encodeURIComponent(text)}">${label||"WhatsApp"}</a>`:""}
 let __debT=null;function deb(fn){clearTimeout(__debT);__debT=setTimeout(fn,140)}
@@ -441,8 +474,8 @@ function posClientPick(){const name=$("posName").value.trim().toLowerCase();if(!
   const ph=clientPhone(c);
   if(ph){$("posPhone").value=ph;toast("✅ "+c.name+" ka number khud aa gaya: "+ph)}
   else toast("ℹ️ Is client ka number save nahi hai — number haath se likh dein");
-  if(c.gender==="female"||c.gender==="male")$("posGender").value=c.gender;}
-function renderPanel(n){if(n==="pos"){fillPosClients();renderPick();renderCart();renderBills();renderBillStats()}else if(n==="clients"){renderClients();renderVisits()}else if(n==="services")renderServices();else if(n==="news"){renderNews();renderPromoOffers()}else if(n==="reports"){renderReports();renderPromo()}else if(n==="settings")fillSettings();else renderDash()}
+  if(c.gender==="female"||c.gender==="male")$("posGender").value=c.gender;posLoyaltyPreview();}
+function renderPanel(n){if(n==="pos"){fillPosClients();posLoyaltyPreview();renderPick();renderCart();renderBills();renderBillStats()}else if(n==="clients"){renderClients();renderVisits()}else if(n==="services")renderServices();else if(n==="news"){renderNews();renderPromoOffers()}else if(n==="reports"){renderReports();renderPromo()}else if(n==="settings")fillSettings();else renderDash()}
 function renderAll(){tickClock();renderDash();renderPanel(activeTab);$("qCount").textContent=queue.length}
 function renderDash(){
   const today=new Date().toDateString();
@@ -459,8 +492,15 @@ function renderDash(){
    <div class="stat"><b>${(pv.male||0)+(pv.female||0)}</b><span>Menu Visits 30 din (M:${pv.male||0} F:${pv.female||0})</span></div>
    <div class="stat"><b>${queue.length}</b><span>Sync Baaki (offline)</span></div>`;
   $("freeEveryLbl").textContent=freeEvery();
+  const alerts=D.loyalty_alerts||[];
+  const badge=$("clientNavBadge");if(badge)badge.innerHTML=alerts.length?`<span class="navBadge">${alerts.length}</span>`:"";
+  $("loyaltyAlerts").innerHTML=alerts.map(a=>`<div class="card alertCard"><h2>🎉 <span>${esc(a.client_name)}</span> ki ${freeEvery()-1} visits mukammal!</h2>
+   <p style="line-height:1.6;margin:8px 0">Is client ki <b>${freeEvery()}th visit FREE</b> hai — ${esc(freeText())}.<br>Number: <b>${esc(a.client_phone)}</b> ${a.status==="reminded"?'<span class="badge free">Reminder bhej diya</span>':""}</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap">${waBtn(a.client_phone,`Assalamualaikum ${a.client_name}! 🎉 MJ Salon & Skin Care ki taraf se khushkhabri — aapki ${freeEvery()-1} visits mukammal ho gayi hain, is liye aapki agli (${freeEvery()}th) visit par ${freeText()} bilkul FREE hai. Booking ke liye reply karein. Shukriya!`,"💬 Client ko WhatsApp Reminder Bhejein")}
+   <button class="btn ghost small" onclick="loyaltyAlertAct(${a.id},'reminded')">Reminder Bhej Diya</button>
+   <button class="btn small" onclick="loyaltyAlertAct(${a.id},'done')">✅ Free Service De Di / Done</button></div></div>`).join("");
   const free=D.clients.filter(isFreeNext);
-  $("freeList").innerHTML=free.length?`<table><tr><th>Naam</th><th>Number</th><th>Visits</th><th></th></tr>${free.map(c=>`<tr><td><b>${esc(c.name)}</b> <span class="badge free">Agli visit FREE</span></td><td>${esc(c.phone)}</td><td>${c.visits}</td><td>${waBtn(c.phone,`Assalamualaikum ${c.name}! MJ Salon ki taraf se khushkhabri — aapki agli visit par ek service bilkul FREE hai. Booking ke liye reply karein.`,"Khushkhabri Bhejein")}</td></tr>`).join("")}</table>`:'<p class="muted">Abhi koi client free visit ke qareeb nahi.</p>';
+  $("freeList").innerHTML=free.length?`<table><tr><th>Naam</th><th>Number</th><th>Progress</th><th></th></tr>${free.map(c=>`<tr><td><b>${esc(c.name)}</b> <span class="badge free">Agli visit FREE</span></td><td>${esc(c.phone)}</td><td><span class="stars">${stars(c)}</span></td><td>${waBtn(c.phone,`Assalamualaikum ${c.name}! MJ Salon ki taraf se khushkhabri — aapki agli visit par ${freeText()} bilkul FREE hai. Booking ke liye reply karein.`,"Khushkhabri Bhejein")}</td></tr>`).join("")}</table>`:'<p class="muted">Abhi koi client free visit ke qareeb nahi.</p>';
   $("recentVisits").innerHTML=D.visits.length?`<table><tr><th>Client</th><th>Service</th><th>Amount</th><th>Waqt</th></tr>${D.visits.slice(0,10).map(v=>`<tr><td>${esc(v.client_name||"—")}</td><td>${esc(v.service)}</td><td>${rs(v.amount)}</td><td>${new Date(v.created).toLocaleString("en-PK")}</td></tr>`).join("")}</table>`:'<p class="muted">Abhi koi visit record nahi.</p>';
 }
 let pickGender="";
@@ -685,7 +725,12 @@ function saveBill(mode){
     prev_hash:prevHash,hash:simpleHash(prevHash+"|"+billNo+"|"+created+"|"+m.total+"|"+JSON.stringify(cart))};
   queueOp("bill",bill);
   D.bills.unshift({...bill,items:JSON.stringify(bill.items)});
-  if(client)client.visits=(client.visits||0)+1;
+  if(client){const pkDay=d=>new Date(new Date(d).getTime()+5*3600e3).toISOString().slice(0,10);
+   const already=D.bills.some(b=>b.status!=="void"&&waNum(b.phone)===waNum(phone)&&pkDay(b.created)===pkDay(created));
+   if(!already){client.visits=(client.visits||0)+1;
+     if($("posPayment").value==="Free Visit")client.free_visit_days=(client.free_visit_days||0)+1;
+     else client.paid_visit_days=(client.paid_visit_days||0)+1;
+     client.pending_free=loyalty(client).pending;}}
   saveLocal();cart=[];$("posDiscount").value=0;$("posDiscPct").value=0;$("posCash").value="";renderAll();
   toast("✅ Bill #"+billNo+" save ho gaya"+(navigator.onLine?"":" (offline — net aate hi sync hoga)"));
   showReceipt(bill);
@@ -746,23 +791,25 @@ function addClient(){
   D.clients.unshift({id:0,uuid:u,name,phone,gender:$("clGender").value,notes:$("clNotes").value,visits:0});
   $("clName").value=$("clPhone").value=$("clNotes").value="";saveLocal();renderAll();toast("✅ Client save ho gaya");
 }
+let clientFilter="";
+function setClientFilter(f,btn){clientFilter=f;document.querySelectorAll("#clientFilters button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");renderClients()}
 function renderClients(){
   const q=($("clSearch").value||"").toLowerCase();
-  const list=D.clients.filter(c=>!q||(c.name+" "+c.phone).toLowerCase().includes(q));
-  $("clientList").innerHTML=list.length?`<table><tr><th>Naam</th><th>Number</th><th>Visits</th><th>Kharcha</th><th>Aakhri Visit</th><th></th></tr>${list.map(c=>`<tr>
-    <td><b>${esc(c.name)}</b> ${c.gender?`<span class="badge">${c.gender==="male"?"Male":"Female"}</span>`:""} ${isFreeNext(c)?'<span class="badge free">Agli FREE</span>':""}<br><span class="muted">${esc(c.notes||"")}</span></td>
-    <td>${esc(c.phone)}</td><td><b>${c.visits||0}</b></td><td>${rs(c.spent||0)}</td>
+  const list=D.clients.filter(c=>(!clientFilter||(clientFilter==="gift"?c.source==="gift-page":isFreeNext(c)))&&(!q||(c.name+" "+c.phone+" "+(c.source||"")).toLowerCase().includes(q)));
+  $("clientList").innerHTML=list.length?`<table><tr><th>Naam</th><th>Number</th><th>Loyalty Visits</th><th>Kharcha</th><th>Aakhri Visit</th><th></th></tr>${list.map(c=>`<tr>
+    <td><b>${esc(c.name)}</b> ${c.gender?`<span class="badge">${c.gender==="male"?"Male":"Female"}</span>`:""} ${c.source==="gift-page"?'<span class="badge gift">🎁 Gift Page</span>':""} ${isFreeNext(c)?'<span class="badge free">Agli FREE</span>':""}<br><span class="muted">${esc(c.notes||"")}${c.gift_at?" • Gift: "+new Date(c.gift_at).toLocaleDateString("en-PK"):""}</span></td>
+    <td>${esc(c.phone)}</td><td><span class="stars">${stars(c)}</span><br><span class="muted">Total bill-days: ${c.visits||0}</span></td><td>${rs(c.spent||0)}</td>
     <td>${c.last_visit?new Date(c.last_visit).toLocaleDateString("en-PK"):"—"}</td>
-    <td>${waBtn(c.phone,`Assalamualaikum ${c.name}! MJ Salon & Skin Care se.`,"WhatsApp")}</td></tr>`).join("")}</table>`:'<p class="muted">Koi client nahi mila.</p>';
+    <td>${waBtn(c.phone,`Assalamualaikum ${c.name}! MJ Salon & Skin Care se.`,"💬 WhatsApp")}</td></tr>`).join("")}</table>`:'<p class="muted">Koi client nahi mila.</p>';
   $("visitClient").innerHTML=D.clients.map(c=>`<option value="${esc(c.uuid||c.id)}">${esc(c.name)} (${esc(c.phone)})</option>`).join("");
 }
 function addVisit(){
   const sel=$("visitClient").value;const c=D.clients.find(x=>String(x.uuid||x.id)===sel);
   if(!c){toast("Pehle client dalein");return}
   const payload={client_id:c.id||null,client_uuid:c.uuid||"",service:$("visitService").value.trim(),amount:parseInt($("visitAmount").value||"0")||0,created:new Date().toISOString()};
-  queueOp("visit",payload);c.visits=(c.visits||0)+1;
+  queueOp("visit",payload);
   D.visits.unshift({...payload,client_name:c.name});saveLocal();renderAll();
-  toast(isFreeNext(c)?`Visit save! ${c.name} ki agli visit FREE hai 🎁`:"Visit save ho gayi ✓");
+  toast("✅ Note save ho gaya — loyalty visit sirf bill se count hogi");
 }
 function renderVisits(){
   $("visitList").innerHTML=D.visits.length?`<table><tr><th>Client</th><th>Service</th><th>Amount</th><th>Waqt</th></tr>${D.visits.slice(0,20).map(v=>`<tr><td>${esc(v.client_name||"—")}</td><td>${esc(v.service)}</td><td>${rs(v.amount)}</td><td>${new Date(v.created).toLocaleString("en-PK")}</td></tr>`).join("")}</table>`:"";
@@ -1028,9 +1075,9 @@ function renderReports(){
 async function addStaff(){const n=$("newStaff").value.trim();if(!n)return;
   try{await api("/api/staff",{name:n});$("newStaff").value="";refresh()}catch(e){toast("❌ Nahi hua: "+e.message,1)}}
 function fillSettings(){const s=D.settings;$("stShop").value=s.shop||"";$("stWhatsapp").value=s.whatsapp||"";$("stArea").value=s.area||"";
-  $("stHours").value=s.hours||"";$("stTagline").value=s.tagline||"";$("stFree").value=s.free_every||6}
+  $("stHours").value=s.hours||"";$("stTagline").value=s.tagline||"";$("stFree").value=s.free_every||6;$("stFreeText").value=s.free_service_text||""}
 async function saveSettings(){
-  try{await api("/api/settings",{shop:$("stShop").value,whatsapp:$("stWhatsapp").value,area:$("stArea").value,hours:$("stHours").value,tagline:$("stTagline").value,free_every:$("stFree").value});
+  try{await api("/api/settings",{shop:$("stShop").value,whatsapp:$("stWhatsapp").value,area:$("stArea").value,hours:$("stHours").value,tagline:$("stTagline").value,free_every:$("stFree").value,free_service_text:$("stFreeText").value});
   toast("✅ Maloomat save ho gayi");refresh()}catch(e){toast("❌ Nahi hua: "+e.message,1)}}
 async function downloadBackup(){
   let data;try{data=await api("/api/backup")}catch(e){data={...D,exported:new Date().toISOString(),note:"offline cache backup"}}
