@@ -161,7 +161,7 @@ button:disabled{opacity:.68;cursor:wait}
 <div id="toast"></div>
 <div id="login"><div class="loginCard"><div class="logo">MJ</div><h1 class="serif">MJ Salon Admin</h1>
 <p class="muted" style="margin:8px 0 16px">POS • Clients • Bills • News<br>Password likhein</p>
-<input type="password" id="pw" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">
+<div style="position:relative"><input type="password" id="pw" placeholder="Password" autocomplete="current-password" style="padding-right:52px" onkeydown="capsCheck(event);if(event.key==='Enter')doLogin()"><button type="button" id="pwEye" aria-label="Password dikhayein" onclick="togglePw()" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:22px;cursor:pointer;padding:8px">👁️</button></div><p class="muted" id="capsWarn" style="color:#ffd166;margin-top:6px;display:none">⚠️ Caps Lock ON hai — password ghalat ja sakta hai</p>
 <button class="btn" style="width:100%" onclick="doLogin()">Login Karein</button>
 <button class="btn ghost" style="width:100%;margin-top:10px" onclick="installApp()">📲 Web App Install Karein</button>
 <p class="muted clockTxt" style="margin-top:14px;font-weight:800;color:var(--gold2)"></p>
@@ -428,9 +428,14 @@ async function api(path,body){
     throw e;
   }finally{done()}
 }
+function togglePw(){const i=$("pw");const show=i.type==="password";i.type=show?"text":"password";$("pwEye").textContent=show?"🙈":"👁️";i.focus()}
+function capsCheck(e){try{$("capsWarn").style.display=e.getModifierState&&e.getModifierState("CapsLock")?"block":"none"}catch(_){}}
 async function doLogin(){
-  try{const d=await api("/api/login",{password:$("pw").value});token=d.token;localStorage.setItem("mj_token",token);enter()}
-  catch(e){$("loginErr").textContent=navigator.onLine?"Password ghalat hai":"Internet nahi hai — pehle ek dafa online login zaroori hai"}
+  const pw=$("pw").value.trim();
+  if(!pw){$("loginErr").textContent="Pehle password likhein";return}
+  $("loginErr").textContent="";
+  try{const d=await api("/api/login",{password:pw});token=d.token;localStorage.setItem("mj_token",token);enter()}
+  catch(e){$("loginErr").textContent=!navigator.onLine?"Internet nahi hai — pehle ek dafa online login zaroori hai":(String(e.message).includes("Password ghalat")?"❌ Password ghalat hai — 👁️ daba kar password dekh lein, Caps Lock check karein. Agar password Settings se badla tha to naya wala likhein, purana temporary password ab nahi chalega.":"❌ "+e.message)}
 }
 function logout(){token="";localStorage.removeItem("mj_token");location.reload()}
 async function enter(){tickClock();applyPageSize();const pw=$("printerWidth");if(pw)pw.value=printerW();$("login").style.display="none";$("app").style.display="block";$("tabs").style.display="flex";netUI();renderAll();await refresh();syncNow()}
