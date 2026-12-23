@@ -2,7 +2,7 @@
 <title>MJ Salon — Admin / POS</title><link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../img/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0c0a08"><link rel="icon" type="image/png" sizes="192x192" href="../img/icon-192.png">
 <script>window.__deferredInstall=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__deferredInstall=e});window.addEventListener("appinstalled",()=>{window.__deferredInstall=null});
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(r=>r.update()).catch(()=>{}));</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://mj-salon.reshape404.workers.dev" crossorigin><link rel="dns-prefetch" href="https://mj-salon.reshape404.workers.dev"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--bg:#0c0a08;--card:#171310;--card2:#211a13;--gold:#c9a227;--gold2:#e8c766;--text:#f7f1e5;--muted:#c2b299;--line:#33291b;--green:#25d366;--red:#e05252;--radius:20px}
@@ -192,7 +192,7 @@ button:disabled{opacity:.68;cursor:wait}
       <button onclick="setPickGender('female',this)">👩 Female</button>
       <button onclick="setPickGender('male',this)">👨 Male</button>
       <span class="muted" id="pickCount" style="font-weight:800"></span></div>
-    <input id="posSearch" placeholder="🔎 Service search karein…" oninput="renderPick()">
+    <input id="posSearch" placeholder="🔎 Service search karein…" oninput="deb(renderPick)">
     <div class="svcPick" id="svcPick"></div>
   </div>
 
@@ -259,7 +259,7 @@ button:disabled{opacity:.68;cursor:wait}
     <input id="clNotes" placeholder="Notes (pasandeeda service waghera)"></div>
     <button class="btn" onclick="addClient()">Client Save Karein</button></div>
   <div class="card"><h2>Saray <span>Clients</span> — Visits ke saath</h2>
-    <input id="clSearch" placeholder="Naam ya number search…" oninput="renderClients()"><div id="clientList"></div></div>
+    <input id="clSearch" placeholder="Naam ya number search…" oninput="deb(renderClients)"><div id="clientList"></div></div>
   <div class="card"><h2>Visit <span>Record</span> Karein</h2>
     <div class="row"><select id="visitClient"></select><input id="visitService" placeholder="Service (maslan: Hydra Facial)">
     <input id="visitAmount" type="number" placeholder="Amount Rs."></div>
@@ -276,7 +276,7 @@ button:disabled{opacity:.68;cursor:wait}
       <button onclick="setSvcGender('female',this)">👩 Female</button>
       <button onclick="setSvcGender('male',this)">👨 Male</button>
       <span class="muted" id="svcCount" style="align-self:center;font-weight:800"></span></div>
-    <input id="svSearch" placeholder="Service search…" oninput="renderServices()">
+    <input id="svSearch" placeholder="Service search…" oninput="deb(renderServices)">
     <div id="serviceList"></div></div>
 </section>
 
@@ -394,7 +394,7 @@ function logout(){token="";localStorage.removeItem("mj_token");location.reload()
 async function enter(){tickClock();applyPageSize();const pw=$("printerWidth");if(pw)pw.value=printerW();$("login").style.display="none";$("app").style.display="block";$("tabs").style.display="flex";netUI();renderAll();await refresh();syncNow()}
 async function refresh(){try{D=await api("/api/admin");saveLocal();renderAll()}catch(e){if(String(e.message).includes("Login"))logout()}}
 function goTab(name){const b=document.querySelector('nav.tabs button[data-tab="'+name+'"]');if(b)tab(name,b)}
-function tab(name,btn){document.querySelectorAll(".panel").forEach(p=>p.classList.remove("on"));$("p-"+name).classList.add("on");
+function tab(name,btn){activeTab=name;document.querySelectorAll(".panel").forEach(p=>p.classList.remove("on"));$("p-"+name).classList.add("on");renderPanel(name);
   document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");window.scrollTo(0,0)}
 async function syncNow(manual){
   if(!queue.length){if(manual)toast("Sab sync hai ✓");return}
@@ -407,7 +407,10 @@ function freeEvery(){return parseInt(D.settings.free_every||"6")||6}
 function isFreeNext(c){const n=c.visits||0;return n>0&&(n+1)%freeEvery()===0}
 function waNum(p){const n=String(p||"").replace(/\D/g,"");return n?(n.startsWith("92")?n:"92"+n.replace(/^0/,"")):""}
 function waBtn(phone,text,label){const n=waNum(phone);return n?`<a class="btn green small" style="text-decoration:none;display:inline-block" target="_blank" href="https://wa.me/${n}?text=${encodeURIComponent(text)}">${label||"WhatsApp"}</a>`:""}
-function renderAll(){tickClock();renderDash();renderPick();renderCart();renderBills();renderBillStats();renderClients();renderVisits();renderServices();renderNews();renderPromo();renderReports();fillSettings();$("qCount").textContent=queue.length}
+let __debT=null;function deb(fn){clearTimeout(__debT);__debT=setTimeout(fn,140)}
+let activeTab="dash";
+function renderPanel(n){if(n==="pos"){renderPick();renderCart();renderBills();renderBillStats()}else if(n==="clients"){renderClients();renderVisits()}else if(n==="services")renderServices();else if(n==="news")renderNews();else if(n==="reports"){renderReports();renderPromo()}else if(n==="settings")fillSettings();else renderDash()}
+function renderAll(){tickClock();renderDash();renderPanel(activeTab);$("qCount").textContent=queue.length}
 function renderDash(){
   const today=new Date().toDateString();
   const tBills=D.bills.filter(b=>new Date(b.created).toDateString()===today&&b.status!=="void");
@@ -429,7 +432,7 @@ function renderDash(){
 }
 let pickGender="";
 function setPickGender(g,btn){pickGender=g;document.querySelectorAll("#genderChips button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");renderPick()}
-function renderPick(){
+let pickLimit=60;function renderPick(){
   const q=($("posSearch").value||"").toLowerCase();
   const all=D.services.filter(s=>s.active);
   const list=all.filter(s=>(!pickGender||s.gender===pickGender)&&(!q||(s.name+" "+s.cat+" "+s.gender).toLowerCase().includes(q)));
@@ -437,7 +440,7 @@ function renderPick(){
   $("pickCount").textContent=list.length+" / "+all.length+" services";
   const gc=document.querySelectorAll("#genderChips button");
   if(gc.length===3){gc[0].textContent="Sab Services ("+all.length+")";gc[1].textContent="👩 Female ("+all.filter(s=>s.gender==="female").length+")";gc[2].textContent="👨 Male ("+all.filter(s=>s.gender==="male").length+")"}
-  $("svcPick").innerHTML=list.map(s=>`<button onclick="addToCart(${s.id})">${svcPic(s)?`<img loading="lazy" src="${esc(svcPic(s))}" alt="" style="width:44px;height:34px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-right:7px" onerror="this.remove()">`:""}${s.fav?"⭐ ":""}${esc(s.name)} <span class="muted">(${s.gender==="male"?"M":"F"} • ${esc(s.cat)})</span><b>${esc(s.price_text)}</b></button>`).join("")||'<p class="muted">Service nahi mili</p>';
+  $("svcPick").innerHTML=list.slice(0,pickLimit).map(s=>`<button onclick="addToCart(${s.id})">${svcPic(s)?`<img loading="lazy" decoding="async" src="${esc(svcPic(s))}" alt="" style="width:44px;height:34px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-right:7px" onerror="this.remove()">`:""}${s.fav?"⭐ ":""}${esc(s.name)} <span class="muted">(${s.gender==="male"?"M":"F"} • ${esc(s.cat)})</span><b>${esc(s.price_text)}</b></button>`).join("")+(list.length>pickLimit?`<button onclick="pickLimit+=90;renderPick()" style="text-align:center">⬇️ Aur services dikhayein (${list.length-pickLimit} baaki)</button>`:"")||'<p class="muted">Service nahi mili</p>';
   $("staffList").innerHTML=(D.staff||[]).map(s=>`<option value="${esc(s.name)}">`).join("");
 }
 function addToCart(id){const s=D.services.find(x=>x.id===id);if(!s)return;
@@ -714,7 +717,7 @@ function renderVisits(){
 let svcGender="",edId=0,edImg="",edFav=0,edActive=1;
 function svcPic(s){return s.img||(s.id<=193?("../img/svc/"+s.id+".jpg"):"")}
 function setSvcGender(g,btn){svcGender=g;document.querySelectorAll("#svcGenderChips button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");renderServices()}
-function renderServices(){
+let svcLimit=60;function renderServices(){
   const q=($("svSearch").value||"").toLowerCase();
   const fN=D.services.filter(s=>s.gender==="female").length,mN=D.services.filter(s=>s.gender==="male").length;
   const favN=D.services.filter(s=>s.fav).length;
@@ -722,8 +725,8 @@ function renderServices(){
   if(chips.length===3){chips[0].textContent="Sab Services ("+D.services.length+")";chips[1].textContent="👩 Female ("+fN+")";chips[2].textContent="👨 Male ("+mN+")"}
   const list=D.services.filter(s=>(!svcGender||s.gender===svcGender)&&(!q||(s.name+" "+s.cat+" "+s.gender+" "+(s.badge||"")).toLowerCase().includes(q)));
   $("svcCount").textContent=list.length+" services dikh rahi hain • ⭐ Favourite: "+favN;
-  $("serviceList").innerHTML=list.map(s=>`<div class="svcCard">
-   ${svcPic(s)?`<img loading="lazy" src="${esc(svcPic(s))}" alt="" onerror="this.remove()">`:""}
+  $("serviceList").innerHTML=list.slice(0,svcLimit).map(s=>`<div class="svcCard">
+   ${svcPic(s)?`<img loading="lazy" decoding="async" src="${esc(svcPic(s))}" alt="" onerror="this.remove()">`:""}
    <div class="grow"><b>${s.fav?"⭐ ":""}${esc(s.name)}</b><br>
    <span class="muted">${s.gender==="male"?"👨 Male":"👩 Female"} • ${esc(s.cat)}${s.duration?" • ⏱️ "+esc(s.duration):""}</span><br>
    <b style="color:var(--gold2)">${esc(s.price_text)}</b>${s.old_price_num?` <s class="muted">Rs. ${Number(s.old_price_num).toLocaleString("en-PK")}</s>`:""}
@@ -734,6 +737,7 @@ function renderServices(){
      <button class="btn ${s.fav?"green":"ghost"} small" onclick="quickFav(${s.id})">${s.fav?"⭐ Favourite":"☆ Favourite"}</button>
      <button class="btn ${s.active?"ghost":"green"} small" onclick="toggleSvc(${s.id})">${s.active?"Chhupayein":"Dikhayein"}</button>
    </div></div>`).join("")+
+   (list.length>svcLimit?`<button class="btn" style="width:100%;margin:10px 0" onclick="svcLimit+=90;renderServices()">⬇️ Aur services dikhayein (${list.length-svcLimit} baaki)</button>`:"")+
    `<p class="muted">Total ${D.services.length} services — Female ${fN}, Male ${mN}, Favourite ${favN}. Edit se price, details, tag aur photo sab badlega.</p>`;
 }
 async function svcSave(payload){
