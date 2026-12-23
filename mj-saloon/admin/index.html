@@ -186,7 +186,7 @@ button:disabled{opacity:.68;cursor:wait}
   <div class="card">
     <div class="step"><div class="n">1</div><div><h2>Client ka <span>Naam</span></h2><small>Receipt isi naam se banegi • <span class="clockTxt"></span></small></div></div>
     <label class="fl">Client ka naam *</label>
-    <input id="posName" placeholder="Maslan: Ayesha Khan" autocomplete="off">
+    <input id="posName" placeholder="Maslan: Ayesha Khan" autocomplete="off" list="posClientList" onchange="posClientPick()"><datalist id="posClientList"></datalist>
     <div class="row">
       <div><label class="fl">WhatsApp number</label><input id="posPhone" placeholder="03xx-xxxxxxx" inputmode="tel"></div>
       <div><label class="fl">Female / Male</label>
@@ -433,7 +433,16 @@ function waNum(p){const n=String(p||"").replace(/\D/g,"");return n?(n.startsWith
 function waBtn(phone,text,label){const n=waNum(phone);return n?`<a class="btn green small" style="text-decoration:none;display:inline-block" target="_blank" href="https://wa.me/${n}?text=${encodeURIComponent(text)}">${label||"WhatsApp"}</a>`:""}
 let __debT=null;function deb(fn){clearTimeout(__debT);__debT=setTimeout(fn,140)}
 let activeTab="dash";
-function renderPanel(n){if(n==="pos"){renderPick();renderCart();renderBills();renderBillStats()}else if(n==="clients"){renderClients();renderVisits()}else if(n==="services")renderServices();else if(n==="news"){renderNews();renderPromoOffers()}else if(n==="reports"){renderReports();renderPromo()}else if(n==="settings")fillSettings();else renderDash()}
+function clientPhone(c){return (c&&(c.phone||c.whatsapp||c.mobile))||""}
+function fillPosClients(){const dl=$("posClientList");if(!dl)return;
+  dl.innerHTML=(D.clients||[]).map(c=>`<option value="${esc(c.name)}">${esc(clientPhone(c))}</option>`).join("")}
+function posClientPick(){const name=$("posName").value.trim().toLowerCase();if(!name)return;
+  const c=(D.clients||[]).find(x=>String(x.name||"").trim().toLowerCase()===name);if(!c)return;
+  const ph=clientPhone(c);
+  if(ph){$("posPhone").value=ph;toast("✅ "+c.name+" ka number khud aa gaya: "+ph)}
+  else toast("ℹ️ Is client ka number save nahi hai — number haath se likh dein");
+  if(c.gender==="female"||c.gender==="male")$("posGender").value=c.gender;}
+function renderPanel(n){if(n==="pos"){fillPosClients();renderPick();renderCart();renderBills();renderBillStats()}else if(n==="clients"){renderClients();renderVisits()}else if(n==="services")renderServices();else if(n==="news"){renderNews();renderPromoOffers()}else if(n==="reports"){renderReports();renderPromo()}else if(n==="settings")fillSettings();else renderDash()}
 function renderAll(){tickClock();renderDash();renderPanel(activeTab);$("qCount").textContent=queue.length}
 function renderDash(){
   const today=new Date().toDateString();
@@ -919,30 +928,54 @@ function promoMsg(p){
   const wa=(D.settings&&D.settings.whatsapp)||"0316-0084022";
   return `🎁 *${shop}* ki taraf se khaas offer!\n\n*${p.title}*${p.offer?"\nDeal: *"+p.offer+"*":""}${p.desc?"\n"+p.desc:""}${p.validity?"\n⏳ "+p.validity:""}\n\nBooking ke liye WhatsApp karein: ${wa}\nYa salon visit karein. Shukriya! 🌹`;
 }
+function promoSendState(id){
+  const inp=$("promoNum-"+id),btn=$("promoSendBtn-"+id),hint=$("promoHint-"+id);
+  if(!inp||!btn)return;
+  const n=waNum(inp.value),ok=n.length>=12;
+  btn.disabled=!ok;
+  btn.style.opacity=ok?"1":".45";
+  btn.style.filter=ok?"":"grayscale(.6)";
+  btn.innerHTML=ok?"💬 WhatsApp par Bhejein — Send Karein":"💬 WhatsApp par Bhejein";
+  if(hint&&!hint.dataset.lock)hint.textContent=ok?"✅ Number tayyar hai — Send wala button dabayein, WhatsApp mein message type hua khulega.":"Pehle client choose karein, number khud aa jayega — ya number haath se likhein.";
+}
+function promoClientPick(id){
+  const sel=$("promoClient-"+id),inp=$("promoNum-"+id),hint=$("promoHint-"+id);
+  if(!sel||!inp)return;
+  const c=(D.clients||[]).find(x=>String(x.uuid||x.id)===sel.value);
+  if(hint)delete hint.dataset.lock;
+  if(!c){inp.value="";promoSendState(id);return}
+  const ph=clientPhone(c);
+  if(ph){inp.value=ph;if(hint){hint.dataset.lock="1";hint.textContent="✅ "+c.name+" ka number khud aa gaya hai — ab Send wala button dabayein."}}
+  else{inp.value="";if(hint){hint.dataset.lock="1";hint.textContent="ℹ️ Is client ka number save nahi hai — number haath se likh dein, phir Send karein."}inp.focus()}
+  promoSendState(id);
+}
 function togglePromoSend(id){
   const box=$("promoSend-"+id);if(!box)return;
   if(box.style.display!=="none"){box.style.display="none";return}
-  const clients=(D.clients||[]).filter(c=>waNum(c.phone));
+  const clients=(D.clients||[]).slice();
   box.innerHTML=`
-    <label class="fl">Client choose karein (ya neeche number likhein)</label>
-    <select id="promoClient-${id}"><option value="">— Client choose karein —</option>${clients.map(c=>`<option value="${esc(c.phone)}">${esc(c.name)} (${esc(c.phone)})</option>`).join("")}</select>
-    <input id="promoNum-${id}" placeholder="WhatsApp number (03xx-xxxxxxx)" inputmode="tel" style="margin-top:8px">
+    <label class="fl">1️⃣ Client choose karein — number khud aa jayega</label>
+    <select id="promoClient-${id}" onchange="promoClientPick(${id})"><option value="">— Client choose karein —</option>${clients.map(c=>`<option value="${esc(c.uuid||c.id)}">${esc(c.name)}${clientPhone(c)?" ("+esc(clientPhone(c))+")":" (number save nahi)"}</option>`).join("")}</select>
+    ${clients.length?"":'<p class="muted" style="margin-top:8px">ℹ️ Abhi koi client save nahi hai — neeche number haath se likh kar bhej dein.</p>'}
+    <label class="fl" style="margin-top:12px">2️⃣ WhatsApp number (khud aa jayega, badal bhi sakte hain)</label>
+    <input id="promoNum-${id}" placeholder="WhatsApp number (03xx-xxxxxxx)" inputmode="tel" oninput="promoSendState(${id})">
+    <p id="promoHint-${id}" class="muted" style="margin-top:8px"></p>
+    <button id="promoSendBtn-${id}" class="btn green big" style="margin-top:10px" onclick="promoWhatsApp(${id},this)">💬 WhatsApp par Bhejein</button>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-      <button class="btn green small" onclick="promoWhatsApp(${id},this)">💬 WhatsApp par Bhejein</button>
       <button class="btn small" onclick="promoShare(${id},this)">📤 Share Karein</button>
       <button class="btn ghost small" onclick="promoCopy(${id},this)">📋 Message Copy Karein</button>
       <button class="btn ghost small" onclick="promoToNews(${id},this)">📣 News mein Push Karein</button>
     </div>
-    <p class="muted" style="margin-top:10px">WhatsApp wala button client ke number par message tayyar karke kholega — bas Send dabana hai. News wala button offer ko menu ke upar wali ticker mein live kar dega.</p>`;
-  box.style.display="block";box.scrollIntoView({behavior:"smooth",block:"nearest"});
+    <p class="muted" style="margin-top:10px">Send wala button client ke number par WhatsApp kholega, offer ka message pehle se type hua hoga — bas wahan Send dabana hai. News wala button offer ko menu ke upar wali ticker mein live kar dega.</p>`;
+  box.style.display="block";promoSendState(id);box.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 function promoWhatsApp(id,btn){
   const p=(D.promos||[]).find(x=>x.id===id);if(!p)return;
-  const num=($("promoNum-"+id).value||"").trim()||$("promoClient-"+id).value;
+  const num=($("promoNum-"+id).value||"").trim();
   const n=waNum(num);
   if(!n){toast("❌ Pehle client choose karein ya WhatsApp number likhein",1);$("promoNum-"+id).focus();return}
   if(btn){btn.disabled=true;const h=btn.innerHTML;btn.innerHTML='<span class="spin"></span>⏳ WhatsApp khul raha hai…';
-    setTimeout(()=>{btn.disabled=false;btn.innerHTML=h},2500)}
+    setTimeout(()=>{btn.disabled=false;btn.innerHTML=h;promoSendState(id)},2500)}
   window.open("https://wa.me/"+n+"?text="+encodeURIComponent(promoMsg(p)),"_blank");
   toast("✅ WhatsApp khul gaya — bas Send dabayein 💬");
 }
