@@ -1,4 +1,4 @@
-const C='mj-salon-v18';const ASSETS=['./','index.html','admin/','admin/index.html','manifest.json','menu-manifest.json','img/male-480.webp','img/female-480.webp','img/logo-256.webp','img/icon-192.png','img/icon-512.png','img/icon-maskable-512.png'];
+const C='mj-salon-v19';const ASSETS=['./','index.html','admin/','admin/index.html','manifest.json','menu-manifest.json','img/male-480.webp','img/female-480.webp','img/logo-256.webp','img/icon-192.png','img/icon-512.png','img/icon-maskable-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||e.request.url.includes('/api/'))return;
