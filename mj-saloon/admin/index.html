@@ -118,6 +118,20 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
   .actions .two{grid-template-columns:1fr}
   .cartItem .amt{min-width:70px}
 }
+
+.svcCard{display:flex;gap:14px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}
+.svcCard img{width:84px;height:64px;object-fit:cover;border-radius:12px;flex:0 0 auto;background:#000}
+.svcCard .grow{flex:1;min-width:0}.svcCard b{font-size:17px}
+.tag{display:inline-block;background:rgba(201,162,39,.16);color:var(--gold2);border:1px solid var(--gold);padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;margin:3px 4px 0 0}
+.tag.off{background:rgba(224,82,82,.14);color:#ff9a9a;border-color:var(--red)}
+#svcEditor{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:90;display:none;overflow-y:auto;padding:16px}
+#svcEditor.open{display:block}
+.edSheet{max-width:680px;margin:0 auto;background:var(--card);border:1px solid var(--gold);border-radius:24px;padding:24px 20px 30px}
+.edSheet h2{font-size:28px;margin-bottom:4px}
+.edPic{width:100%;height:220px;object-fit:cover;border-radius:18px;border:1px solid var(--line);background:#000}
+.switchRow{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.switchRow button{flex:1;min-width:140px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.two{grid-template-columns:1fr}}
 </style></head><body>
 <div id="toast"></div>
 <div id="login"><div class="loginCard"><div class="logo">MJ</div><h1 class="serif">MJ Salon Admin</h1>
@@ -247,11 +261,8 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
 
 <section class="panel" id="p-services">
   <div class="card"><h2>✂️ Services <span>Manage</span> Karein</h2>
-    <div class="row"><select id="svGender"><option value="female">Female</option><option value="male">Male</option></select>
-    <input id="svCat" placeholder="Category"><input id="svName" placeholder="Service ka naam">
-    <input id="svPrice" placeholder="Price (maslan: Rs. 1,500 ya Rs. 5,000-9,000)"></div>
-    <div class="row"><input id="svDesc" placeholder="Tafseel (optional)"><input id="svImg" placeholder="Photo link (optional)"></div>
-    <button class="btn" onclick="addService()">Nayi Service Dalein</button>
+    <p class="muted">Har service par <b>Edit Karein</b> dabayein — price, details, favourite ⭐ tag, badge, waqt, offer price aur photo, sab badal sakte hain. Jo yahan save hoga wahi menu aur billing mein nazar aayega.</p>
+    <button class="btn big" onclick="openSvcEditor(0)">➕ Nayi Service Dalein</button>
     <div class="chips" id="svcGenderChips" style="margin-top:14px">
       <button class="on" onclick="setSvcGender('',this)">Sab Services</button>
       <button onclick="setSvcGender('female',this)">👩 Female</button>
@@ -382,10 +393,11 @@ function renderPick(){
   const q=($("posSearch").value||"").toLowerCase();
   const all=D.services.filter(s=>s.active);
   const list=all.filter(s=>(!pickGender||s.gender===pickGender)&&(!q||(s.name+" "+s.cat+" "+s.gender).toLowerCase().includes(q)));
+  list.sort((a,b)=>(b.fav||0)-(a.fav||0));
   $("pickCount").textContent=list.length+" / "+all.length+" services";
   const gc=document.querySelectorAll("#genderChips button");
   if(gc.length===3){gc[0].textContent="Sab Services ("+all.length+")";gc[1].textContent="👩 Female ("+all.filter(s=>s.gender==="female").length+")";gc[2].textContent="👨 Male ("+all.filter(s=>s.gender==="male").length+")"}
-  $("svcPick").innerHTML=list.map(s=>`<button onclick="addToCart(${s.id})">${esc(s.name)} <span class="muted">(${s.gender==="male"?"M":"F"} • ${esc(s.cat)})</span><b>${esc(s.price_text)}</b></button>`).join("")||'<p class="muted">Service nahi mili</p>';
+  $("svcPick").innerHTML=list.map(s=>`<button onclick="addToCart(${s.id})">${svcPic(s)?`<img loading="lazy" src="${esc(svcPic(s))}" alt="" style="width:44px;height:34px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-right:7px" onerror="this.remove()">`:""}${s.fav?"⭐ ":""}${esc(s.name)} <span class="muted">(${s.gender==="male"?"M":"F"} • ${esc(s.cat)})</span><b>${esc(s.price_text)}</b></button>`).join("")||'<p class="muted">Service nahi mili</p>';
   $("staffList").innerHTML=(D.staff||[]).map(s=>`<option value="${esc(s.name)}">`).join("");
 }
 function addToCart(id){const s=D.services.find(x=>x.id===id);if(!s)return;
@@ -654,33 +666,108 @@ function addVisit(){
 function renderVisits(){
   $("visitList").innerHTML=D.visits.length?`<table><tr><th>Client</th><th>Service</th><th>Amount</th><th>Waqt</th></tr>${D.visits.slice(0,20).map(v=>`<tr><td>${esc(v.client_name||"—")}</td><td>${esc(v.service)}</td><td>${rs(v.amount)}</td><td>${new Date(v.created).toLocaleString("en-PK")}</td></tr>`).join("")}</table>`:"";
 }
-async function addService(){
-  const name=$("svName").value.trim();if(!name){toast("Service ka naam likhein");return}
-  const price=$("svPrice").value.trim();const num=parseInt(price.replace(/[^\d]/g,""))||null;
-  try{await api("/api/service",{gender:$("svGender").value,cat:$("svCat").value.trim()||"General",name,price_text:price||"Rs. —",price_num:num,desc:$("svDesc").value,img:$("svImg").value.trim()});
-  toast("Service add ho gayi ✓");refresh()}catch(e){toast("Online hona zaroori hai services ke liye")}
-}
-let svcGender="";
+
+let svcGender="",edId=0,edImg="",edFav=0,edActive=1;
+function svcPic(s){return s.img||(s.id<=193?("../img/svc/"+s.id+".jpg"):"")}
 function setSvcGender(g,btn){svcGender=g;document.querySelectorAll("#svcGenderChips button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");renderServices()}
 function renderServices(){
   const q=($("svSearch").value||"").toLowerCase();
   const fN=D.services.filter(s=>s.gender==="female").length,mN=D.services.filter(s=>s.gender==="male").length;
+  const favN=D.services.filter(s=>s.fav).length;
   const chips=document.querySelectorAll("#svcGenderChips button");
   if(chips.length===3){chips[0].textContent="Sab Services ("+D.services.length+")";chips[1].textContent="👩 Female ("+fN+")";chips[2].textContent="👨 Male ("+mN+")"}
-  const list=D.services.filter(s=>(!svcGender||s.gender===svcGender)&&(!q||(s.name+" "+s.cat+" "+s.gender).toLowerCase().includes(q)));
-  $("svcCount").textContent=list.length+" services dikh rahi hain";
-  $("serviceList").innerHTML=`<table><tr><th>Service</th><th>Price</th><th>Menu Par</th><th></th></tr>${list.map(s=>`<tr>
-   <td>${(s.img||s.id<=193)?`<img loading="lazy" src="${esc(s.img||("../img/svc/"+s.id+".jpg"))}" alt="" style="width:54px;height:40px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:8px" onerror="this.remove()">`:""}<b>${esc(s.name)}</b><br><span class="muted">${s.gender==="male"?"Male":"Female"} • ${esc(s.cat)}</span></td>
-   <td><input value="${esc(s.price_text)}" style="width:150px;padding:8px" onchange="editPrice(${s.id},this.value)"></td>
-   <td><button class="btn ${s.active?"green":"ghost"} small" onclick="toggleSvc(${s.id})">${s.active?"Dikh rahi hai":"Chhupi hai"}</button></td>
-   <td><button class="btn red small" onclick="delSvc(${s.id})">Hatayein</button></td></tr>`).join("")}</table>
-   <p class="muted">Price badal kar bahir click karein, save ho jayega. Total ${D.services.length} services — Female ${fN}, Male ${mN}.</p>`;
+  const list=D.services.filter(s=>(!svcGender||s.gender===svcGender)&&(!q||(s.name+" "+s.cat+" "+s.gender+" "+(s.badge||"")).toLowerCase().includes(q)));
+  $("svcCount").textContent=list.length+" services dikh rahi hain • ⭐ Favourite: "+favN;
+  $("serviceList").innerHTML=list.map(s=>`<div class="svcCard">
+   ${svcPic(s)?`<img loading="lazy" src="${esc(svcPic(s))}" alt="" onerror="this.remove()">`:""}
+   <div class="grow"><b>${s.fav?"⭐ ":""}${esc(s.name)}</b><br>
+   <span class="muted">${s.gender==="male"?"👨 Male":"👩 Female"} • ${esc(s.cat)}${s.duration?" • ⏱️ "+esc(s.duration):""}</span><br>
+   <b style="color:var(--gold2)">${esc(s.price_text)}</b>${s.old_price_num?` <s class="muted">Rs. ${Number(s.old_price_num).toLocaleString("en-PK")}</s>`:""}
+   ${s.badge?`<span class="tag">${esc(s.badge)}</span>`:""}${s.active?"":'<span class="tag off">Menu se chhupi hai</span>'}
+   ${s.desc?`<br><span class="muted">${esc(s.desc)}</span>`:""}</div>
+   <div style="display:flex;flex-direction:column;gap:8px">
+     <button class="btn small" onclick="openSvcEditor(${s.id})">✏️ Edit Karein</button>
+     <button class="btn ${s.fav?"green":"ghost"} small" onclick="quickFav(${s.id})">${s.fav?"⭐ Favourite":"☆ Favourite"}</button>
+     <button class="btn ${s.active?"ghost":"green"} small" onclick="toggleSvc(${s.id})">${s.active?"Chhupayein":"Dikhayein"}</button>
+   </div></div>`).join("")+
+   `<p class="muted">Total ${D.services.length} services — Female ${fN}, Male ${mN}, Favourite ${favN}. Edit se price, details, tag aur photo sab badlega.</p>`;
 }
-async function editPrice(id,val){const s=D.services.find(x=>x.id===id);s.price_text=val;s.price_num=parseInt(val.replace(/[^\d]/g,""))||null;
-  try{await api("/api/service",{...s,active:s.active?1:0});toast("Price save ho gayi ✓")}catch(e){toast("Online hona zaroori hai")}}
-async function toggleSvc(id){const s=D.services.find(x=>x.id===id);s.active=s.active?0:1;renderServices();
-  try{await api("/api/service",{...s})}catch(e){toast("Online hona zaroori hai");refresh()}}
-async function delSvc(id){if(!confirm("Ye service hata dein?"))return;try{await api("/api/service-delete",{id});refresh()}catch(e){toast("Online hona zaroori hai")}}
+async function svcSave(payload){
+  const r=await api("/api/service",payload);
+  const i=D.services.findIndex(x=>x.id===payload.id);
+  if(i>=0)D.services[i]={...D.services[i],...payload};else if(r&&r.id)D.services.push({...payload,id:r.id});
+  saveLocal();renderAll();
+  return r;
+}
+async function quickFav(id){const s=D.services.find(x=>x.id===id);if(!s)return;
+  try{await svcSave({...s,fav:s.fav?0:1,active:s.active?1:0});toast(s.fav?"⭐ Favourite lag gaya, menu mein sab se pehle aayegi":"Favourite hat gaya")}
+  catch(e){toast("Online hona zaroori hai");refresh()}}
+async function toggleSvc(id){const s=D.services.find(x=>x.id===id);if(!s)return;
+  try{await svcSave({...s,active:s.active?0:1});toast(s.active?"Service menu par dikh rahi hai ✓":"Service menu se chhup gayi")}
+  catch(e){toast("Online hona zaroori hai");refresh()}}
+async function delSvc(id){const s=D.services.find(x=>x.id===id);
+  if(!confirm("“"+(s?s.name:"Service")+"” hamesha ke liye hata dein? Purane bills par asar nahi hoga."))return false;
+  try{await api("/api/service-delete",{id});D.services=D.services.filter(x=>x.id!==id);saveLocal();renderAll();toast("Service hat gayi");return true}
+  catch(e){toast("Online hona zaroori hai");return false}}
+function edPriceSync(){const n=parseInt($("edPriceNum").value)||0;
+  if(n)$("edPriceText").value="Rs. "+n.toLocaleString("en-PK")}
+function edFavUI(){$("edFavBtn").textContent=edFav?"⭐ Favourite: ON (menu mein pehle)":"☆ Favourite: Band";
+  $("edFavBtn").className="btn "+(edFav?"green":"ghost")}
+function edActiveUI(){$("edActiveBtn").textContent=edActive?"👁️ Menu par: Dikh rahi hai":"🙈 Menu par: Chhupi hai";
+  $("edActiveBtn").className="btn "+(edActive?"green":"ghost")}
+function edToggleFav(){edFav=edFav?0:1;edFavUI()}
+function edToggleActive(){edActive=edActive?0:1;edActiveUI()}
+function edPicShow(){$("edPicPreview").src=edImg||(edId&&edId<=193?("../img/svc/"+edId+".jpg"):"../img/female-hero-premium-v2.jpg")}
+function edPicReset(){edImg="";edPicShow();$("edPicNote").textContent="Asal/default photo wapas lag jayegi — Save dabayein."}
+function edPicChosen(input){
+  const f=input.files&&input.files[0];if(!f)return;
+  const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{try{
+    const max=900,sc=Math.min(1,max/Math.max(im.width,im.height));
+    const cv=document.createElement("canvas");cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);
+    cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+    let q=.82,data=cv.toDataURL("image/jpeg",q);
+    while(data.length>300000&&q>.45){q-=.1;data=cv.toDataURL("image/jpeg",q)}
+    edImg=data;edPicShow();
+    $("edPicNote").textContent="Nayi photo tayyar hai ("+Math.round(data.length/1024)+" KB) — Save dabane par menu, admin aur billing sab jagah lag jayegi.";
+  }catch(e){toast("Photo parhi nahi gayi, doosri photo try karein")}URL.revokeObjectURL(url)};
+  im.onerror=()=>toast("Photo parhi nahi gayi, doosri photo try karein");
+  im.src=url;input.value="";
+}
+function openSvcEditor(id){
+  const s=id?D.services.find(x=>x.id===id):null;
+  edId=s?s.id:0;edImg=s?(s.img||""):"";edFav=s&&s.fav?1:0;edActive=!s||s.active?1:0;
+  $("edTitle").textContent=s?"✏️ Service Edit Karein":"➕ Nayi Service Dalein";
+  $("edName").value=s?s.name:"";$("edPriceNum").value=s&&s.price_num!=null?s.price_num:"";
+  $("edPriceText").value=s?s.price_text:"";$("edOldPrice").value=s&&s.old_price_num?s.old_price_num:"";
+  $("edDuration").value=s?(s.duration||""):"";$("edDesc").value=s?(s.desc||""):"";
+  $("edGender").value=s?s.gender:(svcGender||"female");$("edCat").value=s?s.cat:"";
+  $("edBadge").value=s?(s.badge||""):"";$("edSort").value=s&&s.sort!=null?s.sort:"";
+  $("edCatList").innerHTML=[...new Set(D.services.map(x=>x.cat))].sort().map(c=>`<option value="${esc(c)}">`).join("");
+  $("edDelBtn").style.display=s?"block":"none";
+  $("edPicNote").textContent="Photo khud choti/compress ho kar save hogi, har phone par nazar aayegi.";
+  edFavUI();edActiveUI();edPicShow();
+  $("svcEditor").classList.add("open");$("svcEditor").scrollTop=0;
+}
+function closeSvcEditor(){$("svcEditor").classList.remove("open")}
+async function saveSvcEditor(){
+  const name=$("edName").value.trim();
+  if(!name){toast("Service ka naam likhna zaroori hai");$("edName").focus();return}
+  const priceNum=$("edPriceNum").value===""?null:parseInt($("edPriceNum").value);
+  if(priceNum==null||isNaN(priceNum)||priceNum<0){toast("Price number mein likhein, maslan 2500");$("edPriceNum").focus();return}
+  const oldPrice=$("edOldPrice").value===""?null:parseInt($("edOldPrice").value);
+  if(oldPrice!=null&&oldPrice<=priceNum){toast("Purani price nayi price se zyada honi chahiye, ya khali chhodein");return}
+  const payload={id:edId||undefined,gender:$("edGender").value,cat:$("edCat").value.trim()||"General",name,
+    price_num:priceNum,price_text:$("edPriceText").value.trim()||("Rs. "+priceNum.toLocaleString("en-PK")),
+    old_price_num:oldPrice,duration:$("edDuration").value.trim(),desc:$("edDesc").value.trim(),
+    badge:$("edBadge").value,fav:edFav,active:edActive,img:edImg,
+    sort:$("edSort").value===""?undefined:parseInt($("edSort").value)};
+  $("edSaveBtn").disabled=true;$("edSaveBtn").textContent="Save ho raha hai…";
+  try{await svcSave(payload);closeSvcEditor();toast("✅ Service save ho gayi — menu par live hai")}
+  catch(e){toast("Save nahi hua — internet check karke dobara try karein")}
+  $("edSaveBtn").disabled=false;$("edSaveBtn").textContent="💾 Save Karein — Menu par Live";
+}
+async function delSvcFromEditor(){if(edId&&await delSvc(edId))closeSvcEditor()}
 async function addNews(){const t=$("newsText").value.trim();if(!t)return;
   try{await api("/api/news",{text:t});$("newsText").value="";toast("News menu par live ho gayi 📣");refresh()}catch(e){toast("Online hona zaroori hai")}}
 function renderNews(){
@@ -732,4 +819,42 @@ async function changePw(){
 }
 if(token)enter();
 
-</script></body></html>
+</script>
+<div id="svcEditor"><div class="edSheet">
+  <h2 id="edTitle">Service Edit Karein</h2>
+  <p class="muted">Sab features ek jagah — save karte hi menu par live ho jayega.</p>
+  <label class="fl">📸 Service ki Photo</label>
+  <img id="edPicPreview" class="edPic" alt="Service photo">
+  <div class="switchRow">
+    <label class="btn" style="text-align:center;cursor:pointer;flex:1">📷 Phone se Photo Badlein<input id="edPicFile" type="file" accept="image/*" style="display:none" onchange="edPicChosen(this)"></label>
+    <button class="btn ghost" onclick="edPicReset()">↩️ Asal Photo Wapas</button>
+  </div>
+  <p class="muted" id="edPicNote">Photo khud choti/compress ho kar save hogi, har phone par nazar aayegi.</p>
+  <label class="fl">Service ka Naam *</label><input id="edName" placeholder="Maslan: Butterfly Cut">
+  <div class="two">
+    <div><label class="fl">Price (Rs.) *</label><input id="edPriceNum" type="number" min="0" inputmode="numeric" placeholder="2500" oninput="edPriceSync()"></div>
+    <div><label class="fl">Menu par Price Text</label><input id="edPriceText" placeholder="Rs. 2,500 ya Rs. 5,000-9,000"></div>
+  </div>
+  <div class="two">
+    <div><label class="fl">Purani Price / Offer se pehle (Rs.)</label><input id="edOldPrice" type="number" min="0" inputmode="numeric" placeholder="Khali = koi offer nahi"></div>
+    <div><label class="fl">Waqt / Duration</label><input id="edDuration" placeholder="Maslan: 45 minute"></div>
+  </div>
+  <label class="fl">Details / Tafseel</label><textarea id="edDesc" rows="3" placeholder="Service mein kya kya shamil hai…"></textarea>
+  <div class="two">
+    <div><label class="fl">Female / Male</label><select id="edGender"><option value="female">👩 Female</option><option value="male">👨 Male</option></select></div>
+    <div><label class="fl">Category</label><input id="edCat" list="edCatList" placeholder="Category"><datalist id="edCatList"></datalist></div>
+  </div>
+  <label class="fl">Tag / Badge</label>
+  <select id="edBadge"><option value="">Koi tag nahi</option><option>⭐ Favourite</option><option>🔥 Popular</option><option>🏆 Best Seller</option><option>🆕 New</option><option>💥 Offer</option><option>👑 Premium</option></select>
+  <div class="switchRow">
+    <button class="btn ghost" id="edFavBtn" onclick="edToggleFav()">⭐ Favourite: Band</button>
+    <button class="btn ghost" id="edActiveBtn" onclick="edToggleActive()">👁️ Menu par: Dikh rahi hai</button>
+  </div>
+  <label class="fl">Sort Order (chota number = pehle)</label><input id="edSort" type="number" inputmode="numeric">
+  <div class="actions">
+    <button class="btn green big" id="edSaveBtn" onclick="saveSvcEditor()">💾 Save Karein — Menu par Live</button>
+    <div class="two"><button class="btn ghost big" onclick="closeSvcEditor()">Band Karein</button>
+    <button class="btn red big" id="edDelBtn" onclick="delSvcFromEditor()">🗑️ Service Hatayein</button></div>
+  </div>
+</div></div>
+</body></html>
