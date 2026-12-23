@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MJ Saloon — Owner Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0c0a08;--card:#171310;--gold:#e8c766;--gold2:#b8912f;--text:#f5efe4;--muted:#b8ab94;--line:#2e261c;--red:#e06c5a;--green:#4caf7d}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);padding-bottom:110px}
+h1,h2,h3{font-family:Oswald,Inter,sans-serif;letter-spacing:.5px}
+header{background:linear-gradient(135deg,#1d1608,#12100c);border-bottom:1px solid var(--gold2);padding:22px 18px;text-align:center}
+header h1{font-size:32px;text-transform:uppercase}
+header h1 span{color:var(--gold)}
+header p{color:var(--muted);font-size:14px;margin-top:4px}
+.wrap{max-width:820px;margin:0 auto;padding:18px 14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+.stat b{font-size:28px;color:var(--gold);display:block}
+.stat small{color:var(--muted);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:1px}
+h2{font-size:24px;text-transform:uppercase;margin:8px 0 4px}
+.hint{color:var(--muted);font-size:14px;margin-bottom:16px;line-height:1.55}
+.search{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px;outline:none;margin-bottom:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-weight:700;font-size:14px;cursor:pointer}
+.chip.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.svc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.svc.hiddenSvc{opacity:.5}
+.svc-top{display:flex;gap:12px;align-items:center}
+.svc-top img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:0 0 auto}
+.svc-top .nm{flex:1;min-width:0}
+.svc-top h3{font-size:17px}
+.svc-top .cat{color:var(--gold2);font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.stepper{display:flex;align-items:center;gap:10px;margin-top:12px}
+.stepper button{width:46px;height:46px;border-radius:12px;border:1px solid var(--gold2);background:#211a10;color:var(--gold);font-size:22px;font-weight:800;cursor:pointer}
+.stepper .pr{flex:1;text-align:center;font-size:21px;font-weight:800;color:var(--gold)}
+.stepper .pr small{display:block;color:var(--muted);font-size:11px;font-weight:700}
+.toggles{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tgl{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:#100d0a;color:var(--muted);font-weight:700;font-size:13px;cursor:pointer}
+.tgl.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.tgl.danger{color:var(--red)}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px;color:#e9dfc9}
+input[type=text],input[type=tel],input[type=number],textarea,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#100d0a;color:var(--text);font-size:16px;outline:none}
+input:focus,textarea:focus{border-color:var(--gold2)}
+.btn{background:var(--gold);color:#1a1405;border:0;padding:15px 22px;border-radius:14px;font-weight:800;font-size:16px;cursor:pointer;width:100%;margin-top:18px}
+.btn.ghost{background:none;border:1px solid var(--gold2);color:var(--gold)}
+.btn.red{background:none;border:1px solid var(--red);color:var(--red)}
+.editbox{border-top:1px dashed var(--line);margin-top:14px;padding-top:4px}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(16,13,10,.97);border-top:1px solid var(--gold2);display:flex;z-index:30}
+nav button{flex:1;background:none;border:0;color:var(--muted);padding:12px 4px 14px;font-weight:800;font-size:13px;cursor:pointer}
+nav button .ic{display:block;font-size:21px;margin-bottom:3px}
+nav button.on{color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--gold);color:#1a1405;font-weight:800;padding:13px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:40;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.view{display:none}.view.on{display:block}
+a.menu-link{display:block;text-align:center;margin-top:14px;color:var(--gold);font-weight:800;text-decoration:none}
+.photo-row{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
+.photo-row img{width:70px;height:70px;border-radius:12px;object-fit:cover}
+.photo-row .grow{flex:1;min-width:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>MJ <span>Saloon</span> Admin</h1>
+  <p>Owner dashboard — price, photo aur maloomat khud badlein. Har tabdeeli menu par foran nazar aayegi.</p>
+  <a class="menu-link" href="../">← Customer Menu Dekhein</a>
+</header>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><b id="stSvc">0</b><small>Services</small></div>
+    <div class="stat"><b id="stDeals">0</b><small>Deals</small></div>
+    <div class="stat"><b id="stPop">0</b><small>Popular</small></div>
+  </div>
+
+  <section class="view on" id="view-services">
+    <h2>Services</h2>
+    <p class="hint">Price badalna ho to <b>−</b> ya <b>+</b> dabayein (100, 100 se badlega). Naam, category ya tafseel badalne ke liye <b>Edit</b> dabayein.</p>
+    <input class="search" id="q" type="search" placeholder="Service search karein…">
+    <div class="chips" id="chips"></div>
+    <div id="svcList"></div>
+    <button class="btn" id="addSvc">+ Nayi Service Add Karein</button>
+  </section>
+
+  <section class="view" id="view-photos">
+    <h2>Tasveerein</h2>
+    <p class="hint">Har service ki photo yahan se badlein. Apne phone se photo select karein, ya photo ka link paste karein.</p>
+    <div id="photoList"></div>
+  </section>
+
+  <section class="view" id="view-deals">
+    <h2>Deals</h2>
+    <p class="hint">Menu ke upar nazar aane wali deals yahan se badlein.</p>
+    <div id="dealList"></div>
+    <button class="btn" id="addDeal">+ Nayi Deal Add Karein</button>
+  </section>
+
+  <section class="view" id="view-info">
+    <h2>Maloomat</h2>
+    <p class="hint">Shop ki maloomat yahan set karein. WhatsApp number set karne se booking seedha aapke WhatsApp par aayegi.</p>
+    <label>Shop ka naam</label><input type="text" id="fShop">
+    <label>Tagline</label><input type="text" id="fTag">
+    <label>Area / Sheher</label><input type="text" id="fArea">
+    <label>WhatsApp number (booking ke liye)</label><input type="tel" id="fWa" placeholder="03xx xxxxxxx">
+    <label>Khulne ke auqaat</label><input type="text" id="fHours">
+    <label>Google review link</label><input type="text" id="fReview" placeholder="https://search.google.com/local/writereview?placeid=...">
+    <button class="btn" id="saveInfo">Maloomat Save Karein</button>
+    <button class="btn red" id="resetBtn">Demo Reset Karein (sab pehle jaisa)</button>
+  </section>
+</div>
+
+<nav>
+  <button data-view="services" class="on"><span class="ic">✂️</span>Services</button>
+  <button data-view="photos"><span class="ic">🖼️</span>Tasveerein</button>
+  <button data-view="deals"><span class="ic">🏷️</span>Deals</button>
+  <button data-view="info"><span class="ic">ℹ️</span>Maloomat</button>
+</nav>
+<div class="toast" id="toast">Save ho gaya ✓</div>
+
+<script>
+const SEED = {"settings": {"shop": "MJ Saloon", "tagline": "Men's Grooming • Mardan", "area": "Mardan", "whatsapp": "", "hours": "Rozana 10:00 AM – 10:00 PM", "review": ""}, "services": [{"id": 1, "name": "Classic Haircut", "cat": "Haircut", "price": 500, "was": 700, "img": "https://demo.phlox.pro/barber-2/wp-content/uploads/sites/288/2021/03/john-arano-CCTCHXEsan8-unsplash-637x478.jpg", "desc": "Saaf suthra classic cut, har age ke liye best.", "popular": true, "hidden": false}, {"id": 2, "name": "Skin Fade", "cat": "Haircut", "price": 700, "was": 1000, "img": "https://www.barbershops.net/images/styles/list/skin-fade.jpg", "desc": "Sharp fade finish, sides bilkul clean.", "popular": true, "hidden": false}, {"id": 3, "name": "Signature Cut & Style", "cat": "Haircut", "price": 800, "was": 1200, "img": "https://mrbcuts.com/wp-content/uploads/2022/01/salah-regouane-MRCdF3qUbp0-unsplash-768x1152.jpg", "desc": "Cut ke saath proper styling aur setting.", "popular": true, "hidden": false}, {"id": 4, "name": "Scissor Cut", "cat": "Haircut", "price": 600, "was": 900, "img": "https://texashairteam.com/wp-content/uploads/2024/07/fabio-alves-DYetcnz0jRY-unsplash-768x1152.jpg", "desc": "Qainchi se natural, soft finish wala cut.", "popular": false, "hidden": false}, {"id": 5, "name": "Beard Trim & Shape", "cat": "Beard & Shave", "price": 400, "was": 600, "img": "https://www.manify.nl/wp-content/uploads/2022/06/allef-vinicius-IvQeAVeJULw-unsplash.jpg", "desc": "Daarhi ki saaf shape aur line-up.", "popular": true, "hidden": false}, {"id": 6, "name": "Hot Towel Shave", "cat": "Beard & Shave", "price": 500, "was": 800, "img": "https://www.royalbarbershirley.co.uk/images/gallery-shave.png", "desc": "Garam towel ke saath smooth classic shave.", "popular": false, "hidden": false}, {"id": 7, "name": "Beard Colour", "cat": "Beard & Shave", "price": 800, "was": 1200, "img": "https://the-legend.ru/legend-assets/seo-beard-toning.jpg", "desc": "Safed baal chhupayein, natural black look.", "popular": false, "hidden": false}, {"id": 8, "name": "Hair Colour", "cat": "Colour & Treatment", "price": 2000, "was": 3000, "img": "https://www.barbershop-wendelstein.de/wp-content/uploads/go-x/u/43e99300-1a85-437c-b10d-c9e3b310c923/l0,t256,w1024,h1024/image-768x768.png", "desc": "Full hair colour, premium brands ke saath.", "popular": false, "hidden": false}, {"id": 9, "name": "Keratin / Rebonding", "cat": "Colour & Treatment", "price": 6000, "was": 9000, "img": "https://salondefreya.com/wp-content/uploads/2025/12/Straight-Perm-Down-Perm-Dandy-Cut-1024x917.png", "desc": "Ghungriyale baal seedhe aur smooth, dairpa result.", "popular": true, "hidden": false}, {"id": 10, "name": "Facial", "cat": "Skin Care", "price": 1500, "was": 2500, "img": "https://enrichedmedspa.com/wp-content/uploads/2025/05/handsome-man-having-face-treatment-at-spa-salon-2025-03-18-15-57-00-utc-1024x683.jpg", "desc": "Deep cleansing facial, fresh aur glowing skin.", "popular": true, "hidden": false}, {"id": 11, "name": "Clean-Up", "cat": "Skin Care", "price": 800, "was": 1200, "img": "https://www.menzig.style/images/f/8800/8815-f2.jpg", "desc": "Blackheads aur dead skin ki safai.", "popular": false, "hidden": false}, {"id": 12, "name": "Hair Wash & Blow Dry", "cat": "Hair Care", "price": 400, "was": 600, "img": "https://imaginehairreplacement.com/wp-content/uploads/2026/08/woma-washing-man-s-head-barbershop-scaled-e1786385933319.jpg", "desc": "Shampoo wash ke saath blow dry setting.", "popular": false, "hidden": false}, {"id": 13, "name": "Head Massage", "cat": "Hair Care", "price": 600, "was": 1000, "img": "https://arcadiabarbershop.com/wp-content/uploads/massage-card.jpg", "desc": "Oil head massage, sukoon aur relaxation.", "popular": false, "hidden": false}, {"id": 14, "name": "Hair Styling / Setting", "cat": "Haircut", "price": 500, "was": 800, "img": "https://media.hairtical.com/2026/03/styling-maintenance-barbering-69b39a5e67623.webp", "desc": "Party ya function ke liye perfect setting.", "popular": false, "hidden": false}, {"id": 15, "name": "Party Hair Style", "cat": "Haircut", "price": 1000, "was": 1500, "img": "https://blog.nailsrus.ca/wp-content/uploads/2025/04/professional-barber-using-hairspray-to-finish-hair-2025-01-16-23-53-32-utc-1200x798.jpg", "desc": "Spray finish ke saath dair tak rehne wala style.", "popular": false, "hidden": false}, {"id": 16, "name": "Threading", "cat": "Skin Care", "price": 200, "was": 300, "img": "https://www.herenhuysbarber.nl/wp-content/uploads/threading-of-harsen-gezicht-voor-mannen-featured.webp", "desc": "Brows aur face ki saaf threading.", "popular": false, "hidden": false}, {"id": 17, "name": "Mani Pedi", "cat": "Skin Care", "price": 1200, "was": 1800, "img": "https://neofairsalons.in/wp-content/uploads/2026/11/mens-manicure-pedicure-hand-foot-care-v2-1536x864.jpg", "desc": "Haathon paon ki mukammal safai aur care.", "popular": false, "hidden": false}, {"id": 18, "name": "Groom Package", "cat": "Packages", "price": 8000, "was": 12000, "img": "https://lon1.digitaloceanspaces.com/www-tedsgroomingroom-com/blog/105/cover-image/wedding-grooming-tips-105.jpg", "desc": "Shadi ke liye cut, shave, facial aur styling sab ek saath.", "popular": true, "hidden": false}], "deals": [{"id": 1, "title": "Cut + Beard Deal", "desc": "Classic Haircut + Beard Trim & Shape", "price": 799, "was": 1100, "img": "https://cdn.prod.website-files.com/6726a5ecae56b39e2463bdaa/6726a9f9401a975119e65ab6_salah-regouane-cFtUyJS0v20-unsplash.jpg"}, {"id": 2, "title": "Facial + Clean-Up", "desc": "Facial ke saath Clean-Up bilkul free jaisa package", "price": 1799, "was": 2700, "img": "https://www.welovehairandmore.gr/wp-content/uploads/2023/08/andrea-donato-MNu0n-3BIKs-unsplash-640x640.jpg"}, {"id": 3, "title": "Groom Special", "desc": "Groom Package par khaas riayat — pehle booking karein", "price": 6999, "was": 12000, "img": "https://images.pexels.com/photos/4969874/pexels-photo-4969874.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"}]};
+const KEY = "mjSaloonDataV1";
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && d.services) return d; }catch(e){}
+  return JSON.parse(JSON.stringify(SEED));
+}
+let data = load();
+const fmt = n => "Rs " + Number(n||0).toLocaleString("en-PK");
+const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let toastT;
+function save(msg){
+  try{ localStorage.setItem(KEY, JSON.stringify(data)); }
+  catch(e){ alert("Photo boht bari hai, choti photo select karein."); return; }
+  const t=document.getElementById("toast");
+  t.textContent = msg || "Save ho gaya ✓";
+  t.classList.add("show"); clearTimeout(toastT);
+  toastT=setTimeout(()=>t.classList.remove("show"),1600);
+  stats();
+}
+function stats(){
+  document.getElementById("stSvc").textContent = data.services.filter(s=>!s.hidden).length;
+  document.getElementById("stDeals").textContent = data.deals.length;
+  document.getElementById("stPop").textContent = data.services.filter(s=>s.popular && !s.hidden).length;
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="view-"+b.dataset.view));
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
+let cat="Sab", editing=null;
+function cats(){ return ["Sab", ...new Set(data.services.map(s=>s.cat).filter(Boolean))]; }
+function renderChips(){
+  const el=document.getElementById("chips");
+  el.innerHTML=cats().map(c=>`<button class="chip ${c===cat?'on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+  el.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;renderChips();renderSvc();});
+}
+function renderSvc(){
+  const q=document.getElementById("q").value.trim().toLowerCase();
+  const list=data.services.filter(s=>(cat==="Sab"||s.cat===cat)&&(!q||s.name.toLowerCase().includes(q)));
+  document.getElementById("svcList").innerHTML=list.map(s=>`
+  <div class="svc ${s.hidden?'hiddenSvc':''}">
+    <div class="svc-top">
+      <img src="${esc(s.img)}" alt="">
+      <div class="nm"><div class="cat">${esc(s.cat)}</div><h3>${esc(s.name)}</h3></div>
+    </div>
+    <div class="stepper">
+      <button data-act="minus" data-id="${s.id}">−</button>
+      <div class="pr">${fmt(s.price)}<small>${s.was>s.price?"Purani price: "+fmt(s.was):"Price"}</small></div>
+      <button data-act="plus" data-id="${s.id}">+</button>
+    </div>
+    <div class="toggles">
+      <button class="tgl ${s.popular?'on':''}" data-act="pop" data-id="${s.id}">★ Popular</button>
+      <button class="tgl ${s.hidden?'on':''}" data-act="hide" data-id="${s.id}">${s.hidden?"Menu se chhupi hui":"Menu par dikhayein"}</button>
+      <button class="tgl" data-act="edit" data-id="${s.id}">✏️ Edit</button>
+      <button class="tgl danger" data-act="del" data-id="${s.id}">Delete</button>
+    </div>
+    ${editing===s.id?`
+    <div class="editbox">
+      <label>Service ka naam</label><input type="text" id="eName" value="${esc(s.name)}">
+      <label>Category</label><input type="text" id="eCat" value="${esc(s.cat)}">
+      <label>Price (Rs)</label><input type="number" id="ePrice" value="${s.price}">
+      <label>Purani price (Rs) — khali chhorein to nahi dikhegi</label><input type="number" id="eWas" value="${s.was||""}">
+      <label>Tafseel</label><textarea id="eDesc" rows="2">${esc(s.desc||"")}</textarea>
+      <button class="btn" data-act="saveEdit" data-id="${s.id}">Save Karein</button>
+    </div>`:""}
+  </div>`).join("") || '<p class="hint">Koi service nahi mili.</p>';
+  document.querySelectorAll("#svcList [data-act]").forEach(b=>b.onclick=()=>act(b.dataset.act, b.dataset.id));
+}
+function find(id){ return data.services.find(s=>String(s.id)===String(id)); }
+function act(a,id){
+  const s=find(id); if(!s) return;
+  if(a==="plus"){ s.price=Number(s.price||0)+100; save(s.name+": "+fmt(s.price)); renderSvc(); }
+  if(a==="minus"){ s.price=Math.max(0,Number(s.price||0)-100); save(s.name+": "+fmt(s.price)); renderSvc(); }
+  if(a==="pop"){ s.popular=!s.popular; save(); renderSvc(); }
+  if(a==="hide"){ s.hidden=!s.hidden; save(s.hidden?"Menu se chhupa di":"Menu par aa gayi"); renderSvc(); }
+  if(a==="edit"){ editing = editing===s.id?null:s.id; renderSvc(); }
+  if(a==="del"){ if(confirm('"'+s.name+'" delete kar dein?')){ data.services=data.services.filter(x=>x!==s); save("Delete ho gayi"); renderChips(); renderSvc(); renderPhotos(); } }
+  if(a==="saveEdit"){
+    s.name=document.getElementById("eName").value.trim()||s.name;
+    s.cat=document.getElementById("eCat").value.trim()||s.cat;
+    s.price=Number(document.getElementById("ePrice").value)||0;
+    s.was=Number(document.getElementById("eWas").value)||0;
+    s.desc=document.getElementById("eDesc").value.trim();
+    editing=null; save(); renderChips(); renderSvc(); renderPhotos();
+  }
+}
+document.getElementById("q").addEventListener("input",renderSvc);
+document.getElementById("addSvc").onclick=()=>{
+  const id=Date.now();
+  data.services.unshift({id,name:"Nayi Service",cat:"Haircut",price:500,was:0,img:data.services[0]?.img||"",desc:"",popular:false,hidden:false});
+  editing=id; cat="Sab"; save("Nayi service add ho gayi — naam aur price set karein");
+  renderChips(); renderSvc(); renderPhotos(); window.scrollTo({top:0,behavior:"smooth"});
+};
+
+function renderPhotos(){
+  document.getElementById("photoList").innerHTML=data.services.map(s=>`
+  <div class="photo-row">
+    <img src="${esc(s.img)}" alt="">
+    <div class="grow">
+      <h3 style="font-size:16px">${esc(s.name)}</h3>
+      <label style="margin-top:8px">Phone se photo select karein</label>
+      <input type="file" accept="image/*" data-photo="${s.id}" style="width:100%;color:var(--muted)">
+      <label>Ya photo ka link paste karein</label>
+      <input type="text" data-photourl="${s.id}" value="${String(s.img).startsWith("data:")?"":esc(s.img)}" placeholder="https://…">
+    </div>
+  </div>`).join("");
+  document.querySelectorAll("[data-photo]").forEach(inp=>inp.onchange=()=>{
+    const f=inp.files[0]; if(!f) return;
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement("canvas");
+      const scale=Math.min(1,900/img.width);
+      c.width=img.width*scale; c.height=img.height*scale;
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      const s=find(inp.dataset.photo);
+      s.img=c.toDataURL("image/jpeg",0.82);
+      save("Photo badal gayi ✓"); renderPhotos(); renderSvc();
+    };
+    img.src=URL.createObjectURL(f);
+  });
+  document.querySelectorAll("[data-photourl]").forEach(inp=>inp.onchange=()=>{
+    const v=inp.value.trim(); if(!v) return;
+    find(inp.dataset.photourl).img=v; save("Photo badal gayi ✓"); renderPhotos(); renderSvc();
+  });
+}
+
+function renderDeals(){
+  document.getElementById("dealList").innerHTML=data.deals.map((d,i)=>`
+  <div class="svc">
+    <div class="svc-top"><img src="${esc(d.img)}" alt=""><div class="nm"><h3>${esc(d.title)}</h3><div class="cat">${fmt(d.price)} ${d.was?"• purani "+fmt(d.was):""}</div></div></div>
+    <label>Deal ka naam</label><input type="text" data-deal="${i}" data-f="title" value="${esc(d.title)}">
+    <label>Tafseel</label><input type="text" data-deal="${i}" data-f="desc" value="${esc(d.desc)}">
+    <label>Deal price (Rs)</label><input type="number" data-deal="${i}" data-f="price" value="${d.price}">
+    <label>Purani price (Rs)</label><input type="number" data-deal="${i}" data-f="was" value="${d.was||""}">
+    <div class="toggles"><button class="tgl danger" data-del-deal="${i}">Deal Delete Karein</button></div>
+  </div>`).join("") || '<p class="hint">Abhi koi deal nahi hai.</p>';
+  document.querySelectorAll("[data-deal]").forEach(inp=>inp.onchange=()=>{
+    const d=data.deals[Number(inp.dataset.deal)];
+    d[inp.dataset.f]=(inp.dataset.f==="price"||inp.dataset.f==="was")?Number(inp.value)||0:inp.value;
+    save("Deal save ho gayi ✓"); renderDeals();
+  });
+  document.querySelectorAll("[data-del-deal]").forEach(b=>b.onclick=()=>{
+    if(confirm("Ye deal delete kar dein?")){ data.deals.splice(Number(b.dataset.delDeal),1); save("Deal delete ho gayi"); renderDeals(); }
+  });
+}
+document.getElementById("addDeal").onclick=()=>{
+  data.deals.push({id:Date.now(),title:"Nayi Deal",desc:"",price:999,was:0,img:data.services[0]?.img||""});
+  save("Nayi deal add ho gayi"); renderDeals();
+};
+
+function fillInfo(){
+  const S=data.settings;
+  fShop.value=S.shop||""; fTag.value=S.tagline||""; fArea.value=S.area||"";
+  fWa.value=S.whatsapp||""; fHours.value=S.hours||""; fReview.value=S.review||"";
+}
+document.getElementById("saveInfo").onclick=()=>{
+  data.settings={shop:fShop.value.trim(),tagline:fTag.value.trim(),area:fArea.value.trim(),
+    whatsapp:fWa.value.trim(),hours:fHours.value.trim(),review:fReview.value.trim()};
+  save("Maloomat save ho gayi ✓");
+};
+document.getElementById("resetBtn").onclick=()=>{
+  if(confirm("Sab kuch demo wali asal halat par wapas kar dein? Aapki tabdeeliyan khatam ho jayengi.")){
+    localStorage.removeItem(KEY); data=load(); editing=null; cat="Sab";
+    save("Demo reset ho gaya"); renderChips(); renderSvc(); renderPhotos(); renderDeals(); fillInfo();
+  }
+};
+stats(); renderChips(); renderSvc(); renderPhotos(); renderDeals(); fillInfo();
+</script>
+</body>
+</html>
