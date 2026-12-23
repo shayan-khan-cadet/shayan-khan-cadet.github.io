@@ -287,7 +287,7 @@ function renderServices(){
   const q=($("svSearch").value||"").toLowerCase();
   const list=D.services.filter(s=>!q||(s.name+" "+s.cat+" "+s.gender).toLowerCase().includes(q)).slice(0,80);
   $("serviceList").innerHTML=`<table><tr><th>Service</th><th>Price</th><th>Menu Par</th><th></th></tr>${list.map(s=>`<tr>
-   <td><b>${esc(s.name)}</b><br><span class="muted">${s.gender==="male"?"Male":"Female"} • ${esc(s.cat)}</span></td>
+   <td>${(s.img||s.id<=193)?`<img loading="lazy" src="${esc(s.img||("../img/svc/"+s.id+".jpg"))}" alt="" style="width:54px;height:40px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:8px" onerror="this.remove()">`:""}<b>${esc(s.name)}</b><br><span class="muted">${s.gender==="male"?"Male":"Female"} • ${esc(s.cat)}</span></td>
    <td><input value="${esc(s.price_text)}" style="width:150px;padding:8px" onchange="editPrice(${s.id},this.value)"></td>
    <td><button class="btn ${s.active?"green":"ghost"} small" onclick="toggleSvc(${s.id})">${s.active?"Dikh rahi hai":"Chhupi hai"}</button></td>
    <td><button class="btn red small" onclick="delSvc(${s.id})">Hatayein</button></td></tr>`).join("")}</table>
