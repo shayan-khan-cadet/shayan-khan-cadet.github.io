@@ -1,7 +1,7 @@
-const C='mj-salon-v14';const ASSETS=['./','index.html','admin/','admin/index.html','manifest.json','menu-manifest.json','img/male-hero.jpg','img/female-hero-premium-v2.jpg','img/logo.jpg','img/icon-192.png','img/icon-512.png','img/icon-maskable-512.png'];
+const C='mj-salon-v15';const ASSETS=['./','index.html','admin/','admin/index.html','manifest.json','menu-manifest.json','img/male-hero-v2.jpg','img/female-hero-premium-v3.jpg','img/logo-v2.jpg','img/icon-192.png','img/icon-512.png','img/icon-maskable-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||e.request.url.includes('/api/'))return;
  const isImg=/\.(jpg|jpeg|png|webp)$/.test(new URL(e.request.url).pathname);
- if(isImg){e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(r=>{if(r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp))}return r})));return}
+ if(isImg){e.respondWith(caches.match(e.request).then(hit=>{const net=fetch(e.request).then(r=>{if(r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp))}return r}).catch(()=>hit);return hit||net}));return}
  e.respondWith(fetch(e.request).then(r=>{if(r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
