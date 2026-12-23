@@ -86,17 +86,12 @@ const API="https://mj-salon.reshape404.workers.dev";const SEED=[["female", "Hair
 let DATA={services:SEED.map((s,i)=>({id:i+1,gender:s[0],cat:s[1],name:s[2],price_text:s[3],price_num:s[4],desc:s[5]||"",img:"img/svc/"+(i+1)+".jpg"})),news:[],settings:{shop:"MJ Salon & Skin Care",tagline:"Makeup | Laser | Skin Care | Hair Care | Nails",area:"Mardan",whatsapp:"",hours:"Rozana 10:00 AM – 10:00 PM"}};
 let gender=localStorage.getItem("mj_gender")||"",cat="Sab";
 const $=id=>document.getElementById(id);
-function waLink(text){const n=(DATA.settings.whatsapp||"").replace(/\D/g,"");if(!n)return null;return "https://wa.me/"+(n.startsWith("92")?n:"92"+n.replace(/^0/,""))+"?text="+encodeURIComponent(text)}
+function waLink(text){let n=(DATA.settings.whatsapp||"").replace(/\D/g,"");if(!n)n="923183233628";return "https://wa.me/"+(n.startsWith("92")?n:"92"+n.replace(/^0/,""))+"?text="+encodeURIComponent(text)}
 function bookService(id){
   const sv=DATA.services.find(x=>x.id===id);if(!sv)return;
   const shop=DATA.settings.shop||"MJ Salon & Skin Care";
-  const text=`Assalamualaikum ${shop}!\nMujhe booking karni hai:\n\nService: ${sv.name}\nPrice: ${sv.price_text}\nCategory: ${sv.cat} (${sv.gender==="male"?"Male":"Female"})\n\nBaraye meharbani time confirm kar dein. Shukriya!`;
-  const wl=waLink(text);
-  if(wl){window.open(wl,"_blank");return}
-  // salon WhatsApp number abhi settings mein set nahi — message copy kar dein
-  const done=()=>{const t=document.getElementById("toast");t.textContent="Booking message copy ho gaya — salon ke WhatsApp par paste kar dein";t.style.display="block";setTimeout(()=>t.style.display="none",3500)};
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(()=>prompt("Ye booking message copy karein:",text));
-  else prompt("Ye booking message copy karein:",text);
+  const text=`Assalam-o-Alaikum ${shop}!\nMain booking karna ${sv.gender==="male"?"chahta":"chahti"} hoon:\n\nService: ${sv.name}\nPrice: ${sv.price_text}\nCategory: ${sv.cat} (${sv.gender==="male"?"Male":"Female"})\n\nBaraye meharbani mera time confirm kar dein. Shukriya!`;
+  window.location.href=waLink(text);
 }
 function choose(g){gender=g;localStorage.setItem("mj_gender",g);cat="Sab";show();
   const k="mj_track_"+g+"_"+new Date().toDateString();
