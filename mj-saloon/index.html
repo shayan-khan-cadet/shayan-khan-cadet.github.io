@@ -1,11 +1,11 @@
 <!DOCTYPE html><html lang="ur"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MJ Salon & Skin Care — Mardan</title><meta name="description" content="MJ Salon & Skin Care Mardan — Makeup, Laser, Skin Care, Hair Care, Nails. Male aur Female services, prices aur booking.">
 <link rel="manifest" href="menu-manifest.json"><meta name="theme-color" content="#0c0a08"><link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preload" as="image" href="img/female-hero-premium-v2.jpg" fetchpriority="high"><link rel="preload" as="image" href="img/male-hero.jpg"><link rel="preload" as="image" href="img/logo.jpg">
+<link rel="preconnect" href="https://mj-salon.reshape404.workers.dev" crossorigin><link rel="preload" as="image" href="img/female-hero-premium-v3.jpg" fetchpriority="high"><link rel="preload" as="image" href="img/male-hero-v2.jpg" fetchpriority="high">
 <script>window.__deferredInstall=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__deferredInstall=e;document.querySelectorAll(".installBtn").forEach(b=>b.style.display="inline-flex")});window.addEventListener("appinstalled",()=>{window.__deferredInstall=null;document.querySelectorAll(".installBtn").forEach(b=>b.style.display="none")});
 async function installApp(){if(matchMedia("(display-mode: standalone)").matches)return;const d=window.__deferredInstall;if(d){d.prompt();await d.userChoice;window.__deferredInstall=null}else alert("App install karne ke liye Chrome ke \u22ee menu mein 'Install app' ya 'Add to Home screen' dabayein.")}
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{scope:"./"}).then(r=>r.update()).catch(()=>{}));</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}body{font-family:Inter,system-ui,sans-serif;padding-bottom:90px;transition:background .3s,color .3s}
 body.male{--bg:#0c0a08;--card:#171310;--text:#f5efe4;--muted:#b8ab94;--line:#2e261c;background:var(--bg);color:var(--text)}
@@ -13,7 +13,7 @@ body.female{--bg:#fffaf4;--card:#ffffff;--text:#2a2118;--muted:#7a6a55;--line:#e
 :root{--gold:#c9a227;--gold2:#e8c766;--green:#25d366}
 h1,h2,.serif{font-family:"Playfair Display",serif}
 #ticker{display:none;background:linear-gradient(90deg,#8a6d14,#c9a227,#8a6d14);color:#171106;font-weight:800;overflow:hidden;white-space:nowrap;padding:9px 0;font-size:14px}
-#ticker div{display:inline-block;animation:tick 22s linear infinite}@keyframes tick{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
+#ticker div{display:inline-block;animation:tick 22s linear infinite}#ticker.fresh{animation:fresh 1.2s ease 2}@keyframes fresh{50%{filter:brightness(1.45)}}#moreSentinel{height:8px}@keyframes tick{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
 #gate{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0c0a08;color:#f5efe4;padding:24px;text-align:center}
 #gate .logoImg{width:min(210px,52vw);height:auto;border-radius:18px;mix-blend-mode:screen}.installBtn{display:none;align-items:center;gap:6px;margin-top:14px;background:var(--gold);color:#171106;border:0;padding:11px 20px;border-radius:999px;font-weight:800;cursor:pointer;font-family:inherit;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 #gate h1{font-size:clamp(30px,7vw,48px);margin:10px 0 4px}#gate p{color:#b8ab94;margin-bottom:26px}
@@ -62,21 +62,21 @@ footer{text-align:center;color:var(--muted);padding:36px 16px;font-size:14px;lin
 </style></head><body>
 <div id="ticker"><div id="tickerText"></div></div>
 <div id="gate">
-  <img class="logoImg" src="img/logo.jpg" width="640" height="578" alt="MJ Salon &amp; Skin Care logo"><h1>MJ Salon &amp; Skin Care</h1>
+  <img class="logoImg" src="img/logo-v2.jpg" width="420" height="379" alt="MJ Salon &amp; Skin Care logo"><h1>MJ Salon &amp; Skin Care</h1>
   <p>Makeup | Laser | Skin Care | Hair Care | Nails<br>Apni services dekhne ke liye choose karein:</p>
   <div class="gateBtns">
-    <button class="gateBtn" onclick="choose('male')"><img src="img/male-hero.jpg" width="960" height="1199" fetchpriority="high" alt="Male services"><span>MALE</span></button>
-    <button class="gateBtn femaleBtn" onclick="choose('female')"><img src="img/female-hero-premium-v2.jpg" width="960" height="1443" fetchpriority="high" alt="Female services"><span>FEMALE</span></button>
+    <button class="gateBtn" onclick="choose('male')"><img src="img/male-hero-v2.jpg" width="900" height="677" fetchpriority="high" alt="Male services"><span>MALE</span></button>
+    <button class="gateBtn femaleBtn" onclick="choose('female')"><img src="img/female-hero-premium-v3.jpg" width="900" height="1350" fetchpriority="high" alt="Female services"><span>FEMALE</span></button>
   </div><button class="installBtn" onclick="installApp()">📲 App Install Karein</button>
 </div>
 <div id="app">
-  <header class="hero"><img class="bg" id="heroImg" src="img/male-hero.jpg" width="960" height="1199" fetchpriority="high" alt="MJ Salon">
-    <div class="hero-in"><img class="heroLogo" src="img/logo.jpg" width="640" height="578" alt="MJ Salon logo"><span class="badge" id="badge">MJ SALON &amp; SKIN CARE</span>
+  <header class="hero"><img class="bg" id="heroImg" src="img/male-hero-v2.jpg" width="900" height="677" fetchpriority="high" alt="MJ Salon">
+    <div class="hero-in"><img class="heroLogo" src="img/logo-v2.jpg" width="420" height="379" alt="MJ Salon logo"><span class="badge" id="badge">MJ SALON &amp; SKIN CARE</span>
     <h1 id="heroTitle">MJ <span>Salon</span></h1><p class="tag" id="tagline"></p>
     <div class="meta"><span>📍 <b id="area">Mardan</b></span><span>🕙 <b id="hours"></b></span></div>
     <button class="switchBtn" id="switchBtn" onclick="backToGate()"></button> <button class="installBtn" onclick="installApp()">📲 App Install</button></div></header>
   <main class="wrap">
-    <div class="tools"><input class="search" id="search" placeholder="Service search karein… (maslan: facial, laser, haircut)" oninput="render()">
+    <div class="tools"><input class="search" id="search" placeholder="Service search karein… (maslan: facial, laser, haircut)" oninput="debRender()">
     <div class="chips" id="chips"></div></div>
     <div id="sections"></div>
     <div class="note" id="laserNote" style="display:none"><b>Laser Note:</b> 6–10 sessions recommended hain. Up to 80% hair reduction achievable ho sakti hai. Maintenance sessions ki zaroorat par sakti hai. Results har shakhs ke hisaab se mukhtalif hote hain.</div>
@@ -106,7 +106,7 @@ function backToGate(){$("app").style.display="none";$("gate").style.display="fle
 function show(){
   $("gate").style.display="none";$("app").style.display="block";
   document.body.className=gender;
-  $("heroImg").src=gender==="male"?"img/male-hero.jpg":"img/female-hero-premium-v2.jpg";
+  $("heroImg").src=gender==="male"?"img/male-hero-v2.jpg":"img/female-hero-premium-v3.jpg";
   $("heroTitle").innerHTML=gender==="male"?'MJ <span>Salon</span> — Male':'MJ <span>Salon</span> — Female';
   $("switchBtn").textContent=gender==="male"?"Female services dekhein →":"Male services dekhein →";
   $("switchBtn").onclick=()=>choose(gender==="male"?"female":"male");
@@ -116,33 +116,66 @@ function show(){
   $("foot").innerHTML=`<b>${s.shop||"MJ Salon & Skin Care"}</b><br>${s.area||"Mardan"} • ${s.hours||""}<br>Booking ke liye WhatsApp karein: <b>${s.whatsapp||"0316-0084022"}</b> ya salon visit karein.`;
   const wl=waLink("Assalamualaikum! Mujhe MJ Salon mein booking karni hai.");
   if(wl){$("waFloat").href=wl;$("waFloat").style.display="block"}else $("waFloat").style.display="none";
-  if(DATA.news&&DATA.news.length){$("ticker").style.display="block";$("tickerText").textContent="✦ "+DATA.news.join("   ✦   ")+"   ✦"}
+  updateNews(DATA.news,false);
   render();
 }
 function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function cardHTML(s){
   const badge=s.badge||(s.fav?"⭐ Favourite":"");
-  return `<article class="card">${badge?`<span class="badgeTag">${esc(badge)}</span>`:""}${s.img?`<img loading="lazy" decoding="async" width="600" height="450" src="${esc(s.img)}" alt="${esc(s.name)}" onerror="this.remove()">`:""}<div class="card-in"><h3>${esc(s.name)}</h3>${s.desc?`<p class="desc">${esc(s.desc)}</p>`:'<p class="desc"></p>'}${s.duration?`<div class="dur">⏱️ ${esc(s.duration)}</div>`:""}<div class="price">${s.old_price_num?`<span class="oldPrice">Rs. ${Number(s.old_price_num).toLocaleString("en-PK")}</span>`:""}${esc(s.price_text)}</div><button class="bookBtn" onclick="bookService(${s.id},this)">📲 Book Karein</button></div></article>`;
+  return `<article class="card">${badge?`<span class="badgeTag">${esc(badge)}</span>`:""}${s.img?`<img loading="lazy" decoding="async" fetchpriority="low" width="600" height="450" src="${esc(s.img)}" alt="${esc(s.name)}" onerror="this.remove()">`:""}<div class="card-in"><h3>${esc(s.name)}</h3>${s.desc?`<p class="desc">${esc(s.desc)}</p>`:'<p class="desc"></p>'}${s.duration?`<div class="dur">⏱️ ${esc(s.duration)}</div>`:""}<div class="price">${s.old_price_num?`<span class="oldPrice">Rs. ${Number(s.old_price_num).toLocaleString("en-PK")}</span>`:""}${esc(s.price_text)}</div><button class="bookBtn" onclick="bookService(${s.id},this)">📲 Book Karein</button></div></article>`;
 }
+let renderLimit=36,debT=null;
+function debRender(){clearTimeout(debT);debT=setTimeout(()=>{renderLimit=36;render()},120)}
 function render(){
   const list=DATA.services.filter(s=>s.gender===gender);
   const cats=["Sab",...new Set(list.map(s=>s.cat))];
-  $("chips").innerHTML=cats.map(c=>`<button class="chip ${c===cat?"on":""}" onclick="cat='${c.replace(/'/g,"\\'")}';render()">${esc(c)}</button>`).join("");
+  $("chips").innerHTML=cats.map(c=>`<button class="chip ${c===cat?"on":""}" onclick="cat='${c.replace(/'/g,"\\'")}';renderLimit=36;render()">${esc(c)}</button>`).join("");
   const q=($("search").value||"").toLowerCase();
   const shown=list.filter(s=>(cat==="Sab"||s.cat===cat)&&(!q||(s.name+" "+s.cat+" "+(s.badge||"")).toLowerCase().includes(q)));
   $("laserNote").style.display=shown.some(s=>/laser/i.test(s.cat))?"block":"none";
-  let html="";
+  let html="",used=0;
   const favs=shown.filter(s=>s.fav);
   if(favs.length&&cat==="Sab"&&!q){
-    html+=`<section class="sec"><h2>⭐ Favourites</h2><div class="grid">${favs.map(cardHTML).join("")}</div></section>`;
+    const take=favs.slice(0,renderLimit);used+=take.length;
+    html+=`<section class="sec"><h2>⭐ Favourites</h2><div class="grid">${take.map(cardHTML).join("")}</div></section>`;
   }
   for(const c of [...new Set(shown.map(s=>s.cat))]){
-    html+=`<section class="sec"><h2>${esc(c)}</h2><div class="grid">`;
-    for(const s of shown.filter(x=>x.cat===c))html+=cardHTML(s);
-    html+="</div></section>";
+    if(used>=renderLimit)break;
+    const items=shown.filter(x=>x.cat===c).slice(0,renderLimit-used);used+=items.length;
+    html+=`<section class="sec"><h2>${esc(c)}</h2><div class="grid">${items.map(cardHTML).join("")}</div></section>`;
   }
+  const total=shown.length+(favs.length&&cat==="Sab"&&!q?favs.length:0);
+  if(used<total)html+='<div id="moreSentinel"></div>';
   $("sections").innerHTML=html||'<div class="note">Koi service nahi mili. Search badal kar dekhein.</div>';
+  const sen=$("moreSentinel");
+  if(sen&&"IntersectionObserver" in window){
+    const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();renderLimit+=36;render()}},{rootMargin:"900px"});
+    io.observe(sen);
+  }
 }
-fetch(API+"/api/public").then(r=>r.json()).then(d=>{if(d.services&&d.services.length){d.services.forEach(s=>{if(!s.img&&s.id<=193)s.img="img/svc/"+s.id+".jpg"});DATA=d}if(gender)show()}).catch(()=>{});
+let lastNewsKey="";
+function updateNews(news,highlight){
+  const arr=Array.isArray(news)?news:[];
+  const key=arr.join("\u0001");
+  if(key===lastNewsKey)return;
+  const first=lastNewsKey==="";
+  lastNewsKey=key;DATA.news=arr;
+  if(arr.length){$("ticker").style.display="block";const t=$("tickerText");
+    t.textContent="✦ "+arr.join("   ✦   ")+"   ✦";
+    t.style.animation="none";void t.offsetWidth;t.style.animation="";
+    if(highlight&&!first){$("ticker").classList.remove("fresh");void $("ticker").offsetWidth;$("ticker").classList.add("fresh")}
+  }else $("ticker").style.display="none";
+}
+let newsBusy=false;
+async function pollNews(){
+  if(newsBusy||document.hidden)return;newsBusy=true;
+  try{const r=await fetch(API+"/api/news",{cache:"no-store"});if(r.ok){const d=await r.json();updateNews(d.news,true)}}catch(e){}
+  newsBusy=false;
+}
+setInterval(pollNews,30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollNews()});
+window.addEventListener("focus",pollNews);
+window.addEventListener("pageshow",pollNews);
+fetch(API+"/api/public").then(r=>r.json()).then(d=>{if(d.services&&d.services.length){d.services.forEach(s=>{if(!s.img&&s.id<=193)s.img="img/svc/"+s.id+".jpg"});DATA=d;lastNewsKey=(d.news||[]).join("\u0001")}if(gender)show()}).catch(()=>{});
 if(gender)show();
 </script><div id="toast"></div></body></html>
