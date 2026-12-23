@@ -55,6 +55,10 @@ body.male .tools{background:rgba(12,10,8,.94)}body.female .tools{background:rgba
 .gallery img{width:100%;aspect-ratio:3/4;height:auto;object-fit:cover;object-position:center 16%;border-radius:16px;display:block;background:#201913}
 footer{text-align:center;color:var(--muted);padding:36px 16px;font-size:14px;line-height:1.7}
 #waFloat{position:fixed;bottom:18px;right:18px;z-index:50;background:var(--green);color:#06280f;font-weight:800;padding:15px 22px;border-radius:999px;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.35);display:none}
+
+.badgeTag{position:absolute;top:10px;left:10px;background:linear-gradient(180deg,var(--gold2,#e8c766),var(--gold,#c9a227));color:#171106;font-weight:900;font-size:12px;padding:5px 11px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:2}
+.card{position:relative}.oldPrice{color:var(--muted);text-decoration:line-through;font-weight:600;font-size:14px;margin-right:7px}
+.dur{color:var(--muted);font-size:13px;font-weight:700}
 </style></head><body>
 <div id="ticker"><div id="tickerText"></div></div>
 <div id="gate">
@@ -113,19 +117,26 @@ function show(){
   if(DATA.news&&DATA.news.length){$("ticker").style.display="block";$("tickerText").textContent="✦ "+DATA.news.join("   ✦   ")+"   ✦"}
   render();
 }
+function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function cardHTML(s){
+  const badge=s.badge||(s.fav?"⭐ Favourite":"");
+  return `<article class="card">${badge?`<span class="badgeTag">${esc(badge)}</span>`:""}${s.img?`<img loading="lazy" decoding="async" width="600" height="450" src="${esc(s.img)}" alt="${esc(s.name)}" onerror="this.remove()">`:""}<div class="card-in"><h3>${esc(s.name)}</h3>${s.desc?`<p class="desc">${esc(s.desc)}</p>`:'<p class="desc"></p>'}${s.duration?`<div class="dur">⏱️ ${esc(s.duration)}</div>`:""}<div class="price">${s.old_price_num?`<span class="oldPrice">Rs. ${Number(s.old_price_num).toLocaleString("en-PK")}</span>`:""}${esc(s.price_text)}</div><button class="bookBtn" onclick="bookService(${s.id})">📲 Book Karein</button></div></article>`;
+}
 function render(){
   const list=DATA.services.filter(s=>s.gender===gender);
   const cats=["Sab",...new Set(list.map(s=>s.cat))];
-  $("chips").innerHTML=cats.map(c=>`<button class="chip ${c===cat?"on":""}" onclick="cat='${c.replace(/'/g,"\\'")}';render()">${c}</button>`).join("");
+  $("chips").innerHTML=cats.map(c=>`<button class="chip ${c===cat?"on":""}" onclick="cat='${c.replace(/'/g,"\\'")}';render()">${esc(c)}</button>`).join("");
   const q=($("search").value||"").toLowerCase();
-  const shown=list.filter(s=>(cat==="Sab"||s.cat===cat)&&(!q||(s.name+" "+s.cat).toLowerCase().includes(q)));
+  const shown=list.filter(s=>(cat==="Sab"||s.cat===cat)&&(!q||(s.name+" "+s.cat+" "+(s.badge||"")).toLowerCase().includes(q)));
   $("laserNote").style.display=shown.some(s=>/laser/i.test(s.cat))?"block":"none";
   let html="";
+  const favs=shown.filter(s=>s.fav);
+  if(favs.length&&cat==="Sab"&&!q){
+    html+=`<section class="sec"><h2>⭐ Favourites</h2><div class="grid">${favs.map(cardHTML).join("")}</div></section>`;
+  }
   for(const c of [...new Set(shown.map(s=>s.cat))]){
-    html+=`<section class="sec"><h2>${c}</h2><div class="grid">`;
-    for(const s of shown.filter(x=>x.cat===c)){
-      html+=`<article class="card">${s.img?`<img loading="lazy" decoding="async" width="600" height="450" src="${s.img}" alt="${s.name}" onerror="this.remove()">`:""}<div class="card-in"><h3>${s.name}</h3>${s.desc?`<p class="desc">${s.desc}</p>`:'<p class="desc"></p>'}<div class="price">${s.price_text}</div><button class="bookBtn" onclick="bookService(${s.id})">📲 Book Karein</button></div></article>`;
-    }
+    html+=`<section class="sec"><h2>${esc(c)}</h2><div class="grid">`;
+    for(const s of shown.filter(x=>x.cat===c))html+=cardHTML(s);
     html+="</div></section>";
   }
   $("sections").innerHTML=html||'<div class="note">Koi service nahi mili. Search badal kar dekhein.</div>';
