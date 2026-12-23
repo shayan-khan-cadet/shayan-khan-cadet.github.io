@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ur"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MJ Salon & Skin Care — Mardan</title><meta name="description" content="MJ Salon & Skin Care Mardan — Makeup, Laser, Skin Care, Hair Care, Nails. Male aur Female services, prices aur booking.">
 <link rel="manifest" href="menu-manifest.json"><meta name="theme-color" content="#0c0a08"><link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preload" as="image" href="img/female-hero.jpg" fetchpriority="high"><link rel="preload" as="image" href="img/male-hero.jpg"><link rel="preload" as="image" href="img/logo.jpg">
+<link rel="preload" as="image" href="img/female-hero-premium-v2.jpg" fetchpriority="high"><link rel="preload" as="image" href="img/male-hero.jpg"><link rel="preload" as="image" href="img/logo.jpg">
 <script>window.__deferredInstall=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__deferredInstall=e;document.querySelectorAll(".installBtn").forEach(b=>b.style.display="inline-flex")});window.addEventListener("appinstalled",()=>{window.__deferredInstall=null;document.querySelectorAll(".installBtn").forEach(b=>b.style.display="none")});
 async function installApp(){if(matchMedia("(display-mode: standalone)").matches)return;const d=window.__deferredInstall;if(d){d.prompt();await d.userChoice;window.__deferredInstall=null}else alert("App install karne ke liye Chrome ke \u22ee menu mein 'Install app' ya 'Add to Home screen' dabayein.")}
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{scope:"./"}).then(r=>r.update()).catch(()=>{}));</script>
@@ -62,7 +62,7 @@ footer{text-align:center;color:var(--muted);padding:36px 16px;font-size:14px;lin
   <p>Makeup | Laser | Skin Care | Hair Care | Nails<br>Apni services dekhne ke liye choose karein:</p>
   <div class="gateBtns">
     <button class="gateBtn" onclick="choose('male')"><img src="img/male-hero.jpg" width="960" height="1199" fetchpriority="high" alt="Male services"><span>MALE</span></button>
-    <button class="gateBtn femaleBtn" onclick="choose('female')"><img src="img/female-hero.jpg" width="960" height="1443" fetchpriority="high" alt="Female services"><span>FEMALE</span></button>
+    <button class="gateBtn femaleBtn" onclick="choose('female')"><img src="img/female-hero-premium-v2.jpg" width="960" height="1443" fetchpriority="high" alt="Female services"><span>FEMALE</span></button>
   </div><button class="installBtn" onclick="installApp()">📲 App Install Karein</button>
 </div>
 <div id="app">
@@ -105,7 +105,7 @@ function backToGate(){$("app").style.display="none";$("gate").style.display="fle
 function show(){
   $("gate").style.display="none";$("app").style.display="block";
   document.body.className=gender;
-  $("heroImg").src=gender==="male"?"img/male-hero.jpg":"img/female-hero.jpg";
+  $("heroImg").src=gender==="male"?"img/male-hero.jpg":"img/female-hero-premium-v2.jpg";
   $("heroTitle").innerHTML=gender==="male"?'MJ <span>Salon</span> — Male':'MJ <span>Salon</span> — Female';
   $("switchBtn").textContent=gender==="male"?"Female services dekhein →":"Male services dekhein →";
   $("switchBtn").onclick=()=>choose(gender==="male"?"female":"male");
