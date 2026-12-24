@@ -196,6 +196,7 @@ button:disabled{opacity:.68;cursor:wait}
   <p style="margin:10px 0;word-break:break-all"><b>https://shayankhancadet.dpdns.org/mj-saloon/gift/</b></p>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn small" onclick="copyGiftLink()">📋 Link Copy Karein</button><a class="btn ghost small" style="text-decoration:none" href="../img/gift-qr.png" download>⬇️ QR Poster Download</a><a class="btn ghost small" style="text-decoration:none" target="_blank" href="../gift/">👀 Page Dekhein</a></div></div>
   <div class="card"><h2>Haal ki <span>Visits</span></h2><div id="recentVisits"></div></div>
+  <div style="text-align:center;margin:14px 0 4px"><button class="btn ghost small" onclick="checkAppUpdate('dashUpdateResult',this)">🔄 App Update Check Karein</button><div id="dashUpdateResult" style="margin-top:10px;text-align:left"></div></div>
 </section>
 
 <section class="panel" id="p-pos">
@@ -362,6 +363,9 @@ button:disabled{opacity:.68;cursor:wait}
   <div class="card"><h2>🖥️ Desktop <span>App</span></h2>
     <p class="muted">Neeche wala button dabayein — phone/computer par MJ Salon ki app install ho jayegi, offline bhi chalegi, billing sync khud hoga.</p>
     <button class="btn" style="margin-top:10px" onclick="installApp()">📲 Web App Install Karein</button>
+    <button class="btn ghost" style="margin-top:10px" onclick="checkAppUpdate('updateResult',this)">🔄 App Update Check Karein</button>
+    <p class="muted" style="margin-top:10px">Menu / admin / billing ki changes app kholne par <b>khud update</b> ho jati hain, dobara download nahi karna parta. Sirf app ke andar walay hisse (login, icon, window) ki change par naya version download karna parta hai — ye button bata dega ke naya version aaya hai ya aap latest par hain.</p>
+    <div id="updateResult" style="margin-top:10px"></div>
     <p class="muted" style="margin-top:10px">Agar button se install na ho: Chrome ke ⋮ menu → <b>Install app</b> / <b>Add to Home screen</b> dabayein.</p></div>
 </section>
 </div>
@@ -1119,6 +1123,67 @@ async function changePw(){
 }
 if(token)enter();
 
+
+/* ===== App update check =====
+   Web/menu/admin changes auto-update on reopen (live code).
+   Only Electron shell changes need a new download; manifest tells us. */
+const WEB_VERSION="1.0.2";
+function installedAppVersion(){
+  try{
+    if(window.__mjAppVersion)return String(window.__mjAppVersion);
+    if(window.__mjApiBridge&&window.__mjApiBridge.version)return String(window.__mjApiBridge.version);
+  }catch(e){}
+  return null; /* browser/PWA ya purana shell: version expose nahi hota */
+}
+function cmpVer(a,b){
+  const pa=String(a).replace(/^v/i,"").split(".").map(n=>parseInt(n)||0);
+  const pb=String(b).replace(/^v/i,"").split(".").map(n=>parseInt(n)||0);
+  for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d}
+  return 0;
+}
+async function checkAppUpdate(targetId,btn){
+  const box=$(targetId);if(!box)return;
+  const oldTxt=btn?btn.textContent:"";
+  if(btn){btn.disabled=true;btn.textContent="⏳ Update check ho raha hai…"}
+  box.innerHTML='<p class="muted">⏳ Server se latest version check ho raha hai…</p>';
+  try{
+    let r;
+    try{r=await fetch("../app-version.json?t="+Date.now(),{cache:"no-store"})}
+    catch(e){r=await fetch("https://shayankhancadet.dpdns.org/mj-saloon/app-version.json?t="+Date.now(),{cache:"no-store"})}
+    if(!r.ok)throw new Error("Server ne jawab nahi diya ("+r.status+")");
+    const m=await r.json();
+    const latest=m.latestVersion||WEB_VERSION;
+    const installed=installedAppVersion();
+    const notes=(m.releaseNotes||[]).map(n=>"<li>"+esc(n)+"</li>").join("");
+    const dl=m.downloads||{};
+    let dlHtml="";
+    if(dl.windows&&dl.windows.url)dlHtml+='<a class="btn small" style="text-decoration:none" target="_blank" href="'+esc(dl.windows.url)+'">⬇️ Windows Download</a> ';
+    if(dl.linuxDebParts&&dl.linuxDebParts.parts)dlHtml+=dl.linuxDebParts.parts.map((u,i)=>'<a class="btn ghost small" style="text-decoration:none" target="_blank" href="'+esc(u)+'">Linux Part '+(i+1)+'</a>').join(" ");
+    const expiry=(dl.windows&&dl.windows.expires)?'<p class="muted" style="margin-top:8px">Download links '+esc(dl.windows.expires)+' tak kaam karenge, uske baad naya link lena hoga.</p>':"";
+    let head;
+    if(installed&&cmpVer(installed,latest)<0){
+      head='<p style="font-weight:800">🆕 Naya version v'+esc(latest)+' aa gaya hai (aap ke paas v'+esc(installed)+' hai)</p>'
+        +'<p class="muted">Neeche se download karke install kar lein. Data server par hai, kuch delete nahi hoga.</p>';
+    }else if(installed){
+      head='<p style="font-weight:800">✅ Aap latest version par hain (v'+esc(installed)+')</p>'
+        +'<p class="muted">Koi download nahi chahiye. Menu/admin ki changes app kholne par khud aa jati hain.</p>';
+    }else{
+      head='<p style="font-weight:800">✅ Latest version v'+esc(latest)+' hai — aap latest model par hain</p>'
+        +'<p class="muted">Web/phone version khud update ho jata hai, download nahi chahiye. Desktop app v'+esc(latest)+' hi sab se naya hai; us se purana ho to neeche se download kar lein.</p>';
+    }
+    box.innerHTML='<div class="card" style="margin:0">'+head
+      +(notes?'<ul class="muted" style="margin:10px 0 10px 18px;padding:0">'+notes+'</ul>':"")
+      +(dlHtml?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+dlHtml+'</div>':"")
+      +expiry+'</div>';
+    toast(installed&&cmpVer(installed,latest)<0?"🆕 Naya version v"+latest+" aa gaya hai":"✅ Latest version v"+latest);
+  }catch(e){
+    box.innerHTML='<p style="color:#ff6b6b;font-weight:700">❌ Update check nahi ho saka: '+esc(e.message)+'</p>'
+      +'<button class="btn ghost small" style="margin-top:8px" onclick="checkAppUpdate(\''+targetId+'\',this)">🔄 Dobara Try Karein</button>';
+    toast("❌ Update check fail: "+e.message,1);
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent=oldTxt}
+  }
+}
 </script>
 <div id="svcEditor"><div class="edSheet">
   <h2 id="edTitle">Service Edit Karein</h2>
