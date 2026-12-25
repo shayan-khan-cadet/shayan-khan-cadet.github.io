@@ -1,0 +1,319 @@
+<!doctype html><html lang="ur"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Super Admin — Salon Systems</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0d0b08;color:#f3ead8}
+header{position:sticky;top:0;background:#171208;border-bottom:2px solid #c9a227;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+h1{font-size:20px;margin:0;color:#e8c766}h2{color:#e8c766;margin:18px 0 10px}h3{margin:14px 0 8px;color:#e8c766}
+.wrap{max-width:1180px;margin:0 auto;padding:18px}
+.card{background:#1c1710;border:1px solid #3a2f1a;border-radius:14px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+button{background:#c9a227;color:#171208;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+button.sec{background:#2a2113;color:#e8c766;border:1px solid #c9a227}
+button.danger{background:#8f1d1d;color:#fff}button:disabled{opacity:.55;cursor:wait}
+input,textarea,select{width:100%;padding:10px;border-radius:9px;border:1px solid #4a3b1e;background:#100d08;color:#f3ead8;margin:4px 0 10px}
+label{font-size:13px;color:#cbbd97}.small{font-size:13px;color:#cbbd97}.ok{color:#7ee787}.bad{color:#ff8a8a}.warn{color:#ffd479}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;background:#2a2113;border:1px solid #c9a227;font-size:12px;margin:2px}
+a{color:#e8c766}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:180px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#241b0d;border:1px solid #c9a227;padding:12px 18px;border-radius:12px;display:none;z-index:50;max-width:92vw}
+.svc{display:flex;gap:8px;align-items:center;border-bottom:1px solid #332913;padding:7px 0}.svc input{margin:0}
+.switch{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #332913}
+.switch input{width:auto;transform:scale(1.5)}
+.login{max-width:420px;margin:8vh auto}
+</style></head><body>
+<header><h1>👑 Super Admin — Salon Systems</h1><div><button class="sec" onclick="loadOverview(this)">🔄 Refresh</button><button class="sec" onclick="showAudit(this)">📜 Audit Log</button><button class="sec" onclick="logout()">Logout</button></div></header>
+<div class="wrap" id="app"><p>⏳ Load ho raha hai…</p></div>
+<div id="toast"></div>
+<script>
+var token=localStorage.getItem('sk_super_token')||'';
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(function(){t.style.display='none'},4200)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function sleep(ms){return new Promise(function(res){setTimeout(res,ms)})}
+var API_BASES=(location.hostname.indexOf('pages.dev')>=0)?['','https://sk-super-admin.reshape404.workers.dev']:['https://sk-super-admin.pages.dev','https://sk-super-admin.reshape404.workers.dev'];
+async function fetchMirror(path,init,timeout){
+ var lastErr=null;
+ for(var b=0;b<API_BASES.length;b++){
+  try{
+   var ctl=new AbortController();var tm=setTimeout(function(){ctl.abort()},timeout||15000);
+   var o=Object.assign({},init||{},{signal:ctl.signal,credentials:'omit'});
+   var r=await fetch(API_BASES[b]+path,o);
+   clearTimeout(tm);
+   return r;
+  }catch(e){lastErr=e}
+ }
+ throw lastErr||new Error('Server se rabta nahi hua');
+}
+async function api(path,opts){
+ opts=opts||{};var btn=opts.btn;var old=btn?btn.textContent:'';
+ if(btn){btn.disabled=true;btn.textContent='⏳ Ho raha hai…'}
+ var method=opts.method||'GET';
+ var attempts=opts.attempts||((method==='GET'||path==='/api/login')?2:1);
+ var timeout=opts.timeout||(method==='GET'?15000:35000);
+ try{
+  for(var i=0;i<attempts;i++){
+   try{
+    var headers={'X-Auth-Token':token};
+    if(method!=='GET')headers['Content-Type']='application/json';
+    var r=await fetchMirror(path,{method:method,headers:headers,body:opts.body?JSON.stringify(opts.body):undefined},timeout);
+    var d=await r.json().catch(function(){return{}});
+    if(r.status===401&&path!=='/api/login'){token='';localStorage.removeItem('sk_super_token');showLogin();throw new Error('Session khatam ho gaya — dobara login karein')}
+    if(r.status>=500&&i+1<attempts){await sleep(700*(i+1));continue}
+    if(!r.ok)throw new Error(d.error||(r.status>=500?'Server error ('+r.status+') — dobara try karein':'Error '+r.status));
+    return d;
+   }catch(e){
+    if(e.message&&e.message.indexOf('Session khatam')===0)throw e;
+    var isNet=!e.status&&(e.name==='AbortError'||e.name==='TypeError');
+    if(isNet&&i+1<attempts){await sleep(700*(i+1));continue}
+    if(e.name==='AbortError')throw new Error('Server slow hai, jawab nahi aaya — dobara try karein');
+    if(e.name==='TypeError')throw new Error(navigator.onLine?'Server se rabta nahi hua — dobara try karein':'Internet band hai — net on karke try karein');
+    throw e;
+   }
+  }
+ }finally{if(btn){btn.disabled=false;btn.textContent=old}}
+}
+async function boot(){
+ // Cache-first: purane cards foran, status/overview peeche — khaali spinner nahi
+ if(token&&overviewStale&&overviewStale.salons)renderOverview(overviewStale,'⏳ Refresh ho raha hai…');
+ for(var i=0;i<3;i++){
+  try{
+   var s=await fetchMirror('/api/status',{},10000).then(function(r){return r.json()});
+   if(!s.setup)return showSetup();
+   if(!token)return showLogin();
+   return loadOverview();
+  }catch(e){if(i<2)await sleep(800*(i+1))}
+ }
+ document.getElementById('app').innerHTML='<div class="card login"><h2>⚠️ Load nahi hua</h2><p class="small">'+(navigator.onLine?'Server se rabta nahi hua.':'Internet band lag raha hai.')+' Dobara try karein.</p><button onclick="boot()">🔄 Dobara Try Karein</button></div>';
+}
+function showSetup(){
+ document.getElementById('app').innerHTML='<div class="card login"><h2>👑 Pehli dafa setup</h2><p class="small">Apna Super Admin password khud set karein. Ye kisi salon owner ke password se alag rakhein, kam az kam 8 characters.</p><label>Naya password</label><input id="pw" type="password" autocomplete="new-password"><label>Dobara likhein</label><input id="pw2" type="password" autocomplete="new-password"><button onclick="doSetup(this)">Password Set Karein</button></div>';
+}
+async function doSetup(btn){
+ var a=document.getElementById('pw').value,b=document.getElementById('pw2').value;
+ if(a!==b)return toast('❌ Dono password same nahi hain');
+ try{var d=await api('/api/setup',{method:'POST',body:{password:a},btn:btn});token=d.token;localStorage.setItem('sk_super_token',token);toast('✅ Password set ho gaya');loadOverview()}catch(e){toast('❌ '+e.message)}
+}
+function showLogin(){
+ document.getElementById('app').innerHTML='<div class="card login"><h2>👑 Super Admin Login</h2><label>Password</label><input id="pw" type="password" autocomplete="current-password" onkeydown="if(event.key===\\'Enter\\')doLogin()"><button onclick="doLogin(this)">Login</button></div>';
+}
+async function doLogin(btn){
+ try{var d=await api('/api/login',{method:'POST',body:{password:document.getElementById('pw').value},btn:btn});token=d.token;localStorage.setItem('sk_super_token',token);toast('✅ Login ho gaya');loadOverview()}catch(e){toast('❌ '+e.message)}
+}
+async function logout(){try{await api('/api/logout',{method:'POST'})}catch(e){}token='';localStorage.removeItem('sk_super_token');showLogin()}
+function healthPill(label,h){
+ if(!h)return '<span class="pill">'+label+': —</span>';
+ return '<span class="pill '+(h.ok?'ok':'bad')+'">'+label+': '+(h.ok?'✅ '+h.ms+'ms':'❌ '+h.status)+'</span>';
+}
+var overviewStale=null;
+try{overviewStale=JSON.parse(localStorage.getItem('sk_super_overview')||'null')}catch(e){}
+function ageText(ms){if(ms==null)return '';var sec=Math.round(ms/1000);if(sec<60)return sec+' second purana';return Math.round(sec/60)+' minute purana'}
+async function loadOverview(btn,followups){
+ followups=followups||0;
+ var force=!!btn;var btnEl=(btn&&btn.nodeType)?btn:null;
+ // Purana data foran dikhao, naya peeche refresh — page kabhi khaali/phansa nahi lagega
+ if(overviewStale&&overviewStale.salons)renderOverview(overviewStale,'⏳ Refresh ho raha hai…');
+ else document.getElementById('app').innerHTML='<p>⏳ Saare salons check ho rahe hain…</p>';
+ try{
+  var d=await api('/api/overview'+(force?'?force=1':''),{btn:btnEl,timeout:7000,attempts:2});
+  overviewStale=d;try{localStorage.setItem('sk_super_overview',JSON.stringify(d))}catch(e){}
+  var note='';
+  if(d.refreshing)note='⏳ Naya data peeche aa raha hai — ye '+(d.cached?ageText(d.age_ms)+' data hai':'data hai')+', kuch second mein khud update ho jayega…';
+  else if(d.stale)note='⚠️ Kuch salons ka data purana hai ('+ageText(d.age_ms)+') — server slow tha, dobara try karein.';
+  renderOverview(d,note);
+  // Background refresh chal raha hai to thodi dair baad taza data utha lo
+  if(d.refreshing&&followups<3)setTimeout(function(){loadOverview(null,followups+1)},3000);
+ }catch(e){
+  if(e.message.indexOf('Session khatam')===0)return;
+  if(overviewStale&&overviewStale.salons){renderOverview(overviewStale,'⚠️ Refresh nahi hua: '+e.message+' — purana data dikha rahe hain.');toast('⚠️ '+e.message)}
+  else document.getElementById('app').innerHTML='<div class="card"><p class="bad">❌ '+esc(e.message)+'</p><button onclick="loadOverview(\'force\')">🔄 Dobara Try Karein</button></div>';
+ }
+}
+function renderOverview(d,note){
+  var html='<h2>Saare Salons ('+d.salons.length+')</h2><div class="grid">';
+  d.salons.forEach(function(s){
+   html+='<div class="card"><h3>'+esc(s.name)+'</h3><div class="small">'+esc(s.city)+' · '+esc(s.kind)+'</div>'
+   +healthPill('Menu',s.menuHealth)+healthPill('Admin',s.adminHealth)+healthPill('API',s.apiHealth)
+   +(s.services!=null?'<span class="pill">Services: '+s.services+'</span>':'')
+   +(s.flags&&s.flags.suspended?'<span class="pill bad">⛔ SUSPENDED</span>':'')
+   +(s.flags&&s.flags.maintenance?'<span class="pill warn">🛠 Maintenance</span>':'')
+   +(s.stale?'<span class="pill warn">⚠️ Purana data'+(s.refreshError?' ('+esc(s.refreshError)+')':'')+'</span>':'')
+   +'<p class="small">👤 '+esc(s.meta.contact)+'<br>💼 '+esc(s.meta.deal)+'<br>💰 '+esc(s.meta.paid)+'<br>⭐ '+esc(s.meta.reviews)+'</p>'
+   +(s.warn?'<p class="warn small">⚠️ '+esc(s.warn)+'</p>':'')
+   +(s.stats&&!s.stats.error?'<p class="small">Aaj: '+s.stats.billsToday+' bills · Rs '+s.stats.salesToday+'<br>Is mahinay: Rs '+s.stats.salesMonth+' · Clients '+s.stats.clients+' · Staff '+s.stats.staff+'<br>Last backup: '+esc(s.stats.lastBackup||'—')+'</p>':'')
+   +(s.stats&&s.stats.error?'<p class="bad small">'+esc(s.stats.error)+'</p>':'')
+   +'<div>'+(s.menu?'<a href="'+s.menu+'" target="_blank"><button class="sec">Menu</button></a>':'')
+   +(s.admin?'<a href="'+s.admin+'" target="_blank"><button class="sec">Owner Admin</button></a>':'')
+   +(s.gift?'<a href="'+s.gift+'" target="_blank"><button class="sec">Gift</button></a>':'')
+   +'<button onclick="openSalon(\\''+s.slug+'\\',this)">⚙️ Manage</button></div></div>';
+  });
+  html+='</div><div class="card"><h3>🔐 Super Admin Password Badlein</h3><div class="row"><input id="curpw" type="password" placeholder="Maujooda password"><input id="newpw" type="password" placeholder="Naya password (8+)"></div><button class="sec" onclick="changePw(this)">Password Badlein</button></div>';
+  document.getElementById('app').innerHTML=(note?'<p class="warn small">'+esc(note)+(note.indexOf('⚠️')>=0?' <button class="sec" onclick="loadOverview(\'force\')">🔄 Dobara Try Karein</button>':'')+'</p>':'')+html;
+}
+async function changePw(btn){
+ try{var d=await api('/api/change-password',{method:'POST',body:{current:document.getElementById('curpw').value,password:document.getElementById('newpw').value},btn:btn});token=d.token;localStorage.setItem('sk_super_token',token);toast('✅ Password badal gaya')}catch(e){toast('❌ '+e.message)}
+}
+var cur=null;
+async function openSalon(slug,btn){
+ document.getElementById('app').innerHTML='<p>⏳ '+slug+' load ho raha hai…</p>';
+ try{
+  cur=await api('/api/salon/'+slug+'/detail',{btn:btn});
+  var s=cur.salon,f=cur.flags||{},m=cur.meta||{},st=cur.settings||{};
+  var html='<button class="sec" onclick="loadOverview()">⬅ Saare Salons</button><h2>'+esc(s.name)+'</h2>';
+  if(cur.extra&&cur.extra.error)html+='<p class="bad">⚠️ '+esc(cur.extra.error)+'</p>';
+  // Kill switches
+  html+='<div class="card"><h3>⛔ Kill Switches</h3>'
+  +switchRow('suspended','Salon Suspend — menu band + owner login band',f.suspended)
+  +switchRow('maintenance','Maintenance Mode — menu par banner',f.maintenance)
+  +switchRow('booking_off','Booking/WhatsApp button band',f.booking_off)
+  +(s.gift?switchRow('gift_off','Gift page band',f.gift_off):'')
+  +'<label>Customer ko message (suspend/maintenance par dikhega)</label><input id="flagmsg" value="'+esc(f.message||'')+'" placeholder="Masalan: Salon kuch dair ke liye band hai">'
+  +'<button class="danger" onclick="saveFlags(this)">Kill Switch Lagayein / Hatayein</button></div>';
+  // Settings
+  if(s.api){
+   html+='<div class="card"><h3>✏️ Salon Settings / Text</h3><div id="settingsForm">';
+   var keys=Object.keys(st).filter(function(k){return k.indexOf('super_')!==0&&k!=='gallery'&&k!=='cat_names'&&String(st[k]).length<300});
+   if(!keys.length)html+='<p class="small">Koi editable setting nahi mili.</p>';
+   keys.forEach(function(k){html+='<label>'+esc(k)+'</label><input data-setkey="'+esc(k)+'" value="'+esc(st[k])+'">'});
+   html+='</div><button onclick="saveSettings(this)">Settings Save Karein</button></div>';
+  }
+  // Services
+  if(cur.services&&cur.services.length){
+   html+='<div class="card"><h3>💇 Services / Prices ('+cur.services.length+')</h3><input id="svcsearch" placeholder="Service search…" oninput="filterSvc()"><div id="svclist" style="max-height:520px;overflow:auto">';
+   cur.services.forEach(function(v,i){
+    var price=v.price_text!=null?v.price_text:(v.price!=null?v.price:'');
+    html+='<div class="svc" data-name="'+esc((v.name||'').toLowerCase())+'"><div style="flex:2"><b>'+esc(v.name)+'</b><div class="small">'+esc(v.category||'')+(v.gender?' · '+esc(v.gender):'')+'</div></div>'
+    +'<input style="flex:1" id="price-'+i+'" value="'+esc(price)+'">'
+    +'<label style="white-space:nowrap"><input type="checkbox" id="active-'+i+'" '+(v.active?'checked':'')+' style="width:auto"> On</label>'
+    +'<button class="sec" onclick="saveService('+i+',this)">Save</button></div>';
+   });
+   html+='</div></div>';
+  }
+  // MJ news/promo/staff
+  if(s.slug==='mj'&&cur.extra){
+   html+='<div class="card"><h3>📣 News Ticker</h3><input id="newstext" placeholder="Nayi news likhein"><button onclick="addNews(this)">News Lagayein</button>';
+   (cur.extra.news||[]).forEach(function(n){html+='<div class="svc"><div style="flex:1">'+esc(n.text)+' <span class="small">'+(n.active?'✅ live':'band')+'</span></div><button class="sec" onclick="newsAct('+n.id+',\\'toggle\\',this)">On/Off</button><button class="danger" onclick="newsAct('+n.id+',\\'del\\',this)">Delete</button></div>'});
+   html+='<h3>🎁 Promo Offers</h3>';
+   (cur.extra.promos||[]).forEach(function(p){html+='<div class="svc"><div style="flex:1"><b>'+esc(p.title)+'</b> <span class="small">'+esc(p.offer)+' · '+(p.active?'✅ live':'band')+'</span></div><button class="sec" onclick="promoToggle('+p.id+',this)">On/Off</button></div>'});
+   html+='<h3>🧑‍🤝‍🧑 Staff</h3><p class="small">'+((cur.extra.staff||[]).map(function(x){return esc(x.name)+' ('+esc(x.role_title||'')+')'}).join(', ')||'Koi staff nahi')+'</p></div>';
+  }
+
+  // Test data cleanup / reset
+  html+='<div class="card"><h3>🧹 Test Data Saaf Karein / Reset Salon Data</h3>'
+  +'<p class="small">Services, prices, settings, promos aur pics hamesha mehfooz rahengi. Cleanup se pehle auto backup banta hai aur download ho jata hai.</p>'
+  +'<div id="cleanupCounts"><p class="small">Counts load ho rahe hain…</p></div>'
+  +'<button class="sec" onclick="loadCleanupCounts(this)">🔄 Counts Dobara Check Karein</button> '
+  +'<button onclick="doCleanup(\'test\',this)">🧹 Sirf Test Entries Saaf Karein</button> '
+  +'<button class="danger" onclick="doCleanup(\'full\',this)">⛔ Poora Data Reset Karein</button>'
+  +'<label style="display:block;margin-top:8px"><input type="checkbox" id="cleanup-staff" style="width:auto"> Full reset mein staff + pay/hazri bhi saaf karein</label>'
+  +'<label style="display:block"><input type="checkbox" id="cleanup-news" style="width:auto"> Full reset mein news bhi saaf karein</label>'
+  +'<div id="cleanupResult"></div></div>';
+  // Business meta
+  html+='<div class="card"><h3>💼 Deal / Business Record (sirf aapko dikhta hai)</h3>'
+  +'<label>Contact</label><input id="m-contact" value="'+esc(m.contact)+'">'
+  +'<label>Deal</label><input id="m-deal" value="'+esc(m.deal)+'">'
+  +'<label>Paid / Pending</label><input id="m-paid" value="'+esc(m.paid)+'">'
+  +'<label>Reviews</label><input id="m-reviews" value="'+esc(m.reviews)+'">'
+  +'<label>Renewal / Hosting note</label><input id="m-renewal" value="'+esc(m.renewal||'')+'">'
+  +'<label>Private notes</label><textarea id="m-notes" rows="3">'+esc(m.notes||'')+'</textarea>'
+  +'<button onclick="saveMeta(this)">Record Save Karein</button></div>';
+  // System
+  html+='<div class="card"><h3>🛠 System</h3>'
+  +(s.api?'<button class="sec" onclick="downloadBackup(this)">⬇ Backup Download</button>'
+        +'<button class="danger" onclick="resetOwnerPw(this)">🔑 Owner Password Reset</button>':'<p class="small">Stand-only salon — koi system nahi.</p>')
+  +'<p class="small">Owner password reset par naya temporary password ek dafa dikhega. Owner ko bhej kar pehle login par badalwayein.</p></div>';
+  document.getElementById('app').innerHTML=html;
+  window.scrollTo(0,0);
+  loadCleanupCounts();
+ }catch(e){
+  if(e.message.indexOf('Session khatam')===0)return;
+  document.getElementById('app').innerHTML='<button class="sec" onclick="loadOverview()">⬅ Saare Salons</button><div class="card"><p class="bad">❌ '+esc(e.message)+'</p><button onclick="openSalon(\''+slug+'\')">🔄 Dobara Try Karein</button></div>';
+ }
+}
+function switchRow(id,label,on){return '<div class="switch"><span>'+label+'</span><input type="checkbox" id="flag-'+id+'" '+(on?'checked':'')+'></div>'}
+async function saveFlags(btn){
+ var f={suspended:document.getElementById('flag-suspended').checked,maintenance:document.getElementById('flag-maintenance').checked,booking_off:document.getElementById('flag-booking_off').checked,gift_off:document.getElementById('flag-gift_off')?document.getElementById('flag-gift_off').checked:false,message:document.getElementById('flagmsg').value};
+ var what=f.suspended?'SUSPEND karne':(f.maintenance?'maintenance lagane':'switches update karne');
+ if(!confirm(cur.salon.name+' ko '+what+' ki tasdeeq karein?'))return;
+ try{await api('/api/salon/'+cur.salon.slug+'/flags',{method:'POST',body:f,btn:btn});toast('✅ Kill switch lag gaya');openSalon(cur.salon.slug)}catch(e){toast('❌ '+e.message)}
+}
+async function saveSettings(btn){
+ var settings={};document.querySelectorAll('[data-setkey]').forEach(function(i){settings[i.getAttribute('data-setkey')]=i.value});
+ try{await api('/api/salon/'+cur.salon.slug+'/settings',{method:'POST',body:{settings:settings},btn:btn});toast('✅ Settings save ho gayi')}catch(e){toast('❌ '+e.message)}
+}
+function filterSvc(){var q=document.getElementById('svcsearch').value.toLowerCase();document.querySelectorAll('#svclist .svc').forEach(function(el){el.style.display=el.getAttribute('data-name').indexOf(q)>=0?'flex':'none'})}
+async function saveService(i,btn){
+ var v=Object.assign({},cur.services[i]);
+ var price=document.getElementById('price-'+i).value;
+ if(v.price_text!=null||cur.salon.slug==='ria'||cur.salon.slug==='style')v.price_text=price;
+ if(cur.salon.slug==='khayest')v.price=parseInt(price)||0;
+ if(cur.salon.slug==='mj'){v.price=parseInt(String(price).replace(/[^0-9]/g,''))||v.price;v.price_text=price}
+ v.active=document.getElementById('active-'+i).checked?1:0;
+ delete v.photo;
+ try{await api('/api/salon/'+cur.salon.slug+'/service',{method:'POST',body:{service:v},btn:btn});toast('✅ '+v.name+' save ho gaya')}catch(e){toast('❌ '+e.message)}
+}
+async function addNews(btn){try{await api('/api/salon/mj/news',{method:'POST',body:{text:document.getElementById('newstext').value},btn:btn});toast('✅ News lag gayi');openSalon('mj')}catch(e){toast('❌ '+e.message)}}
+async function newsAct(id,act,btn){var b={id:id};b[act]=true;try{await api('/api/salon/mj/news',{method:'POST',body:b,btn:btn});toast('✅ Ho gaya');openSalon('mj')}catch(e){toast('❌ '+e.message)}}
+async function promoToggle(id,btn){try{await api('/api/salon/mj/promo',{method:'POST',body:{id:id,toggle:true},btn:btn});toast('✅ Ho gaya');openSalon('mj')}catch(e){toast('❌ '+e.message)}}
+async function saveMeta(btn){
+ var body={contact:document.getElementById('m-contact').value,deal:document.getElementById('m-deal').value,paid:document.getElementById('m-paid').value,reviews:document.getElementById('m-reviews').value,renewal:document.getElementById('m-renewal').value,notes:document.getElementById('m-notes').value};
+ try{await api('/api/salon/'+cur.salon.slug+'/meta',{method:'POST',body:body,btn:btn});toast('✅ Record save ho gaya')}catch(e){toast('❌ '+e.message)}
+}
+async function downloadBackup(btn){
+ btn.disabled=true;btn.textContent='⏳ Backup ban raha hai…';
+ try{
+  var r=await fetchMirror('/api/salon/'+cur.salon.slug+'/backup',{headers:{'X-Auth-Token':token}},60000);
+  if(!r.ok)throw new Error('Backup fail '+r.status);
+  var blob=await r.blob();var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=cur.salon.slug+'-backup.json';a.click();
+  toast('✅ Backup download ho gaya');
+ }catch(e){toast('❌ '+e.message)}finally{btn.disabled=false;btn.textContent='⬇ Backup Download'}
+}
+async function resetOwnerPw(btn){
+ if(!confirm(cur.salon.name+' ke owner ka password reset karein? Purana password band ho jayega.'))return;
+ try{var d=await api('/api/salon/'+cur.salon.slug+'/reset-owner-password',{method:'POST',body:{},btn:btn});
+  document.getElementById('app').insertAdjacentHTML('afterbegin','<div class="card" style="border-color:#8f1d1d"><h3>🔑 Naya Temporary Password (sirf ek dafa)</h3><p style="font-size:22px"><b>'+esc(d.tempPassword)+'</b></p><p class="small">'+esc(d.note)+'</p></div>');
+  window.scrollTo(0,0);
+ }catch(e){toast('❌ '+e.message)}
+}
+
+function countsText(c){
+ if(!c)return 'Counts available nahi.';
+ return 'Clients <b>'+c.clients+'</b> · Bills <b>'+c.bills+'</b> · Visits <b>'+c.visits+'</b> · Staff <b>'+c.staff+'</b> · Gift leads <b>'+c.leads+'</b> · News <b>'+c.news+'</b><br>Sales kul <b>Rs '+Number(c.sales_total||0).toLocaleString()+'</b> · Services <b>'+c.services+'</b>'+(c.next_bill_no?' · Agla bill <b>Bill #'+c.next_bill_no+'</b>':'');
+}
+async function loadCleanupCounts(btn){
+ var el=document.getElementById('cleanupCounts');if(!el)return;
+ try{var d=await api('/api/salon/'+cur.salon.slug+'/cleanup-counts',{btn:btn});
+  el.innerHTML='<p class="small">'+countsText(d.counts)+(d.note?'<br>ℹ️ '+esc(d.note):'')+'</p>';
+ }catch(e){el.innerHTML='<p class="bad">❌ '+esc(e.message)+'</p>'}
+}
+async function doCleanup(mode,btn){
+ var name=cur.salon.name,body={mode:mode};
+ if(mode==='test'){
+  if(!confirm(name+': sirf TEST / dummy number wali entries saaf karein? Asal clients/bills nahi chheray jayenge. Pehle auto backup banega.'))return;
+ }else{
+  if(!confirm('⚠️ '+name+' ka POORA data reset hoga — saare clients, bills, visits saaf, numbering Bill #1 se. Services/prices/settings/promos mehfooz rahengi. Pehle auto backup banega. Pakka?'))return;
+  var typed=prompt('Confirm karne ke liye salon ka poora naam likhein:\n'+name);
+  if(typed!==name){toast('❌ Naam match nahi hua — reset cancel');return}
+  body.confirm=typed;
+  body.include_staff=document.getElementById('cleanup-staff').checked;
+  body.include_news=document.getElementById('cleanup-news').checked;
+ }
+ try{
+  var d=await api('/api/salon/'+cur.salon.slug+'/cleanup',{method:'POST',body:body,btn:btn});
+  if(d.backup){var blob=new Blob([JSON.stringify(d.backup,null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=cur.salon.slug+'-pre-cleanup-backup.json';a.click()}
+  var del=d.deleted||{};
+  document.getElementById('cleanupResult').innerHTML='<p class="small">✅ <b>Ho gaya ('+(mode==='test'?'sirf test entries':'poora reset')+')</b> — backup download ho gaya.<br>Delete hua: clients '+ (del.clients||0) +' · bills '+(del.bills||0)+' · visits '+(del.visits||0)+' · staff '+(del.staff||0)+' · news '+(del.news||0)+'<br>Ab: '+countsText(d.after)+(d.note?'<br>ℹ️ '+esc(d.note):'')+'</p>';
+  toast('✅ Cleanup ho gaya');
+  loadCleanupCounts();
+ }catch(e){
+  if(e.message.indexOf('Session khatam')===0)return;
+  document.getElementById('app').innerHTML='<button class="sec" onclick="loadOverview()">⬅ Saare Salons</button><div class="card"><p class="bad">❌ '+esc(e.message)+'</p><button onclick="openSalon(\''+slug+'\')">🔄 Dobara Try Karein</button></div>';
+ }
+}
+async function showAudit(btn){
+ try{var d=await api('/api/audit',{btn:btn});
+  var html='<button class="sec" onclick="loadOverview()">⬅ Wapas</button><h2>📜 Audit Log — har super admin action</h2><div class="card">';
+  d.audit.forEach(function(a){html+='<div class="svc"><div style="flex:1"><b>'+esc(a.action)+'</b> '+esc(a.slug)+' <span class="small">'+esc(a.detail)+'</span></div><span class="small">'+esc(String(a.created).replace('T',' ').slice(0,16))+'</span></div>'});
+  document.getElementById('app').innerHTML=html+'</div>';
+ }catch(e){toast('❌ '+e.message)}
+}
+boot();
+</script></body></html>
