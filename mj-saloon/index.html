@@ -243,4 +243,12 @@ async function loadPublic(){
 loadPublic();
 pollNews();
 if(gender)show();
-</script><div id="toast"></div></body></html>
+</script><div id="toast"></div><!-- sk-super-guard -->
+<script>(function(){var slug="mj";fetch("https://sk-super-admin.pages.dev/api/flags?salon="+slug,{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){var f=(d&&d.flags)||{};var isAdmin=location.pathname.indexOf("/admin")>=0;var isGift=location.pathname.indexOf("/gift")>=0;
+function overlay(title,msg){var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:#14100a;color:#f3ead8;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:system-ui,sans-serif";o.innerHTML="<div style='font-size:44px'>🛠</div><h1 style='color:#e8c766'>"+title+"</h1><p>"+(msg||"Kuch dair baad dobara try karein.")+"</p>";document.body.appendChild(o);document.body.style.overflow="hidden"}
+if(f.suspended){overlay("Salon kuch dair ke liye band hai",f.message);return}
+if(isGift&&f.gift_off){overlay("Gift offer band hai",f.message);return}
+if(f.maintenance&&!isAdmin){var b=document.createElement("div");b.style.cssText="position:fixed;top:0;left:0;right:0;background:#8f6d1d;color:#fff;z-index:99998;text-align:center;padding:10px;font-family:system-ui,sans-serif;font-weight:700";b.textContent="🛠 "+(f.message||"Maintenance chal rahi hai — kuch features kuch dair band ho sakte hain");document.body.appendChild(b)}
+if(f.booking_off){document.querySelectorAll("a[href*='wa.me'],a[href*='whatsapp']").forEach(function(a){a.style.display="none"})}
+}).catch(function(){})})();</script>
+</body></html>
