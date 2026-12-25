@@ -464,7 +464,7 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
 <button data-tab="settings" onclick="tab('settings',this)"><span class="ic">⚙️</span>Settings</button></nav>
 <div id="billPrint"></div>
 <script>
-const API="https://mj-salon-api.pages.dev";const $=id=>document.getElementById(id);
+const API="https://mj-salon-api.pages.dev";const API_MIRROR="https://mj-salon.reshape404.workers.dev";const API_BASES=[API,API_MIRROR];const $=id=>document.getElementById(id);
 let token=localStorage.getItem("mj_token")||"";let myRole=localStorage.getItem("mj_role")||"owner";
 let D=JSON.parse(localStorage.getItem("mj_cache")||'{"services":[],"clients":[],"bills":[],"news":[],"promos":[],"staff":[],"visits":[],"page_visits":[],"loyalty_alerts":[],"settings":{}}');
 let queue=JSON.parse(localStorage.getItem("mj_queue")||"[]");let cart=[];
@@ -524,7 +524,7 @@ const BUSY_TEXT={"/api/news":"⏳ Sending news…","/api/promo":"⏳ Saving offe
 "/api/settings":"⏳ Saving…","/api/password":"⏳ Changing password…",
 "/api/bill-void":"⏳ Voiding…","/api/sync":"⏳ Saving / Syncing…",
 "/api/staff":"⏳ Adding staff…","/api/backup":"⏳ Creating backup…",
-"/api/restore":"⏳ Restoring…","/api/admin":"⏳ Loading data…","/api/client":"⏳ Saving…"};
+"/api/restore":"⏳ Restoring…","/api/admin":"⏳ Loading data…","/api/bootstrap":"⏳ Loading data…","/api/client":"⏳ Saving…"};
 function saveLocal(){try{localStorage.setItem("mj_cache",JSON.stringify(D));localStorage.setItem("mj_queue",JSON.stringify(queue))}catch(e){if(!window.__quotaWarned){window.__quotaWarned=1;toast("⚠️ Phone storage is full — clear old photos/apps, otherwise offline data will not save",1)}}const q=$("qCount");if(q)q.textContent=queue.length;netBannerRefresh()}
 /*M J-NET-START*/
 /* Connectivity core (pure, testable): retry sirf wahan jahan duplicate ka khatra nahi.
@@ -557,15 +557,20 @@ function mjMsgFor(kind,status,serverMsg){
   if(kind==="network")return "No internet or server unreachable — check your connection and try again";
   return serverMsg||"Something went wrong — please try again"}
 function mjMakeApi(fetchFn,sleepFn,getToken,apiBase,randFn){
+  const bases=Array.isArray(apiBase)?apiBase:[apiBase];
   const inflight={};
-  async function attemptOnce(path,body,method,timeoutMs,idemKey){
+  async function attemptOnce(base,path,body,method,timeoutMs,idemKey){
     const ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
-    const headers={"Content-Type":"application/json","X-Auth-Token":getToken?getToken():""};
+    /* Lean headers: GET par Content-Type nahi (fazool preflight), cookies istemal hi nahi
+       hotay (token header hai) is liye credentials omit — Firefox/ISP TLS reset ka
+       har extra connection ek aur fail chance tha. */
+    const headers={"X-Auth-Token":getToken?getToken():""};
+    if(body)headers["Content-Type"]="application/json";
     if(idemKey)headers["X-Idempotency-Key"]=idemKey;
-    const init={method:method,credentials:"include",headers:headers,body:body?JSON.stringify(body):undefined};
+    const init={method:method,credentials:"omit",headers:headers,body:body?JSON.stringify(body):undefined};
     if(ctrl)init.signal=ctrl.signal;
     let timer=null;
-    const fp=Promise.resolve().then(()=>fetchFn(apiBase+path,init));
+    const fp=Promise.resolve().then(()=>fetchFn(base+path,init));
     fp.catch(()=>{}); /* race haarne wali request ka rejection unhandled na ho (desktop proxy signal ignore karta hai) */
     const tp=new Promise((_,rej)=>{timer=setTimeout(()=>{if(ctrl)try{ctrl.abort()}catch(_){}rej(mjErr("timeout",0,mjMsgFor("timeout",0,"")))},timeoutMs)});
     let r;
@@ -585,13 +590,14 @@ function mjMakeApi(fetchFn,sleepFn,getToken,apiBase,randFn){
     /* duplicate-submit protection: wahi POST pehle se chal raha ho to wahi promise, dusri request nahi */
     const dedupeKey=(method==="POST"&&!opts.noDedupe)?path+"|"+JSON.stringify(body):null;
     if(dedupeKey&&inflight[dedupeKey])return inflight[dedupeKey];
-    const max=opts.attempts||mjMaxAttempts(method,path,body);
+    let max=opts.attempts||mjMaxAttempts(method,path,body);
+    if(!opts.attempts&&bases.length>1&&max>1)max=Math.max(max,bases.length+2); /* dono mirror lazmi try hon */
     const timeoutMs=opts.timeoutMs||mjTimeoutMs(method,path);
     const idemKey=(method==="POST"&&mjSafePost(path,body))?("mj-"+Date.now().toString(36)+"-"+Math.random().toString(16).slice(2,10)):null;
     const p=(async()=>{
       let lastErr=null;
       for(let i=0;i<max;i++){
-        try{return await attemptOnce(path,body,method,timeoutMs,idemKey)}
+        try{return await attemptOnce(bases[i%bases.length],path,body,method,timeoutMs,idemKey)}
         catch(e){lastErr=e;if(i<max-1&&mjRetryable(e)){await sleepFn(mjBackoff(i,randFn));continue}throw e}
       }
       throw lastErr;
@@ -603,8 +609,15 @@ function mjMakeApi(fetchFn,sleepFn,getToken,apiBase,randFn){
 }
 /*M J-NET-END*/
 const __mjSleep=ms=>new Promise(r=>setTimeout(r,ms));
-const __mjApi=mjMakeApi((u,i)=>fetch(u,i),__mjSleep,()=>token,API);
+const __mjApi=mjMakeApi((u,i)=>fetch(u,i),__mjSleep,()=>token,API_BASES);
 let __serverReachable=null,__wasOffline=false,__bannerTimer=null;
+let __failStreak=0,__failSince=0,__lastOkAt=Date.now();
+/* Banner sirf sustained asal failure par: >=3 lagatar fail AUR >=10s se koi success nahi.
+   Ek hichki / tab switch par kabhi fail message nahi. */
+function noteNetFail(){const now=Date.now();if(!__failStreak)__failSince=now;__failStreak++;
+  if(__failStreak>=3&&now-__failSince>=10000&&now-__lastOkAt>=10000)markReachable(false);
+  else netUI()}
+function noteNetOk(){__failStreak=0;__failSince=0;__lastOkAt=Date.now();markReachable(true)}
 function netBannerRefresh(){
   const b=$("netBanner");if(!b)return;
   if(!navigator.onLine){b.className="off";b.textContent="📴 Internet is off — bills/clients will keep saving here"+(queue.length?" ("+queue.length+" pending sync)":"")+" — will sync automatically when internet returns";return}
@@ -628,8 +641,8 @@ async function warmup(force){
   try{
     const fp=fetch(API+"/api/news",{cache:"no-store"});fp.catch(()=>{});
     const r=await Promise.race([fp,__mjSleep(8000).then(()=>{throw mjErr("timeout",0,"")})]);
-    markReachable(!!r); /* koi bhi HTTP jawab (401/500 bhi) = server reachable */
-  }catch(e){markReachable(false)}
+    noteNetOk(); /* koi bhi HTTP jawab (401/500 bhi) = server reachable */
+  }catch(e){noteNetFail()}
   finally{__warmBusy=false}
 }
 window.addEventListener("online",()=>{netUI();warmup(true);syncNow();if(token)refresh()});
@@ -640,10 +653,10 @@ async function api(path,body,opts){
   const done=busyStart(BUSY_TEXT[path]||"⏳ Working…",(opts&&opts.btn)||null);
   try{
     const d=await __mjApi(path,body,opts);
-    markReachable(true);
+    noteNetOk();
     return d;
   }catch(e){
-    if(e&&(e.kind==="network"||e.kind==="timeout")){markReachable(false);setTimeout(()=>warmup(true),5000)}else if(e&&e.status)markReachable(true);
+    if(e&&(e.kind==="network"||e.kind==="timeout")){noteNetFail();setTimeout(()=>warmup(true),5000)}else if(e&&e.status)noteNetOk();
     if(e&&e.kind==="auth"&&path!=="/api/login"&&token)sessionExpired();
     throw e;
   }finally{done()}
@@ -692,7 +705,9 @@ let __refreshBusy=null;
 function refresh(){
   if(__refreshBusy)return __refreshBusy;
   __refreshBusy=(async()=>{
-    try{const d=await api("/api/admin");if(d.role){myRole=d.role;localStorage.setItem("mj_role",myRole)}D=d;saveLocal();applyRole();renderAll()}
+    try{const d=await api("/api/bootstrap");const adm=d.admin||d;if(adm.role){myRole=adm.role;localStorage.setItem("mj_role",myRole)}D=adm;
+      if(d.staff_data){STAFF=d.staff_data;try{localStorage.setItem("mj_staff_cache",JSON.stringify(STAFF))}catch(_){}}
+      saveLocal();applyRole();renderAll()}
     catch(e){renderAll()/* purana cache data dikhta rahe, banner wajah bata raha hai; 401 par sessionExpired khud chala */}
     finally{__refreshBusy=null}
   })();
@@ -1400,13 +1415,27 @@ function renderReports(){
 async function addStaff(){const n=$("newStaff").value.trim();if(!n)return;
   try{await api("/api/staff",{name:n});$("newStaff").value="";refresh()}catch(e){toast("❌ Failed: "+e.message,1)}}
 
-let STAFF=null,staffOpenId=0;
+let STAFF=null;try{STAFF=JSON.parse(localStorage.getItem("mj_staff_cache")||"null")}catch(_){}let staffOpenId=0,__staffBusy=null,__staffRetryT=null;
 function staffMonthVal(){const el=$("staffMonth");if(el&&!el.value)el.value=new Date(Date.now()+5*3600e3).toISOString().slice(0,7);return el?el.value:new Date().toISOString().slice(0,7)}
 async function loadStaff(){
   if(myRole==="staff")return;
   const month=staffMonthVal();
-  try{STAFF=await api("/api/staff?month="+month);renderStaff()}
-  catch(e){$("staffList").innerHTML='<p class="muted">❌ Staff could not load: '+esc(e.message)+' — check your internet and reopen the Staff tab.</p>'}
+  /* Cache-first: jo data hai foran dikhao, background mein silent refresh.
+     Fail message kabhi nahi — cache na ho to loading + khud retry. */
+  if(STAFF&&STAFF.month===month)renderStaff();
+  else if(STAFF){renderStaff()}
+  else{$("staffList").innerHTML='<p class="muted">⏳ Loading staff…</p>'}
+  if(__staffBusy)return __staffBusy;
+  __staffBusy=(async()=>{
+    try{const d=await api("/api/staff?month="+month);STAFF=d;
+      try{localStorage.setItem("mj_staff_cache",JSON.stringify(STAFF))}catch(_){}
+      if(activeTab==="staff")renderStaff()}
+    catch(e){
+      if(e&&e.kind==="auth")return; /* sessionExpired khud handle karega */
+      clearTimeout(__staffRetryT);__staffRetryT=setTimeout(()=>{if(token&&myRole!=="staff")loadStaff()},8000);
+    }finally{__staffBusy=null}
+  })();
+  return __staffBusy;
 }
 function payKindLbl(k){return {salary:"💰 Salary Paid",advance:"💸 Advance Given",deduction:"✂️ Deduction",bonus:"🎁 Bonus"}[k]||k}
 function renderStaff(){
