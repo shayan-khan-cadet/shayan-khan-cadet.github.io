@@ -5,7 +5,7 @@
 <meta name="description" content="MJ Salon & Skin Care gift aur extra discount offer. Naam aur WhatsApp number likhein, discount ki request seedha salon ko bhejein.">
 <meta name="theme-color" content="#0b0b0d">
 <link rel="icon" href="../img/icon-192.png">
-<link rel="preconnect" href="https://mj-salon-api.pages.dev" crossorigin>
+<link rel="preconnect" href="https://mj-salon-api.pages.dev" crossorigin><link rel="dns-prefetch" href="https://mj-salon-api.pages.dev">
 <link rel="preload" as="image" type="image/webp" href="../img/logo-256.webp">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0b0b0d;color:#f7ead0}
@@ -30,7 +30,9 @@ button{width:100%;border:0;border-radius:16px;padding:17px 14px;font-size:18px;f
 .msg{display:none;margin-top:14px;padding:13px;border-radius:13px;line-height:1.5;font-weight:700}.msg.err{display:block;background:#3a1114;color:#ffc7c7;border:1px solid #8c2b31}.msg.ok{display:block;background:#0d2b18;color:#b9f4cd;border:1px solid #2f9e5f}
 .terms{font-size:13.5px;line-height:1.65;color:#cbbd97}.foot{text-align:center;color:#a99a78;font-size:13px;line-height:1.6;margin-top:18px}.foot a{color:#e8c766}
 .spinner{display:inline-block;width:18px;height:18px;border:3px solid #04150a55;border-top-color:#04150a;border-radius:50%;vertical-align:-3px;margin-right:8px;animation:sp .7s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
-</style></head><body>
+#netBanner{display:none;background:#4a1d1d;color:#ffd7d7;text-align:center;font-weight:800;padding:11px 14px;font-size:14.5px;border-bottom:1px solid #8c2b31}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #e8c766;outline-offset:2px}
+</style></head><body><div id="netBanner" role="status"></div>
 <main class="wrap">
 <section class="hero">
 <img class="logo" src="../img/logo-256.webp" alt="MJ Salon logo" width="92" height="92">
@@ -81,7 +83,34 @@ function buildWa(name,phone){
  const msg=`Assalam-o-Alaikum MJ Salon & Skin Care! 🎁\nMera naam ${name} hai. Mujhe gift / extra discount chahiye.\nMera WhatsApp number: ${phone}\nBaraye meharbani mujhe offer ki tafseel aur booking ka time bata dein. Shukriya!`;
  return "https://wa.me/"+salonWa+"?text="+encodeURIComponent(msg);
 }
-fetch(API+"/api/gift-info").then(r=>r.ok?r.json():null).then(d=>{if(!d)return;
+/* Connectivity: timeout + mehfooz retry (server number se dedupe karta hai; 429/4xx par retry nahi) */
+function mjSleep(ms){return new Promise(r=>setTimeout(r,ms))}
+async function mjFetchJSON(path,init,attempts,timeoutMs){
+  let lastErr=null;
+  for(let i=0;i<(attempts||1);i++){
+    try{
+      const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),timeoutMs||12000);
+      const r=await fetch(API+path,Object.assign({},init,{signal:ctrl.signal})).finally(()=>clearTimeout(t));
+      const d=await r.json().catch(()=>({}));
+      if(r.ok)return d;
+      const e=new Error(d.error||"Save nahi hua");e.status=r.status;
+      if(r.status===429||(r.status>=400&&r.status<500&&r.status!==408))throw e;
+      lastErr=e;
+    }catch(e){
+      if(e&&e.status&&(e.status===429||(e.status>=400&&e.status<500&&e.status!==408)))throw e;
+      lastErr=(e&&e.name==="AbortError")?new Error("Internet bohat slow hai — server ne waqt par jawab nahi diya"):e;
+    }
+    if(i<(attempts||1)-1)await mjSleep(700+Math.random()*400);
+  }
+  throw lastErr||new Error("Internet nahi hai ya server tak nahi pahuncha");
+}
+function netBannerUI(){const b=$("netBanner");if(!b)return;
+  if(!navigator.onLine){b.style.display="block";b.textContent="📴 Internet band hai — net on karke dobara try karein, ya WhatsApp wala button use karein"}
+  else b.style.display="none"}
+window.addEventListener("offline",netBannerUI);
+window.addEventListener("online",netBannerUI);
+netBannerUI();
+mjFetchJSON("/api/gift-info",{},3,8000).then(d=>{if(!d)return;
  if(d.whatsapp)salonWa=waNum(d.whatsapp)||salonWa;
  if(d.free_every)freeEvery=d.free_every;
  if(d.free_service_text)$("freeText").textContent=d.free_service_text;
@@ -96,10 +125,9 @@ $("giftForm").addEventListener("submit",async e=>{
  const btn=$("submitBtn");btn.disabled=true;btn.innerHTML='<span class="spinner"></span>Save ho raha hai…';
  $("waOnlyBtn").style.display="none";
  try{
-  const r=await fetch(API+"/api/gift-lead",{method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({name,phone,gender,company:$("company").value})});
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(d.error||"Save nahi hua");
+  if(!navigator.onLine)throw new Error("Internet band hai — net on karke dobara try karein");
+  const d=await mjFetchJSON("/api/gift-lead",{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({name,phone,gender,company:$("company").value})},2,12000);
   if(d.whatsapp)salonWa=waNum(d.whatsapp)||salonWa;
   lastWaUrl=buildWa(name,phone);
   showMsg("✅ Maloomat save ho gayi! WhatsApp khul raha hai — wahan Send daba dein.",true);
