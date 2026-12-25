@@ -587,7 +587,7 @@ function mjMakeApi(fetchFn,sleepFn,getToken,apiBase,randFn){
     if(dedupeKey&&inflight[dedupeKey])return inflight[dedupeKey];
     const max=opts.attempts||mjMaxAttempts(method,path,body);
     const timeoutMs=opts.timeoutMs||mjTimeoutMs(method,path);
-    const idemKey=(method==="POST"&&(mjSafePost(path,body)||path==="/api/login"))?("mj-"+Date.now().toString(36)+"-"+Math.random().toString(16).slice(2,10)):null;
+    const idemKey=(method==="POST"&&mjSafePost(path,body))?("mj-"+Date.now().toString(36)+"-"+Math.random().toString(16).slice(2,10)):null;
     const p=(async()=>{
       let lastErr=null;
       for(let i=0;i<max;i++){
@@ -623,12 +623,12 @@ function markReachable(ok){
 let __warmAt=0,__warmBusy=false;
 async function warmup(force){
   if(__warmBusy||!navigator.onLine){netUI();return}
-  if(!force&&Date.now()-__warmAt<45000)return;
+  if(!force&&__serverReachable!==false&&Date.now()-__warmAt<45000)return;
   __warmBusy=true;__warmAt=Date.now();
   try{
     const fp=fetch(API+"/api/news",{cache:"no-store"});fp.catch(()=>{});
-    const r=await Promise.race([fp,__mjSleep(4000).then(()=>{throw mjErr("timeout",0,"")})]);
-    markReachable(!!(r&&r.ok));
+    const r=await Promise.race([fp,__mjSleep(8000).then(()=>{throw mjErr("timeout",0,"")})]);
+    markReachable(!!r); /* koi bhi HTTP jawab (401/500 bhi) = server reachable */
   }catch(e){markReachable(false)}
   finally{__warmBusy=false}
 }
@@ -643,7 +643,7 @@ async function api(path,body,opts){
     markReachable(true);
     return d;
   }catch(e){
-    if(e&&(e.kind==="network"||e.kind==="timeout"||e.kind==="server"))markReachable(false);
+    if(e&&(e.kind==="network"||e.kind==="timeout")){markReachable(false);setTimeout(()=>warmup(true),5000)}else if(e&&e.status)markReachable(true);
     if(e&&e.kind==="auth"&&path!=="/api/login"&&token)sessionExpired();
     throw e;
   }finally{done()}
