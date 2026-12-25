@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ur"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MJ Salon — Admin / POS</title><link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../img/icon-192.png?v=33"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0c0a08"><link rel="icon" type="image/png" sizes="192x192" href="../img/icon-192.png?v=33">
 <script>window.__deferredInstall=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__deferredInstall=e});window.addEventListener("appinstalled",()=>{window.__deferredInstall=null});
 if("serviceWorker" in navigator){const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtl&&!sessionStorage.getItem("mj-sw-reloaded")){sessionStorage.setItem("mj-sw-reloaded","1");location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(r=>r.update()).catch(()=>{}))}</script>
@@ -214,13 +214,13 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
 </style></head><body><div id="busyBar"></div><div id="netBanner" role="status"></div>
 <div id="toast"></div>
 <div id="login"><div class="loginCard"><div class="logo">MJ</div><h1 class="serif">MJ Salon Admin</h1>
-<p class="muted" style="margin:8px 0 16px">POS • Clients • Bills • News<br>Owner: sirf password likhein<br>Staff: apna username + password likhein</p>
-<input id="loginUser" placeholder="Staff username (owner ke liye khali chhorein)" autocomplete="username" style="margin-bottom:10px">
-<div style="position:relative"><input type="password" id="pw" placeholder="Password" autocomplete="current-password" style="padding-right:52px" onkeydown="capsCheck(event);if(event.key==='Enter')doLogin()"><button type="button" id="pwEye" aria-label="Password dikhayein" onclick="togglePw()" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:22px;cursor:pointer;padding:8px">👁️</button></div><p class="muted" id="capsWarn" style="color:#ffd166;margin-top:6px;display:none">⚠️ Caps Lock ON hai — password ghalat ja sakta hai</p>
-<button class="btn" style="width:100%" onclick="doLogin(this)">Login Karein</button>
-<button class="btn ghost" style="width:100%;margin-top:10px" onclick="installApp()">📲 Web App Install Karein</button>
+<p class="muted" style="margin:8px 0 16px">POS • Clients • Bills • News<br>Owner: enter password only<br>Staff: enter your username + password</p>
+<input id="loginUser" placeholder="Staff username (leave empty for owner)" autocomplete="username" style="margin-bottom:10px">
+<div style="position:relative"><input type="password" id="pw" placeholder="Password" autocomplete="current-password" style="padding-right:52px" onkeydown="capsCheck(event);if(event.key==='Enter')doLogin()"><button type="button" id="pwEye" aria-label="Show password" onclick="togglePw()" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:22px;cursor:pointer;padding:8px">👁️</button></div><p class="muted" id="capsWarn" style="color:#ffd166;margin-top:6px;display:none">⚠️ Caps Lock is ON — your password may be wrong</p>
+<button class="btn" style="width:100%" onclick="doLogin(this)">Login</button>
+<button class="btn ghost" style="width:100%;margin-top:10px" onclick="installApp()">📲 Install Web App</button>
 <p class="muted clockTxt" style="margin-top:14px;font-weight:800;color:var(--gold2)"></p>
-<p class="muted" id="loginErr" style="color:#ffb3b3;margin-top:10px"></p><p id="serverStatus">⏳ Server se rabta check ho raha hai…</p></div></div>
+<p class="muted" id="loginErr" style="color:#ffb3b3;margin-top:10px"></p><p id="serverStatus">⏳ Checking server connection…</p></div></div>
 
 <div id="app">
 <header class="top"><h1>MJ <span>Salon</span></h1>
@@ -232,55 +232,55 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
 
 <section class="panel on" id="p-dash">
   <div class="quick">
-    <button onclick="goTab('pos')"><span class="ic">🧾</span>Naya Bill Banayein<small>Thermal print + WhatsApp receipt</small></button>
-    <button onclick="goTab('clients')"><span class="ic">👥</span>Clients<small>Visits aur free visit</small></button>
-    <button onclick="goTab('services')"><span class="ic">✂️</span>Services / Prices<small>Female + Male alag alag</small></button>
-    <button onclick="goTab('news')"><span class="ic">📣</span>News / Promo Bhejein<small>Menu ticker + WhatsApp offers</small></button>
+    <button onclick="goTab('pos')"><span class="ic">🧾</span>Create New Bill<small>Thermal print + WhatsApp receipt</small></button>
+    <button onclick="goTab('clients')"><span class="ic">👥</span>Clients<small>Visits and free visits</small></button>
+    <button onclick="goTab('services')"><span class="ic">✂️</span>Services / Prices<small>Female + Male separately</small></button>
+    <button onclick="goTab('news')"><span class="ic">📣</span>Send News / Promo<small>Menu ticker + WhatsApp offers</small></button>
   </div>
-  <h2 class="serif" style="font-size:23px;margin:20px 2px 2px">Aaj ka <span style="color:var(--gold2)">Hisaab</span></h2>
+  <h2 class="serif" style="font-size:23px;margin:20px 2px 2px">Today's <span style="color:var(--gold2)">Summary</span></h2>
   <div class="stats" id="stats"></div>
   <div id="loyaltyAlerts"></div>
-  <div class="card"><h2>🎁 <span>Free Visit</span> Wale Clients</h2><p class="muted">Jin ki agli visit free hai (har <span id="freeEveryLbl">6</span>th visit). Visit sirf <b>bill</b> se count hoti hai — ek din mein ek visit, void bill count nahi hota. WhatsApp par khabar dein ya POS mein free bill banayein.</p><div id="freeList"></div></div>
-  <div class="card"><h2>🎁 Gift / Discount <span>Page</span></h2><p class="muted">Customer scan karke naam + WhatsApp dega, number khud Clients mein save ho jayega aur WhatsApp par discount ki request aapke number par aayegi.</p>
+  <div class="card"><h2>🎁 <span>Free Visit</span> Clients</h2><p class="muted">Whose next visit is free (every <span id="freeEveryLbl">6</span>th visit). Visit sirf <b>bill</b> counts — one visit per day, void bills do not count. Notify on WhatsApp or create a free bill in POS.</p><div id="freeList"></div></div>
+  <div class="card"><h2>🎁 Gift / Discount <span>Page</span></h2><p class="muted">Customers scan and share their name + WhatsApp; the number saves automatically in Clients and the discount request arrives on your WhatsApp.</p>
   <p style="margin:10px 0;word-break:break-all"><b>https://shayankhancadet.dpdns.org/mj-saloon/gift/</b></p>
-  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn small" onclick="copyGiftLink()">📋 Link Copy Karein</button><a class="btn ghost small" style="text-decoration:none" href="../img/gift-qr.png?v=33" download>⬇️ QR Poster Download</a><a class="btn ghost small" style="text-decoration:none" target="_blank" href="../gift/">👀 Page Dekhein</a></div></div>
-  <div class="card"><h2>Haal ki <span>Visits</span></h2><div id="recentVisits"></div></div>
-  <div style="text-align:center;margin:14px 0 4px"><button class="btn ghost small" onclick="checkAppUpdate('dashUpdateResult',this)">🔄 App Update Check Karein</button><div id="dashUpdateResult" style="margin-top:10px;text-align:left"></div></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn small" onclick="copyGiftLink()">📋 Copy Link</button><a class="btn ghost small" style="text-decoration:none" href="../img/gift-qr.png?v=33" download>⬇️ QR Poster Download</a><a class="btn ghost small" style="text-decoration:none" target="_blank" href="../gift/">👀 View Page</a></div></div>
+  <div class="card"><h2>Recent <span>Visits</span></h2><div id="recentVisits"></div></div>
+  <div style="text-align:center;margin:14px 0 4px"><button class="btn ghost small" onclick="checkAppUpdate('dashUpdateResult',this)">🔄 Check for App Update</button><div id="dashUpdateResult" style="margin-top:10px;text-align:left"></div></div>
 </section>
 
 <section class="panel" id="p-pos">
   <div class="card">
-    <div class="step"><div class="n">1</div><div><h2>Client ka <span>Naam</span></h2><small>Receipt isi naam se banegi • <span class="clockTxt"></span></small></div></div>
-    <label class="fl">Client ka naam *</label>
-    <input id="posName" placeholder="Maslan: Ayesha Khan" autocomplete="off" oninput="posNameTyped()"><div class="suggestBox" id="posSuggest"></div>
+    <div class="step"><div class="n">1</div><div><h2>Client <span>Name</span></h2><small>The receipt will be made in this name • <span class="clockTxt"></span></small></div></div>
+    <label class="fl">Client name *</label>
+    <input id="posName" placeholder="e.g. Ayesha Khan" autocomplete="off" oninput="posNameTyped()"><div class="suggestBox" id="posSuggest"></div>
     <div class="row">
       <div><label class="fl">WhatsApp number</label><input id="posPhone" placeholder="03xx-xxxxxxx" inputmode="tel" oninput="deb(posLoyaltyPreview)"></div>
       <div><label class="fl">Female / Male</label>
-      <select id="posGender"><option value="">Choose karein</option><option value="female">👩 Female</option><option value="male">👨 Male</option></select></div>
-      <div><label class="fl">Staff choose karein</label><select id="posStaff"><option value="">Koi staff nahi</option></select></div>
+      <select id="posGender"><option value="">Select</option><option value="female">👩 Female</option><option value="male">👨 Male</option></select></div>
+      <div><label class="fl">Select staff</label><select id="posStaff"><option value="">No staff</option></select></div>
     </div>
     <div id="posLoyalty"></div>
   </div>
 
   <div class="card">
-    <div class="step"><div class="n">2</div><div><h2>Services <span>Choose</span> Karein</h2><small>Service par tap karein, bill mein add ho jayegi</small></div></div>
+    <div class="step"><div class="n">2</div><div><h2>Select <span>Services</span></h2><small>Tap a service to add it to the bill</small></div></div>
     <div class="chips" id="genderChips">
-      <button class="on" onclick="setPickGender('',this)">Sab Services</button>
+      <button class="on" onclick="setPickGender('',this)">All Services</button>
       <button onclick="setPickGender('female',this)">👩 Female</button>
       <button onclick="setPickGender('male',this)">👨 Male</button>
       <span class="muted" id="pickCount" style="font-weight:800"></span></div>
-    <input id="posSearch" placeholder="🔎 Service search karein…" oninput="deb(renderPick)">
+    <input id="posSearch" placeholder="🔎 Search services…" oninput="deb(renderPick)">
     <div id="billPickBar"></div>
     <div class="svcPick" id="svcPick"></div>
   </div>
 
   <div class="card">
-    <div class="step"><div class="n">3</div><div><h2>Bill ki <span>Services</span></h2><small>Quantity − / + se badlein</small></div></div>
+    <div class="step"><div class="n">3</div><div><h2>Bill <span>Services</span></h2><small>Change quantity with − / +</small></div></div>
     <div id="cartBox"></div>
   </div>
 
   <div class="card">
-    <div class="step"><div class="n">4</div><div><h2>Price <span>Details</span></h2><small>Discount likhte hi total khud adjust ho jayega</small></div></div>
+    <div class="step"><div class="n">4</div><div><h2>Price <span>Details</span></h2><small>The total adjusts automatically as you type the discount</small></div></div>
     <div class="chips"><span class="muted" style="font-weight:800">Discount:</span>
       <button onclick="setDiscPct(0)">0%</button><button onclick="setDiscPct(5)">5%</button>
       <button onclick="setDiscPct(10)">10%</button><button onclick="setDiscPct(15)">15%</button>
@@ -291,71 +291,71 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
       <div><label class="fl">Discount (Rs.)</label><input id="posDiscount" type="number" placeholder="0" value="0" oninput="discRsEdited()"></div>
     </div>
     <div class="row">
-      <div><label class="fl">Cash Mila (Rs.)</label><input id="posCash" type="number" placeholder="0" oninput="renderCart()"></div>
-      <div><label class="fl">Payment tareeqa</label><select id="posPayment" onchange="renderCart()"><option>Cash</option><option>EasyPaisa</option><option>JazzCash</option><option>Card</option><option>Bank Transfer</option><option>Free Visit</option></select></div>
+      <div><label class="fl">Cash Received (Rs.)</label><input id="posCash" type="number" placeholder="0" oninput="renderCart()"></div>
+      <div><label class="fl">Payment method</label><select id="posPayment" onchange="renderCart()"><option>Cash</option><option>EasyPaisa</option><option>JazzCash</option><option>Card</option><option>Bank Transfer</option><option>Free Visit</option></select></div>
     </div>
     <div id="priceBox"></div>
     <div class="actions">
-      <button class="btn green big" onclick="saveBill('whatsapp',this)">💬 Bill Save + WhatsApp par Receipt Bhejein</button>
+      <button class="btn green big" onclick="saveBill('whatsapp',this)">💬 Save Bill + Send Receipt on WhatsApp</button>
       <div class="two">
-        <button class="btn big" onclick="saveBill('print',this)">🖨️ Bill Save + Thermal Print</button>
-        <button class="btn ghost big" onclick="saveBill(false,this)">Sirf Bill Save Karein</button>
+        <button class="btn big" onclick="saveBill('print',this)">🖨️ Save Bill + Thermal Print</button>
+        <button class="btn ghost big" onclick="saveBill(false,this)">Save Bill Only</button>
       </div>
-      <button class="btn ghost" onclick="if(cart.length){cart=[];renderCart();toast('✅ Cart saaf ho gaya')}else toast('Cart pehle se khali hai')">Cart Saaf Karein</button>
+      <button class="btn ghost" onclick="if(cart.length){cart=[];renderCart();toast('✅ Cart cleared')}else toast('Cart is already empty')">Clear Cart</button>
     </div>
-    <p class="muted" style="margin-top:14px">🧾 <span id="nextBillNo" style="font-weight:900;color:var(--gold2)"></span> — bill number khud lagta hai, koi number skip/repeat nahi hota. Save honay ke baad bill edit/delete nahi ho sakta; ghalti ho to Void karein, record wajah ke saath reh jayega. Internet na ho to bhi bill banega aur net aate hi sync ho jayega.</p>
+    <p class="muted" style="margin-top:14px">🧾 <span id="nextBillNo" style="font-weight:900;color:var(--gold2)"></span> — bill numbers are assigned automatically, never skipped or repeated. Once saved, a bill cannot be edited or deleted; if there is a mistake, void it and the record stays with the reason. Bills can be created without internet and sync when it returns.</p>
     <label class="fl">Thermal printer paper size</label>
     <select id="printerWidth" onchange="setPrinterWidth(this.value)">
-      <option value="58">Chhota reel printer — 58mm (aam size)</option>
-      <option value="80">Bara reel printer — 80mm</option>
+      <option value="58">Small reel printer — 58mm (common size)</option>
+      <option value="80">Large reel printer — 80mm</option>
     </select>
   </div>
 
   <div class="card" id="receiptPanel" style="display:none">
-    <div class="step"><div class="n">✓</div><div><h2>Receipt <span>Tayyar</span> Hai</h2><small id="receiptFor"></small></div></div>
+    <div class="step"><div class="n">✓</div><div><h2>Receipt <span>Ready</span></h2><small id="receiptFor"></small></div></div>
     <div class="receiptPreview" id="receiptPreview"></div>
     <div class="actions">
-      <button class="btn green big" onclick="shareLastReceipt(this)">💬 WhatsApp par Receipt Bhejein</button>
+      <button class="btn green big" onclick="shareLastReceipt(this)">💬 Send Receipt on WhatsApp</button>
       <div class="two">
-        <button class="btn big" onclick="printLastReceipt(this)">🖨️ Thermal Print Karein</button>
-        <button class="btn ghost big" onclick="downloadLastReceipt(this)">⬇️ Receipt Photo Download</button>
+        <button class="btn big" onclick="printLastReceipt(this)">🖨️ Thermal Print</button>
+        <button class="btn ghost big" onclick="downloadLastReceipt(this)">⬇️ Download Receipt Photo</button>
       </div>
-      <button class="btn ghost" onclick="newBill()">➕ Naya Bill Banayein</button>
+      <button class="btn ghost" onclick="newBill()">➕ Create New Bill</button>
     </div>
   </div>
 
-  <h2 class="serif" style="font-size:23px;margin:22px 2px 2px">Aaj ka <span style="color:var(--gold2)">Count / Hisaab</span></h2>
+  <h2 class="serif" style="font-size:23px;margin:22px 2px 2px">Today's <span style="color:var(--gold2)">Count / Summary</span></h2>
   <div class="stats" id="billStats"></div>
-  <div class="card"><h2>📒 Aaj ki <span>Summary</span></h2><div id="daySummary"></div></div>
-  <div class="card"><h2>Pichhle <span>Bills</span></h2><p class="muted" style="margin-bottom:8px">Edit/delete band hai — ghalti ho to Void karein. Har bill dobara print ya WhatsApp ho sakta hai.</p><div id="billList"></div></div>
+  <div class="card"><h2>📒 Today's <span>Summary</span></h2><div id="daySummary"></div></div>
+  <div class="card"><h2>Previous <span>Bills</span></h2><p class="muted" style="margin-bottom:8px">Editing/deleting is disabled — void a bill if there is a mistake. Every bill can be reprinted or sent on WhatsApp.</p><div id="billList"></div></div>
 </section>
 
 <section class="panel" id="p-clients">
-  <div class="card"><h2>👥 Naya <span>Client</span> Dalein</h2>
-    <div class="row"><input id="clName" placeholder="Naam"><input id="clPhone" placeholder="WhatsApp number">
+  <div class="card"><h2>👥 New <span>Client</span> Add</h2>
+    <div class="row"><input id="clName" placeholder="Name"><input id="clPhone" placeholder="WhatsApp number">
     <select id="clGender"><option value="">Gender</option><option value="female">Female</option><option value="male">Male</option></select>
-    <input id="clNotes" placeholder="Notes (pasandeeda service waghera)"></div>
-    <button class="btn" onclick="addClient()">Client Save Karein</button></div>
-  <div class="card"><h2>Saray <span>Clients</span> — Visits ke saath</h2>
+    <input id="clNotes" placeholder="Notes (favourite service etc.)"></div>
+    <button class="btn" onclick="addClient()">Save Client</button></div>
+  <div class="card"><h2>All <span>Clients</span> — With Visits</h2>
     <div class="filterChips" id="clientFilters">
-      <button class="on" onclick="setClientFilter('',this)">Sab Clients</button>
+      <button class="on" onclick="setClientFilter('',this)">All Clients</button>
       <button onclick="setClientFilter('gift',this)">🎁 Gift Page</button>
       <button onclick="setClientFilter('free',this)">🎉 Free Visit Ready</button>
     </div>
-    <input id="clSearch" placeholder="Naam ya number search…" oninput="deb(renderClients)"><div id="clientList"></div></div>
-  <div class="card"><h2>Visit <span>Note</span> Karein</h2><p class="muted">⚠️ Loyalty/free visit sirf <b>billing ke bill</b> se count hoti hai. Ye manual note sirf yaad-dasht hai, is se visit count nahi barhta — cheating rokne ke liye.</p>
-    <div class="row"><select id="visitClient"></select><input id="visitService" placeholder="Service (maslan: Hydra Facial)">
+    <input id="clSearch" placeholder="Name ya number search…" oninput="deb(renderClients)"><div id="clientList"></div></div>
+  <div class="card"><h2>Visit <span>Note</span></h2><p class="muted">⚠️ Loyalty/free visits count only from <b>billing bills</b> . This manual note is only a reminder; it does not increase the visit count — to prevent cheating.</p>
+    <div class="row"><select id="visitClient"></select><input id="visitService" placeholder="Service (e.g. Hydra Facial)">
     <input id="visitAmount" type="number" placeholder="Amount Rs."></div>
-    <button class="btn" onclick="addVisit()">Visit Save Karein</button>
+    <button class="btn" onclick="addVisit()">Save Visit</button>
     <div id="visitList" style="margin-top:14px"></div></div>
 </section>
 
 <section class="panel" id="p-services">
-  <div class="card"><h2>✂️ Services <span>Manage</span> Karein</h2>
-    <p class="muted">Har service par <b>Edit Karein</b> dabayein — price, details, favourite ⭐ tag, badge, waqt, offer price aur photo, sab badal sakte hain. Jo yahan save hoga wahi menu aur billing mein nazar aayega.</p>
-    <button class="btn big" onclick="openSvcEditor(0)">➕ Nayi Service Dalein</button>
+  <div class="card"><h2>✂️ Manage <span>Services</span></h2>
+    <p class="muted">On each service tap <b>Edit</b> — you can change price, details, favourite ⭐ tag, badge, duration, offer price and photo. Whatever you save here appears on the menu and in billing.</p>
+    <button class="btn big" onclick="openSvcEditor(0)">➕ Add New Service</button>
     <div class="chips" id="svcGenderChips" style="margin-top:14px">
-      <button class="on" onclick="setSvcGender('',this)">Sab Services</button>
+      <button class="on" onclick="setSvcGender('',this)">All Services</button>
       <button onclick="setSvcGender('female',this)">👩 Female</button>
       <button onclick="setSvcGender('male',this)">👨 Male</button>
       <span class="muted" id="svcCount" style="align-self:center;font-weight:800"></span></div>
@@ -365,91 +365,91 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
 
 <section class="panel" id="p-news">
   <div class="card"><h2>📣 Custom <span>News / Sale</span></h2>
-    <p class="muted">Jo yahan likhenge wo menu ke sab se upar sliding ticker mein live ho jayega.</p>
-    <textarea id="newsText" rows="2" placeholder="Maslan: Eid Sale — Hydra Facial par 20% OFF, sirf is haftay!"></textarea>
-    <button class="btn" onclick="addNews()">News Live Karein</button><div id="newsList" style="margin-top:14px"></div></div>
+    <p class="muted">Whatever you write here goes live in the sliding ticker at the top of the menu.</p>
+    <textarea id="newsText" rows="2" placeholder="e.g. Eid Sale — 20% OFF Hydra Facial, this week only!"></textarea>
+    <button class="btn" onclick="addNews()">Publish News Live</button><div id="newsList" style="margin-top:14px"></div></div>
   <div class="card"><h2>🎁 Promo <span>Offers</span></h2>
-    <p class="muted">Ye offers <b>bhejne ke liye</b> hain — menu par nazar nahi aate. Har offer ke neeche <b>📲 Bhejein / Send Karein</b> dabayein: client choose karke WhatsApp par bhejein, share karein, message copy karein, ya offer ko menu ki <b>News</b> mein push kar dein. Default offers pehle se daal diye hain — price/title apne hisaab se badal lein.</p>
+    <p class="muted">These offers are <b>for sending</b> — they do not appear on the menu. Under each offer tap <b>📲 Send</b> select a client and send on WhatsApp, share it, copy the message, or push the offer to the menu <b>News</b> . Default offers are already added — edit the price/title as you like.</p>
     <input type="hidden" id="prId">
-    <label class="fl">Offer ka Title *</label><input id="prTitle" placeholder="Maslan: 🎉 30% OFF All Services">
-    <div class="row"><div><label class="fl">Deal / Price</label><input id="prOffer" placeholder="Maslan: 30% OFF ya Rs. 3,499"></div>
-    <div><label class="fl">Kis ke liye?</label><select id="prGender"><option value="both">👥 Sab ke liye</option><option value="female">👩 Female</option><option value="male">👨 Male</option></select></div></div>
-    <label class="fl">Details</label><textarea id="prDesc" rows="2" placeholder="Offer mein kya kya shamil hai…"></textarea>
-    <label class="fl">Validity</label><input id="prValidity" placeholder="Maslan: Limited time offer">
+    <label class="fl">Offer Title *</label><input id="prTitle" placeholder="e.g. 🎉 30% OFF All Services">
+    <div class="row"><div><label class="fl">Deal / Price</label><input id="prOffer" placeholder="e.g. 30% OFF or Rs. 3,499"></div>
+    <div><label class="fl">For whom?</label><select id="prGender"><option value="both">👥 For everyone</option><option value="female">👩 Female</option><option value="male">👨 Male</option></select></div></div>
+    <label class="fl">Details</label><textarea id="prDesc" rows="2" placeholder="What is included in the offer…"></textarea>
+    <label class="fl">Validity</label><input id="prValidity" placeholder="e.g. Limited time offer">
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-      <button class="btn" id="prSaveBtn" onclick="savePromo()">➕ Offer Dalein</button>
+      <button class="btn" id="prSaveBtn" onclick="savePromo()">➕ Offer Add</button>
       <button class="btn ghost" id="prCancelBtn" style="display:none" onclick="resetPromoForm()">Cancel</button></div>
     <div id="promoOfferList" style="margin-top:16px"></div></div>
 
-  <div class="card"><h2>💬 WhatsApp <span>Promo</span> Bhejein</h2>
-    <p class="muted">Message likhein, phir har client ke saamne wale button se WhatsApp khulega — message tayyar milega, bas Send dabana hai. (WhatsApp ki policy ki wajah se bulk auto-send nahi hota; ek ek karke bhejna parta hai.)</p>
+  <div class="card"><h2>💬 WhatsApp <span>Promo</span> Send</h2>
+    <p class="muted">Write the message, then use the button next to each client to open WhatsApp — the message will be ready, just tap Send. (WhatsApp policy does not allow bulk auto-send; messages must be sent one by one.)</p>
     <textarea id="promoText" rows="3">Assalamualaikum! MJ Salon &amp; Skin Care ki taraf se khaas offer hai. Booking ke liye reply karein.</textarea>
     <div id="promoList"></div></div>
 </section>
 
 <section class="panel" id="p-staff">
   <div class="card"><h2>👥 Staff <span>Management</span></h2>
-    <p class="muted">Har staff ki details, apna alag login, salary, commission, advance aur pay record — sab yahan. Ye tab sirf owner ko dikhta hai.</p>
-    <div class="row" style="align-items:end"><div><label class="fl">Mahina choose karein</label><input type="month" id="staffMonth" onchange="loadStaff()"></div>
-    <button class="btn" onclick="openStaffForm(0)">➕ Naya Staff Dalein</button></div>
+    <p class="muted">Every staff member's details, individual login, salary, commission, advances and pay record — all here. This tab is visible to the owner only.</p>
+    <div class="row" style="align-items:end"><div><label class="fl">Select month</label><input type="month" id="staffMonth" onchange="loadStaff()"></div>
+    <button class="btn" onclick="openStaffForm(0)">➕ New Staff Add</button></div>
     <div class="stats" id="staffStats" style="margin-top:14px"></div>
     <div id="legacyStaffNote"></div>
-    <div id="staffList"><p class="muted">Staff load ho raha hai…</p></div></div>
-  <div class="card" id="staffFormCard" style="display:none"><h2 id="staffFormTitle">➕ Naya <span>Staff</span></h2>
+    <div id="staffList"><p class="muted">Loading staff…</p></div></div>
+  <div class="card" id="staffFormCard" style="display:none"><h2 id="staffFormTitle">➕ New <span>Staff</span></h2>
     <input type="hidden" id="sfId">
-    <div class="row"><div><label class="fl">Naam *</label><input id="sfName" placeholder="Maslan: Ali Raza"></div>
+    <div class="row"><div><label class="fl">Name *</label><input id="sfName" placeholder="e.g. Ali Raza"></div>
     <div><label class="fl">Phone / WhatsApp</label><input id="sfPhone" placeholder="03xx-xxxxxxx"></div></div>
-    <div class="row"><div><label class="fl">Kaam / Role</label><select id="sfRole"><option>Barber</option><option>Beautician</option><option>Receptionist</option><option>Manager</option><option>Helper</option><option>Laser Technician</option><option>Makeup Artist</option><option>Doosra</option></select></div>
+    <div class="row"><div><label class="fl">Job / Role</label><select id="sfRole"><option>Barber</option><option>Beautician</option><option>Receptionist</option><option>Manager</option><option>Helper</option><option>Laser Technician</option><option>Makeup Artist</option><option>Other</option></select></div>
     <div><label class="fl">Joining date</label><input type="date" id="sfJoined"></div></div>
-    <div class="row"><div><label class="fl">Monthly salary (Rs.)</label><input type="number" id="sfSalary" placeholder="Maslan: 30000"></div>
-    <div><label class="fl">Commission % (bills par)</label><input type="number" id="sfCommission" min="0" max="100" step="0.5" placeholder="Maslan: 10"></div></div>
-    <div class="row"><div><label class="fl">Login username</label><input id="sfUsername" placeholder="Maslan: ali (chhoti abc, space nahi)"></div>
-    <div><label class="fl">Status</label><select id="sfActive"><option value="1">✅ Active (kaam kar raha hai)</option><option value="0">⏸️ Inactive (chhor gaya / band)</option></select></div></div>
+    <div class="row"><div><label class="fl">Monthly salary (Rs.)</label><input type="number" id="sfSalary" placeholder="e.g. 30000"></div>
+    <div><label class="fl">Commission % (on bills)</label><input type="number" id="sfCommission" min="0" max="100" step="0.5" placeholder="e.g. 10"></div></div>
+    <div class="row"><div><label class="fl">Login username</label><input id="sfUsername" placeholder="e.g. ali (lowercase, no spaces)"></div>
+    <div><label class="fl">Status</label><select id="sfActive"><option value="1">✅ Active (working)</option><option value="0">⏸️ Inactive (left / disabled)</option></select></div></div>
     <div class="row"><div><label class="fl">CNIC (optional)</label><input id="sfCnic" placeholder="xxxxx-xxxxxxx-x"></div>
-    <div><label class="fl">Address (optional)</label><input id="sfAddress" placeholder="Ghar ka pata"></div></div>
-    <label class="fl">Notes</label><textarea id="sfNotes" rows="2" placeholder="Koi khaas baat…"></textarea>
+    <div><label class="fl">Address (optional)</label><input id="sfAddress" placeholder="Home address"></div></div>
+    <label class="fl">Notes</label><textarea id="sfNotes" rows="2" placeholder="Any special note…"></textarea>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-      <button class="btn" onclick="saveStaffForm(this)">💾 Staff Save Karein</button>
+      <button class="btn" onclick="saveStaffForm(this)">💾 Save Staff</button>
       <button class="btn ghost" onclick="$('staffFormCard').style.display='none'">Cancel</button></div>
-    <p class="muted" style="margin-top:10px">🔑 Password save karne ke baad staff ke card par <b>Password Set Karein</b> se lagega. Purana password dikh nahi sakta (security ke liye band hota hai) — bhool jaye to naya set karke de dein.</p></div>
+    <p class="muted" style="margin-top:10px">🔑 After saving, set the password from the staff card using <b>Set Password</b> . The old password cannot be shown (it is stored securely) — if forgotten, set a new one and share it.</p></div>
 </section>
 
 <section class="panel" id="p-reports">
   <div class="stats" id="reportStats"></div>
   <div class="card"><h2>📊 Staff <span>Sales</span></h2><div id="staffReport"></div>
-    <div class="row" style="margin-top:12px"><input id="newStaff" placeholder="Naye staff ka naam"><button class="btn" onclick="addStaff()">Staff Dalein</button></div></div>
+    <div class="row" style="margin-top:12px"><input id="newStaff" placeholder="New staff name"><button class="btn" onclick="addStaff()">Staff Add</button></div></div>
   <div class="card"><h2>Top <span>Services</span></h2><div id="topServices"></div></div>
 </section>
 
 <section class="panel" id="p-settings">
-  <div class="card ownerOnly"><h2>⚙️ Salon <span>Maloomat</span></h2>
-    <div class="row"><input id="stShop" placeholder="Salon ka naam"><input id="stWhatsapp" placeholder="Booking WhatsApp number (03xx-xxxxxxx)"></div>
+  <div class="card ownerOnly"><h2>⚙️ Salon <span>Settings</span></h2>
+    <div class="row"><input id="stShop" placeholder="Salon name"><input id="stWhatsapp" placeholder="Booking WhatsApp number (03xx-xxxxxxx)"></div>
     <div class="row"><input id="stArea" placeholder="Area / Address"><input id="stHours" placeholder="Timings"></div>
-    <div class="row"><input id="stTagline" placeholder="Tagline"><input id="stFree" type="number" min="2" max="20" placeholder="Har kitni visit free? (6)"></div>
-    <label class="fl">Free service ki limit / shart</label><input id="stFreeText" placeholder="Maslan: Rs. 1,500 tak ki selected service free">
-    <button class="btn" onclick="saveSettings()">Save Karein</button></div>
+    <div class="row"><input id="stTagline" placeholder="Tagline"><input id="stFree" type="number" min="2" max="20" placeholder="Every how many visits free? (6)"></div>
+    <label class="fl">Free service limit / condition</label><input id="stFreeText" placeholder="e.g. Selected service free up to Rs. 1,500">
+    <button class="btn" onclick="saveSettings()">Save</button></div>
   <div class="card ownerOnly"><h2>💾 Backup <span>/ Restore</span></h2>
-    <p class="muted">Saara all-time data (clients, visits, bills, services) ek file mein download karein. Restore se wahi file wapas load ho jati hai — purana data delete nahi hota.</p>
+    <p class="muted">Download all-time data (clients, visits, bills, services) in one file. Restore loads that file back — existing data is not deleted.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
-    <button class="btn" onclick="downloadBackup()">Backup Download</button>
-    <button class="btn ghost" onclick="loadAutoBackups(this)">🕐 Auto Backups Dekhein</button>
-    <label class="btn ghost" style="cursor:pointer">Backup Restore<input type="file" accept=".json" style="display:none" onchange="restoreBackup(this)"></label></div>
-    <p class="muted" style="margin-top:10px">Har roz raat ko auto backup server par khud ban jata hai (aakhri 14 mehfooz rehte hain).</p>
+    <button class="btn" onclick="downloadBackup()">Download Backup</button>
+    <button class="btn ghost" onclick="loadAutoBackups(this)">🕐 View Auto Backups</button>
+    <label class="btn ghost" style="cursor:pointer">Restore Backup<input type="file" accept=".json" style="display:none" onchange="restoreBackup(this)"></label></div>
+    <p class="muted" style="margin-top:10px">An automatic backup is created on the server every night (last 14 are kept).</p>
     <div id="autoBackupList" style="margin-top:8px"></div></div>
   <div class="card ownerOnly"><h2>👥 Staff <span>Login</span></h2>
-    <p class="muted">Har staff ka <b>apna alag username + password</b> ab <b>Staff tab</b> mein lagta hai. Neeche wala purana shared password hai — sab staff ek hi password se login karte thay. Naye individual login lagane ke baad isay khali chhor kar save karke band kar dein. Staff login se billing aur client add hoga, lekin prices, settings, staff/pay aur delete nahi hoga.</p>
-    <input type="password" id="staffPw" placeholder="Staff password (kam az kam 6 characters)">
-    <button class="btn" onclick="saveStaffPw(this)">Staff Password Save Karein</button></div>
-  <div class="card ownerOnly"><h2>🔑 Password <span>Badlein</span></h2>
-    <input type="password" id="newPw" placeholder="Naya password (kam az kam 6 characters)">
-    <button class="btn" onclick="changePw()">Password Badlein</button></div>
+    <p class="muted">Every staff member now has <b>their own username + password</b> in the <b>Staff tab</b>. Below is the old shared password — all staff used to log in with one password. After setting individual logins, clear it and save to disable it. Staff login can do billing and add clients, but not prices, settings, staff/pay or deletions.</p>
+    <input type="password" id="staffPw" placeholder="Staff password (at least 6 characters)">
+    <button class="btn" onclick="saveStaffPw(this)">Staff Password Save</button></div>
+  <div class="card ownerOnly"><h2>🔑 Password <span>Change</span></h2>
+    <input type="password" id="newPw" placeholder="New password (at least 6 characters)">
+    <button class="btn" onclick="changePw()">Password Change</button></div>
   <div class="card"><h2>🖥️ Desktop <span>App</span></h2>
-    <p class="muted">Neeche wala button dabayein — phone/computer par MJ Salon ki app install ho jayegi, offline bhi chalegi, billing sync khud hoga.</p>
-    <button class="btn" style="margin-top:10px" onclick="installApp()">📲 Web App Install Karein</button>
-    <button class="btn ghost" style="margin-top:10px" onclick="checkAppUpdate('updateResult',this)">🔄 App Update Check Karein</button>
-    <p class="muted" style="margin-top:10px">Menu / admin / billing ki changes app kholne par <b>khud update</b> ho jati hain, dobara download nahi karna parta. Sirf app ke andar walay hisse (login, icon, window) ki change par naya version download karna parta hai — ye button bata dega ke naya version aaya hai ya aap latest par hain.</p>
+    <p class="muted">Tap the button below — the MJ Salon app will install on your phone/computer, works offline, and billing syncs automatically.</p>
+    <button class="btn" style="margin-top:10px" onclick="installApp()">📲 Install Web App</button>
+    <button class="btn ghost" style="margin-top:10px" onclick="checkAppUpdate('updateResult',this)">🔄 Check for App Update</button>
+    <p class="muted" style="margin-top:10px">Menu / admin / billing changes appear when you open the app, <b>automatically updated</b> automatically, no re-download needed. Only changes to the app shell itself (login, icon, window) need a new download — this button will tell you if a new version is available or you are on the latest.</p>
     <div id="updateResult" style="margin-top:10px"></div>
-    <p class="muted" style="margin-top:10px">Agar button se install na ho: Chrome ke ⋮ menu → <b>Install app</b> / <b>Add to Home screen</b> dabayein.</p></div>
+    <p class="muted" style="margin-top:10px">If the button does not install it: Chrome ⋮ menu → <b>Install app</b> / <b>Add to Home screen</b> .</p></div>
 </section>
 </div>
 
@@ -461,7 +461,7 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
 <button data-tab="news" onclick="tab('news',this)"><span class="ic">📣</span>News</button>
 <button data-tab="staff" onclick="tab('staff',this)"><span class="ic">🧑‍🤝‍🧑</span>Staff</button>
 <button data-tab="reports" onclick="tab('reports',this)"><span class="ic">📊</span>Reports</button>
-<button data-tab="settings" onclick="tab('settings',this)"><span class="ic">⚙️</span>Maloomat</button></nav>
+<button data-tab="settings" onclick="tab('settings',this)"><span class="ic">⚙️</span>Settings</button></nav>
 <div id="billPrint"></div>
 <script>
 const API="https://mj-salon-api.pages.dev";const $=id=>document.getElementById(id);
@@ -474,13 +474,13 @@ const uid=()=>crypto.randomUUID?crypto.randomUUID():"u"+Date.now()+Math.random()
 function tickClock(){const t=new Date().toLocaleString("en-PK",{weekday:"short",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true});
   document.querySelectorAll(".clockTxt").forEach(e=>e.textContent="📅 "+t)}
 setInterval(tickClock,1000);
-window.addEventListener("appinstalled",()=>toast("App install ho gayi ✓"));
+window.addEventListener("appinstalled",()=>toast("App installed ✓"));
 async function installApp(){
-  if(window.matchMedia("(display-mode: standalone)").matches){toast("App pehle se install hai ✓");return}
-  const d=window.__deferredInstall;if(d){const done=busyStart("⏳ Install khul raha hai…");
-    try{d.prompt();const r=await d.userChoice;if(r.outcome==="accepted"){window.__deferredInstall=null;toast("✅ App install ho rahi hai")}}finally{done()}return}
-  toast("Chrome ⋮ menu → Install app / Add to Home screen dabayein");
-  alert("App install karne ke liye:\n\n📱 Phone (Chrome): upar ⋮ menu → 'Install app' ya 'Add to Home screen'\n💻 Computer (Chrome): address bar ke right side install icon, ya ⋮ menu → 'Install MJ Salon Admin'\n\nAgar install ka option na aaye to page ko ek dafa refresh karke 10 second ruk kar dobara try karein.");
+  if(window.matchMedia("(display-mode: standalone)").matches){toast("App already installed ✓");return}
+  const d=window.__deferredInstall;if(d){const done=busyStart("⏳ Opening install…");
+    try{d.prompt();const r=await d.userChoice;if(r.outcome==="accepted"){window.__deferredInstall=null;toast("✅ Installing app")}}finally{done()}return}
+  toast("Chrome ⋮ menu → Install app / Add to Home screen");
+  alert("To install the app:\n\n📱 Phone (Chrome): ⋮ menu at the top → 'Install app' or 'Add to Home screen'\n💻 Computer (Chrome): install icon on the right of the address bar, or ⋮ menu → 'Install MJ Salon Admin'\n\nIf the install option does not appear, refresh the page once, wait 10 seconds and try again.");
 }
 /* Input focus rescue: dobara click par bhi field lazmi focus ho (Electron datalist/overlay bug) */
 document.addEventListener("mousedown",e=>{const t=e.target;
@@ -519,13 +519,13 @@ const __pointerUp=()=>{if(!__pointerDown)return;__pointerDown=false;
   if(__renderPending){__renderPending=false;setTimeout(()=>renderAll(),60)}};
 document.addEventListener("pointerup",__pointerUp,true);
 document.addEventListener("pointercancel",__pointerUp,true);
-const BUSY_TEXT={"/api/news":"⏳ News bhej raha hai…","/api/promo":"⏳ Offer save ho raha hai…","/api/service":"⏳ Save ho raha hai…",
-"/api/service-delete":"⏳ Hata raha hai…","/api/login":"⏳ Login ho raha hai…",
-"/api/settings":"⏳ Save ho raha hai…","/api/password":"⏳ Password badal raha hai…",
-"/api/bill-void":"⏳ Void ho raha hai…","/api/sync":"⏳ Save / Sync ho raha hai…",
-"/api/staff":"⏳ Staff add ho raha hai…","/api/backup":"⏳ Backup ban raha hai…",
-"/api/restore":"⏳ Restore ho raha hai…","/api/admin":"⏳ Data load ho raha hai…","/api/client":"⏳ Save ho raha hai…"};
-function saveLocal(){try{localStorage.setItem("mj_cache",JSON.stringify(D));localStorage.setItem("mj_queue",JSON.stringify(queue))}catch(e){if(!window.__quotaWarned){window.__quotaWarned=1;toast("⚠️ Phone storage full hai — purani photos/apps saaf karein, warna offline data save nahi hoga",1)}}const q=$("qCount");if(q)q.textContent=queue.length;netBannerRefresh()}
+const BUSY_TEXT={"/api/news":"⏳ Sending news…","/api/promo":"⏳ Saving offer…","/api/service":"⏳ Saving…",
+"/api/service-delete":"⏳ Removing…","/api/login":"⏳ Logging in…",
+"/api/settings":"⏳ Saving…","/api/password":"⏳ Changing password…",
+"/api/bill-void":"⏳ Voiding…","/api/sync":"⏳ Saving / Syncing…",
+"/api/staff":"⏳ Adding staff…","/api/backup":"⏳ Creating backup…",
+"/api/restore":"⏳ Restoring…","/api/admin":"⏳ Loading data…","/api/client":"⏳ Saving…"};
+function saveLocal(){try{localStorage.setItem("mj_cache",JSON.stringify(D));localStorage.setItem("mj_queue",JSON.stringify(queue))}catch(e){if(!window.__quotaWarned){window.__quotaWarned=1;toast("⚠️ Phone storage is full — clear old photos/apps, otherwise offline data will not save",1)}}const q=$("qCount");if(q)q.textContent=queue.length;netBannerRefresh()}
 /*M J-NET-START*/
 /* Connectivity core (pure, testable): retry sirf wahan jahan duplicate ka khatra nahi.
    GET = idempotent; login = sirf network/timeout/5xx (401 ghalat password aur 429 rate-limit par KABHI retry nahi);
@@ -549,13 +549,13 @@ function mjTimeoutMs(method,path){
 function mjErr(kind,status,msg){const e=new Error(msg);e.kind=kind;e.status=status||0;return e}
 function mjKindForStatus(st){return st===401?"auth":st===403?"forbidden":st===429?"ratelimit":st===408?"timeout":st>=500?"server":"client"}
 function mjMsgFor(kind,status,serverMsg){
-  if(kind==="auth")return serverMsg||"Login zaroori hai — dobara login karein";
-  if(kind==="ratelimit")return serverMsg||"Bohat zyada koshish ho gayi hain — thodi der baad dobara try karein";
-  if(kind==="forbidden")return serverMsg||"Ye kaam is login se nahi ho sakta";
-  if(kind==="timeout")return "Server jawab dene mein dair kar raha hai — internet slow hai, dobara try karein";
-  if(kind==="server")return "Server par masla hai"+(status?" ("+status+")":"")+" — thodi der baad dobara try karein, aapka data mehfooz hai";
-  if(kind==="network")return "Internet nahi hai ya server tak nahi pahuncha — connection check karke dobara try karein";
-  return serverMsg||"Masla aa gaya — dobara try karein"}
+  if(kind==="auth")return serverMsg||"Login required — please log in again";
+  if(kind==="ratelimit")return serverMsg||"Too many attempts — please try again after a while";
+  if(kind==="forbidden")return serverMsg||"This action is not allowed with this login";
+  if(kind==="timeout")return "The server is taking too long to respond — internet is slow, please try again";
+  if(kind==="server")return "Server error"+(status?" ("+status+")":"")+" — please try again shortly, your data is safe";
+  if(kind==="network")return "No internet or server unreachable — check your connection and try again";
+  return serverMsg||"Something went wrong — please try again"}
 function mjMakeApi(fetchFn,sleepFn,getToken,apiBase,randFn){
   const inflight={};
   async function attemptOnce(path,body,method,timeoutMs,idemKey){
@@ -607,16 +607,16 @@ const __mjApi=mjMakeApi((u,i)=>fetch(u,i),__mjSleep,()=>token,API);
 let __serverReachable=null,__wasOffline=false,__bannerTimer=null;
 function netBannerRefresh(){
   const b=$("netBanner");if(!b)return;
-  if(!navigator.onLine){b.className="off";b.textContent="📴 Internet band hai — bill/client yahan save hota rahega"+(queue.length?" ("+queue.length+" sync baaki)":"")+" — net aate hi khud sync ho jayega";return}
-  if(__serverReachable===false){b.className="warn";b.textContent="⚠️ Internet hai magar server se rabta nahi ho raha — data yahan mehfooz hai"+(queue.length?" ("+queue.length+" sync baaki)":"")+" — khud dobara try hota rahega";return}
+  if(!navigator.onLine){b.className="off";b.textContent="📴 Internet is off — bills/clients will keep saving here"+(queue.length?" ("+queue.length+" pending sync)":"")+" — net aate hi khud sync ho jayega";return}
+  if(__serverReachable===false){b.className="warn";b.textContent="⚠️ Internet is on but the server is unreachable — your data is safe here"+(queue.length?" ("+queue.length+" pending sync)":"")+" — will keep retrying automatically";return}
   if(b.className!=="ok"){b.className="";b.textContent=""}
 }
-function netUI(){const on=navigator.onLine;const nb=$("netBadge");if(nb){nb.textContent=on?(__serverReachable===false?"Server se rabta nahi":"Online"):"Offline — data save ho raha hai";nb.className=on&&__serverReachable!==false?"":"off";nb.id="netBadge"}netBannerRefresh()}
+function netUI(){const on=navigator.onLine;const nb=$("netBadge");if(nb){nb.textContent=on?(__serverReachable===false?"Server unreachable":"Online"):"Offline — data is being saved";nb.className=on&&__serverReachable!==false?"":"off";nb.id="netBadge"}netBannerRefresh()}
 function markReachable(ok){
   const changed=__serverReachable!==ok;__serverReachable=ok;
   const ss=$("serverStatus");
-  if(ss)ss.textContent=ok?"✅ Server se rabta tayyar hai":(!navigator.onLine?"📴 Internet band hai — pehle ek dafa online login zaroori hai":"⚠️ Server se rabta nahi ho raha — login par khud dobara try hoga");
-  if(ok&&changed){const b=$("netBanner");if(b&&navigator.onLine){b.className="ok";b.textContent="✅ Server se rabta wapas aa gaya"+(queue.length?" — sync ho raha hai…":"");clearTimeout(__bannerTimer);__bannerTimer=setTimeout(()=>{b.className="";b.textContent="";netBannerRefresh()},4000)}}
+  if(ss)ss.textContent=ok?"✅ Connected to server":(!navigator.onLine?"📴 Internet is off — you must log in online once first":"⚠️ Cannot reach the server — will retry automatically on login");
+  if(ok&&changed){const b=$("netBanner");if(b&&navigator.onLine){b.className="ok";b.textContent="✅ Server connection restored"+(queue.length?" — syncing…":"");clearTimeout(__bannerTimer);__bannerTimer=setTimeout(()=>{b.className="";b.textContent="";netBannerRefresh()},4000)}}
   netUI();
 }
 /* Connection warmup/ping: halki /api/news (login nahi chahiye) — app khulte hi, login screen par, wapas aane par */
@@ -637,7 +637,7 @@ window.addEventListener("offline",()=>{__wasOffline=true;netUI()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){warmup();if(queue.length)syncNow()}});
 window.addEventListener("focus",()=>{warmup();if(queue.length)syncNow()});
 async function api(path,body,opts){
-  const done=busyStart(BUSY_TEXT[path]||"⏳ Kaam ho raha hai…",(opts&&opts.btn)||null);
+  const done=busyStart(BUSY_TEXT[path]||"⏳ Working…",(opts&&opts.btn)||null);
   try{
     const d=await __mjApi(path,body,opts);
     markReachable(true);
@@ -657,7 +657,7 @@ function sessionExpired(){
   if(__sessionMsgShown)return;__sessionMsgShown=true;
   clearSession();
   $("app").style.display="none";const tb=$("tabs");if(tb)tb.style.display="none";$("login").style.display="flex";
-  $("loginErr").textContent="🔑 Session khatam ho gaya hai — dobara login karein. Offline data mehfooz hai"+(queue.length?" ("+queue.length+" sync baaki, login ke baad khud sync hoga)":"")+".";
+  $("loginErr").textContent="🔑 Session expired — please log in again. Offline data is safe"+(queue.length?" ("+queue.length+" pending sync, will sync automatically after login)":"")+".";
   netUI();warmup(true);
 }
 
@@ -667,26 +667,26 @@ let __loginBusy=false;
 async function doLogin(btn){
   if(__loginBusy)return;
   const pw=$("pw").value.trim();
-  if(!pw){$("loginErr").textContent="Pehle password likhein";return}
-  if(!navigator.onLine){$("loginErr").textContent="📴 Internet band hai — pehle ek dafa online login zaroori hai. Net on karke dobara try karein.";return}
+  if(!pw){$("loginErr").textContent="Please enter your password first";return}
+  if(!navigator.onLine){$("loginErr").textContent="📴 Internet is off — you must log in online once first. Turn on internet and try again.";return}
   __loginBusy=true;$("loginErr").textContent="";
   try{const d=await api("/api/login",{password:pw,username:($("loginUser").value||"").trim()},{btn});storeSession(d);__sessionMsgShown=false;$("pw").value="";enter()}
   catch(e){
     const k=e&&e.kind;
     $("loginErr").textContent=
-      k==="auth"?"❌ Password ghalat hai — 👁️ daba kar password dekh lein, Caps Lock check karein. Agar password Settings se badla tha to naya wala likhein, purana temporary password ab nahi chalega.":
-      k==="ratelimit"?"⏳ "+e.message+" Bar bar try na karein, waqt poora honay par ek dafa sahi password likhein.":
-      k==="timeout"?"🐢 Internet bohat slow hai — server ne waqt par jawab nahi diya. Thodi der ruk kar dobara Login dabayein.":
+      k==="auth"?"❌ Wrong password — tap 👁️ to view it and check Caps Lock. If the password was changed in Settings, enter the new one; the old temporary password will no longer work.":
+      k==="ratelimit"?"⏳ "+e.message+" Do not keep retrying; when the wait is over, enter the correct password once.":
+      k==="timeout"?"🐢 Internet is very slow — the server did not respond in time. Wait a moment and tap Login again.":
       k==="server"?"🛠️ "+e.message:
-      k==="network"?"📴 Internet nahi hai ya server tak nahi pahuncha — connection check karke dobara try karein.":
-      "❌ "+(e&&e.message||"Login nahi hua");
+      k==="network"?"📴 No internet or server unreachable — check your connection and try again.":
+      "❌ "+(e&&e.message||"Login failed");
   }finally{__loginBusy=false}
 }
 function logout(){clearSession();location.reload()}
 function applyRole(){const staff=myRole==="staff";const rb=$("roleBadge");if(rb){rb.style.display="";rb.textContent=staff?"👥 Staff Login":"👑 Owner Login"}document.querySelectorAll(".ownerOnly").forEach(el=>el.style.display=staff?"none":"");["reports","staff"].forEach(t=>{const b=document.querySelector('nav.tabs button[data-tab="'+t+'"]');if(b)b.style.display=staff?"none":""});if(staff&&(activeTab==="reports"||activeTab==="staff"))goTab("dash")}
-async function saveStaffPw(btn){const done=busyStart("⏳ Staff password save ho raha hai…",btn);try{const d=await api("/api/staff-password",{password:$("staffPw").value});$("staffPw").value="";toast(d.staff_login?"✅ Staff login on ho gaya — staff ko ye password dein":"✅ Staff login band ho gaya")}catch(e){toast("❌ Nahi hua: "+e.message,1)}finally{done()}}
-async function loadAutoBackups(btn){const done=busyStart("⏳ Auto backups aa rahe hain…",btn);try{const d=await api("/api/backups");const list=d.backups||[];$("autoBackupList").innerHTML=list.length?list.map(b=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><span>🕐 ${fmtDT(b.created)}<br><span class="muted">${b.kind==="cron"?"Rozana auto":"Auto"} • ${Math.max(1,Math.round((b.size||0)/1024))} KB</span></span><button class="btn ghost small" onclick="downloadAutoBackup(${b.id},this)">⬇️ Download</button></div>`).join(""):'<div class="emptyState"><span class="ic">🕐</span><b>Abhi koi auto backup nahi</b><br>Pehla backup aaj raat khud ban jayega.</div>'}catch(e){toast("❌ Backups nahi aaye: "+e.message,1)}finally{done()}}
-async function downloadAutoBackup(id,btn){const done=busyStart("⏳ Backup download ho raha hai…",btn);try{const d=await api("/api/backup-download?id="+id);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}));a.download="mj-salon-auto-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();toast("✅ Auto backup download ho gaya 💾")}catch(e){toast("❌ Download nahi hua: "+e.message,1)}finally{done()}}
+async function saveStaffPw(btn){const done=busyStart("⏳ Saving staff password…",btn);try{const d=await api("/api/staff-password",{password:$("staffPw").value});$("staffPw").value="";toast(d.staff_login?"✅ Staff login enabled — give staff this password":"✅ Staff login disabled")}catch(e){toast("❌ Failed: "+e.message,1)}finally{done()}}
+async function loadAutoBackups(btn){const done=busyStart("⏳ Loading auto backups…",btn);try{const d=await api("/api/backups");const list=d.backups||[];$("autoBackupList").innerHTML=list.length?list.map(b=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><span>🕐 ${fmtDT(b.created)}<br><span class="muted">${b.kind==="cron"?"Daily auto":"Auto"} • ${Math.max(1,Math.round((b.size||0)/1024))} KB</span></span><button class="btn ghost small" onclick="downloadAutoBackup(${b.id},this)">⬇️ Download</button></div>`).join(""):'<div class="emptyState"><span class="ic">🕐</span><b>No automatic backups yet</b><br>The first backup will be created automatically tonight.</div>'}catch(e){toast("❌ Backups could not load: "+e.message,1)}finally{done()}}
+async function downloadAutoBackup(id,btn){const done=busyStart("⏳ Downloading backup…",btn);try{const d=await api("/api/backup-download?id="+id);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}));a.download="mj-salon-auto-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();toast("✅ Auto backup downloaded 💾")}catch(e){toast("❌ Download failed: "+e.message,1)}finally{done()}}
 async function enter(){tickClock();applyRole();applyPageSize();const pw=$("printerWidth");if(pw)pw.value=printerW();$("login").style.display="none";$("app").style.display="block";$("tabs").style.display="flex";netUI();renderAll();showSkeleton();warmup();await refresh();syncNow()}
 let __refreshBusy=null;
 function refresh(){
@@ -709,9 +709,9 @@ function scheduleSyncRetry(){
 }
 function syncNow(manual){
   if(__syncBusy)return __syncBusy;
-  if(!queue.length){if(manual)toast("Sab sync hai ✓");return Promise.resolve()}
-  if(!navigator.onLine){if(manual)toast("Offline hai — net aate hi khud sync hoga");netUI();return Promise.resolve()}
-  if(!token){if(manual)toast("Pehle login karein — phir sync hoga");return Promise.resolve()}
+  if(!queue.length){if(manual)toast("All synced ✓");return Promise.resolve()}
+  if(!navigator.onLine){if(manual)toast("Offline — will sync automatically when internet returns");netUI();return Promise.resolve()}
+  if(!token){if(manual)toast("Please log in first — then it will sync");return Promise.resolve()}
   __syncBusy=(async()=>{
     try{
       while(queue.length&&navigator.onLine&&token){
@@ -729,11 +729,11 @@ function syncNow(manual){
         if(ops.length<200)break;
       }
       __syncRetryN=0;
-      toast("✅ Sync ho gaya — sab data server par mehfooz hai");
+      toast("✅ Synced — all data is safe on the server");
       refresh();
     }catch(e){
       if(e&&e.kind==="auth"){/* sessionExpired chal chuka, login ke baad sync hoga */}
-      else{if(manual)toast("❌ Sync nahi hua: "+e.message+" — khud dobara try hoga",1);scheduleSyncRetry()}
+      else{if(manual)toast("❌ Sync failed: "+e.message+" — will retry automatically",1);scheduleSyncRetry()}
     }finally{__syncBusy=null;netUI()}
   })();
   return __syncBusy;
@@ -750,16 +750,16 @@ function loyalty(c){const need=freeEvery()-1,paid=(c&&c.paid_visit_days!=null)?c
 function isFreeNext(c){return loyalty(c).pending>0}
 function stars(c){const l=loyalty(c);return "⭐".repeat(l.progress)+"☆".repeat(Math.max(0,l.need-l.progress))+" "+l.progress+"/"+l.need+" visits"}
 function freeText(){return D.settings.free_service_text||"Salon ki selected service (admin limit ke mutabiq)"}
-function copyGiftLink(){navigator.clipboard&&navigator.clipboard.writeText("https://shayankhancadet.dpdns.org/mj-saloon/gift/");toast("✅ Gift page ka link copy ho gaya")}
+function copyGiftLink(){navigator.clipboard&&navigator.clipboard.writeText("https://shayankhancadet.dpdns.org/mj-saloon/gift/");toast("✅ Gift page link copied")}
 async function loyaltyAlertAct(id,act){try{await api("/api/loyalty-alert",{id,action:act});
  D.loyalty_alerts=(D.loyalty_alerts||[]).filter(a=>act==="done"?a.id!==id:true).map(a=>a.id===id?{...a,status:"reminded"}:a);
- saveLocal();renderAll();toast(act==="done"?"✅ Free visit done mark ho gayi":"✅ Reminder bhej diya mark ho gaya")}catch(e){toast("❌ Nahi hua: "+e.message,1)}}
+ saveLocal();renderAll();toast(act==="done"?"✅ Marked free visit done":"✅ Marked as reminder sent")}catch(e){toast("❌ Failed: "+e.message,1)}}
 function posLoyaltyPreview(){const box=$("posLoyalty");if(!box)return;
  const name=$("posName").value.trim().toLowerCase(),phone=waNum($("posPhone").value);
  const c=(D.clients||[]).find(x=>(phone&&waNum(x.phone)===phone)||(name&&String(x.name||"").trim().toLowerCase()===name));
- if(!c){box.innerHTML=name||phone?'<div class="loyaltyBox">⭐ Naya client — pehla bill banne par loyalty visits shuru ho jayengi. Har alag din ka bill ek visit count hoga.</div>':"";return}
+ if(!c){box.innerHTML=name||phone?'<div class="loyaltyBox">⭐ New client — loyalty visits will start with the first bill. Each separate day bill counts as one visit.</div>':"";return}
  const l=loyalty(c);
- box.innerHTML=`<div class="loyaltyBox ${l.pending?"free":""}"><b>${esc(c.name)}</b> ${c.source==="gift-page"?'<span class="badge gift">🎁 Gift Page</span>':""}<br><span class="stars">${stars(c)}</span><br>${l.pending?`🎉 <b>Is client ki ${freeEvery()}th visit FREE hai!</b> ${esc(freeText())}. Payment tareeqa "Free Visit" choose karke bill banayein. <button class="btn green small" onclick="document.getElementById('posPayment').value='Free Visit';renderCart();toast('✅ Free Visit payment lag gaya')">Free Visit Lagayein</button>`:`Agli free visit ke liye ${l.need-l.progress} aur bill-visit(s) chahiyein.`}</div>`}
+ box.innerHTML=`<div class="loyaltyBox ${l.pending?"free":""}"><b>${esc(c.name)}</b> ${c.source==="gift-page"?'<span class="badge gift">🎁 Gift Page</span>':""}<br><span class="stars">${stars(c)}</span><br>${l.pending?`🎉 <b>This client's ${freeEvery()}th visit is FREE!</b> ${esc(freeText())}. Choose the "Free Visit" payment method and create the bill. <button class="btn green small" onclick="document.getElementById('posPayment').value='Free Visit';renderCart();toast('✅ Free Visit payment applied')">Apply Free Visit</button>`:`${l.need-l.progress} more bill-visit(s) needed for the next free visit.`}</div>`}
 function waNum(p){const n=String(p||"").replace(/\D/g,"");return n?(n.startsWith("92")?n:"92"+n.replace(/^0/,"")):""}
 function waBtn(phone,text,label){const n=waNum(phone);return n?`<a class="btn green small" style="text-decoration:none;display:inline-block" target="_blank" href="https://wa.me/${n}?text=${encodeURIComponent(text)}">${label||"WhatsApp"}</a>`:""}
 let __debT=null;function deb(fn){clearTimeout(__debT);__debT=setTimeout(fn,140)}
@@ -772,16 +772,16 @@ function posNameTyped(){deb(posLoyaltyPreview);const box=$("posSuggest");if(!box
   const hits=(D.clients||[]).filter(c=>String(c.name||"").toLowerCase().includes(q)).slice(0,6);
   if(!hits.length){box.className="suggestBox";box.innerHTML="";return}
   box.className="suggestBox on";
-  box.innerHTML=hits.map(c=>`<button type="button" onclick="posSuggestPick('${esc(String(c.name||"").replace(/'/g,"\\'"))}')">${esc(c.name)}<small>${esc(clientPhone(c)||"number save nahi")}</small></button>`).join("")}
+  box.innerHTML=hits.map(c=>`<button type="button" onclick="posSuggestPick('${esc(String(c.name||"").replace(/'/g,"\\'"))}')">${esc(c.name)}<small>${esc(clientPhone(c)||"number not saved")}</small></button>`).join("")}
 function posSuggestPick(name){$("posName").value=name;const box=$("posSuggest");if(box){box.className="suggestBox";box.innerHTML=""}posClientPick();$("posPhone").focus()}
 function posClientPick(){const name=$("posName").value.trim().toLowerCase();if(!name)return;
   const c=(D.clients||[]).find(x=>String(x.name||"").trim().toLowerCase()===name);if(!c)return;
   const ph=clientPhone(c);
-  if(ph){$("posPhone").value=ph;toast("✅ "+c.name+" ka number khud aa gaya: "+ph)}
-  else toast("ℹ️ Is client ka number save nahi hai — number haath se likh dein");
+  if(ph){$("posPhone").value=ph;toast("✅ "+c.name+" number filled in automatically: "+ph)}
+  else toast("ℹ️ This client's number is not saved — please enter it manually");
   if(c.gender==="female"||c.gender==="male")$("posGender").value=c.gender;posLoyaltyPreview();}
 function fillPosStaff(){const sel=$("posStaff");if(!sel)return;const cur=sel.value;
-  sel.innerHTML='<option value="">Koi staff nahi</option>'+(D.staff||[]).filter(x=>x.active!==0).map(x=>`<option value="${x.id}" data-name="${esc(x.name)}">${esc(x.name)}${x.role_title?" — "+esc(x.role_title):""}</option>`).join("");
+  sel.innerHTML='<option value="">No staff</option>'+(D.staff||[]).filter(x=>x.active!==0).map(x=>`<option value="${x.id}" data-name="${esc(x.name)}">${esc(x.name)}${x.role_title?" — "+esc(x.role_title):""}</option>`).join("");
   if([...sel.options].some(o=>o.value===cur))sel.value=cur}
 function renderPanel(n){if(n==="staff"){loadStaff()}else if(n==="pos"){fillPosClients();fillPosStaff();posLoyaltyPreview();renderPick();renderCart();renderBills();renderBillStats()}else if(n==="clients"){renderClients();renderVisits()}else if(n==="services")renderServices();else if(n==="news"){renderNews();renderPromoOffers()}else if(n==="reports"){renderReports();renderPromo()}else if(n==="settings")fillSettings();else renderDash()}
 function renderAll(){if(__pointerDown){__renderPending=true;return}tickClock();renderDash();renderPanel(activeTab);$("qCount").textContent=queue.length}
@@ -792,25 +792,25 @@ function renderDash(){
   const tVoid=D.bills.filter(b=>new Date(b.created).toDateString()===today&&b.status==="void");
   const pv={};(D.page_visits||[]).forEach(p=>pv[p.gender]=p.n);
   $("stats").innerHTML=`
-   <div class="stat"><b>${rs(tBills.reduce((a,b)=>a+b.total,0))}</b><span>Aaj ki Net Sales</span></div>
-   <div class="stat"><b>${tBills.length}</b><span>Aaj ke Bills (count)${tVoid.length?" • "+tVoid.length+" void":""}</span></div>
-   <div class="stat"><b>${rs(tBills.reduce((a,b)=>a+(b.discount||0),0))}</b><span>Aaj ka Discount</span></div>
+   <div class="stat"><b>${rs(tBills.reduce((a,b)=>a+b.total,0))}</b><span>Today's Net Sales</span></div>
+   <div class="stat"><b>${tBills.length}</b><span>Today's Bills (count)${tVoid.length?" • "+tVoid.length+" void":""}</span></div>
+   <div class="stat"><b>${rs(tBills.reduce((a,b)=>a+(b.discount||0),0))}</b><span>Today's Discount</span></div>
    <div class="stat"><b>#${nextBillNo()}</b><span>Agla Bill Number</span></div>
    <div class="stat"><b>${D.clients.length}</b><span>Total Clients</span></div>
    <div class="stat"><b>${D.services.length}</b><span>Services (F:${D.services.filter(x=>x.gender==="female").length} • M:${D.services.filter(x=>x.gender==="male").length})</span></div>
    <div class="stat"><b>${(pv.male||0)+(pv.female||0)}</b><span>Menu Visits 30 din (M:${pv.male||0} F:${pv.female||0})</span></div>
-   <div class="stat"><b>${queue.length}</b><span>Sync Baaki (offline)</span></div>`;
+   <div class="stat"><b>${queue.length}</b><span>Pending Sync (offline)</span></div>`;
   $("freeEveryLbl").textContent=freeEvery();
   const alerts=D.loyalty_alerts||[];
   const badge=$("clientNavBadge");if(badge)badge.innerHTML=alerts.length?`<span class="navBadge">${alerts.length}</span>`:"";
   $("loyaltyAlerts").innerHTML=alerts.map(a=>`<div class="card alertCard"><h2>🎉 <span>${esc(a.client_name)}</span> ki ${freeEvery()-1} visits mukammal!</h2>
-   <p style="line-height:1.6;margin:8px 0">Is client ki <b>${freeEvery()}th visit FREE</b> hai — ${esc(freeText())}.<br>Number: <b>${esc(a.client_phone)}</b> ${a.status==="reminded"?'<span class="badge free">Reminder bhej diya</span>':""}</p>
-   <div style="display:flex;gap:10px;flex-wrap:wrap">${waBtn(a.client_phone,`Assalamualaikum ${a.client_name}! 🎉 MJ Salon & Skin Care ki taraf se khushkhabri — aapki ${freeEvery()-1} visits mukammal ho gayi hain, is liye aapki agli (${freeEvery()}th) visit par ${freeText()} bilkul FREE hai. Booking ke liye reply karein. Shukriya!`,"💬 Client ko WhatsApp Reminder Bhejein")}
+   <p style="line-height:1.6;margin:8px 0">This client's <b>${freeEvery()}th visit FREE</b> — ${esc(freeText())}.<br>Number: <b>${esc(a.client_phone)}</b> ${a.status==="reminded"?'<span class="badge free">Reminder bhej diya</span>':""}</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap">${waBtn(a.client_phone,`Assalamualaikum ${a.client_name}! 🎉 MJ Salon & Skin Care ki taraf se khushkhabri — aapki ${freeEvery()-1} visits mukammal ho gayi hain, is liye aapki agli (${freeEvery()}th) visit par ${freeText()} bilkul FREE hai. Booking ke liye reply karein. Shukriya!`,"💬 Send WhatsApp Reminder to Client")}
    <button class="btn ghost small" onclick="loyaltyAlertAct(${a.id},'reminded')">Reminder Bhej Diya</button>
    <button class="btn small" onclick="loyaltyAlertAct(${a.id},'done')">✅ Free Service De Di / Done</button></div></div>`).join("");
   const free=D.clients.filter(isFreeNext);
-  $("freeList").innerHTML=free.length?`<table><tr><th>Naam</th><th>Number</th><th>Progress</th><th></th></tr>${free.map(c=>`<tr><td><b>${esc(c.name)}</b> <span class="badge free">Agli visit FREE</span></td><td>${esc(c.phone)}</td><td><span class="stars">${stars(c)}</span></td><td>${waBtn(c.phone,`Assalamualaikum ${c.name}! MJ Salon ki taraf se khushkhabri — aapki agli visit par ${freeText()} bilkul FREE hai. Booking ke liye reply karein.`,"Khushkhabri Bhejein")}</td></tr>`).join("")}</table>`:'<p class="muted">Abhi koi client free visit ke qareeb nahi.</p>';
-  $("recentVisits").innerHTML=D.visits.length?`<table><tr><th>Client</th><th>Service</th><th>Amount</th><th>Waqt</th></tr>${D.visits.slice(0,10).map(v=>`<tr><td>${esc(v.client_name||"—")}</td><td>${esc(v.service)}</td><td>${rs(v.amount)}</td><td>${new Date(v.created).toLocaleString("en-PK")}</td></tr>`).join("")}</table>`:'<p class="muted">Abhi koi visit record nahi.</p>';
+  $("freeList").innerHTML=free.length?`<table><tr><th>Name</th><th>Number</th><th>Progress</th><th></th></tr>${free.map(c=>`<tr><td><b>${esc(c.name)}</b> <span class="badge free">Next visit FREE</span></td><td>${esc(c.phone)}</td><td><span class="stars">${stars(c)}</span></td><td>${waBtn(c.phone,`Assalamualaikum ${c.name}! MJ Salon ki taraf se khushkhabri — aapki agli visit par ${freeText()} bilkul FREE hai. Booking ke liye reply karein.`,"Send Good News")}</td></tr>`).join("")}</table>`:'<p class="muted">No client is close to a free visit yet.</p>';
+  $("recentVisits").innerHTML=D.visits.length?`<table><tr><th>Client</th><th>Service</th><th>Amount</th><th>Time</th></tr>${D.visits.slice(0,10).map(v=>`<tr><td>${esc(v.client_name||"—")}</td><td>${esc(v.service)}</td><td>${rs(v.amount)}</td><td>${new Date(v.created).toLocaleString("en-PK")}</td></tr>`).join("")}</table>`:'<p class="muted">No visit record yet.</p>';
 }
 let pickGender="";
 function setPickGender(g,btn){pickGender=g;document.querySelectorAll("#genderChips button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");renderPick()}
@@ -822,13 +822,13 @@ function renderPick(){
   list.sort((a,b)=>(b.fav||0)-(a.fav||0));
   $("pickCount").textContent=list.length+" / "+all.length+" services";
   const gc=document.querySelectorAll("#genderChips button");
-  if(gc.length===3){gc[0].textContent="Sab Services ("+all.length+")";gc[1].textContent="👩 Female ("+all.filter(s=>s.gender==="female").length+")";gc[2].textContent="👨 Male ("+all.filter(s=>s.gender==="male").length+")"}
+  if(gc.length===3){gc[0].textContent="All Services ("+all.length+")";gc[1].textContent="👩 Female ("+all.filter(s=>s.gender==="female").length+")";gc[2].textContent="👨 Male ("+all.filter(s=>s.gender==="male").length+")"}
   const sig=pickGender+"|"+q+"|"+pickLimit+"|"+list.map(x=>x.id+":"+(x.fav?1:0)+":"+x.price_text).join(",");
   if(sig===__pickSig&&$("svcPick").children.length){syncPickState();return}
   __pickSig=sig;
   const __scroll=$("svcPick").scrollTop;
   const qtyMap={};cart.forEach(c=>qtyMap[c.id]=c.qty);
-  $("svcPick").innerHTML=list.slice(0,pickLimit).map(s=>{const q=qtyMap[s.id]||0;return `<button data-svc="${s.id}" class="${q?"added":""}" aria-pressed="${q?"true":"false"}" onclick="addToCart(${s.id},this)">${svcPic(s)?`<img loading="lazy" decoding="async" src="${esc(svcPic(s))}" alt="" style="width:44px;height:34px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-right:7px" onerror="this.remove()">`:""}${s.fav?"⭐ ":""}${esc(s.name)} <span class="muted">(${s.gender==="male"?"M":"F"} • ${esc(s.cat)})</span><b>${esc(s.price_text)}</b><span class="addBadge">✅ Add ho gaya${q?" ×"+q:""}</span></button>`}).join("")+(list.length>pickLimit?`<button onclick="pickLimit+=90;renderPick()" style="text-align:center">⬇️ Aur services dikhayein (${list.length-pickLimit} baaki)</button>`:"")||'<p class="muted">Service nahi mili</p>';
+  $("svcPick").innerHTML=list.slice(0,pickLimit).map(s=>{const q=qtyMap[s.id]||0;return `<button data-svc="${s.id}" class="${q?"added":""}" aria-pressed="${q?"true":"false"}" onclick="addToCart(${s.id},this)">${svcPic(s)?`<img loading="lazy" decoding="async" src="${esc(svcPic(s))}" alt="" style="width:44px;height:34px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-right:7px" onerror="this.remove()">`:""}${s.fav?"⭐ ":""}${esc(s.name)} <span class="muted">(${s.gender==="male"?"M":"F"} • ${esc(s.cat)})</span><b>${esc(s.price_text)}</b><span class="addBadge">✅ Added${q?" ×"+q:""}</span></button>`}).join("")+(list.length>pickLimit?`<button onclick="pickLimit+=90;renderPick()" style="text-align:center">⬇️ Show more services (${list.length-pickLimit} remaining)</button>`:"")||'<p class="muted">Service not found</p>';
   $("svcPick").scrollTop=__scroll;
   syncPickState();
 }
@@ -838,11 +838,11 @@ function syncPickState(){
     const q=qtyMap[b.dataset.svc]||0;
     b.classList.toggle("added",q>0);b.setAttribute("aria-pressed",q?"true":"false");
     const badge=b.querySelector(".addBadge");
-    if(badge)badge.textContent=q?("✅ Add ho gaya ×"+q):"✅ Add ho gaya";
+    if(badge)badge.textContent=q?("✅ Added ×"+q):"✅ Added";
   });
   const bar=$("billPickBar");if(!bar)return;
   const items=cart.reduce((a,c)=>a+c.qty,0),sub=cart.reduce((a,c)=>a+c.price*c.qty,0);
-  if(cart.length){bar.className="on";bar.textContent="✅ Bill mein "+cart.length+" service"+(cart.length>1?"s":"")+" add "+(cart.length>1?"hain":"hai")+" ("+items+" item"+(items>1?"s":"")+") • Subtotal "+rs(sub)+" — neeche Step 3 mein dekhein"}
+  if(cart.length){bar.className="on";bar.textContent="✅ Added to bill: "+cart.length+" service"+(cart.length>1?"s":"")+" added"+" ("+items+" item"+(items>1?"s":"")+") • Subtotal "+rs(sub)+" — see Step 3 below"}
   else{bar.className="";bar.textContent=""}
 }
 function addToCart(id,btn){const s=D.services.find(x=>x.id===id);if(!s)return;
@@ -851,7 +851,7 @@ function addToCart(id,btn){const s=D.services.find(x=>x.id===id);if(!s)return;
   const q=(cart.find(c=>c.id===id)||{}).qty||1;
   const el=btn||document.querySelector('#svcPick button[data-svc="'+id+'"]');
   if(el){el.classList.remove("justAdded");void el.offsetWidth;el.classList.add("justAdded");setTimeout(()=>el.classList.remove("justAdded"),500)}
-  toast("✅ "+s.name+" bill mein add ho gaya"+(q>1?" (×"+q+")":""),false,1800)}
+  toast("✅ "+s.name+" added to the bill"+(q>1?" (×"+q+")":""),false,1800)}
 function billMath(){
   const sub=cart.reduce((a,c)=>a+c.price*c.qty,0);
   let pct=Math.min(100,Math.max(0,parseFloat($("posDiscPct").value)||0));
@@ -874,21 +874,21 @@ function renderCart(keepDisc){
      <div class="nm">${esc(c.name)}<small>${rs(c.price)} × ${c.qty}</small></div>
      <div class="qty"><button onclick="cart[${i}].qty=Math.max(1,cart[${i}].qty-1);renderCart()">−</button><b>${c.qty}</b><button onclick="cart[${i}].qty++;renderCart()">+</button></div>
      <div class="amt">${rs(c.price*c.qty)}</div>
-     <button class="del" title="Hatayein" onclick="cart.splice(${i},1);renderCart()">✕</button>
+     <button class="del" title="Remove" onclick="cart.splice(${i},1);renderCart()">✕</button>
    </div>`).join("")
-  :'<p class="muted" style="padding:10px 2px">Abhi koi service add nahi hui — upar Step 2 se service choose karein, yahan nazar aayegi.</p>';
+  :'<p class="muted" style="padding:10px 2px">No service added yet — choose a service in Step 2 above and it will appear here.</p>';
   $("priceBox").innerHTML=`<div class="priceBox">
     <div class="line"><span>Subtotal (${cart.reduce((a,c)=>a+c.qty,0)} services)</span><b>${rs(m.sub)}</b></div>
     <div class="line"><span>Discount ${m.pct?("("+m.pct+"%)"):""}</span><b style="color:#ffb3b3">− ${rs(m.disc)}</b></div>
     <div class="line grand"><span>GRAND TOTAL</span><b>${rs(m.total)}</b></div>
-    ${m.cash?`<div class="line"><span>Cash Mila</span><b>${rs(m.cash)}</b></div>
-    <div class="line"><span>Baqi Wapas</span><b style="color:${m.balance<0?"#ffb3b3":"#7ee2a8"}">${rs(m.balance)}${m.balance<0?" (cash kam hai!)":""}</b></div>`:""}
+    ${m.cash?`<div class="line"><span>Cash Received</span><b>${rs(m.cash)}</b></div>
+    <div class="line"><span>Change Due</span><b style="color:${m.balance<0?"#ffb3b3":"#7ee2a8"}">${rs(m.balance)}${m.balance<0?" (cash short!)":""}</b></div>`:""}
     <div class="line"><span>Payment</span><b>${esc($("posPayment").value)}</b></div>
   </div>`;
 }
 function fmtDT(d){return new Date(d).toLocaleString("en-PK",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true})}
 function printerW(){return localStorage.getItem("mj_printer_w")||"58"}
-function setPrinterWidth(w){localStorage.setItem("mj_printer_w",w);applyPageSize();if(lastBill)showReceipt(lastBill,false);toast("Printer paper "+w+"mm set ho gaya ✓")}
+function setPrinterWidth(w){localStorage.setItem("mj_printer_w",w);applyPageSize();if(lastBill)showReceipt(lastBill,false);toast("Printer paper "+w+"mm set ✓")}
 function applyPageSize(){let st=$("pageSizeStyle");if(!st){st=document.createElement("style");st.id="pageSizeStyle";document.head.appendChild(st)}
   st.textContent="@media print{@page{size:"+printerW()+"mm auto;margin:0}}"}
 function billItems(b){if(Array.isArray(b.items))return b.items;try{return JSON.parse(b.items||"[]")}catch(e){return[]}}
@@ -913,8 +913,8 @@ function billHTML(b){
     <div class="line"><span>Discount${b.discount_percent?" ("+b.discount_percent+"%)":""}</span><b>− ${rs(b.discount)}</b></div>
     <div class="rgrand"><span>TOTAL</span><span>${rs(b.total)}</span></div>
     <div class="line"><span>Payment</span><b>${esc(b.payment||"Cash")}</b></div>
-    ${b.cash_received?`<div class="line"><span>Cash Mila</span><b>${rs(b.cash_received)}</b></div>
-    <div class="line"><span>Baqi Wapas</span><b>${rs(b.balance)}</b></div>`:""}
+    ${b.cash_received?`<div class="line"><span>Cash Received</span><b>${rs(b.cash_received)}</b></div>
+    <div class="line"><span>Change Due</span><b>${rs(b.balance)}</b></div>`:""}
   </div>
   <hr>
   <div class="rfoot">Shukriya ${esc(b.client_name||"")}! Dobara zaroor aayein. 🌹<br>
@@ -932,7 +932,7 @@ function showReceipt(b,scroll=true){
   if(scroll)$("receiptPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function printReceipt(b){applyPageSize();$("billPrint").innerHTML=billHTML(b);setTimeout(()=>window.print(),200)}
-function printLastReceipt(btn){if(!lastBill){toast("Pehle bill save karein",1);return}const done=busyStart("⏳ Print khul raha hai…",btn||null);printReceipt(lastBill);setTimeout(done,900)}
+function printLastReceipt(btn){if(!lastBill){toast("Save the bill first",1);return}const done=busyStart("⏳ Opening print…",btn||null);printReceipt(lastBill);setTimeout(done,900)}
 function newBill(){$("receiptPanel").style.display="none";$("posName").value="";$("posPhone").value="";cart=[];renderCart();window.scrollTo({top:0,behavior:"smooth"});$("posName").focus()}
 function receiptText(b){
   const s=D.settings,items=billItems(b);
@@ -940,7 +940,7 @@ function receiptText(b){
   `--------------------------\n`+
   items.map(i=>`• ${i.name} ×${i.qty} — ${rs(i.price*i.qty)}`).join("\n")+
   `\n--------------------------\nSubtotal: ${rs(b.subtotal)}\nDiscount${b.discount_percent?" ("+b.discount_percent+"%)":""}: − ${rs(b.discount)}\n*GRAND TOTAL: ${rs(b.total)}*\nPayment: ${b.payment||"Cash"}`+
-  (b.cash_received?`\nCash Mila: ${rs(b.cash_received)}\nBaqi Wapas: ${rs(b.balance)}`:"")+
+  (b.cash_received?`\nCash Received: ${rs(b.cash_received)}\nBaqi Wapas: ${rs(b.balance)}`:"")+
   `\n\nShukriya ${b.client_name||""}! Dobara zaroor aayein. 🌹\nHar ${freeEvery()}th visit par ek service FREE!`;
 }
 async function receiptImageBlob(b){
@@ -985,7 +985,7 @@ async function receiptImageBlob(b){
   x.strokeStyle="#c9a227";x.lineWidth=3;x.beginPath();x.moveTo(pad,y-30);x.lineTo(W-pad,y-30);x.stroke();
   tline("GRAND TOTAL",rs(b.total),true,"#e8c766");
   tline("Payment",b.payment||"Cash");
-  if(b.cash_received){tline("Cash Mila",rs(b.cash_received));tline("Baqi Wapas",rs(b.balance))}
+  if(b.cash_received){tline("Cash Received",rs(b.cash_received));tline("Baqi Wapas",rs(b.balance))}
   line();
   x.textAlign="center";x.fillStyle="#f7f1e5";x.font="600 29px Arial";
   x.fillText("Shukriya "+(b.client_name||"")+"! Dobara zaroor aayein. 🌹",W/2,y);y+=42;
@@ -995,37 +995,37 @@ async function receiptImageBlob(b){
   return new Promise(r=>cv.toBlob(r,"image/png"));
 }
 async function shareReceipt(b,btn){
-  const text=receiptText(b);const done=busyStart("⏳ Receipt ban rahi hai…",btn||null);
+  const text=receiptText(b);const done=busyStart("⏳ Preparing receipt…",btn||null);
   try{
     const blob=await receiptImageBlob(b);
     const file=new File([blob],"MJ-Salon-Receipt-Bill-"+(b.bill_no||"")+".png",{type:"image/png"});
     if(navigator.canShare&&navigator.canShare({files:[file]})){
       await navigator.share({files:[file],title:"MJ Salon Receipt — Bill #"+(b.bill_no||""),text});
-      toast("Receipt share ho gayi ✓");return;
+      toast("Receipt shared ✓");return;
     }
     const a=document.createElement("a");a.href=URL.createObjectURL(blob);
     a.download=file.name;a.click();
     const n=waNum(b.phone);
-    if(n){toast("Receipt photo download ho gayi — WhatsApp khul raha hai, photo attach karke bhejein");
+    if(n){toast("Receipt photo downloaded — WhatsApp is opening, attach the photo and send");
       setTimeout(()=>window.open("https://wa.me/"+n+"?text="+encodeURIComponent(text),"_blank"),600);}
-    else toast("Receipt photo download ho gayi ✓ (client ka WhatsApp number nahi tha)");
-  }catch(e){if(e&&e.name!=="AbortError")toast("❌ Share nahi hua — dobara try karein",1)}
+    else toast("Receipt photo downloaded ✓ (client had no WhatsApp number)");
+  }catch(e){if(e&&e.name!=="AbortError")toast("❌ Share failed — please try again",1)}
   finally{done()}
 }
-function shareLastReceipt(btn){if(lastBill)shareReceipt(lastBill,btn);else toast("Pehle bill save karein",1)}
-async function downloadLastReceipt(btn){if(!lastBill){toast("Pehle bill save karein",1);return}const done=busyStart("⏳ Receipt photo ban rahi hai…",btn||null);
+function shareLastReceipt(btn){if(lastBill)shareReceipt(lastBill,btn);else toast("Save the bill first",1)}
+async function downloadLastReceipt(btn){if(!lastBill){toast("Save the bill first",1);return}const done=busyStart("⏳ Preparing receipt photo…",btn||null);
   try{const blob=await receiptImageBlob(lastBill);
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);
-  a.download="MJ-Salon-Receipt-Bill-"+(lastBill.bill_no||"")+".png";a.click();toast("✅ Receipt photo download ho gayi")}
-  catch(e){toast("❌ Photo nahi bani — dobara try karein",1)}finally{done()}}
+  a.download="MJ-Salon-Receipt-Bill-"+(lastBill.bill_no||"")+".png";a.click();toast("✅ Receipt photo downloaded")}
+  catch(e){toast("❌ Photo could not be prepared — please try again",1)}finally{done()}}
 function nextBillNo(){return D.bills.reduce((a,b)=>Math.max(a,b.bill_no||0),0)+1}
 function simpleHash(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(16)}
 function saveBill(mode,btn){
-  if(window.__billLock){toast("⏳ Bill save ho raha hai, ek second…");return}
-  if(!cart.length){toast("❌ Pehle Step 2 se service choose karein",1);return}
-  if(!$("posName").value.trim()&&!confirm("Client ka naam nahi likha. Receipt 'Walk-in' ke naam se banegi. Theek hai?")){$("posName").focus();return}
+  if(window.__billLock){toast("⏳ Saving bill, one second…");return}
+  if(!cart.length){toast("❌ First choose a service in Step 2",1);return}
+  if(!$("posName").value.trim()&&!confirm("No client name entered. The receipt will be made as 'Walk-in'. Continue?")){$("posName").focus();return}
   window.__billLock=true;
-  const done=busyStart("⏳ Bill save ho raha hai…",btn||null);
+  const done=busyStart("⏳ Saving bill…",btn||null);
   try{
   const m=billMath(),sub=m.sub,disc=m.disc;
   const name=$("posName").value.trim(),phone=$("posPhone").value.trim();
@@ -1050,11 +1050,11 @@ function saveBill(mode,btn){
      else client.paid_visit_days=(client.paid_visit_days||0)+1;
      client.pending_free=loyalty(client).pending;}}
   saveLocal();cart=[];$("posDiscount").value=0;$("posDiscPct").value=0;$("posCash").value="";renderAll();
-  toast("✅ Bill #"+billNo+" save ho gaya"+(navigator.onLine?"":" (offline — net aate hi sync hoga)"));
+  toast("✅ Bill #"+billNo+" saved"+(navigator.onLine?"":" (offline — net aate hi sync hoga)"));
   showReceipt(bill);
   if(mode==="print"||mode===true)printReceipt(bill);
   if(mode==="whatsapp")setTimeout(()=>shareReceipt(bill),350);
-  }catch(e){toast("❌ Bill save nahi hua: "+e.message,1)}
+  }catch(e){toast("❌ Bill could not be saved: "+e.message,1)}
   finally{window.__billLock=false;setTimeout(done,500)}
 }
 function renderBillStats(){
@@ -1063,18 +1063,18 @@ function renderBillStats(){
   const fin=t.filter(b=>b.status!=="void"),vd=t.filter(b=>b.status==="void");
   const gross=fin.reduce((a,b)=>a+(b.subtotal||0),0),disc=fin.reduce((a,b)=>a+(b.discount||0),0),net=fin.reduce((a,b)=>a+(b.total||0),0);
   $("billStats").innerHTML=`
-   <div class="stat"><b>${fin.length}</b><span>Aaj ke Bills (count)</span></div>
-   <div class="stat"><b>${rs(gross)}</b><span>Aaj ki Gross Sales</span></div>
-   <div class="stat"><b>${rs(disc)}</b><span>Aaj ka Discount</span></div>
-   <div class="stat"><b>${rs(net)}</b><span>Aaj ki Net Sales</span></div>
-   <div class="stat"><b>${vd.length}</b><span>Aaj ke Void Bills</span></div>
+   <div class="stat"><b>${fin.length}</b><span>Today's Bills (count)</span></div>
+   <div class="stat"><b>${rs(gross)}</b><span>Today's Gross Sales</span></div>
+   <div class="stat"><b>${rs(disc)}</b><span>Today's Discount</span></div>
+   <div class="stat"><b>${rs(net)}</b><span>Today's Net Sales</span></div>
+   <div class="stat"><b>${vd.length}</b><span>Today's Void Bills</span></div>
    <div class="stat"><b>#${nextBillNo()}</b><span>Agla Bill Number</span></div>`;
   $("nextBillNo").textContent="Bill #"+nextBillNo();
   const byPay={};fin.forEach(b=>byPay[b.payment]=(byPay[b.payment]||0)+b.total);
   $("daySummary").innerHTML=`<p style="line-height:2">📅 <b>${new Date().toLocaleDateString("en-PK",{weekday:"long",day:"2-digit",month:"long",year:"numeric"})}</b><br>
    Bills count: <b>${fin.length}</b> final${vd.length?" + <b>"+vd.length+"</b> void":""} &nbsp;•&nbsp; Gross: <b>${rs(gross)}</b> &nbsp;•&nbsp; Discount: <b>${rs(disc)}</b> &nbsp;•&nbsp; <b style="color:var(--gold2)">Net: ${rs(net)}</b><br>
-   ${Object.entries(byPay).map(([k,v])=>esc(k)+": <b>"+rs(v)+"</b>").join(" &nbsp;•&nbsp ")||"Abhi aaj koi bill nahi."}<br>
-   <span class="muted">Har bill ka number sequential hai, save honay ke baad bill edit/delete nahi ho sakta. Void bill bhi record mein wajah ke saath rehta hai — count kabhi chhup nahi sakta.</span></p>`;
+   ${Object.entries(byPay).map(([k,v])=>esc(k)+": <b>"+rs(v)+"</b>").join(" &nbsp;•&nbsp ")||"No bills today yet."}<br>
+   <span class="muted">Every bill number is sequential; once saved, a bill cannot be edited or deleted. Void bills also stay on record with the reason — the count can never be hidden.</span></p>`;
 }
 let billLimit=25;
 function renderBills(){
@@ -1086,85 +1086,85 @@ function renderBills(){
      <p class="muted" style="margin-top:6px">📅 ${fmtDT(b.created)}${b.phone?" • "+esc(b.phone):""} • ${esc(b.payment||"Cash")}</p>
      <p style="margin-top:6px">${items.map(x=>esc(x.name)+(x.qty>1?" ×"+x.qty:"")).join(", ")||"—"}</p>
      <p style="margin-top:8px">Subtotal ${rs(b.subtotal)}${b.discount?` • Discount − ${rs(b.discount)}${b.discount_percent?" ("+b.discount_percent+"%)":""}`:""} • <b style="color:var(--gold2);font-size:19px">Total ${rs(b.total)}</b></p>
-     ${vd?`<p class="muted" style="color:#ffb3b3">Void wajah: ${esc(b.void_reason||"")}</p>`:""}
+     ${vd?`<p class="muted" style="color:#ffb3b3">Void reason: ${esc(b.void_reason||"")}</p>`:""}
      <div class="acts">
        <button class="btn small" onclick="reprint(${i})">🖨️ Thermal Print</button>
        <button class="btn green small" onclick="shareBillAt(${i})">💬 WhatsApp Receipt</button>
-       ${vd||myRole==="staff"?"":`<button class="btn red small" onclick="voidBill(${i})">Void Karein</button>`}
+       ${vd||myRole==="staff"?"":`<button class="btn red small" onclick="voidBill(${i})">Void Bill</button>`}
      </div></div>`}).join("")
-  +(D.bills.length>billLimit?`<button class="btn moreBtn" onclick="billLimit+=25;renderBills()">⬇️ Aur bills dikhayein (${D.bills.length-billLimit} baaki)</button>`:"")
-  :'<div class="emptyState"><span class="ic">🧾</span><b>Abhi koi bill nahi bana</b><br>Upar Step 1 se client aur Step 2 se service choose karke pehla bill banayein.</div>';
+  +(D.bills.length>billLimit?`<button class="btn moreBtn" onclick="billLimit+=25;renderBills()">⬇️ Show more bills (${D.bills.length-billLimit} remaining)</button>`:"")
+  :'<div class="emptyState"><span class="ic">🧾</span><b>No bill created yet</b><br>Select a client in Step 1 and a service in Step 2 above to create the first bill.</div>';
 }
 function billAt(i){const b={...D.bills[i]};b.items=billItems(b);return b}
 function shareBillAt(i){shareReceipt(billAt(i))}
 async function voidBill(i){
   const b=D.bills[i];if(!b||b.status==="void")return;
-  const reason=prompt("Bill #"+(b.bill_no||"")+" VOID karne ki wajah likhein (record mein hamesha rahegi, bill delete nahi hoga):");
-  if(!reason||!reason.trim()){toast("Wajah likhna zaroori hai");return}
+  const reason=prompt("Bill #"+(b.bill_no||"")+" Enter the reason for VOID (it stays on record permanently, the bill will not be deleted):");
+  if(!reason||!reason.trim()){toast("Please enter a reason");return}
   try{await api("/api/bill-void",{id:b.id||0,uuid:b.uuid||"",reason:reason.trim()});
-    b.status="void";b.void_reason=reason.trim();saveLocal();renderAll();toast("Bill #"+(b.bill_no||"")+" void ho gaya — record mehfooz hai");}
-  catch(e){toast("❌ Void nahi hua: "+e.message,1)}
+    b.status="void";b.void_reason=reason.trim();saveLocal();renderAll();toast("Bill #"+(b.bill_no||"")+" voided — record preserved");}
+  catch(e){toast("❌ Void failed: "+e.message,1)}
 }
-function reprint(i){toast("🖨️ Print khul raha hai…");printReceipt(billAt(i))}
+function reprint(i){toast("🖨️ Opening print…");printReceipt(billAt(i))}
 function addClient(){
   const name=$("clName").value.trim(),phone=$("clPhone").value.trim();
-  if(!name){toast("Naam likhein");return}
+  if(!name){toast("Enter name");return}
   const u=uid();queueOp("client",{name,phone,gender:$("clGender").value,notes:$("clNotes").value,created:new Date().toISOString()},u);
   D.clients.unshift({id:0,uuid:u,name,phone,gender:$("clGender").value,notes:$("clNotes").value,visits:0});
-  $("clName").value=$("clPhone").value=$("clNotes").value="";saveLocal();renderAll();toast("✅ Client save ho gaya");
+  $("clName").value=$("clPhone").value=$("clNotes").value="";saveLocal();renderAll();toast("✅ Client saved");
 }
 let clientFilter="",clientLimit=50;
 function setClientFilter(f,btn){clientFilter=f;document.querySelectorAll("#clientFilters button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");renderClients()}
 function renderClients(){
   const q=($("clSearch").value||"").toLowerCase();
   const list=D.clients.filter(c=>(!clientFilter||(clientFilter==="gift"?c.source==="gift-page":isFreeNext(c)))&&(!q||(c.name+" "+c.phone+" "+(c.source||"")).toLowerCase().includes(q)));
-  $("clientList").innerHTML=list.length?`<table><tr><th>Naam</th><th>Number</th><th>Loyalty Visits</th><th>Kharcha</th><th>Aakhri Visit</th><th></th></tr>${list.slice(0,clientLimit).map(c=>`<tr>
-    <td><b>${esc(c.name)}</b> ${c.gender?`<span class="badge">${c.gender==="male"?"Male":"Female"}</span>`:""} ${c.source==="gift-page"?'<span class="badge gift">🎁 Gift Page</span>':""} ${isFreeNext(c)?'<span class="badge free">Agli FREE</span>':""}<br><span class="muted">${esc(c.notes||"")}${c.gift_at?" • Gift: "+new Date(c.gift_at).toLocaleDateString("en-PK"):""}</span></td>
+  $("clientList").innerHTML=list.length?`<table><tr><th>Name</th><th>Number</th><th>Loyalty Visits</th><th>Kharcha</th><th>Aakhri Visit</th><th></th></tr>${list.slice(0,clientLimit).map(c=>`<tr>
+    <td><b>${esc(c.name)}</b> ${c.gender?`<span class="badge">${c.gender==="male"?"Male":"Female"}</span>`:""} ${c.source==="gift-page"?'<span class="badge gift">🎁 Gift Page</span>':""} ${isFreeNext(c)?'<span class="badge free">Next FREE</span>':""}<br><span class="muted">${esc(c.notes||"")}${c.gift_at?" • Gift: "+new Date(c.gift_at).toLocaleDateString("en-PK"):""}</span></td>
     <td>${esc(c.phone)}</td><td><span class="stars">${stars(c)}</span><br><span class="muted">Total bill-days: ${c.visits||0}</span></td><td>${rs(c.spent||0)}</td>
     <td>${c.last_visit?new Date(c.last_visit).toLocaleDateString("en-PK"):"—"}</td>
-    <td>${waBtn(c.phone,`Assalamualaikum ${c.name}! MJ Salon & Skin Care se.`,"💬 WhatsApp")}</td></tr>`).join("")}</table>`+(list.length>clientLimit?`<button class="btn moreBtn" onclick="clientLimit+=50;renderClients()">⬇️ Aur clients dikhayein (${list.length-clientLimit} baaki)</button>`:""):'<div class="emptyState"><span class="ic">👥</span><b>Koi client nahi mila</b><br>Search badal kar dekhein, ya upar se naya client dalein.</div>';
+    <td>${waBtn(c.phone,`Assalamualaikum ${c.name}! MJ Salon & Skin Care se.`,"💬 WhatsApp")}</td></tr>`).join("")}</table>`+(list.length>clientLimit?`<button class="btn moreBtn" onclick="clientLimit+=50;renderClients()">⬇️ Show more clients (${list.length-clientLimit} remaining)</button>`:""):'<div class="emptyState"><span class="ic">👥</span><b>No client found</b><br>Try a different search, or add a new client above.</div>';
   $("visitClient").innerHTML=D.clients.map(c=>`<option value="${esc(c.uuid||c.id)}">${esc(c.name)} (${esc(c.phone)})</option>`).join("");
 }
 function addVisit(){
   const sel=$("visitClient").value;const c=D.clients.find(x=>String(x.uuid||x.id)===sel);
-  if(!c){toast("Pehle client dalein");return}
+  if(!c){toast("Add a client first");return}
   const visitUuid=uid();
   const payload={uuid:visitUuid,client_id:c.id||null,client_uuid:c.uuid||"",service:$("visitService").value.trim(),amount:parseInt($("visitAmount").value||"0")||0,created:new Date().toISOString()};
   queueOp("visit",payload,visitUuid);
   D.visits.unshift({...payload,client_name:c.name});saveLocal();renderAll();
-  toast("✅ Note save ho gaya — loyalty visit sirf bill se count hogi");
+  toast("✅ Note saved — loyalty visits count only from bills");
 }
 function renderVisits(){
-  $("visitList").innerHTML=D.visits.length?`<table><tr><th>Client</th><th>Service</th><th>Amount</th><th>Waqt</th></tr>${D.visits.slice(0,20).map(v=>`<tr><td>${esc(v.client_name||"—")}</td><td>${esc(v.service)}</td><td>${rs(v.amount)}</td><td>${new Date(v.created).toLocaleString("en-PK")}</td></tr>`).join("")}</table>`:"";
+  $("visitList").innerHTML=D.visits.length?`<table><tr><th>Client</th><th>Service</th><th>Amount</th><th>Time</th></tr>${D.visits.slice(0,20).map(v=>`<tr><td>${esc(v.client_name||"—")}</td><td>${esc(v.service)}</td><td>${rs(v.amount)}</td><td>${new Date(v.created).toLocaleString("en-PK")}</td></tr>`).join("")}</table>`:"";
 }
 
 let svcGender="",edId=0,edImg="",edFav=0,edActive=1;
 function svcPic(s){return s.img||(s.id<=193?("../img/svc/t/"+s.id+".webp?v=33"):"")}
 function setSvcGender(g,btn){svcGender=g;document.querySelectorAll("#svcGenderChips button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");renderServices()}
-function svcBtns(s){if(myRole==="staff")return '<span class="muted">Price sirf owner badal sakta hai</span>';
+function svcBtns(s){if(myRole==="staff")return '<span class="muted">Only the owner can change prices</span>';
  return `<div style="display:flex;flex-direction:column;gap:8px">
-     <button class="btn small" onclick="openSvcEditor(${s.id})">✏️ Edit Karein</button>
+     <button class="btn small" onclick="openSvcEditor(${s.id})">✏️ Edit</button>
      <button class="btn ${s.fav?"green":"ghost"} small" onclick="quickFav(${s.id})">${s.fav?"⭐ Favourite":"☆ Favourite"}</button>
-     <button class="btn ${s.active?"ghost":"green"} small" onclick="toggleSvc(${s.id})">${s.active?"Chhupayein":"Dikhayein"}</button>
+     <button class="btn ${s.active?"ghost":"green"} small" onclick="toggleSvc(${s.id})">${s.active?"Chhupayein":"Show"}</button>
    </div>`}
 let svcLimit=60;function renderServices(){
   const q=($("svSearch").value||"").toLowerCase();
   const fN=D.services.filter(s=>s.gender==="female").length,mN=D.services.filter(s=>s.gender==="male").length;
   const favN=D.services.filter(s=>s.fav).length;
   const chips=document.querySelectorAll("#svcGenderChips button");
-  if(chips.length===3){chips[0].textContent="Sab Services ("+D.services.length+")";chips[1].textContent="👩 Female ("+fN+")";chips[2].textContent="👨 Male ("+mN+")"}
+  if(chips.length===3){chips[0].textContent="All Services ("+D.services.length+")";chips[1].textContent="👩 Female ("+fN+")";chips[2].textContent="👨 Male ("+mN+")"}
   const list=D.services.filter(s=>(!svcGender||s.gender===svcGender)&&(!q||(s.name+" "+s.cat+" "+s.gender+" "+(s.badge||"")).toLowerCase().includes(q)));
-  $("svcCount").textContent=list.length+" services dikh rahi hain • ⭐ Favourite: "+favN;
+  $("svcCount").textContent=list.length+" services shown • ⭐ Favourite: "+favN;
   $("serviceList").innerHTML=list.slice(0,svcLimit).map(s=>`<div class="svcCard">
    ${svcPic(s)?`<img loading="lazy" decoding="async" src="${esc(svcPic(s))}" alt="" onerror="this.remove()">`:""}
    <div class="grow"><b>${s.fav?"⭐ ":""}${esc(s.name)}</b><br>
    <span class="muted">${s.gender==="male"?"👨 Male":"👩 Female"} • ${esc(s.cat)}${s.duration?" • ⏱️ "+esc(s.duration):""}</span><br>
    <b style="color:var(--gold2)">${esc(s.price_text)}</b>${s.old_price_num?` <s class="muted">Rs. ${Number(s.old_price_num).toLocaleString("en-PK")}</s>`:""}
-   ${s.badge?`<span class="tag">${esc(s.badge)}</span>`:""}${s.active?"":'<span class="tag off">Menu se chhupi hai</span>'}
+   ${s.badge?`<span class="tag">${esc(s.badge)}</span>`:""}${s.active?"":'<span class="tag off">Hidden from menu</span>'}
    ${s.desc?`<br><span class="muted">${esc(s.desc)}</span>`:""}</div>
    ${svcBtns(s)}</div>`).join("")+
-   (list.length>svcLimit?`<button class="btn" style="width:100%;margin:10px 0" onclick="svcLimit+=90;renderServices()">⬇️ Aur services dikhayein (${list.length-svcLimit} baaki)</button>`:"")+
-   `<p class="muted">Total ${D.services.length} services — Female ${fN}, Male ${mN}, Favourite ${favN}. Edit se price, details, tag aur photo sab badlega.</p>`;
+   (list.length>svcLimit?`<button class="btn" style="width:100%;margin:10px 0" onclick="svcLimit+=90;renderServices()">⬇️ Show more services (${list.length-svcLimit} remaining)</button>`:"")+
+   `<p class="muted">Total ${D.services.length} services — Female ${fN}, Male ${mN}, Favourite ${favN}. Edit changes price, details, tag and photo.</p>`;
 }
 async function svcSave(payload){
   const r=await api("/api/service",payload);
@@ -1174,28 +1174,28 @@ async function svcSave(payload){
   return r;
 }
 async function quickFav(id){const s=D.services.find(x=>x.id===id);if(!s)return;
-  try{await svcSave({...s,fav:s.fav?0:1,active:s.active?1:0});toast(s.fav?"⭐ Favourite lag gaya, menu mein sab se pehle aayegi":"Favourite hat gaya")}
-  catch(e){toast("❌ Nahi hua: "+e.message,1);refresh()}}
+  try{await svcSave({...s,fav:s.fav?0:1,active:s.active?1:0});toast(s.fav?"⭐ Marked favourite, it will appear first on the menu":"Favourite removed")}
+  catch(e){toast("❌ Failed: "+e.message,1);refresh()}}
 async function toggleSvc(id){const s=D.services.find(x=>x.id===id);if(!s)return;
-  try{await svcSave({...s,active:s.active?0:1});toast(s.active?"Service menu par dikh rahi hai ✓":"Service menu se chhup gayi")}
-  catch(e){toast("❌ Nahi hua: "+e.message,1);refresh()}}
+  try{await svcSave({...s,active:s.active?0:1});toast(s.active?"Service is visible on the menu ✓":"Service hidden from menu")}
+  catch(e){toast("❌ Failed: "+e.message,1);refresh()}}
 async function delSvc(id){const s=D.services.find(x=>x.id===id);
-  if(!confirm("“"+(s?s.name:"Service")+"” hamesha ke liye hata dein? Purane bills par asar nahi hoga."))return false;
-  try{await api("/api/service-delete",{id});D.services=D.services.filter(x=>x.id!==id);saveLocal();renderAll();toast("Service hat gayi");return true}
-  catch(e){toast("Online hona zaroori hai");return false}}
+  if(!confirm("“"+(s?s.name:"Service")+"” permanently? Old bills will not be affected."))return false;
+  try{await api("/api/service-delete",{id});D.services=D.services.filter(x=>x.id!==id);saveLocal();renderAll();toast("Service deleted");return true}
+  catch(e){toast("You need to be online");return false}}
 function edPriceSync(){const n=parseInt($("edPriceNum").value)||0;
   if(n)$("edPriceText").value="Rs. "+n.toLocaleString("en-PK")}
-function edFavUI(){$("edFavBtn").textContent=edFav?"⭐ Favourite: ON (menu mein pehle)":"☆ Favourite: Band";
+function edFavUI(){$("edFavBtn").textContent=edFav?"⭐ Favourite: ON (first on menu)":"☆ Favourite: Off";
   $("edFavBtn").className="btn "+(edFav?"green":"ghost")}
-function edActiveUI(){$("edActiveBtn").textContent=edActive?"👁️ Menu par: Dikh rahi hai":"🙈 Menu par: Chhupi hai";
+function edActiveUI(){$("edActiveBtn").textContent=edActive?"👁️ On menu: Visible":"🙈 On menu: Hidden";
   $("edActiveBtn").className="btn "+(edActive?"green":"ghost")}
 function edToggleFav(){edFav=edFav?0:1;edFavUI()}
 function edToggleActive(){edActive=edActive?0:1;edActiveUI()}
 function edPicShow(){$("edPicPreview").src=edImg||(edId&&edId<=193?("../img/svc/"+edId+".jpg?v=33"):"../img/female-hero-premium-v2.jpg?v=33")}
-function edPicReset(){edImg="";edPicShow();$("edPicNote").textContent="Asal/default photo wapas lag jayegi — Save dabayein."}
+function edPicReset(){edImg="";edPicShow();$("edPicNote").textContent="Asal/default photo wapas lag jayegi — Save ."}
 function edPicChosen(input){
   const f=input.files&&input.files[0];if(!f)return;
-  $("edPicNote").textContent="⏳ Photo tayyar ho rahi hai…";
+  $("edPicNote").textContent="⏳ Preparing photo…";
   const url=URL.createObjectURL(f),im=new Image();
   im.onload=()=>{try{
     const max=900,sc=Math.min(1,max/Math.max(im.width,im.height));
@@ -1204,15 +1204,15 @@ function edPicChosen(input){
     let q=.82,data=cv.toDataURL("image/jpeg",q);
     while(data.length>300000&&q>.45){q-=.1;data=cv.toDataURL("image/jpeg",q)}
     edImg=data;edPicShow();
-    $("edPicNote").textContent="Nayi photo tayyar hai ("+Math.round(data.length/1024)+" KB) — Save dabane par menu, admin aur billing sab jagah lag jayegi.";
-  }catch(e){toast("Photo parhi nahi gayi, doosri photo try karein")}URL.revokeObjectURL(url)};
-  im.onerror=()=>toast("Photo parhi nahi gayi, doosri photo try karein");
+    $("edPicNote").textContent="New photo ready ("+Math.round(data.length/1024)+" KB) — tap Save and it will apply on the menu, admin and billing everywhere.";
+  }catch(e){toast("Could not read that photo, please try another")}URL.revokeObjectURL(url)};
+  im.onerror=()=>toast("Could not read that photo, please try another");
   im.src=url;input.value="";
 }
 function openSvcEditor(id){
   const s=id?D.services.find(x=>x.id===id):null;
   edId=s?s.id:0;edImg=s?(s.img||""):"";edFav=s&&s.fav?1:0;edActive=!s||s.active?1:0;
-  $("edTitle").textContent=s?"✏️ Service Edit Karein":"➕ Nayi Service Dalein";
+  $("edTitle").textContent=s?"✏️ Service Edit":"➕ Add New Service";
   $("edName").value=s?s.name:"";$("edPriceNum").value=s&&s.price_num!=null?s.price_num:"";
   $("edPriceText").value=s?s.price_text:"";$("edOldPrice").value=s&&s.old_price_num?s.old_price_num:"";
   $("edDuration").value=s?(s.duration||""):"";$("edDesc").value=s?(s.desc||""):"";
@@ -1220,81 +1220,81 @@ function openSvcEditor(id){
   $("edBadge").value=s?(s.badge||""):"";$("edSort").value=s&&s.sort!=null?s.sort:"";
   
   $("edDelBtn").style.display=s?"block":"none";
-  $("edPicNote").textContent="Photo khud choti/compress ho kar save hogi, har phone par nazar aayegi.";
+  $("edPicNote").textContent="The photo is compressed automatically and will appear on every phone.";
   edFavUI();edActiveUI();edPicShow();
   $("svcEditor").classList.add("open");$("svcEditor").scrollTop=0;
 }
 function closeSvcEditor(){$("svcEditor").classList.remove("open")}
 async function saveSvcEditor(){
   const name=$("edName").value.trim();
-  if(!name){toast("Service ka naam likhna zaroori hai");$("edName").focus();return}
+  if(!name){toast("Service name is required");$("edName").focus();return}
   const priceNum=$("edPriceNum").value===""?null:parseInt($("edPriceNum").value);
-  if(priceNum==null||isNaN(priceNum)||priceNum<0){toast("Price number mein likhein, maslan 2500");$("edPriceNum").focus();return}
+  if(priceNum==null||isNaN(priceNum)||priceNum<0){toast("Enter the price as a number, e.g. 2500");$("edPriceNum").focus();return}
   const oldPrice=$("edOldPrice").value===""?null:parseInt($("edOldPrice").value);
-  if(oldPrice!=null&&oldPrice<=priceNum){toast("Purani price nayi price se zyada honi chahiye, ya khali chhodein");return}
+  if(oldPrice!=null&&oldPrice<=priceNum){toast("Old price must be higher than the new price, or leave it empty");return}
   const payload={id:edId||undefined,gender:$("edGender").value,cat:$("edCat").value.trim()||"General",name,
     price_num:priceNum,price_text:$("edPriceText").value.trim()||("Rs. "+priceNum.toLocaleString("en-PK")),
     old_price_num:oldPrice,duration:$("edDuration").value.trim(),desc:$("edDesc").value.trim(),
     badge:$("edBadge").value,fav:edFav,active:edActive,img:edImg,
     sort:$("edSort").value===""?undefined:parseInt($("edSort").value)};
-  $("edSaveBtn").disabled=true;$("edSaveBtn").textContent="Save ho raha hai…";
-  try{await svcSave(payload);closeSvcEditor();toast("✅ Service save ho gayi — menu par live hai")}
-  catch(e){toast("❌ Save nahi hua: "+e.message,1)}
-  $("edSaveBtn").disabled=false;$("edSaveBtn").textContent="💾 Save Karein — Menu par Live";
+  $("edSaveBtn").disabled=true;$("edSaveBtn").textContent="Saving…";
+  try{await svcSave(payload);closeSvcEditor();toast("✅ Service saved — live on the menu")}
+  catch(e){toast("❌ Save failed: "+e.message,1)}
+  $("edSaveBtn").disabled=false;$("edSaveBtn").textContent="💾 Save — Live on Menu";
 }
 async function delSvcFromEditor(){if(edId&&await delSvc(edId))closeSvcEditor()}
 async function addNews(){const t=$("newsText").value.trim();
-  if(!t){toast("❌ Pehle news likhein, phir News Live dabayein",1);$("newsText").focus();return}
+  if(!t){toast("❌ Write the news first, then tap Publish News Live",1);$("newsText").focus();return}
   try{await api("/api/news",{text:t});$("newsText").value="";await refresh();
-    toast("✅ News push ho gayi — menu ke upar live hai 📣")}
-  catch(e){toast("❌ News push NAHI hui: "+e.message+" — dobara try karein",1)}}
+    toast("✅ News published — live at the top of the menu 📣")}
+  catch(e){toast("❌ News publish FAILED: "+e.message+" — please try again",1)}}
 function renderNews(){
   $("newsList").innerHTML=D.news.length?`<table><tr><th>News</th><th>Halat</th><th></th></tr>${D.news.map(n=>`<tr><td>${esc(n.text)}</td>
-   <td>${n.active?'<span class="badge free">Live</span>':'<span class="badge">Band</span>'}</td>
-   <td><button class="btn ghost small" onclick="newsAct(${n.id},'toggle')">${n.active?"Band karein":"Live karein"}</button>
-   <button class="btn red small" onclick="newsAct(${n.id},'del')">Hatayein</button></td></tr>`).join("")}</table>`:'<div class="emptyState"><span class="ic">📣</span><b>Abhi koi news nahi</b><br>Upar news likh kar Live dabayein, menu ke upar sliding ticker mein aa jayegi.</div>';
+   <td>${n.active?'<span class="badge free">Live</span>':'<span class="badge">Off</span>'}</td>
+   <td><button class="btn ghost small" onclick="newsAct(${n.id},'toggle')">${n.active?"Close":"Publish"}</button>
+   <button class="btn red small" onclick="newsAct(${n.id},'del')">Remove</button></td></tr>`).join("")}</table>`:'<div class="emptyState"><span class="ic">📣</span><b>No news yet</b><br>Write news above and tap Publish; it will appear in the sliding ticker at the top of the menu.</div>';
 }
 async function newsAct(id,act){try{await api("/api/news",{id,[act]:true});await refresh();
-  toast(act==="del"?"✅ News hat gayi":"✅ News ki halat badal gayi")}
-  catch(e){toast("❌ Nahi hua: "+e.message,1)}}
+  toast(act==="del"?"✅ News removed":"✅ News status changed")}
+  catch(e){toast("❌ Failed: "+e.message,1)}}
 
-function promoTag(g){return g==="female"?"👩 Female":g==="male"?"👨 Male":"👥 Sab ke liye"}
+function promoTag(g){return g==="female"?"👩 Female":g==="male"?"👨 Male":"👥 For everyone"}
 function renderPromoOffers(){
   const list=D.promos||[];
   $("promoOfferList").innerHTML=list.length?list.map(p=>`<div style="border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;${p.active?"":"opacity:.55"}">
     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
       <b>${esc(p.title)}</b>
-      <span>${p.offer?`<span class="badge">${esc(p.offer)}</span> `:""}<span class="badge">${promoTag(p.gender)}</span> ${p.is_default?'<span class="badge">Default</span> ':""}<span class="badge ${p.active?"free":""}">${p.active?"✅ Live":"⏸️ Band"}</span></span></div>
+      <span>${p.offer?`<span class="badge">${esc(p.offer)}</span> `:""}<span class="badge">${promoTag(p.gender)}</span> ${p.is_default?'<span class="badge">Default</span> ':""}<span class="badge ${p.active?"free":""}">${p.active?"✅ Live":"⏸️ Off"}</span></span></div>
     ${p.desc?`<p class="muted" style="margin:8px 0 0">${esc(p.desc)}</p>`:""}
     ${p.validity?`<p class="muted" style="margin:6px 0 0">⏳ ${esc(p.validity)}</p>`:""}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-      <button class="btn green small" onclick="togglePromoSend(${p.id})">📲 Bhejein / Send Karein</button>
-      <button class="btn ghost small" onclick="editPromo(${p.id})">✏️ Edit Karein</button>
-      <button class="btn ghost small" onclick="promoAct(${p.id},'toggle')">${p.active?"Band karein":"Live karein"}</button>
-      <button class="btn red small" onclick="promoAct(${p.id},'del')">Hatayein</button></div>
+      <button class="btn green small" onclick="togglePromoSend(${p.id})">📲 Send</button>
+      <button class="btn ghost small" onclick="editPromo(${p.id})">✏️ Edit</button>
+      <button class="btn ghost small" onclick="promoAct(${p.id},'toggle')">${p.active?"Close":"Publish"}</button>
+      <button class="btn red small" onclick="promoAct(${p.id},'del')">Remove</button></div>
     <div id="promoSend-${p.id}" style="display:none;margin-top:14px;border-top:1px dashed var(--line);padding-top:14px"></div></div>`).join("")
-    :'<p class="muted">Abhi koi promo offer nahi hai. Upar se pehla offer dalein.</p>';
+    :'<p class="muted">No promo offers yet. Add the first offer above.</p>';
 }
 function resetPromoForm(){$("prId").value="";$("prTitle").value="";$("prOffer").value="";$("prGender").value="both";$("prDesc").value="";$("prValidity").value="";
-  $("prSaveBtn").textContent="➕ Offer Dalein";$("prCancelBtn").style.display="none"}
+  $("prSaveBtn").textContent="➕ Offer Add";$("prCancelBtn").style.display="none"}
 function editPromo(id){const p=(D.promos||[]).find(x=>x.id===id);if(!p)return;
   $("prId").value=p.id;$("prTitle").value=p.title||"";$("prOffer").value=p.offer||"";$("prGender").value=p.gender||"both";
   $("prDesc").value=p.desc||"";$("prValidity").value=p.validity||"";
-  $("prSaveBtn").textContent="💾 Offer Save Karein";$("prCancelBtn").style.display="";
+  $("prSaveBtn").textContent="💾 Save Offer";$("prCancelBtn").style.display="";
   $("prTitle").scrollIntoView({behavior:"smooth",block:"center"});$("prTitle").focus()}
 async function savePromo(){
   const title=$("prTitle").value.trim();
-  if(!title){toast("❌ Pehle offer ka title likhein",1);$("prTitle").focus();return}
+  if(!title){toast("❌ Enter the offer title first",1);$("prTitle").focus();return}
   const body={title,offer:$("prOffer").value.trim(),gender:$("prGender").value,desc:$("prDesc").value.trim(),validity:$("prValidity").value.trim()};
   const id=parseInt($("prId").value);if(id)body.id=id;
   try{await api("/api/promo",body);resetPromoForm();await refresh();
-    toast(id?"✅ Offer save ho gaya — bhejne ke liye tayyar hai 🎁":"✅ Naya offer ban gaya — Bhejein se send karein 🎁")}
-  catch(e){toast("❌ Offer save NAHI hua: "+e.message+" — dobara try karein",1)}}
+    toast(id?"✅ Offer saved — ready to send 🎁":"✅ New offer created — use Send to share it 🎁")}
+  catch(e){toast("❌ Offer save FAILED: "+e.message+" — please try again",1)}}
 async function promoAct(id,act){
-  if(act==="del"&&!confirm("Ye offer hamesha ke liye hata dein?"))return;
+  if(act==="del"&&!confirm("Delete this offer permanently?"))return;
   try{await api("/api/promo",{id,[act]:true});await refresh();
-    toast(act==="del"?"✅ Offer hat gaya":"✅ Offer ki halat badal gayi")}
-  catch(e){toast("❌ Nahi hua: "+e.message,1)}}
+    toast(act==="del"?"✅ Offer removed":"✅ Offer status changed")}
+  catch(e){toast("❌ Failed: "+e.message,1)}}
 function promoMsg(p){
   const shop=(D.settings&&D.settings.shop)||"MJ Salon & Skin Care";
   const wa=(D.settings&&D.settings.whatsapp)||"0316-0084022";
@@ -1307,8 +1307,8 @@ function promoSendState(id){
   btn.disabled=!ok;
   btn.style.opacity=ok?"1":".45";
   btn.style.filter=ok?"":"grayscale(.6)";
-  btn.innerHTML=ok?"💬 WhatsApp par Bhejein — Send Karein":"💬 WhatsApp par Bhejein";
-  if(hint&&!hint.dataset.lock)hint.textContent=ok?"✅ Number tayyar hai — Send wala button dabayein, WhatsApp mein message type hua khulega.":"Pehle client choose karein, number khud aa jayega — ya number haath se likhein.";
+  btn.innerHTML=ok?"💬 Send on WhatsApp":"💬 Send on WhatsApp";
+  if(hint&&!hint.dataset.lock)hint.textContent=ok?"✅ Number ready — tap Send and WhatsApp will open with the message typed.":"Select a client first and the number will fill in — or enter it manually.";
 }
 function promoClientPick(id){
   const sel=$("promoClient-"+id),inp=$("promoNum-"+id),hint=$("promoHint-"+id);
@@ -1317,8 +1317,8 @@ function promoClientPick(id){
   if(hint)delete hint.dataset.lock;
   if(!c){inp.value="";promoSendState(id);return}
   const ph=clientPhone(c);
-  if(ph){inp.value=ph;if(hint){hint.dataset.lock="1";hint.textContent="✅ "+c.name+" ka number khud aa gaya hai — ab Send wala button dabayein."}}
-  else{inp.value="";if(hint){hint.dataset.lock="1";hint.textContent="ℹ️ Is client ka number save nahi hai — number haath se likh dein, phir Send karein."}inp.focus()}
+  if(ph){inp.value=ph;if(hint){hint.dataset.lock="1";hint.textContent="✅ "+c.name+" number filled in automatically — now tap the Send button."}}
+  else{inp.value="";if(hint){hint.dataset.lock="1";hint.textContent="ℹ️ This client number is not saved — please enter it manually, then tap Send."}inp.focus()}
   promoSendState(id);
 }
 function togglePromoSend(id){
@@ -1326,48 +1326,48 @@ function togglePromoSend(id){
   if(box.style.display!=="none"){box.style.display="none";return}
   const clients=(D.clients||[]).slice();
   box.innerHTML=`
-    <label class="fl">1️⃣ Client choose karein — number khud aa jayega</label>
-    <select id="promoClient-${id}" onchange="promoClientPick(${id})"><option value="">— Client choose karein —</option>${clients.map(c=>`<option value="${esc(c.uuid||c.id)}">${esc(c.name)}${clientPhone(c)?" ("+esc(clientPhone(c))+")":" (number save nahi)"}</option>`).join("")}</select>
-    ${clients.length?"":'<p class="muted" style="margin-top:8px">ℹ️ Abhi koi client save nahi hai — neeche number haath se likh kar bhej dein.</p>'}
-    <label class="fl" style="margin-top:12px">2️⃣ WhatsApp number (khud aa jayega, badal bhi sakte hain)</label>
+    <label class="fl">1️⃣ Select a client — the number will fill in automatically</label>
+    <select id="promoClient-${id}" onchange="promoClientPick(${id})"><option value="">— Select client —</option>${clients.map(c=>`<option value="${esc(c.uuid||c.id)}">${esc(c.name)}${clientPhone(c)?" ("+esc(clientPhone(c))+")":" (number not saved)"}</option>`).join("")}</select>
+    ${clients.length?"":'<p class="muted" style="margin-top:8px">ℹ️ No clients saved yet — enter the number manually below and send.</p>'}
+    <label class="fl" style="margin-top:12px">2️⃣ WhatsApp number (fills in automatically, you can change it)</label>
     <input id="promoNum-${id}" placeholder="WhatsApp number (03xx-xxxxxxx)" inputmode="tel" oninput="promoSendState(${id})">
     <p id="promoHint-${id}" class="muted" style="margin-top:8px"></p>
-    <button id="promoSendBtn-${id}" class="btn green big" style="margin-top:10px" onclick="promoWhatsApp(${id},this)">💬 WhatsApp par Bhejein</button>
+    <button id="promoSendBtn-${id}" class="btn green big" style="margin-top:10px" onclick="promoWhatsApp(${id},this)">💬 Send on WhatsApp</button>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-      <button class="btn small" onclick="promoShare(${id},this)">📤 Share Karein</button>
-      <button class="btn ghost small" onclick="promoCopy(${id},this)">📋 Message Copy Karein</button>
-      <button class="btn ghost small" onclick="promoToNews(${id},this)">📣 News mein Push Karein</button>
+      <button class="btn small" onclick="promoShare(${id},this)">📤 Share</button>
+      <button class="btn ghost small" onclick="promoCopy(${id},this)">📋 Copy Message</button>
+      <button class="btn ghost small" onclick="promoToNews(${id},this)">📣 Push to News</button>
     </div>
-    <p class="muted" style="margin-top:10px">Send wala button client ke number par WhatsApp kholega, offer ka message pehle se type hua hoga — bas wahan Send dabana hai. News wala button offer ko menu ke upar wali ticker mein live kar dega.</p>`;
+    <p class="muted" style="margin-top:10px">The Send button opens WhatsApp on the client's number with the offer message pre-typed — just tap Send there. The News button publishes the offer live in the ticker at the top of the menu.</p>`;
   box.style.display="block";promoSendState(id);box.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 function promoWhatsApp(id,btn){
   const p=(D.promos||[]).find(x=>x.id===id);if(!p)return;
   const num=($("promoNum-"+id).value||"").trim();
   const n=waNum(num);
-  if(!n){toast("❌ Pehle client choose karein ya WhatsApp number likhein",1);$("promoNum-"+id).focus();return}
-  if(btn){btn.disabled=true;const h=btn.innerHTML;btn.innerHTML='<span class="spin"></span>⏳ WhatsApp khul raha hai…';
+  if(!n){toast("❌ First select a client or enter a WhatsApp number",1);$("promoNum-"+id).focus();return}
+  if(btn){btn.disabled=true;const h=btn.innerHTML;btn.innerHTML='<span class="spin"></span>⏳ Opening WhatsApp…';
     setTimeout(()=>{btn.disabled=false;btn.innerHTML=h;promoSendState(id)},2500)}
   window.open("https://wa.me/"+n+"?text="+encodeURIComponent(promoMsg(p)),"_blank");
-  toast("✅ WhatsApp khul gaya — bas Send dabayein 💬");
+  toast("✅ WhatsApp opened — just tap Send 💬");
 }
 async function promoShare(id,btn){
   const p=(D.promos||[]).find(x=>x.id===id);if(!p)return;
-  const done=busyStart("⏳ Share khul raha hai…",btn);
+  const done=busyStart("⏳ Opening share…",btn);
   try{
-    if(navigator.share){await navigator.share({title:p.title,text:promoMsg(p)});toast("✅ Offer share ho gaya 🎁")}
-    else{await navigator.clipboard.writeText(promoMsg(p));toast("✅ Message copy ho gaya — jahan chahein paste karke bhej dein 📋")}
-  }catch(e){if(e&&e.name!=="AbortError")toast("❌ Share nahi hua: "+e.message,1)}
+    if(navigator.share){await navigator.share({title:p.title,text:promoMsg(p)});toast("✅ Offer shared 🎁")}
+    else{await navigator.clipboard.writeText(promoMsg(p));toast("✅ Message copied — paste it anywhere and send 📋")}
+  }catch(e){if(e&&e.name!=="AbortError")toast("❌ Share failed: "+e.message,1)}
   finally{done()}
 }
 async function promoCopy(id,btn){
   const p=(D.promos||[]).find(x=>x.id===id);if(!p)return;
-  const done=busyStart("⏳ Copy ho raha hai…",btn);
-  try{await navigator.clipboard.writeText(promoMsg(p));toast("✅ Promo message copy ho gaya 📋")}
+  const done=busyStart("⏳ Copying…",btn);
+  try{await navigator.clipboard.writeText(promoMsg(p));toast("✅ Promo message copied 📋")}
   catch(e){
     const ta=document.createElement("textarea");ta.value=promoMsg(p);document.body.appendChild(ta);
-    ta.select();try{document.execCommand("copy");toast("✅ Promo message copy ho gaya 📋")}
-    catch(_){toast("❌ Copy nahi hua — dobara try karein",1)}ta.remove();
+    ta.select();try{document.execCommand("copy");toast("✅ Promo message copied 📋")}
+    catch(_){toast("❌ Copy failed — please try again",1)}ta.remove();
   }finally{done()}
 }
 async function promoToNews(id,btn){
@@ -1375,30 +1375,30 @@ async function promoToNews(id,btn){
   const wa=(D.settings&&D.settings.whatsapp)||"0316-0084022";
   const text=`🎁 ${p.title}${p.offer?" — "+p.offer:""}${p.validity?" • "+p.validity:""} • Booking WhatsApp: ${wa}`;
   try{await api("/api/news",{text});await refresh();
-    toast("✅ Offer News mein push ho gaya — menu ke upar live hai 📣")}
-  catch(e){toast("❌ News push NAHI hua: "+e.message+" — dobara try karein",1)}
+    toast("✅ Offer pushed to News — live at the top of the menu 📣")}
+  catch(e){toast("❌ News publish FAILED: "+e.message+" — please try again",1)}
 }
 function renderPromo(){
   const msg=$("promoText").value;
   $("promoList").innerHTML=D.clients.filter(c=>waNum(c.phone)).slice(0,100).map(c=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)">
-   <span><b>${esc(c.name)}</b> <span class="muted">${esc(c.phone)}</span></span>${waBtn(c.phone,msg,"Promo Bhejein")}</div>`).join("")||'<p class="muted">WhatsApp number wale clients nahi hain.</p>';
+   <span><b>${esc(c.name)}</b> <span class="muted">${esc(c.phone)}</span></span>${waBtn(c.phone,msg,"Promo Send")}</div>`).join("")||'<p class="muted">No clients with a WhatsApp number.</p>';
 }
 $("promoText").addEventListener("input",renderPromo);
 function renderReports(){
   const now=Date.now(),day=864e5;
   const finBills=D.bills.filter(b=>b.status!=="void");const sum=ms=>finBills.filter(b=>now-new Date(b.created)<ms).reduce((a,b)=>a+b.total,0);
   $("reportStats").innerHTML=`
-   <div class="stat"><b>${rs(sum(day))}</b><span>Aaj (24 ghante)</span></div>
-   <div class="stat"><b>${rs(sum(7*day))}</b><span>Is Haftay</span></div>
-   <div class="stat"><b>${rs(sum(30*day))}</b><span>Is Mahinay</span></div>
+   <div class="stat"><b>${rs(sum(day))}</b><span>Today (24 hours)</span></div>
+   <div class="stat"><b>${rs(sum(7*day))}</b><span>This Week</span></div>
+   <div class="stat"><b>${rs(sum(30*day))}</b><span>This Month</span></div>
    <div class="stat"><b>${rs(finBills.reduce((a,b)=>a+b.total,0))}</b><span>All-Time (recorded bills)</span></div>`;
-  const byStaff={};finBills.forEach(b=>{const k=b.staff||"— (staff nahi chuna)";byStaff[k]=byStaff[k]||{bills:0,sales:0};byStaff[k].bills++;byStaff[k].sales+=b.total});
-  $("staffReport").innerHTML=Object.keys(byStaff).length?`<table><tr><th>Staff</th><th>Bills</th><th>Sales</th></tr>${Object.entries(byStaff).sort((a,b)=>b[1].sales-a[1].sales).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.bills}</td><td><b>${rs(v.sales)}</b></td></tr>`).join("")}</table><p class="muted" style="margin-top:8px">Salary, commission aur pay record <b>Staff tab</b> mein hai.</p>`:'<p class="muted">Abhi bills nahi.</p>';
+  const byStaff={};finBills.forEach(b=>{const k=b.staff||"— (no staff selected)";byStaff[k]=byStaff[k]||{bills:0,sales:0};byStaff[k].bills++;byStaff[k].sales+=b.total});
+  $("staffReport").innerHTML=Object.keys(byStaff).length?`<table><tr><th>Staff</th><th>Bills</th><th>Sales</th></tr>${Object.entries(byStaff).sort((a,b)=>b[1].sales-a[1].sales).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.bills}</td><td><b>${rs(v.sales)}</b></td></tr>`).join("")}</table><p class="muted" style="margin-top:8px">Salary, commission and pay records are in the <b>Staff tab</b>.</p>`:'<p class="muted">No bills yet.</p>';
   const bySvc={};finBills.forEach(b=>{let items=[];try{items=JSON.parse(b.items)}catch(e){}items.forEach(i=>bySvc[i.name]=(bySvc[i.name]||0)+(i.qty||1))});
-  $("topServices").innerHTML=Object.keys(bySvc).length?`<table><tr><th>Service</th><th>Kitni Dafa</th></tr>${Object.entries(bySvc).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,v])=>`<tr><td>${esc(k)}</td><td><b>${v}</b></td></tr>`).join("")}</table>`:'<p class="muted">Abhi data nahi.</p>';
+  $("topServices").innerHTML=Object.keys(bySvc).length?`<table><tr><th>Service</th><th>Kitni Dafa</th></tr>${Object.entries(bySvc).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,v])=>`<tr><td>${esc(k)}</td><td><b>${v}</b></td></tr>`).join("")}</table>`:'<p class="muted">No data yet.</p>';
 }
 async function addStaff(){const n=$("newStaff").value.trim();if(!n)return;
-  try{await api("/api/staff",{name:n});$("newStaff").value="";refresh()}catch(e){toast("❌ Nahi hua: "+e.message,1)}}
+  try{await api("/api/staff",{name:n});$("newStaff").value="";refresh()}catch(e){toast("❌ Failed: "+e.message,1)}}
 
 let STAFF=null,staffOpenId=0;
 function staffMonthVal(){const el=$("staffMonth");if(el&&!el.value)el.value=new Date(Date.now()+5*3600e3).toISOString().slice(0,7);return el?el.value:new Date().toISOString().slice(0,7)}
@@ -1406,17 +1406,17 @@ async function loadStaff(){
   if(myRole==="staff")return;
   const month=staffMonthVal();
   try{STAFF=await api("/api/staff?month="+month);renderStaff()}
-  catch(e){$("staffList").innerHTML='<p class="muted">❌ Staff load nahi hua: '+esc(e.message)+' — net check karke Staff tab dobara kholein.</p>'}
+  catch(e){$("staffList").innerHTML='<p class="muted">❌ Staff could not load: '+esc(e.message)+' — check your internet and reopen the Staff tab.</p>'}
 }
-function payKindLbl(k){return {salary:"💰 Salary di",advance:"💸 Advance diya",deduction:"✂️ Katauti",bonus:"🎁 Bonus"}[k]||k}
+function payKindLbl(k){return {salary:"💰 Salary di",advance:"💸 Advance diya",deduction:"✂️ Deduction",bonus:"🎁 Bonus"}[k]||k}
 function renderStaff(){
   if(!STAFF)return;const t=STAFF.totals||{};
   $("staffStats").innerHTML=`
    <div class="stat"><b>${t.active||0} / ${t.total||0}</b><span>Staff (Active / Total)</span></div>
-   <div class="stat"><b>${rs(t.payroll_due)}</b><span>Is Mahinay Dena Baaki</span></div>
-   <div class="stat"><b>${rs(t.paid_this_month)}</b><span>Is Mahinay Salary Di</span></div>
-   <div class="stat"><b>${rs(t.advances_this_month)}</b><span>Is Mahinay Advance Diya</span></div>`;
-  $("legacyStaffNote").innerHTML=STAFF.legacy_shared_login?'<p class="muted" style="margin:10px 0">⚠️ Purana <b>shared staff password</b> abhi bhi on hai (sab ek password se login kar sakte hain). Har staff ka apna login lagane ke baad Maloomat → Staff Login se usay band kar dein.</p>':"";
+   <div class="stat"><b>${rs(t.payroll_due)}</b><span>Due This Month</span></div>
+   <div class="stat"><b>${rs(t.paid_this_month)}</b><span>This Month Salary Di</span></div>
+   <div class="stat"><b>${rs(t.advances_this_month)}</b><span>This Month Advance Diya</span></div>`;
+  $("legacyStaffNote").innerHTML=STAFF.legacy_shared_login?'<p class="muted" style="margin:10px 0">⚠️ Old <b>shared staff password</b> is still on (everyone can log in with one password). After setting individual logins, turn it off in Settings → Staff Login.</p>':"";
   const today=new Date(Date.now()+5*3600e3).toISOString().slice(0,10);
   $("staffList").innerHTML=(STAFF.staff||[]).length?STAFF.staff.map(st=>{
     const pays=(STAFF.payments||[]).filter(x=>x.staff_id===st.id);
@@ -1426,47 +1426,47 @@ function renderStaff(){
     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:start">
       <div><b style="font-size:18px">${esc(st.name)}</b> ${st.active?'<span class="badge free">Active</span>':'<span class="badge">Inactive</span>'}
       <div class="muted">${esc(st.role_title||"Staff")}${st.phone?" • 📞 "+esc(st.phone):""}${st.joined?" • Joining: "+esc(st.joined):""}</div>
-      <div class="muted">🔑 Login: ${st.username?("<b>"+esc(st.username)+"</b> "+(st.has_login?"✅ password laga hai":"⚠️ password nahi laga")):"⚠️ username nahi rakha"}${st.last_login?" • Aakhri login: "+fmtDT(st.last_login):""}</div></div>
-      <div style="text-align:right"><div class="muted">Is mahinay dena baaki</div><b style="font-size:20px;color:${st.due>0?"#ffd166":"#7ee787"}">${rs(st.due)}</b></div></div>
+      <div class="muted">🔑 Login: ${st.username?("<b>"+esc(st.username)+"</b> "+(st.has_login?"✅ password set":"⚠️ no password set")):"⚠️ no username set"}${st.last_login?" • Aakhri login: "+fmtDT(st.last_login):""}</div></div>
+      <div style="text-align:right"><div class="muted">Due this month</div><b style="font-size:20px;color:${st.due>0?"#ffd166":"#7ee787"}">${rs(st.due)}</b></div></div>
     <div class="muted" style="margin-top:8px;line-height:1.7">
       Salary <b>${rs(st.salary)}</b>${st.commission_pct?` + Commission ${st.commission_pct}% = <b>${rs(st.commission)}</b> (${st.month_bills} bills, ${rs(st.month_sales)} sales)`:""}${st.bonus?` + Bonus <b>${rs(st.bonus)}</b>`:""}
-      − Advance <b>${rs(st.advances)}</b> − Katauti <b>${rs(st.deductions)}</b> − Salary di <b>${rs(st.paid_salary)}</b> = <b>Baaki ${rs(st.due)}</b><br>
+      − Advance <b>${rs(st.advances)}</b> − Deduction <b>${rs(st.deductions)}</b> − Salary di <b>${rs(st.paid_salary)}</b> = <b>Baaki ${rs(st.due)}</b><br>
       📅 Hazri is mahinay: ✅ ${st.present||0} present • ❌ ${st.absent||0} absent • 🌴 ${st.leave||0} chhutti
       ${st.cnic?"<br>CNIC: "+esc(st.cnic):""}${st.address?"<br>Address: "+esc(st.address):""}${st.notes?"<br>Notes: "+esc(st.notes):""}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-      <button class="btn small" onclick="staffOpenId=staffOpenId===${st.id}?0:${st.id};renderStaff()">${open?"Band Karein":"💰 Pay / Details Kholein"}</button>
+      <button class="btn small" onclick="staffOpenId=staffOpenId===${st.id}?0:${st.id};renderStaff()">${open?"Close":"💰 Open Pay / Details"}</button>
       <button class="btn ghost small" onclick="openStaffForm(${st.id})">✏️ Edit</button>
       <button class="btn red small" onclick="delStaff(${st.id},this)">🗑️ Delete Staff</button>
-      <button class="btn ghost small" onclick="markAtt(${st.id},'present',this)">${attToday&&attToday.status==="present"?"✅ Aaj Present":"Aaj Present"}</button>
-      <button class="btn ghost small" onclick="markAtt(${st.id},'absent',this)">${attToday&&attToday.status==="absent"?"❌ Aaj Absent":"Aaj Absent"}</button>
+      <button class="btn ghost small" onclick="markAtt(${st.id},'present',this)">${attToday&&attToday.status==="present"?"✅ Present Today":"Present Today"}</button>
+      <button class="btn ghost small" onclick="markAtt(${st.id},'absent',this)">${attToday&&attToday.status==="absent"?"❌ Absent Today":"Absent Today"}</button>
       <button class="btn ghost small" onclick="markAtt(${st.id},'leave',this)">🌴 Chhutti</button>
     </div>
     ${open?`<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
       <h3>🔑 Login Password</h3>
-      <p class="muted">Purana password dikh nahi sakta (security). Naya password likh kar set karein, phir staff ko username <b>${esc(st.username||"—")}</b> aur ye password de dein. Login screen par staff username + password likhega.</p>
-      <div class="row"><input type="text" id="pwStaff${st.id}" placeholder="Naya password (kam az kam 6 characters)">
-      <button class="btn" onclick="setStaffPw(${st.id},this)">Password Set Karein</button>
-      ${st.has_login?`<button class="btn ghost" onclick="disableStaffPw(${st.id},this)">Login Band Karein</button>`:""}</div>
-      <h3 style="margin-top:16px">💰 Pay Entry Dalein</h3>
+      <p class="muted">The old password cannot be shown (security). Enter a new password, then give the staff member the username <b>${esc(st.username||"—")}</b> and this password. On the login screen, staff enter their username + password.</p>
+      <div class="row"><input type="text" id="pwStaff${st.id}" placeholder="New password (at least 6 characters)">
+      <button class="btn" onclick="setStaffPw(${st.id},this)">Set Password</button>
+      ${st.has_login?`<button class="btn ghost" onclick="disableStaffPw(${st.id},this)">Login Close</button>`:""}</div>
+      <h3 style="margin-top:16px">💰 Pay Entry Add</h3>
       <div class="row">
-        <select id="payKind${st.id}"><option value="salary">💰 Salary di</option><option value="advance">💸 Advance diya</option><option value="deduction">✂️ Katauti</option><option value="bonus">🎁 Bonus</option></select>
+        <select id="payKind${st.id}"><option value="salary">💰 Salary di</option><option value="advance">💸 Advance diya</option><option value="deduction">✂️ Deduction</option><option value="bonus">🎁 Bonus</option></select>
         <input type="number" id="payAmt${st.id}" placeholder="Amount Rs.">
         <select id="payMethod${st.id}"><option>Cash</option><option>EasyPaisa</option><option>JazzCash</option><option>Bank Transfer</option></select>
         <input type="date" id="payDate${st.id}" value="${today}">
         <input id="payNote${st.id}" placeholder="Note (optional)">
       </div>
-      <button class="btn green" onclick="addPay(${st.id},this)">➕ Entry Save Karein</button>
-      <h3 style="margin-top:16px">📒 Is Mahinay ka Pay Record</h3>
-      ${pays.length?`<table><tr><th>Tareekh</th><th>Qisam</th><th>Amount</th><th>Tareeqa</th><th>Note</th><th></th></tr>${pays.map(x=>`<tr><td>${esc(x.paid_date||"")}</td><td>${payKindLbl(x.kind)}</td><td><b>${rs(x.amount)}</b></td><td>${esc(x.method||"")}</td><td>${esc(x.note||"")}</td><td><button class="del" title="Entry hatayein" onclick="delPay(${x.id})">✕</button></td></tr>`).join("")}</table>`:'<p class="muted">Is mahinay abhi koi pay entry nahi.</p>'}
+      <button class="btn green" onclick="addPay(${st.id},this)">➕ Save Entry</button>
+      <h3 style="margin-top:16px">📒 This Month's Pay Record</h3>
+      ${pays.length?`<table><tr><th>Date</th><th>Qisam</th><th>Amount</th><th>Method</th><th>Note</th><th></th></tr>${pays.map(x=>`<tr><td>${esc(x.paid_date||"")}</td><td>${payKindLbl(x.kind)}</td><td><b>${rs(x.amount)}</b></td><td>${esc(x.method||"")}</td><td>${esc(x.note||"")}</td><td><button class="del" title="Entry hatayein" onclick="delPay(${x.id})">✕</button></td></tr>`).join("")}</table>`:'<p class="muted">No pay entries this month yet.</p>'}
       <div style="margin-top:14px"><button class="btn red small" onclick="delStaff(${st.id},this)">🗑️ Delete Staff</button>
-      <span class="muted"> (history ho to archive/inactive hoga, bills aur pay record mehfooz rahega; history na ho to hamesha ke liye hat jayega)</span></div>
+      <span class="muted"> (with history they will be archived/inactive and bills/pay record preserved; with no history they will be removed permanently)</span></div>
     </div>`:""}
     </div>`}).join("")
-  :'<div class="emptyState"><span class="ic">👥</span><b>Abhi koi staff add nahi</b><br>Upar <b>Naya Staff Dalein</b> dabayein — naam, salary aur username likhein, phir uska password set karein.</div>';
+  :'<div class="emptyState"><span class="ic">👥</span><b>No staff added yet</b><br>Tap <b>Add New Staff</b> above — enter name, salary and username, then set their password.</div>';
 }
 function openStaffForm(id){
   const st=id&&STAFF?(STAFF.staff||[]).find(x=>x.id===id):null;
-  $("staffFormTitle").innerHTML=st?"✏️ Staff <span>Edit</span> Karein":"➕ Naya <span>Staff</span>";
+  $("staffFormTitle").innerHTML=st?"✏️ <span>Edit</span> Staff":"➕ New <span>Staff</span>";
   $("sfId").value=st?st.id:"";$("sfName").value=st?st.name:"";$("sfPhone").value=st?st.phone||"":"";
   $("sfRole").value=st&&st.role_title?st.role_title:"Barber";$("sfJoined").value=st?st.joined||"":"";
   $("sfSalary").value=st?st.salary||"":"";$("sfCommission").value=st?st.commission_pct||"":"";
@@ -1475,75 +1475,75 @@ function openStaffForm(id){
   $("staffFormCard").style.display="";$("staffFormCard").scrollIntoView({behavior:"smooth"});$("sfName").focus();
 }
 async function saveStaffForm(btn){
-  const name=$("sfName").value.trim();if(!name){toast("Staff ka naam likhein",1);return}
-  const done=busyStart("⏳ Staff save ho raha hai…",btn);
+  const name=$("sfName").value.trim();if(!name){toast("Enter staff name",1);return}
+  const done=busyStart("⏳ Saving staff…",btn);
   try{const d=await api("/api/staff",{id:parseInt($("sfId").value)||undefined,name,phone:$("sfPhone").value.trim(),
     role_title:$("sfRole").value,joined:$("sfJoined").value,salary:parseInt($("sfSalary").value)||0,
     commission_pct:parseFloat($("sfCommission").value)||0,username:$("sfUsername").value.trim(),
     active:$("sfActive").value==="1",cnic:$("sfCnic").value.trim(),address:$("sfAddress").value.trim(),notes:$("sfNotes").value.trim()});
-    $("staffFormCard").style.display="none";toast("✅ Staff save ho gaya");await refresh();await loadStaff();
+    $("staffFormCard").style.display="none";toast("✅ Staff saved");await refresh();await loadStaff();
     if(d.id){staffOpenId=d.id;renderStaff()}
-  }catch(e){toast("❌ Nahi hua: "+e.message,1)}finally{done()}
+  }catch(e){toast("❌ Failed: "+e.message,1)}finally{done()}
 }
 async function setStaffPw(id,btn){
-  const pw=$("pwStaff"+id).value.trim();if(pw.length<6){toast("Password kam az kam 6 characters rakhein",1);return}
-  const done=busyStart("⏳ Password set ho raha hai…",btn);
+  const pw=$("pwStaff"+id).value.trim();if(pw.length<6){toast("Password must be at least 6 characters",1);return}
+  const done=busyStart("⏳ Setting password…",btn);
   try{const d=await api("/api/staff-password",{staff_id:id,password:pw});
-    toast("✅ Password set ho gaya — staff ko username '"+d.username+"' aur ye password de dein");await loadStaff();
-  }catch(e){toast("❌ Nahi hua: "+e.message,1)}finally{done()}
+    toast("✅ Password set — give the staff member username '"+d.username+"' and this password");await loadStaff();
+  }catch(e){toast("❌ Failed: "+e.message,1)}finally{done()}
 }
 async function disableStaffPw(id,btn){
-  if(!confirm("Is staff ka login band kar dein? Wo phir login nahi kar sakega."))return;
-  const done=busyStart("⏳ Login band ho raha hai…",btn);
-  try{await api("/api/staff-password",{staff_id:id,password:""});toast("✅ Is staff ka login band ho gaya");await loadStaff()}
-  catch(e){toast("❌ Nahi hua: "+e.message,1)}finally{done()}
+  if(!confirm("Disable this staff member's login? They will no longer be able to log in."))return;
+  const done=busyStart("⏳ Disabling login…",btn);
+  try{await api("/api/staff-password",{staff_id:id,password:""});toast("✅ This staff login has been disabled");await loadStaff()}
+  catch(e){toast("❌ Failed: "+e.message,1)}finally{done()}
 }
 async function addPay(id,btn){
-  const amt=parseInt($("payAmt"+id).value)||0;if(!amt){toast("Amount likhein",1);return}
-  const done=busyStart("⏳ Pay entry save ho rahi hai…",btn);
+  const amt=parseInt($("payAmt"+id).value)||0;if(!amt){toast("Enter amount",1);return}
+  const done=busyStart("⏳ Saving pay entry…",btn);
   try{await api("/api/staff-pay",{staff_id:id,kind:$("payKind"+id).value,month:staffMonthVal(),amount:amt,
     method:$("payMethod"+id).value,paid_date:$("payDate"+id).value,note:$("payNote"+id).value.trim()});
-    toast("✅ Pay entry save ho gayi");await loadStaff();
-  }catch(e){toast("❌ Nahi hua: "+e.message,1)}finally{done()}
+    toast("✅ Pay entry saved");await loadStaff();
+  }catch(e){toast("❌ Failed: "+e.message,1)}finally{done()}
 }
 async function delPay(id){
-  if(!confirm("Ye pay entry hata dein? Hisaab dobara ban jayega."))return;
-  try{await api("/api/staff-pay",{id,del:true});toast("Entry hat gayi");await loadStaff()}
-  catch(e){toast("❌ Nahi hua: "+e.message,1)}
+  if(!confirm("Delete this pay entry? Totals will be recalculated."))return;
+  try{await api("/api/staff-pay",{id,del:true});toast("Entry removed");await loadStaff()}
+  catch(e){toast("❌ Failed: "+e.message,1)}
 }
 async function markAtt(id,status,btn){
-  const done=busyStart("⏳ Hazri lag rahi hai…",btn);
-  try{await api("/api/staff-attendance",{staff_id:id,status});toast("✅ Hazri lag gayi: "+status);await loadStaff()}
-  catch(e){toast("❌ Nahi hua: "+e.message,1)}finally{done()}
+  const done=busyStart("⏳ Marking attendance…",btn);
+  try{await api("/api/staff-attendance",{staff_id:id,status});toast("✅ Attendance marked: "+status);await loadStaff()}
+  catch(e){toast("❌ Failed: "+e.message,1)}finally{done()}
 }
 async function delStaff(id,btn){
   const st=STAFF?(STAFF.staff||[]).find(x=>x.id===id):null;
   const name=st?st.name:"Is staff";
-  if(!confirm(name+" ko delete kar dein?\n\nAgar uske bills, pay ya hazri ka record hai to wo archive/inactive ho jayega — login band, active list se bahar, lekin purana record mehfooz rahega.\nAgar koi record nahi hai to hamesha ke liye hat jayega."))return;
-  const done=busyStart("⏳ Staff delete ho raha hai…",btn||null);
+  if(!confirm("Delete "+name+"?\n\nIf they have bills, pay or attendance records, they will be archived/inactive — login disabled, removed from the active list, but old records preserved.\nIf there is no record, they will be removed permanently."))return;
+  const done=busyStart("⏳ Deleting staff…",btn||null);
   try{const d=await api("/api/staff",{id,del:true});staffOpenId=0;
-    toast(d.archived?"✅ "+name+" archive ho gaya — login band, purana bills/pay record mehfooz hai":"✅ "+name+" delete ho gaya");
+    toast(d.archived?"✅ "+name+" archived — login disabled, old bills/pay record preserved":"✅ "+name+" deleted");
     await refresh();await loadStaff()}
-  catch(e){toast("❌ Delete nahi hua: "+e.message,1)}
+  catch(e){toast("❌ Delete failed: "+e.message,1)}
   finally{done()}
 }
 function fillSettings(){const s=D.settings;$("stShop").value=s.shop||"";$("stWhatsapp").value=s.whatsapp||"";$("stArea").value=s.area||"";
   $("stHours").value=s.hours||"";$("stTagline").value=s.tagline||"";$("stFree").value=s.free_every||6;$("stFreeText").value=s.free_service_text||""}
 async function saveSettings(){
   try{await api("/api/settings",{shop:$("stShop").value,whatsapp:$("stWhatsapp").value,area:$("stArea").value,hours:$("stHours").value,tagline:$("stTagline").value,free_every:$("stFree").value,free_service_text:$("stFreeText").value});
-  toast("✅ Maloomat save ho gayi");refresh()}catch(e){toast("❌ Nahi hua: "+e.message,1)}}
+  toast("✅ Settings saved");refresh()}catch(e){toast("❌ Failed: "+e.message,1)}}
 async function downloadBackup(){
   let data;try{data=await api("/api/backup")}catch(e){data={...D,exported:new Date().toISOString(),note:"offline cache backup"}}
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
-  a.download="mj-salon-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();toast("✅ Backup download ho gaya 💾");
+  a.download="mj-salon-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();toast("✅ Backup downloaded 💾");
 }
 async function restoreBackup(input){
   const f=input.files[0];if(!f)return;
-  try{const data=JSON.parse(await f.text());const r=await api("/api/restore",data);toast("Restore ho gaya — "+r.restored+" records ✓");refresh()}
-  catch(e){toast("❌ Restore nahi hua: "+e.message,1)}
+  try{const data=JSON.parse(await f.text());const r=await api("/api/restore",data);toast("Restore complete — "+r.restored+" records ✓");refresh()}
+  catch(e){toast("❌ Restore failed: "+e.message,1)}
 }
 async function changePw(){
-  try{const d=await api("/api/password",{password:$("newPw").value});storeSession({token:d.token,role:"owner"});$("newPw").value="";toast("✅ Password badal gaya 🔑")}
+  try{const d=await api("/api/password",{password:$("newPw").value});storeSession({token:d.token,role:"owner"});$("newPw").value="";toast("✅ Password changed 🔑")}
   catch(e){toast("❌ "+e.message,1)}
 }
 /* Boot: login reopen par yaad rahe (30 din token), expire ho to saaf message; warmup login screen par bhi */
@@ -1553,14 +1553,14 @@ async function changePw(){
   const exp=tokenExp(token);
   if(exp&&exp*1000<Date.now()){
     clearSession();
-    $("loginErr").textContent="🔑 Pichla login expire ho gaya hai — dobara login karein. Offline data mehfooz hai"+(queue.length?" ("+queue.length+" sync baaki)":"")+".";
+    $("loginErr").textContent="🔑 Your previous login has expired — please log in again. Offline data is safe"+(queue.length?" ("+queue.length+" pending sync)":"")+".";
     return;
   }
   enter();
   if(exp&&exp*1000-Date.now()<3*86400e3){
     const day=new Date().toDateString();
     if(localStorage.getItem("mj_exp_warn")!==day){localStorage.setItem("mj_exp_warn",day);
-      setTimeout(()=>toast("🔑 Login "+Math.max(1,Math.ceil((exp*1000-Date.now())/86400e3))+" din mein expire hoga — us waqt dobara password likhna hoga"),2500)}
+      setTimeout(()=>toast("🔑 Login "+Math.max(1,Math.ceil((exp*1000-Date.now())/86400e3))+" days; you will need to enter your password again then"),2500)}
   }
 })();
 
@@ -1585,13 +1585,13 @@ function cmpVer(a,b){
 async function checkAppUpdate(targetId,btn){
   const box=$(targetId);if(!box)return;
   const oldTxt=btn?btn.textContent:"";
-  if(btn){btn.disabled=true;btn.textContent="⏳ Update check ho raha hai…"}
-  box.innerHTML='<p class="muted">⏳ Server se latest version check ho raha hai…</p>';
+  if(btn){btn.disabled=true;btn.textContent="⏳ Checking for updates…"}
+  box.innerHTML='<p class="muted">⏳ Checking latest version from server…</p>';
   try{
     let r;
     try{r=await fetch("../app-version.json?t="+Date.now(),{cache:"no-store"})}
     catch(e){r=await fetch("https://shayankhancadet.dpdns.org/mj-saloon/app-version.json?t="+Date.now(),{cache:"no-store"})}
-    if(!r.ok)throw new Error("Server ne jawab nahi diya ("+r.status+")");
+    if(!r.ok)throw new Error("The server did not respond ("+r.status+")");
     const m=await r.json();
     const latest=m.latestVersion||WEB_VERSION;
     const installed=installedAppVersion();
@@ -1600,26 +1600,26 @@ async function checkAppUpdate(targetId,btn){
     let dlHtml="";
     if(dl.windows&&dl.windows.url)dlHtml+='<a class="btn small" style="text-decoration:none" target="_blank" href="'+esc(dl.windows.url)+'">⬇️ Windows Download</a> ';
     if(dl.linuxDebParts&&dl.linuxDebParts.parts)dlHtml+=dl.linuxDebParts.parts.map((u,i)=>'<a class="btn ghost small" style="text-decoration:none" target="_blank" href="'+esc(u)+'">Linux Part '+(i+1)+'</a>').join(" ");
-    const expiry=(dl.windows&&dl.windows.expires)?'<p class="muted" style="margin-top:8px">Download links '+esc(dl.windows.expires)+' tak kaam karenge, uske baad naya link lena hoga.</p>':"";
+    const expiry=(dl.windows&&dl.windows.expires)?'<p class="muted" style="margin-top:8px">Download links are valid until '+esc(dl.windows.expires)+'; after that you will need a new link.</p>':"";
     let head;
     if(installed&&cmpVer(installed,latest)<0){
-      head='<p style="font-weight:800">🆕 Naya version v'+esc(latest)+' aa gaya hai (aap ke paas v'+esc(installed)+' hai)</p>'
-        +'<p class="muted">Neeche se download karke install kar lein. Data server par hai, kuch delete nahi hoga.</p>';
+      head='<p style="font-weight:800">🆕 New version v'+esc(latest)+' is available (you have v'+esc(installed)+' )</p>'
+        +'<p class="muted">Download and install from below. Your data is on the server, nothing will be deleted.</p>';
     }else if(installed){
-      head='<p style="font-weight:800">✅ Aap latest version par hain (v'+esc(installed)+')</p>'
-        +'<p class="muted">Koi download nahi chahiye. Menu/admin ki changes app kholne par khud aa jati hain.</p>';
+      head='<p style="font-weight:800">✅ You are on the latest version (v'+esc(installed)+')</p>'
+        +'<p class="muted">No download needed. Menu/admin changes appear automatically when you open the app.</p>';
     }else{
-      head='<p style="font-weight:800">✅ Latest version v'+esc(latest)+' hai — aap latest model par hain</p>'
-        +'<p class="muted">Web/phone version khud update ho jata hai, download nahi chahiye. Desktop app v'+esc(latest)+' hi sab se naya hai; us se purana ho to neeche se download kar lein.</p>';
+      head='<p style="font-weight:800">✅ Latest version v'+esc(latest)+' — you are on the latest model</p>'
+        +'<p class="muted">The web/phone version updates automatically, no download needed. Desktop app v'+esc(latest)+' is the newest; if yours is older, download it below.</p>';
     }
     box.innerHTML='<div class="card" style="margin:0">'+head
       +(notes?'<ul class="muted" style="margin:10px 0 10px 18px;padding:0">'+notes+'</ul>':"")
       +(dlHtml?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+dlHtml+'</div>':"")
       +expiry+'</div>';
-    toast(installed&&cmpVer(installed,latest)<0?"🆕 Naya version v"+latest+" aa gaya hai":"✅ Latest version v"+latest);
+    toast(installed&&cmpVer(installed,latest)<0?"🆕 New version v"+latest+" is available":"✅ Latest version v"+latest);
   }catch(e){
-    box.innerHTML='<p style="color:#ff6b6b;font-weight:700">❌ Update check nahi ho saka: '+esc(e.message)+'</p>'
-      +'<button class="btn ghost small" style="margin-top:8px" onclick="checkAppUpdate(\''+targetId+'\',this)">🔄 Dobara Try Karein</button>';
+    box.innerHTML='<p style="color:#ff6b6b;font-weight:700">❌ Update check failed: '+esc(e.message)+'</p>'
+      +'<button class="btn ghost small" style="margin-top:8px" onclick="checkAppUpdate(\''+targetId+'\',this)">🔄 Try Again</button>';
     toast("❌ Update check fail: "+e.message,1);
   }finally{
     if(btn){btn.disabled=false;btn.textContent=oldTxt}
@@ -1627,48 +1627,40 @@ async function checkAppUpdate(targetId,btn){
 }
 </script>
 <div id="svcEditor"><div class="edSheet">
-  <h2 id="edTitle">Service Edit Karein</h2>
-  <p class="muted">Sab features ek jagah — save karte hi menu par live ho jayega.</p>
-  <label class="fl">📸 Service ki Photo</label>
+  <h2 id="edTitle">Service Edit</h2>
+  <p class="muted">All features in one place — saving makes it live on the menu instantly.</p>
+  <label class="fl">📸 Service Photo</label>
   <img id="edPicPreview" class="edPic" alt="Service photo">
   <div class="switchRow">
-    <label class="btn" style="text-align:center;cursor:pointer;flex:1">📷 Phone se Photo Badlein<input id="edPicFile" type="file" accept="image/*" style="display:none" onchange="edPicChosen(this)"></label>
-    <button class="btn ghost" onclick="edPicReset()">↩️ Asal Photo Wapas</button>
+    <label class="btn" style="text-align:center;cursor:pointer;flex:1">📷 Change Photo from Phone<input id="edPicFile" type="file" accept="image/*" style="display:none" onchange="edPicChosen(this)"></label>
+    <button class="btn ghost" onclick="edPicReset()">↩️ Restore Original Photo</button>
   </div>
-  <p class="muted" id="edPicNote">Photo khud choti/compress ho kar save hogi, har phone par nazar aayegi.</p>
-  <label class="fl">Service ka Naam *</label><input id="edName" placeholder="Maslan: Butterfly Cut">
+  <p class="muted" id="edPicNote">The photo is compressed automatically and will appear on every phone.</p>
+  <label class="fl">Service Name *</label><input id="edName" placeholder="e.g. Butterfly Cut">
   <div class="two">
     <div><label class="fl">Price (Rs.) *</label><input id="edPriceNum" type="number" min="0" inputmode="numeric" placeholder="2500" oninput="edPriceSync()"></div>
-    <div><label class="fl">Menu par Price Text</label><input id="edPriceText" placeholder="Rs. 2,500 ya Rs. 5,000-9,000"></div>
+    <div><label class="fl">Price Text on Menu</label><input id="edPriceText" placeholder="Rs. 2,500 ya Rs. 5,000-9,000"></div>
   </div>
   <div class="two">
-    <div><label class="fl">Purani Price / Offer se pehle (Rs.)</label><input id="edOldPrice" type="number" min="0" inputmode="numeric" placeholder="Khali = koi offer nahi"></div>
-    <div><label class="fl">Waqt / Duration</label><input id="edDuration" placeholder="Maslan: 45 minute"></div>
+    <div><label class="fl">Old Price / Before Offer (Rs.)</label><input id="edOldPrice" type="number" min="0" inputmode="numeric" placeholder="Empty = no offer"></div>
+    <div><label class="fl">Time / Duration</label><input id="edDuration" placeholder="e.g. 45 minutes"></div>
   </div>
-  <label class="fl">Details / Tafseel</label><textarea id="edDesc" rows="3" placeholder="Service mein kya kya shamil hai…"></textarea>
+  <label class="fl">Details</label><textarea id="edDesc" rows="3" placeholder="What is included in the service…"></textarea>
   <div class="two">
     <div><label class="fl">Female / Male</label><select id="edGender"><option value="female">👩 Female</option><option value="male">👨 Male</option></select></div>
     <div><label class="fl">Category</label><input id="edCat" placeholder="Category" autocomplete="off"></div>
   </div>
   <label class="fl">Tag / Badge</label>
-  <select id="edBadge"><option value="">Koi tag nahi</option><option>⭐ Favourite</option><option>🔥 Popular</option><option>🏆 Best Seller</option><option>🆕 New</option><option>💥 Offer</option><option>👑 Premium</option></select>
+  <select id="edBadge"><option value="">No tag</option><option>⭐ Favourite</option><option>🔥 Popular</option><option>🏆 Best Seller</option><option>🆕 New</option><option>💥 Offer</option><option>👑 Premium</option></select>
   <div class="switchRow">
-    <button class="btn ghost" id="edFavBtn" onclick="edToggleFav()">⭐ Favourite: Band</button>
-    <button class="btn ghost" id="edActiveBtn" onclick="edToggleActive()">👁️ Menu par: Dikh rahi hai</button>
+    <button class="btn ghost" id="edFavBtn" onclick="edToggleFav()">⭐ Favourite: Off</button>
+    <button class="btn ghost" id="edActiveBtn" onclick="edToggleActive()">👁️ On menu: Visible</button>
   </div>
-  <label class="fl">Sort Order (chota number = pehle)</label><input id="edSort" type="number" inputmode="numeric">
+  <label class="fl">Sort Order (smaller number = first)</label><input id="edSort" type="number" inputmode="numeric">
   <div class="actions">
-    <button class="btn green big" id="edSaveBtn" onclick="saveSvcEditor()">💾 Save Karein — Menu par Live</button>
-    <div class="two"><button class="btn ghost big" onclick="closeSvcEditor()">Band Karein</button>
-    <button class="btn red big" id="edDelBtn" onclick="delSvcFromEditor()">🗑️ Service Hatayein</button></div>
+    <button class="btn green big" id="edSaveBtn" onclick="saveSvcEditor()">💾 Save — Live on Menu</button>
+    <div class="two"><button class="btn ghost big" onclick="closeSvcEditor()">Close</button>
+    <button class="btn red big" id="edDelBtn" onclick="delSvcFromEditor()">🗑️ Delete Service</button></div>
   </div>
 </div></div>
-<!-- sk-super-guard -->
-<script>(function(){var slug="mj";fetch("https://sk-super-admin.pages.dev/api/flags?salon="+slug,{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){var f=(d&&d.flags)||{};var isAdmin=location.pathname.indexOf("/admin")>=0;var isGift=location.pathname.indexOf("/gift")>=0;
-function overlay(title,msg){var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:#14100a;color:#f3ead8;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:system-ui,sans-serif";o.innerHTML="<div style='font-size:44px'>🛠</div><h1 style='color:#e8c766'>"+title+"</h1><p>"+(msg||"Kuch dair baad dobara try karein.")+"</p>";document.body.appendChild(o);document.body.style.overflow="hidden"}
-if(f.suspended){overlay("Salon kuch dair ke liye band hai",f.message);return}
-if(isGift&&f.gift_off){overlay("Gift offer band hai",f.message);return}
-if(f.maintenance&&!isAdmin){var b=document.createElement("div");b.style.cssText="position:fixed;top:0;left:0;right:0;background:#8f6d1d;color:#fff;z-index:99998;text-align:center;padding:10px;font-family:system-ui,sans-serif;font-weight:700";b.textContent="🛠 "+(f.message||"Maintenance chal rahi hai — kuch features kuch dair band ho sakte hain");document.body.appendChild(b)}
-if(f.booking_off){document.querySelectorAll("a[href*='wa.me'],a[href*='whatsapp']").forEach(function(a){a.style.display="none"})}
-}).catch(function(){})})();</script>
 </body></html>
