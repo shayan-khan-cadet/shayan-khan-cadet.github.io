@@ -1,5 +1,5 @@
 // D Plus Salon app shell: pages cached for instant open, API always live.
-var CACHE = 'dplus-v4';
+var CACHE = 'dplus-v5';
 var SHELL = ['/d-plus/admin/', '/d-plus/staff/',
              '/d-plus/icon-admin-192.png', '/d-plus/icon-staff-192.png'];
 self.addEventListener('install', function (e) {
