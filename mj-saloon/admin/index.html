@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ur"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MJ Salon — Admin / POS</title><link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../img/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0c0a08"><link rel="icon" type="image/png" sizes="192x192" href="../img/icon-192.png">
+<title>MJ Salon — Admin / POS</title><link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../img/icon-192.png?v=33"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0c0a08"><link rel="icon" type="image/png" sizes="192x192" href="../img/icon-192.png?v=33">
 <script>window.__deferredInstall=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__deferredInstall=e});window.addEventListener("appinstalled",()=>{window.__deferredInstall=null});
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(r=>r.update()).catch(()=>{}));</script>
+if("serviceWorker" in navigator){const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtl&&!sessionStorage.getItem("mj-sw-reloaded")){sessionStorage.setItem("mj-sw-reloaded","1");location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(r=>r.update()).catch(()=>{}))}</script>
 <link rel="preconnect" href="https://mj-salon-api.pages.dev" crossorigin><link rel="dns-prefetch" href="https://mj-salon-api.pages.dev"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -243,7 +243,7 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
   <div class="card"><h2>🎁 <span>Free Visit</span> Wale Clients</h2><p class="muted">Jin ki agli visit free hai (har <span id="freeEveryLbl">6</span>th visit). Visit sirf <b>bill</b> se count hoti hai — ek din mein ek visit, void bill count nahi hota. WhatsApp par khabar dein ya POS mein free bill banayein.</p><div id="freeList"></div></div>
   <div class="card"><h2>🎁 Gift / Discount <span>Page</span></h2><p class="muted">Customer scan karke naam + WhatsApp dega, number khud Clients mein save ho jayega aur WhatsApp par discount ki request aapke number par aayegi.</p>
   <p style="margin:10px 0;word-break:break-all"><b>https://shayankhancadet.dpdns.org/mj-saloon/gift/</b></p>
-  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn small" onclick="copyGiftLink()">📋 Link Copy Karein</button><a class="btn ghost small" style="text-decoration:none" href="../img/gift-qr.png" download>⬇️ QR Poster Download</a><a class="btn ghost small" style="text-decoration:none" target="_blank" href="../gift/">👀 Page Dekhein</a></div></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn small" onclick="copyGiftLink()">📋 Link Copy Karein</button><a class="btn ghost small" style="text-decoration:none" href="../img/gift-qr.png?v=33" download>⬇️ QR Poster Download</a><a class="btn ghost small" style="text-decoration:none" target="_blank" href="../gift/">👀 Page Dekhein</a></div></div>
   <div class="card"><h2>Haal ki <span>Visits</span></h2><div id="recentVisits"></div></div>
   <div style="text-align:center;margin:14px 0 4px"><button class="btn ghost small" onclick="checkAppUpdate('dashUpdateResult',this)">🔄 App Update Check Karein</button><div id="dashUpdateResult" style="margin-top:10px;text-align:left"></div></div>
 </section>
@@ -895,7 +895,7 @@ function billItems(b){if(Array.isArray(b.items))return b.items;try{return JSON.p
 function billHTML(b){
   const s=D.settings,items=billItems(b),w=printerW();
   return `<div class="receipt${w==="80"?" w80":""}">
-  <img class="rlogo" src="../img/icon-192.png" alt="">
+  <img class="rlogo" src="../img/icon-192.png?v=33" alt="">
   <div class="rshop">${esc(s.shop||"MJ Salon & Skin Care")}</div>
   <div class="rsub">${esc(s.tagline||"Makeup | Laser | Skin Care | Hair Care")}<br>${esc(s.area||"Mardan")}${s.hours?" • "+esc(s.hours):""}${s.whatsapp?"<br>WhatsApp: "+esc(s.whatsapp):""}</div>
   <hr>
@@ -1139,7 +1139,7 @@ function renderVisits(){
 }
 
 let svcGender="",edId=0,edImg="",edFav=0,edActive=1;
-function svcPic(s){return s.img||(s.id<=193?("../img/svc/t/"+s.id+".webp"):"")}
+function svcPic(s){return s.img||(s.id<=193?("../img/svc/t/"+s.id+".webp?v=33"):"")}
 function setSvcGender(g,btn){svcGender=g;document.querySelectorAll("#svcGenderChips button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");renderServices()}
 function svcBtns(s){if(myRole==="staff")return '<span class="muted">Price sirf owner badal sakta hai</span>';
  return `<div style="display:flex;flex-direction:column;gap:8px">
@@ -1191,7 +1191,7 @@ function edActiveUI(){$("edActiveBtn").textContent=edActive?"👁️ Menu par: D
   $("edActiveBtn").className="btn "+(edActive?"green":"ghost")}
 function edToggleFav(){edFav=edFav?0:1;edFavUI()}
 function edToggleActive(){edActive=edActive?0:1;edActiveUI()}
-function edPicShow(){$("edPicPreview").src=edImg||(edId&&edId<=193?("../img/svc/"+edId+".jpg"):"../img/female-hero-premium-v2.jpg")}
+function edPicShow(){$("edPicPreview").src=edImg||(edId&&edId<=193?("../img/svc/"+edId+".jpg?v=33"):"../img/female-hero-premium-v2.jpg?v=33")}
 function edPicReset(){edImg="";edPicShow();$("edPicNote").textContent="Asal/default photo wapas lag jayegi — Save dabayein."}
 function edPicChosen(input){
   const f=input.files&&input.files[0];if(!f)return;
