@@ -93,7 +93,7 @@ async function doSetup(btn){
  try{var d=await api('/api/setup',{method:'POST',body:{password:a},btn:btn});token=d.token;localStorage.setItem('sk_super_token',token);toast('✅ Password set ho gaya');loadOverview()}catch(e){toast('❌ '+e.message)}
 }
 function showLogin(){
- document.getElementById('app').innerHTML='<div class="card login"><h2>👑 Super Admin Login</h2><label>Password</label><input id="pw" type="password" autocomplete="current-password" onkeydown="if(event.key===\\'Enter\\')doLogin()"><button onclick="doLogin(this)">Login</button></div>';
+ document.getElementById('app').innerHTML='<div class="card login"><h2>👑 Super Admin Login</h2><label>Password</label><input id="pw" type="password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')doLogin()"><button onclick="doLogin(this)">Login</button></div>';
 }
 async function doLogin(btn){
  try{var d=await api('/api/login',{method:'POST',body:{password:document.getElementById('pw').value},btn:btn});token=d.token;localStorage.setItem('sk_super_token',token);toast('✅ Login ho gaya');loadOverview()}catch(e){toast('❌ '+e.message)}
@@ -143,7 +143,7 @@ function renderOverview(d,note){
    +'<div>'+(s.menu?'<a href="'+s.menu+'" target="_blank"><button class="sec">Menu</button></a>':'')
    +(s.admin?'<a href="'+s.admin+'" target="_blank"><button class="sec">Owner Admin</button></a>':'')
    +(s.gift?'<a href="'+s.gift+'" target="_blank"><button class="sec">Gift</button></a>':'')
-   +'<button onclick="openSalon(\\''+s.slug+'\\',this)">⚙️ Manage</button></div></div>';
+   +'<button onclick="openSalon(\''+s.slug+'\',this)">⚙️ Manage</button></div></div>';
   });
   html+='</div><div class="card"><h3>🔐 Super Admin Password Badlein</h3><div class="row"><input id="curpw" type="password" placeholder="Maujooda password"><input id="newpw" type="password" placeholder="Naya password (8+)"></div><button class="sec" onclick="changePw(this)">Password Badlein</button></div>';
   document.getElementById('app').innerHTML=(note?'<p class="warn small">'+esc(note)+(note.indexOf('⚠️')>=0?' <button class="sec" onclick="loadOverview(\'force\')">🔄 Dobara Try Karein</button>':'')+'</p>':'')+html;
@@ -190,7 +190,7 @@ async function openSalon(slug,btn){
   // MJ news/promo/staff
   if(s.slug==='mj'&&cur.extra){
    html+='<div class="card"><h3>📣 News Ticker</h3><input id="newstext" placeholder="Nayi news likhein"><button onclick="addNews(this)">News Lagayein</button>';
-   (cur.extra.news||[]).forEach(function(n){html+='<div class="svc"><div style="flex:1">'+esc(n.text)+' <span class="small">'+(n.active?'✅ live':'band')+'</span></div><button class="sec" onclick="newsAct('+n.id+',\\'toggle\\',this)">On/Off</button><button class="danger" onclick="newsAct('+n.id+',\\'del\\',this)">Delete</button></div>'});
+   (cur.extra.news||[]).forEach(function(n){html+='<div class="svc"><div style="flex:1">'+esc(n.text)+' <span class="small">'+(n.active?'✅ live':'band')+'</span></div><button class="sec" onclick="newsAct('+n.id+',\'toggle\',this)">On/Off</button><button class="danger" onclick="newsAct('+n.id+',\'del\',this)">Delete</button></div>'});
    html+='<h3>🎁 Promo Offers</h3>';
    (cur.extra.promos||[]).forEach(function(p){html+='<div class="svc"><div style="flex:1"><b>'+esc(p.title)+'</b> <span class="small">'+esc(p.offer)+' · '+(p.active?'✅ live':'band')+'</span></div><button class="sec" onclick="promoToggle('+p.id+',this)">On/Off</button></div>'});
    html+='<h3>🧑‍🤝‍🧑 Staff</h3><p class="small">'+((cur.extra.staff||[]).map(function(x){return esc(x.name)+' ('+esc(x.role_title||'')+')'}).join(', ')||'Koi staff nahi')+'</p></div>';
