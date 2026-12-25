@@ -1,6 +1,6 @@
-const C='mj-salon-v37';
+const C='mj-salon-v38';
 const ASSETS=['./','index.html','admin/','admin/index.html','gift/','gift/index.html','manifest.json','menu-manifest.json','img/male-480.webp?v=33','img/female-480.webp?v=33','img/logo-256.webp?v=33','img/icon-192.png?v=33','img/icon-512.png?v=33','img/icon-maskable-512.png?v=33'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.allSettled(ASSETS.map(a=>c.add(a)))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING')self.skipWaiting()});
 self.addEventListener('fetch',e=>{
