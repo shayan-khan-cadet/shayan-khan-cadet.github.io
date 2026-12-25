@@ -240,7 +240,7 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
   <h2 class="serif" style="font-size:23px;margin:20px 2px 2px">Today's <span style="color:var(--gold2)">Summary</span></h2>
   <div class="stats" id="stats"></div>
   <div id="loyaltyAlerts"></div>
-  <div class="card"><h2>🎁 <span>Free Visit</span> Clients</h2><p class="muted">Whose next visit is free (every <span id="freeEveryLbl">6</span>th visit). Visit sirf <b>bill</b> counts — one visit per day, void bills do not count. Notify on WhatsApp or create a free bill in POS.</p><div id="freeList"></div></div>
+  <div class="card"><h2>🎁 <span>Free Visit</span> Clients</h2><p class="muted">Whose next visit is free (every <span id="freeEveryLbl">6</span>th visit). Only <b>bills</b> count as visits — one visit per day, void bills do not count. Notify on WhatsApp or create a free bill in POS.</p><div id="freeList"></div></div>
   <div class="card"><h2>🎁 Gift / Discount <span>Page</span></h2><p class="muted">Customers scan and share their name + WhatsApp; the number saves automatically in Clients and the discount request arrives on your WhatsApp.</p>
   <p style="margin:10px 0;word-break:break-all"><b>https://shayankhancadet.dpdns.org/mj-saloon/gift/</b></p>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn small" onclick="copyGiftLink()">📋 Copy Link</button><a class="btn ghost small" style="text-decoration:none" href="../img/gift-qr.png?v=33" download>⬇️ QR Poster Download</a><a class="btn ghost small" style="text-decoration:none" target="_blank" href="../gift/">👀 View Page</a></div></div>
@@ -342,7 +342,7 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
       <button onclick="setClientFilter('gift',this)">🎁 Gift Page</button>
       <button onclick="setClientFilter('free',this)">🎉 Free Visit Ready</button>
     </div>
-    <input id="clSearch" placeholder="Name ya number search…" oninput="deb(renderClients)"><div id="clientList"></div></div>
+    <input id="clSearch" placeholder="Search name or number…" oninput="deb(renderClients)"><div id="clientList"></div></div>
   <div class="card"><h2>Visit <span>Note</span></h2><p class="muted">⚠️ Loyalty/free visits count only from <b>billing bills</b> . This manual note is only a reminder; it does not increase the visit count — to prevent cheating.</p>
     <div class="row"><select id="visitClient"></select><input id="visitService" placeholder="Service (e.g. Hydra Facial)">
     <input id="visitAmount" type="number" placeholder="Amount Rs."></div>
@@ -607,7 +607,7 @@ const __mjApi=mjMakeApi((u,i)=>fetch(u,i),__mjSleep,()=>token,API);
 let __serverReachable=null,__wasOffline=false,__bannerTimer=null;
 function netBannerRefresh(){
   const b=$("netBanner");if(!b)return;
-  if(!navigator.onLine){b.className="off";b.textContent="📴 Internet is off — bills/clients will keep saving here"+(queue.length?" ("+queue.length+" pending sync)":"")+" — net aate hi khud sync ho jayega";return}
+  if(!navigator.onLine){b.className="off";b.textContent="📴 Internet is off — bills/clients will keep saving here"+(queue.length?" ("+queue.length+" pending sync)":"")+" — will sync automatically when internet returns";return}
   if(__serverReachable===false){b.className="warn";b.textContent="⚠️ Internet is on but the server is unreachable — your data is safe here"+(queue.length?" ("+queue.length+" pending sync)":"")+" — will keep retrying automatically";return}
   if(b.className!=="ok"){b.className="";b.textContent=""}
 }
@@ -749,7 +749,7 @@ function loyalty(c){const need=freeEvery()-1,paid=(c&&c.paid_visit_days!=null)?c
  return {need,paid,freeDays,earned,redeemed,pending,progress:pending?need:(paid%need)}}
 function isFreeNext(c){return loyalty(c).pending>0}
 function stars(c){const l=loyalty(c);return "⭐".repeat(l.progress)+"☆".repeat(Math.max(0,l.need-l.progress))+" "+l.progress+"/"+l.need+" visits"}
-function freeText(){return D.settings.free_service_text||"Salon ki selected service (admin limit ke mutabiq)"}
+function freeText(){return D.settings.free_service_text||"Selected salon service (as per admin limit)"}
 function copyGiftLink(){navigator.clipboard&&navigator.clipboard.writeText("https://shayankhancadet.dpdns.org/mj-saloon/gift/");toast("✅ Gift page link copied")}
 async function loyaltyAlertAct(id,act){try{await api("/api/loyalty-alert",{id,action:act});
  D.loyalty_alerts=(D.loyalty_alerts||[]).filter(a=>act==="done"?a.id!==id:true).map(a=>a.id===id?{...a,status:"reminded"}:a);
@@ -803,8 +803,8 @@ function renderDash(){
   $("freeEveryLbl").textContent=freeEvery();
   const alerts=D.loyalty_alerts||[];
   const badge=$("clientNavBadge");if(badge)badge.innerHTML=alerts.length?`<span class="navBadge">${alerts.length}</span>`:"";
-  $("loyaltyAlerts").innerHTML=alerts.map(a=>`<div class="card alertCard"><h2>🎉 <span>${esc(a.client_name)}</span> ki ${freeEvery()-1} visits mukammal!</h2>
-   <p style="line-height:1.6;margin:8px 0">This client's <b>${freeEvery()}th visit FREE</b> — ${esc(freeText())}.<br>Number: <b>${esc(a.client_phone)}</b> ${a.status==="reminded"?'<span class="badge free">Reminder bhej diya</span>':""}</p>
+  $("loyaltyAlerts").innerHTML=alerts.map(a=>`<div class="card alertCard"><h2>🎉 <span>${esc(a.client_name)}</span> completed ${freeEvery()-1} visits!</h2>
+   <p style="line-height:1.6;margin:8px 0">This client's <b>${freeEvery()}th visit FREE</b> — ${esc(freeText())}.<br>Number: <b>${esc(a.client_phone)}</b> ${a.status==="reminded"?'<span class="badge free">Reminder sent</span>':""}</p>
    <div style="display:flex;gap:10px;flex-wrap:wrap">${waBtn(a.client_phone,`Assalamualaikum ${a.client_name}! 🎉 MJ Salon & Skin Care ki taraf se khushkhabri — aapki ${freeEvery()-1} visits mukammal ho gayi hain, is liye aapki agli (${freeEvery()}th) visit par ${freeText()} bilkul FREE hai. Booking ke liye reply karein. Shukriya!`,"💬 Send WhatsApp Reminder to Client")}
    <button class="btn ghost small" onclick="loyaltyAlertAct(${a.id},'reminded')">Reminder Bhej Diya</button>
    <button class="btn small" onclick="loyaltyAlertAct(${a.id},'done')">✅ Free Service De Di / Done</button></div></div>`).join("");
@@ -1050,7 +1050,7 @@ function saveBill(mode,btn){
      else client.paid_visit_days=(client.paid_visit_days||0)+1;
      client.pending_free=loyalty(client).pending;}}
   saveLocal();cart=[];$("posDiscount").value=0;$("posDiscPct").value=0;$("posCash").value="";renderAll();
-  toast("✅ Bill #"+billNo+" saved"+(navigator.onLine?"":" (offline — net aate hi sync hoga)"));
+  toast("✅ Bill #"+billNo+" saved"+(navigator.onLine?"":" (offline — will sync when internet returns)"));
   showReceipt(bill);
   if(mode==="print"||mode===true)printReceipt(bill);
   if(mode==="whatsapp")setTimeout(()=>shareReceipt(bill),350);
@@ -1118,7 +1118,7 @@ function setClientFilter(f,btn){clientFilter=f;document.querySelectorAll("#clien
 function renderClients(){
   const q=($("clSearch").value||"").toLowerCase();
   const list=D.clients.filter(c=>(!clientFilter||(clientFilter==="gift"?c.source==="gift-page":isFreeNext(c)))&&(!q||(c.name+" "+c.phone+" "+(c.source||"")).toLowerCase().includes(q)));
-  $("clientList").innerHTML=list.length?`<table><tr><th>Name</th><th>Number</th><th>Loyalty Visits</th><th>Kharcha</th><th>Aakhri Visit</th><th></th></tr>${list.slice(0,clientLimit).map(c=>`<tr>
+  $("clientList").innerHTML=list.length?`<table><tr><th>Name</th><th>Number</th><th>Loyalty Visits</th><th>Total Spent</th><th>Last Visit</th><th></th></tr>${list.slice(0,clientLimit).map(c=>`<tr>
     <td><b>${esc(c.name)}</b> ${c.gender?`<span class="badge">${c.gender==="male"?"Male":"Female"}</span>`:""} ${c.source==="gift-page"?'<span class="badge gift">🎁 Gift Page</span>':""} ${isFreeNext(c)?'<span class="badge free">Next FREE</span>':""}<br><span class="muted">${esc(c.notes||"")}${c.gift_at?" • Gift: "+new Date(c.gift_at).toLocaleDateString("en-PK"):""}</span></td>
     <td>${esc(c.phone)}</td><td><span class="stars">${stars(c)}</span><br><span class="muted">Total bill-days: ${c.visits||0}</span></td><td>${rs(c.spent||0)}</td>
     <td>${c.last_visit?new Date(c.last_visit).toLocaleDateString("en-PK"):"—"}</td>
@@ -1145,7 +1145,7 @@ function svcBtns(s){if(myRole==="staff")return '<span class="muted">Only the own
  return `<div style="display:flex;flex-direction:column;gap:8px">
      <button class="btn small" onclick="openSvcEditor(${s.id})">✏️ Edit</button>
      <button class="btn ${s.fav?"green":"ghost"} small" onclick="quickFav(${s.id})">${s.fav?"⭐ Favourite":"☆ Favourite"}</button>
-     <button class="btn ${s.active?"ghost":"green"} small" onclick="toggleSvc(${s.id})">${s.active?"Chhupayein":"Show"}</button>
+     <button class="btn ${s.active?"ghost":"green"} small" onclick="toggleSvc(${s.id})">${s.active?"Hide":"Show"}</button>
    </div>`}
 let svcLimit=60;function renderServices(){
   const q=($("svSearch").value||"").toLowerCase();
@@ -1192,7 +1192,7 @@ function edActiveUI(){$("edActiveBtn").textContent=edActive?"👁️ On menu: Vi
 function edToggleFav(){edFav=edFav?0:1;edFavUI()}
 function edToggleActive(){edActive=edActive?0:1;edActiveUI()}
 function edPicShow(){$("edPicPreview").src=edImg||(edId&&edId<=193?("../img/svc/"+edId+".jpg?v=33"):"../img/female-hero-premium-v2.jpg?v=33")}
-function edPicReset(){edImg="";edPicShow();$("edPicNote").textContent="Asal/default photo wapas lag jayegi — Save ."}
+function edPicReset(){edImg="";edPicShow();$("edPicNote").textContent="The original/default photo will be restored — tap Save."}
 function edPicChosen(input){
   const f=input.files&&input.files[0];if(!f)return;
   $("edPicNote").textContent="⏳ Preparing photo…";
@@ -1395,7 +1395,7 @@ function renderReports(){
   const byStaff={};finBills.forEach(b=>{const k=b.staff||"— (no staff selected)";byStaff[k]=byStaff[k]||{bills:0,sales:0};byStaff[k].bills++;byStaff[k].sales+=b.total});
   $("staffReport").innerHTML=Object.keys(byStaff).length?`<table><tr><th>Staff</th><th>Bills</th><th>Sales</th></tr>${Object.entries(byStaff).sort((a,b)=>b[1].sales-a[1].sales).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.bills}</td><td><b>${rs(v.sales)}</b></td></tr>`).join("")}</table><p class="muted" style="margin-top:8px">Salary, commission and pay records are in the <b>Staff tab</b>.</p>`:'<p class="muted">No bills yet.</p>';
   const bySvc={};finBills.forEach(b=>{let items=[];try{items=JSON.parse(b.items)}catch(e){}items.forEach(i=>bySvc[i.name]=(bySvc[i.name]||0)+(i.qty||1))});
-  $("topServices").innerHTML=Object.keys(bySvc).length?`<table><tr><th>Service</th><th>Kitni Dafa</th></tr>${Object.entries(bySvc).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,v])=>`<tr><td>${esc(k)}</td><td><b>${v}</b></td></tr>`).join("")}</table>`:'<p class="muted">No data yet.</p>';
+  $("topServices").innerHTML=Object.keys(bySvc).length?`<table><tr><th>Service</th><th>Times Sold</th></tr>${Object.entries(bySvc).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,v])=>`<tr><td>${esc(k)}</td><td><b>${v}</b></td></tr>`).join("")}</table>`:'<p class="muted">No data yet.</p>';
 }
 async function addStaff(){const n=$("newStaff").value.trim();if(!n)return;
   try{await api("/api/staff",{name:n});$("newStaff").value="";refresh()}catch(e){toast("❌ Failed: "+e.message,1)}}
@@ -1408,14 +1408,14 @@ async function loadStaff(){
   try{STAFF=await api("/api/staff?month="+month);renderStaff()}
   catch(e){$("staffList").innerHTML='<p class="muted">❌ Staff could not load: '+esc(e.message)+' — check your internet and reopen the Staff tab.</p>'}
 }
-function payKindLbl(k){return {salary:"💰 Salary di",advance:"💸 Advance diya",deduction:"✂️ Deduction",bonus:"🎁 Bonus"}[k]||k}
+function payKindLbl(k){return {salary:"💰 Salary Paid",advance:"💸 Advance Given",deduction:"✂️ Deduction",bonus:"🎁 Bonus"}[k]||k}
 function renderStaff(){
   if(!STAFF)return;const t=STAFF.totals||{};
   $("staffStats").innerHTML=`
    <div class="stat"><b>${t.active||0} / ${t.total||0}</b><span>Staff (Active / Total)</span></div>
    <div class="stat"><b>${rs(t.payroll_due)}</b><span>Due This Month</span></div>
-   <div class="stat"><b>${rs(t.paid_this_month)}</b><span>This Month Salary Di</span></div>
-   <div class="stat"><b>${rs(t.advances_this_month)}</b><span>This Month Advance Diya</span></div>`;
+   <div class="stat"><b>${rs(t.paid_this_month)}</b><span>Salary Paid This Month</span></div>
+   <div class="stat"><b>${rs(t.advances_this_month)}</b><span>Advances Given This Month</span></div>`;
   $("legacyStaffNote").innerHTML=STAFF.legacy_shared_login?'<p class="muted" style="margin:10px 0">⚠️ Old <b>shared staff password</b> is still on (everyone can log in with one password). After setting individual logins, turn it off in Settings → Staff Login.</p>':"";
   const today=new Date(Date.now()+5*3600e3).toISOString().slice(0,10);
   $("staffList").innerHTML=(STAFF.staff||[]).length?STAFF.staff.map(st=>{
@@ -1426,12 +1426,12 @@ function renderStaff(){
     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:start">
       <div><b style="font-size:18px">${esc(st.name)}</b> ${st.active?'<span class="badge free">Active</span>':'<span class="badge">Inactive</span>'}
       <div class="muted">${esc(st.role_title||"Staff")}${st.phone?" • 📞 "+esc(st.phone):""}${st.joined?" • Joining: "+esc(st.joined):""}</div>
-      <div class="muted">🔑 Login: ${st.username?("<b>"+esc(st.username)+"</b> "+(st.has_login?"✅ password set":"⚠️ no password set")):"⚠️ no username set"}${st.last_login?" • Aakhri login: "+fmtDT(st.last_login):""}</div></div>
+      <div class="muted">🔑 Login: ${st.username?("<b>"+esc(st.username)+"</b> "+(st.has_login?"✅ password set":"⚠️ no password set")):"⚠️ no username set"}${st.last_login?" • Last login: "+fmtDT(st.last_login):""}</div></div>
       <div style="text-align:right"><div class="muted">Due this month</div><b style="font-size:20px;color:${st.due>0?"#ffd166":"#7ee787"}">${rs(st.due)}</b></div></div>
     <div class="muted" style="margin-top:8px;line-height:1.7">
       Salary <b>${rs(st.salary)}</b>${st.commission_pct?` + Commission ${st.commission_pct}% = <b>${rs(st.commission)}</b> (${st.month_bills} bills, ${rs(st.month_sales)} sales)`:""}${st.bonus?` + Bonus <b>${rs(st.bonus)}</b>`:""}
-      − Advance <b>${rs(st.advances)}</b> − Deduction <b>${rs(st.deductions)}</b> − Salary di <b>${rs(st.paid_salary)}</b> = <b>Baaki ${rs(st.due)}</b><br>
-      📅 Hazri is mahinay: ✅ ${st.present||0} present • ❌ ${st.absent||0} absent • 🌴 ${st.leave||0} chhutti
+      − Advance <b>${rs(st.advances)}</b> − Deduction <b>${rs(st.deductions)}</b> − Salary Paid <b>${rs(st.paid_salary)}</b> = <b>Remaining ${rs(st.due)}</b><br>
+      📅 Attendance this month: ✅ ${st.present||0} present • ❌ ${st.absent||0} absent • 🌴 ${st.leave||0} leave
       ${st.cnic?"<br>CNIC: "+esc(st.cnic):""}${st.address?"<br>Address: "+esc(st.address):""}${st.notes?"<br>Notes: "+esc(st.notes):""}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
       <button class="btn small" onclick="staffOpenId=staffOpenId===${st.id}?0:${st.id};renderStaff()">${open?"Close":"💰 Open Pay / Details"}</button>
@@ -1439,7 +1439,7 @@ function renderStaff(){
       <button class="btn red small" onclick="delStaff(${st.id},this)">🗑️ Delete Staff</button>
       <button class="btn ghost small" onclick="markAtt(${st.id},'present',this)">${attToday&&attToday.status==="present"?"✅ Present Today":"Present Today"}</button>
       <button class="btn ghost small" onclick="markAtt(${st.id},'absent',this)">${attToday&&attToday.status==="absent"?"❌ Absent Today":"Absent Today"}</button>
-      <button class="btn ghost small" onclick="markAtt(${st.id},'leave',this)">🌴 Chhutti</button>
+      <button class="btn ghost small" onclick="markAtt(${st.id},'leave',this)">🌴 Leave</button>
     </div>
     ${open?`<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
       <h3>🔑 Login Password</h3>
@@ -1449,7 +1449,7 @@ function renderStaff(){
       ${st.has_login?`<button class="btn ghost" onclick="disableStaffPw(${st.id},this)">Login Close</button>`:""}</div>
       <h3 style="margin-top:16px">💰 Pay Entry Add</h3>
       <div class="row">
-        <select id="payKind${st.id}"><option value="salary">💰 Salary di</option><option value="advance">💸 Advance diya</option><option value="deduction">✂️ Deduction</option><option value="bonus">🎁 Bonus</option></select>
+        <select id="payKind${st.id}"><option value="salary">💰 Salary Paid</option><option value="advance">💸 Advance Given</option><option value="deduction">✂️ Deduction</option><option value="bonus">🎁 Bonus</option></select>
         <input type="number" id="payAmt${st.id}" placeholder="Amount Rs.">
         <select id="payMethod${st.id}"><option>Cash</option><option>EasyPaisa</option><option>JazzCash</option><option>Bank Transfer</option></select>
         <input type="date" id="payDate${st.id}" value="${today}">
@@ -1457,7 +1457,7 @@ function renderStaff(){
       </div>
       <button class="btn green" onclick="addPay(${st.id},this)">➕ Save Entry</button>
       <h3 style="margin-top:16px">📒 This Month's Pay Record</h3>
-      ${pays.length?`<table><tr><th>Date</th><th>Qisam</th><th>Amount</th><th>Method</th><th>Note</th><th></th></tr>${pays.map(x=>`<tr><td>${esc(x.paid_date||"")}</td><td>${payKindLbl(x.kind)}</td><td><b>${rs(x.amount)}</b></td><td>${esc(x.method||"")}</td><td>${esc(x.note||"")}</td><td><button class="del" title="Entry hatayein" onclick="delPay(${x.id})">✕</button></td></tr>`).join("")}</table>`:'<p class="muted">No pay entries this month yet.</p>'}
+      ${pays.length?`<table><tr><th>Date</th><th>Type</th><th>Amount</th><th>Method</th><th>Note</th><th></th></tr>${pays.map(x=>`<tr><td>${esc(x.paid_date||"")}</td><td>${payKindLbl(x.kind)}</td><td><b>${rs(x.amount)}</b></td><td>${esc(x.method||"")}</td><td>${esc(x.note||"")}</td><td><button class="del" title="Delete entry" onclick="delPay(${x.id})">✕</button></td></tr>`).join("")}</table>`:'<p class="muted">No pay entries this month yet.</p>'}
       <div style="margin-top:14px"><button class="btn red small" onclick="delStaff(${st.id},this)">🗑️ Delete Staff</button>
       <span class="muted"> (with history they will be archived/inactive and bills/pay record preserved; with no history they will be removed permanently)</span></div>
     </div>`:""}
@@ -1518,7 +1518,7 @@ async function markAtt(id,status,btn){
 }
 async function delStaff(id,btn){
   const st=STAFF?(STAFF.staff||[]).find(x=>x.id===id):null;
-  const name=st?st.name:"Is staff";
+  const name=st?st.name:"this staff member";
   if(!confirm("Delete "+name+"?\n\nIf they have bills, pay or attendance records, they will be archived/inactive — login disabled, removed from the active list, but old records preserved.\nIf there is no record, they will be removed permanently."))return;
   const done=busyStart("⏳ Deleting staff…",btn||null);
   try{const d=await api("/api/staff",{id,del:true});staffOpenId=0;
@@ -1639,7 +1639,7 @@ async function checkAppUpdate(targetId,btn){
   <label class="fl">Service Name *</label><input id="edName" placeholder="e.g. Butterfly Cut">
   <div class="two">
     <div><label class="fl">Price (Rs.) *</label><input id="edPriceNum" type="number" min="0" inputmode="numeric" placeholder="2500" oninput="edPriceSync()"></div>
-    <div><label class="fl">Price Text on Menu</label><input id="edPriceText" placeholder="Rs. 2,500 ya Rs. 5,000-9,000"></div>
+    <div><label class="fl">Price Text on Menu</label><input id="edPriceText" placeholder="Rs. 2,500 or Rs. 5,000-9,000"></div>
   </div>
   <div class="two">
     <div><label class="fl">Old Price / Before Offer (Rs.)</label><input id="edOldPrice" type="number" min="0" inputmode="numeric" placeholder="Empty = no offer"></div>
