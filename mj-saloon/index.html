@@ -1,10 +1,10 @@
 <!DOCTYPE html><html lang="ur"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MJ Salon & Skin Care — Mardan</title><meta name="description" content="MJ Salon & Skin Care Mardan — Makeup, Laser, Skin Care, Hair Care, Nails. Male aur Female services, prices aur booking.">
-<link rel="manifest" href="menu-manifest.json"><meta name="theme-color" content="#0c0a08"><link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preconnect" href="https://mj-salon-api.pages.dev" crossorigin><link rel="dns-prefetch" href="https://mj-salon-api.pages.dev"><link rel="preload" as="image" type="image/webp" imagesrcset="img/female-480.webp 480w,img/female-720.webp 720w" imagesizes="(max-width:560px) 50vw,340px" fetchpriority="high"><link rel="preload" as="image" type="image/webp" imagesrcset="img/male-480.webp 480w,img/male-720.webp 720w" imagesizes="(max-width:560px) 50vw,340px" fetchpriority="high">
+<link rel="manifest" href="menu-manifest.json"><meta name="theme-color" content="#0c0a08"><link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png?v=33"><link rel="apple-touch-icon" href="img/icon-192.png?v=33"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://mj-salon-api.pages.dev" crossorigin><link rel="dns-prefetch" href="https://mj-salon-api.pages.dev"><link rel="preload" as="image" type="image/webp" imagesrcset="img/female-480.webp?v=33 480w,img/female-720.webp?v=33 720w" imagesizes="(max-width:560px) 50vw,340px" fetchpriority="high"><link rel="preload" as="image" type="image/webp" imagesrcset="img/male-480.webp?v=33 480w,img/male-720.webp?v=33 720w" imagesizes="(max-width:560px) 50vw,340px" fetchpriority="high">
 <script>window.__deferredInstall=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__deferredInstall=e;document.querySelectorAll(".installBtn").forEach(b=>b.style.display="inline-flex")});window.addEventListener("appinstalled",()=>{window.__deferredInstall=null;document.querySelectorAll(".installBtn").forEach(b=>b.style.display="none")});
 async function installApp(){if(matchMedia("(display-mode: standalone)").matches)return;const d=window.__deferredInstall;if(d){d.prompt();await d.userChoice;window.__deferredInstall=null}else alert("App install karne ke liye Chrome ke \u22ee menu mein 'Install app' ya 'Add to Home screen' dabayein.")}
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{scope:"./"}).then(r=>r.update()).catch(()=>{}));</script>
+if("serviceWorker" in navigator){const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtl&&!sessionStorage.getItem("mj-sw-reloaded")){sessionStorage.setItem("mj-sw-reloaded","1");location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{scope:"./"}).then(r=>r.update()).catch(()=>{}))}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}body{font-family:Inter,system-ui,sans-serif;padding-bottom:90px;transition:background .3s,color .3s}
@@ -78,16 +78,16 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #e8c7
 </style></head><body><div id="netBanner" role="status"></div>
 <div id="ticker"><div id="tickerText"></div></div>
 <div id="gate">
-  <picture><source type="image/webp" srcset="img/logo-256.webp"><img class="logoImg" src="img/logo-v2.jpg" width="420" height="379" alt="MJ Salon &amp; Skin Care logo"></picture><h1>MJ Salon &amp; Skin Care</h1>
+  <picture><source type="image/webp" srcset="img/logo-256.webp?v=33"><img class="logoImg" src="img/logo-v2.jpg?v=33" width="420" height="379" alt="MJ Salon &amp; Skin Care logo"></picture><h1>MJ Salon &amp; Skin Care</h1>
   <p>Makeup | Laser | Skin Care | Hair Care | Nails<br>Apni services dekhne ke liye choose karein:</p>
   <div class="gateBtns">
-    <button class="gateBtn" onclick="choose('male')"><picture><source type="image/webp" srcset="img/male-480.webp 480w,img/male-720.webp 720w" sizes="(max-width:560px) 50vw,340px"><img src="img/male-hero-v2.jpg" width="900" height="677" fetchpriority="high" decoding="async" alt="Male services"></picture><span>MALE</span></button>
-    <button class="gateBtn femaleBtn" onclick="choose('female')"><picture><source type="image/webp" srcset="img/female-480.webp 480w,img/female-720.webp 720w" sizes="(max-width:560px) 50vw,340px"><img src="img/female-hero-premium-v4.jpg" width="900" height="1350" fetchpriority="high" decoding="async" alt="Female services"></picture><span>FEMALE</span></button>
+    <button class="gateBtn" onclick="choose('male')"><picture><source type="image/webp" srcset="img/male-480.webp?v=33 480w,img/male-720.webp?v=33 720w" sizes="(max-width:560px) 50vw,340px"><img src="img/male-hero-v2.jpg?v=33" width="900" height="677" fetchpriority="high" decoding="async" alt="Male services"></picture><span>MALE</span></button>
+    <button class="gateBtn femaleBtn" onclick="choose('female')"><picture><source type="image/webp" srcset="img/female-480.webp?v=33 480w,img/female-720.webp?v=33 720w" sizes="(max-width:560px) 50vw,340px"><img src="img/female-hero-premium-v4.jpg?v=33" width="900" height="1350" fetchpriority="high" decoding="async" alt="Female services"></picture><span>FEMALE</span></button>
   </div><button class="installBtn" onclick="installApp()">📲 App Install Karein</button>
 </div>
 <div id="app">
-  <header class="hero"><picture><source id="heroSrc" type="image/webp" srcset="img/male-480.webp 480w,img/male-720.webp 720w,img/male-900.webp 900w" sizes="100vw"><img class="bg" id="heroImg" src="img/male-hero-v2.jpg" width="900" height="677" fetchpriority="high" decoding="async" alt="MJ Salon"></picture>
-    <div class="hero-in"><picture><source type="image/webp" srcset="img/logo-256.webp"><img class="heroLogo" src="img/logo-v2.jpg" width="420" height="379" alt="MJ Salon logo"></picture><span class="badge" id="badge">MJ SALON &amp; SKIN CARE</span>
+  <header class="hero"><picture><source id="heroSrc" type="image/webp" srcset="img/male-480.webp?v=33 480w,img/male-720.webp?v=33 720w,img/male-900.webp?v=33 900w" sizes="100vw"><img class="bg" id="heroImg" src="img/male-hero-v2.jpg?v=33" width="900" height="677" fetchpriority="high" decoding="async" alt="MJ Salon"></picture>
+    <div class="hero-in"><picture><source type="image/webp" srcset="img/logo-256.webp?v=33"><img class="heroLogo" src="img/logo-v2.jpg?v=33" width="420" height="379" alt="MJ Salon logo"></picture><span class="badge" id="badge">MJ SALON &amp; SKIN CARE</span>
     <h1 id="heroTitle">MJ <span>Salon</span></h1><p class="tag" id="tagline"></p>
     <div class="meta"><span>📍 <b id="area">Mardan</b></span><span>🕙 <b id="hours"></b></span></div>
     <button class="switchBtn" id="switchBtn" onclick="backToGate()"></button> <button class="installBtn" onclick="installApp()">📲 App Install</button></div></header>
@@ -122,12 +122,12 @@ function backToGate(){$("app").style.display="none";$("gate").style.display="fle
 function show(){
   $("gate").style.display="none";$("app").style.display="block";
   document.body.className=gender;
-  $("heroSrc").srcset=gender==="male"?"img/male-480.webp 480w,img/male-720.webp 720w,img/male-900.webp 900w":"img/female-480.webp 480w,img/female-720.webp 720w,img/female-900.webp 900w";$("heroImg").src=gender==="male"?"img/male-hero-v2.jpg":"img/female-hero-premium-v4.jpg";
+  $("heroSrc").srcset=gender==="male"?"img/male-480.webp?v=33 480w,img/male-720.webp?v=33 720w,img/male-900.webp?v=33 900w":"img/female-480.webp?v=33 480w,img/female-720.webp?v=33 720w,img/female-900.webp?v=33 900w";$("heroImg").src=gender==="male"?"img/male-hero-v2.jpg?v=33":"img/female-hero-premium-v4.jpg?v=33";
   $("heroTitle").innerHTML=gender==="male"?'MJ <span>Salon</span> — Male':'MJ <span>Salon</span> — Female';
   $("switchBtn").textContent=gender==="male"?"Female services dekhein →":"Male services dekhein →";
   $("switchBtn").onclick=()=>choose(gender==="male"?"female":"male");
   $("workSec").style.display="block";
-  $("gallery").innerHTML=(gender==="female"?[1,2,3,4,5,6,7,8].map(i=>"img/work-"+i):[1,2,3,4].map(i=>"img/work-m"+i)).map(src=>`<picture><source type="image/webp" srcset="${src}-400.webp"><img loading="lazy" decoding="async" width="600" height="800" src="${src}.jpg" alt="MJ Salon work" onload="this.classList.add('ld')" onerror="this.remove()"></picture>`).join("");
+  $("gallery").innerHTML=(gender==="female"?[1,2,3,4,5,6,7,8].map(i=>"img/work-"+i):[1,2,3,4].map(i=>"img/work-m"+i)).map(src=>`<picture><source type="image/webp" srcset="${src}-400.webp?v=33"><img loading="lazy" decoding="async" width="600" height="800" src="${src}.jpg?v=33" alt="MJ Salon work" onload="this.classList.add('ld')" onerror="this.remove()"></picture>`).join("");
   const s=DATA.settings;$("tagline").textContent=s.tagline||"";$("area").textContent=s.area||"Mardan";$("hours").textContent=s.hours||"";
   $("foot").innerHTML=`<b>${s.shop||"MJ Salon & Skin Care"}</b><br>${s.area||"Mardan"} • ${s.hours||""}<br>Booking ke liye WhatsApp karein: <b>${s.whatsapp||"0316-0084022"}</b> ya salon visit karein.`;
   const wl=waLink("Assalamualaikum! Mujhe MJ Salon mein booking karni hai.");
@@ -142,8 +142,8 @@ function svcImgHTML(s){
   if(!s.img)return "";
   const m=String(s.img).match(/^img\/svc\/(\d+)\.jpg$/);
   const bg=m&&SVC_BG[m[1]-1]?` style="background:${SVC_BG[m[1]-1]}"`:"";
-  const img=`<img loading="lazy" decoding="async" fetchpriority="low" width="600" height="450" src="${esc(s.img)}" alt="${esc(s.name)}"${bg} onload="this.classList.add('ld')" onerror="this.remove()">`;
-  return m?`<picture><source type="image/webp" srcset="img/svc/t/${m[1]}.webp">${img}</picture>`:img;
+  const img=`<img loading="lazy" decoding="async" fetchpriority="low" width="600" height="450" src="${esc(s.img)}${m?'?v=33':''}" alt="${esc(s.name)}"${bg} onload="this.classList.add('ld')" onerror="this.remove()">`;
+  return m?`<picture><source type="image/webp" srcset="img/svc/t/${m[1]}.webp?v=33">${img}</picture>`:img;
 }
 function cardHTML(s){
   const badge=s.badge||(s.fav?"⭐ Favourite":"");
