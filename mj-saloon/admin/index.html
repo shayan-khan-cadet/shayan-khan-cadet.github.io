@@ -806,7 +806,7 @@ function renderDash(){
   $("loyaltyAlerts").innerHTML=alerts.map(a=>`<div class="card alertCard"><h2>🎉 <span>${esc(a.client_name)}</span> completed ${freeEvery()-1} visits!</h2>
    <p style="line-height:1.6;margin:8px 0">This client's <b>${freeEvery()}th visit FREE</b> — ${esc(freeText())}.<br>Number: <b>${esc(a.client_phone)}</b> ${a.status==="reminded"?'<span class="badge free">Reminder sent</span>':""}</p>
    <div style="display:flex;gap:10px;flex-wrap:wrap">${waBtn(a.client_phone,`Assalamualaikum ${a.client_name}! 🎉 MJ Salon & Skin Care ki taraf se khushkhabri — aapki ${freeEvery()-1} visits mukammal ho gayi hain, is liye aapki agli (${freeEvery()}th) visit par ${freeText()} bilkul FREE hai. Booking ke liye reply karein. Shukriya!`,"💬 Send WhatsApp Reminder to Client")}
-   <button class="btn ghost small" onclick="loyaltyAlertAct(${a.id},'reminded')">Reminder Bhej Diya</button>
+   <button class="btn ghost small" onclick="loyaltyAlertAct(${a.id},'reminded')">Mark Reminder Sent</button>
    <button class="btn small" onclick="loyaltyAlertAct(${a.id},'done')">✅ Free Service De Di / Done</button></div></div>`).join("");
   const free=D.clients.filter(isFreeNext);
   $("freeList").innerHTML=free.length?`<table><tr><th>Name</th><th>Number</th><th>Progress</th><th></th></tr>${free.map(c=>`<tr><td><b>${esc(c.name)}</b> <span class="badge free">Next visit FREE</span></td><td>${esc(c.phone)}</td><td><span class="stars">${stars(c)}</span></td><td>${waBtn(c.phone,`Assalamualaikum ${c.name}! MJ Salon ki taraf se khushkhabri — aapki agli visit par ${freeText()} bilkul FREE hai. Booking ke liye reply karein.`,"Send Good News")}</td></tr>`).join("")}</table>`:'<p class="muted">No client is close to a free visit yet.</p>';
