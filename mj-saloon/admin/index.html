@@ -175,7 +175,40 @@ button:disabled{opacity:.68;cursor:wait}
 .svcCard img,#svcPick img{aspect-ratio:4/3;object-fit:cover}
 .moreBtn{width:100%;margin:12px 0}
 .roleBadge{padding:8px 14px;border-radius:999px;font-weight:800;font-size:13px;background:#3a2c10;color:var(--gold2);border:1px solid var(--gold)}
-</style></head><body><div id="busyBar"></div>
+
+/* --- v28 clean polish: spacing/hierarchy/responsive (additive only) --- */
+#netBanner{display:none;position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:150;max-width:min(94vw,720px);padding:12px 18px;border-radius:14px;font-weight:800;font-size:14.5px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);line-height:1.45}
+#netBanner.off{display:block;background:#4a1d1d;color:#ffd7d7;border:1px solid #e05252}
+#netBanner.warn{display:block;background:#4a3a10;color:#ffe9ad;border:1px solid #c9a227}
+#netBanner.ok{display:block;background:#123d22;color:#b9f4cd;border:1px solid #25d366}
+#serverStatus{margin-top:12px;font-size:13.5px;font-weight:700;color:var(--muted)}
+#app{max-width:1020px;margin:0 auto;padding:0 14px}
+header.top{padding:20px 0 2px}
+header.top h1{font-size:clamp(30px,6vw,40px);letter-spacing:.5px}
+.topbar{margin-top:10px;gap:8px}
+.clock{padding:8px 14px;font-size:13px}
+#netBadge{padding:8px 14px;font-size:12.5px}
+.panel{padding-bottom:8px}
+.card{padding:22px 20px;margin:16px 0;border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.card h2{font-size:21px;letter-spacing:.2px}
+.quick{gap:12px;margin:18px 0 4px}
+.quick button{padding:20px 16px;border-radius:20px;transition:border-color .15s,transform .15s}
+.quick button:hover{border-color:var(--gold)}
+.quick button:active{transform:scale(.985)}
+.stats{gap:12px}
+.stat{padding:18px 16px;border-radius:20px}
+.stat b{font-size:clamp(22px,5vw,29px)}
+.btn{border-radius:14px;transition:filter .15s,transform .1s}
+.btn:hover{filter:brightness(1.06)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.chips{gap:8px}
+.svcPick{scrollbar-width:thin}
+nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
+.loginCard{padding:36px 28px}
+@media(min-width:760px){.quick{grid-template-columns:repeat(4,1fr)}.stats{grid-template-columns:repeat(4,1fr)}.svcPick{max-height:440px}}
+@media(max-width:480px){.card{padding:18px 15px;margin:13px 0}.quick button{padding:16px 12px;font-size:15px}.stat{padding:15px 13px}header.top{padding-top:14px}.loginCard{padding:30px 20px}}
+@media(prefers-reduced-motion:reduce){.panel.on{animation:none}.quick button,.btn{transition:none}}
+</style></head><body><div id="busyBar"></div><div id="netBanner" role="status"></div>
 <div id="toast"></div>
 <div id="login"><div class="loginCard"><div class="logo">MJ</div><h1 class="serif">MJ Salon Admin</h1>
 <p class="muted" style="margin:8px 0 16px">POS • Clients • Bills • News<br>Password likhein</p>
@@ -183,7 +216,7 @@ button:disabled{opacity:.68;cursor:wait}
 <button class="btn" style="width:100%" onclick="doLogin()">Login Karein</button>
 <button class="btn ghost" style="width:100%;margin-top:10px" onclick="installApp()">📲 Web App Install Karein</button>
 <p class="muted clockTxt" style="margin-top:14px;font-weight:800;color:var(--gold2)"></p>
-<p class="muted" id="loginErr" style="color:#ffb3b3;margin-top:10px"></p></div></div>
+<p class="muted" id="loginErr" style="color:#ffb3b3;margin-top:10px"></p><p id="serverStatus">⏳ Server se rabta check ho raha hai…</p></div></div>
 
 <div id="app">
 <header class="top"><h1>MJ <span>Salon</span></h1>
@@ -450,49 +483,224 @@ const BUSY_TEXT={"/api/news":"⏳ News bhej raha hai…","/api/promo":"⏳ Offer
 "/api/bill-void":"⏳ Void ho raha hai…","/api/sync":"⏳ Save / Sync ho raha hai…",
 "/api/staff":"⏳ Staff add ho raha hai…","/api/backup":"⏳ Backup ban raha hai…",
 "/api/restore":"⏳ Restore ho raha hai…","/api/admin":"⏳ Data load ho raha hai…","/api/client":"⏳ Save ho raha hai…"};
-function saveLocal(){localStorage.setItem("mj_cache",JSON.stringify(D));localStorage.setItem("mj_queue",JSON.stringify(queue));$("qCount").textContent=queue.length}
-function netUI(){const on=navigator.onLine;$("netBadge").textContent=on?"Online":"Offline — data save ho raha hai";$("netBadge").className=on?"":"off";$("netBadge").id="netBadge"}
-window.addEventListener("online",()=>{netUI();syncNow()});window.addEventListener("offline",netUI);
-async function api(path,body){
+function saveLocal(){try{localStorage.setItem("mj_cache",JSON.stringify(D));localStorage.setItem("mj_queue",JSON.stringify(queue))}catch(e){if(!window.__quotaWarned){window.__quotaWarned=1;toast("⚠️ Phone storage full hai — purani photos/apps saaf karein, warna offline data save nahi hoga",1)}}const q=$("qCount");if(q)q.textContent=queue.length;netBannerRefresh()}
+/*M J-NET-START*/
+/* Connectivity core (pure, testable): retry sirf wahan jahan duplicate ka khatra nahi.
+   GET = idempotent; login = sirf network/timeout/5xx (401 ghalat password aur 429 rate-limit par KABHI retry nahi);
+   baaki POST sirf safe/idempotent ops (sync uuid-dedupe, void, settings, id-wali updates) — nayi cheez banane wale POST ek hi dafa. */
+function mjBackoff(attempt,rand){const base=Math.min(4000,500*Math.pow(2,attempt));return base+Math.floor((rand?rand():Math.random())*400)}
+function mjSafePost(path,body){
+  if(path==="/api/sync"||path==="/api/bill-void"||path==="/api/loyalty-alert"||path==="/api/settings")return true;
+  if((path==="/api/service"||path==="/api/promo"||path==="/api/news")&&body&&body.id)return true;
+  return false}
+function mjMaxAttempts(method,path,body){
+  if(method==="GET")return 3;
+  if(path==="/api/login")return 3;
+  if(mjSafePost(path,body))return 3;
+  return 1}
+function mjRetryable(err){return !!(err&&(err.kind==="network"||err.kind==="timeout"||err.kind==="server"))}
+function mjTimeoutMs(method,path){
+  if(path.indexOf("backup")>=0||path.indexOf("restore")>=0||path==="/api/sync")return 25000;
+  if(path==="/api/login")return 10000;
+  if(method==="GET")return 12000;
+  return 20000} /* unsafe POST: desktop proxy ki 20s limit ke barabar, jhoota timeout nahi */
+function mjErr(kind,status,msg){const e=new Error(msg);e.kind=kind;e.status=status||0;return e}
+function mjKindForStatus(st){return st===401?"auth":st===403?"forbidden":st===429?"ratelimit":st===408?"timeout":st>=500?"server":"client"}
+function mjMsgFor(kind,status,serverMsg){
+  if(kind==="auth")return serverMsg||"Login zaroori hai — dobara login karein";
+  if(kind==="ratelimit")return serverMsg||"Bohat zyada koshish ho gayi hain — thodi der baad dobara try karein";
+  if(kind==="forbidden")return serverMsg||"Ye kaam is login se nahi ho sakta";
+  if(kind==="timeout")return "Server jawab dene mein dair kar raha hai — internet slow hai, dobara try karein";
+  if(kind==="server")return "Server par masla hai"+(status?" ("+status+")":"")+" — thodi der baad dobara try karein, aapka data mehfooz hai";
+  if(kind==="network")return "Internet nahi hai ya server tak nahi pahuncha — connection check karke dobara try karein";
+  return serverMsg||"Masla aa gaya — dobara try karein"}
+function mjMakeApi(fetchFn,sleepFn,getToken,apiBase,randFn){
+  const inflight={};
+  async function attemptOnce(path,body,method,timeoutMs,idemKey){
+    const ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+    const headers={"Content-Type":"application/json","X-Auth-Token":getToken?getToken():""};
+    if(idemKey)headers["X-Idempotency-Key"]=idemKey;
+    const init={method:method,credentials:"include",headers:headers,body:body?JSON.stringify(body):undefined};
+    if(ctrl)init.signal=ctrl.signal;
+    let timer=null;
+    const fp=Promise.resolve().then(()=>fetchFn(apiBase+path,init));
+    fp.catch(()=>{}); /* race haarne wali request ka rejection unhandled na ho (desktop proxy signal ignore karta hai) */
+    const tp=new Promise((_,rej)=>{timer=setTimeout(()=>{if(ctrl)try{ctrl.abort()}catch(_){}rej(mjErr("timeout",0,mjMsgFor("timeout",0,"")))},timeoutMs)});
+    let r;
+    try{r=await Promise.race([fp,tp])}
+    catch(e){
+      if(e&&e.kind)throw e;
+      if(e&&e.name==="AbortError")throw mjErr("timeout",0,mjMsgFor("timeout",0,""));
+      throw mjErr("network",0,mjMsgFor("network",0,""));
+    }finally{if(timer)clearTimeout(timer)}
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok){const kind=mjKindForStatus(r.status);throw mjErr(kind,r.status,mjMsgFor(kind,r.status,d&&d.error))}
+    return d;
+  }
+  function call(path,body,opts){
+    opts=opts||{};
+    const method=body?"POST":"GET";
+    /* duplicate-submit protection: wahi POST pehle se chal raha ho to wahi promise, dusri request nahi */
+    const dedupeKey=(method==="POST"&&!opts.noDedupe)?path+"|"+JSON.stringify(body):null;
+    if(dedupeKey&&inflight[dedupeKey])return inflight[dedupeKey];
+    const max=opts.attempts||mjMaxAttempts(method,path,body);
+    const timeoutMs=opts.timeoutMs||mjTimeoutMs(method,path);
+    const idemKey=(method==="POST"&&(mjSafePost(path,body)||path==="/api/login"))?("mj-"+Date.now().toString(36)+"-"+Math.random().toString(16).slice(2,10)):null;
+    const p=(async()=>{
+      let lastErr=null;
+      for(let i=0;i<max;i++){
+        try{return await attemptOnce(path,body,method,timeoutMs,idemKey)}
+        catch(e){lastErr=e;if(i<max-1&&mjRetryable(e)){await sleepFn(mjBackoff(i,randFn));continue}throw e}
+      }
+      throw lastErr;
+    })();
+    if(dedupeKey){inflight[dedupeKey]=p;const clear=()=>{if(inflight[dedupeKey]===p)delete inflight[dedupeKey]};p.then(clear,clear)}
+    return p;
+  }
+  return call;
+}
+/*M J-NET-END*/
+const __mjSleep=ms=>new Promise(r=>setTimeout(r,ms));
+const __mjApi=mjMakeApi((u,i)=>fetch(u,i),__mjSleep,()=>token,API);
+let __serverReachable=null,__wasOffline=false,__bannerTimer=null;
+function netBannerRefresh(){
+  const b=$("netBanner");if(!b)return;
+  if(!navigator.onLine){b.className="off";b.textContent="📴 Internet band hai — bill/client yahan save hota rahega"+(queue.length?" ("+queue.length+" sync baaki)":"")+" — net aate hi khud sync ho jayega";return}
+  if(__serverReachable===false){b.className="warn";b.textContent="⚠️ Internet hai magar server se rabta nahi ho raha — data yahan mehfooz hai"+(queue.length?" ("+queue.length+" sync baaki)":"")+" — khud dobara try hota rahega";return}
+  if(b.className!=="ok"){b.className="";b.textContent=""}
+}
+function netUI(){const on=navigator.onLine;const nb=$("netBadge");if(nb){nb.textContent=on?(__serverReachable===false?"Server se rabta nahi":"Online"):"Offline — data save ho raha hai";nb.className=on&&__serverReachable!==false?"":"off";nb.id="netBadge"}netBannerRefresh()}
+function markReachable(ok){
+  const changed=__serverReachable!==ok;__serverReachable=ok;
+  const ss=$("serverStatus");
+  if(ss)ss.textContent=ok?"✅ Server se rabta tayyar hai":(!navigator.onLine?"📴 Internet band hai — pehle ek dafa online login zaroori hai":"⚠️ Server se rabta nahi ho raha — login par khud dobara try hoga");
+  if(ok&&changed){const b=$("netBanner");if(b&&navigator.onLine){b.className="ok";b.textContent="✅ Server se rabta wapas aa gaya"+(queue.length?" — sync ho raha hai…":"");clearTimeout(__bannerTimer);__bannerTimer=setTimeout(()=>{b.className="";b.textContent="";netBannerRefresh()},4000)}}
+  netUI();
+}
+/* Connection warmup/ping: halki /api/news (login nahi chahiye) — app khulte hi, login screen par, wapas aane par */
+let __warmAt=0,__warmBusy=false;
+async function warmup(force){
+  if(__warmBusy||!navigator.onLine){netUI();return}
+  if(!force&&Date.now()-__warmAt<45000)return;
+  __warmBusy=true;__warmAt=Date.now();
+  try{
+    const fp=fetch(API+"/api/news",{cache:"no-store"});fp.catch(()=>{});
+    const r=await Promise.race([fp,__mjSleep(4000).then(()=>{throw mjErr("timeout",0,"")})]);
+    markReachable(!!(r&&r.ok));
+  }catch(e){markReachable(false)}
+  finally{__warmBusy=false}
+}
+window.addEventListener("online",()=>{netUI();warmup(true);syncNow();if(token)refresh()});
+window.addEventListener("offline",()=>{__wasOffline=true;netUI()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){warmup();if(queue.length)syncNow()}});
+window.addEventListener("focus",()=>{warmup();if(queue.length)syncNow()});
+async function api(path,body,opts){
   const done=busyStart(BUSY_TEXT[path]||"⏳ Kaam ho raha hai…",path==="/api/admin"?null:undefined);
   try{
-    const ctrl=new AbortController();const slow=path.includes("backup")||path.includes("sync")||path.includes("restore");
-    const timer=setTimeout(()=>ctrl.abort(),slow?30000:15000);
-    let r;try{r=await fetch(API+path,{method:body?"POST":"GET",credentials:"include",signal:ctrl.signal,headers:{"Content-Type":"application/json","X-Auth-Token":token},body:body?JSON.stringify(body):undefined})}
-    catch(e){if(e&&e.name==="AbortError")throw new Error("Server jawab dene mein dair kar raha hai — internet check karke dobara try karein");throw e}
-    finally{clearTimeout(timer)}
-    const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Masla aa gaya");return d;
+    const d=await __mjApi(path,body,opts);
+    markReachable(true);
+    return d;
   }catch(e){
-    if(e instanceof TypeError)throw new Error("Internet nahi hai ya server tak nahi pahuncha — dobara try karein");
+    if(e&&(e.kind==="network"||e.kind==="timeout"||e.kind==="server"))markReachable(false);
+    if(e&&e.kind==="auth"&&path!=="/api/login"&&token)sessionExpired();
     throw e;
   }finally{done()}
 }
+/* Session: server token 30 din ka hai (role.exp.sig), refresh endpoint nahi — expiry pehchan kar saaf message, queue/cache mehfooz */
+function tokenExp(t){const p=String(t||"").split(".");const exp=parseInt(p[1]||"0")||0;return exp>1000000000?exp:0}
+function storeSession(d){token=d.token;myRole=d.role||"owner";localStorage.setItem("mj_token",token);localStorage.setItem("mj_role",myRole);const exp=tokenExp(token);if(exp)localStorage.setItem("mj_token_exp",String(exp))}
+function clearSession(){token="";myRole="owner";localStorage.removeItem("mj_token");localStorage.removeItem("mj_role");localStorage.removeItem("mj_token_exp")}
+let __sessionMsgShown=false;
+function sessionExpired(){
+  if(__sessionMsgShown)return;__sessionMsgShown=true;
+  clearSession();
+  $("app").style.display="none";const tb=$("tabs");if(tb)tb.style.display="none";$("login").style.display="flex";
+  $("loginErr").textContent="🔑 Session khatam ho gaya hai — dobara login karein. Offline data mehfooz hai"+(queue.length?" ("+queue.length+" sync baaki, login ke baad khud sync hoga)":"")+".";
+  netUI();warmup(true);
+}
+
 function togglePw(){const i=$("pw");const show=i.type==="password";i.type=show?"text":"password";$("pwEye").textContent=show?"🙈":"👁️";i.focus()}
 function capsCheck(e){try{$("capsWarn").style.display=e.getModifierState&&e.getModifierState("CapsLock")?"block":"none"}catch(_){}}
+let __loginBusy=false;
 async function doLogin(){
+  if(__loginBusy)return;
   const pw=$("pw").value.trim();
   if(!pw){$("loginErr").textContent="Pehle password likhein";return}
-  $("loginErr").textContent="";
-  try{const d=await api("/api/login",{password:pw});token=d.token;myRole=d.role||"owner";localStorage.setItem("mj_token",token);localStorage.setItem("mj_role",myRole);enter()}
-  catch(e){$("loginErr").textContent=!navigator.onLine?"Internet nahi hai — pehle ek dafa online login zaroori hai":(String(e.message).includes("Password ghalat")?"❌ Password ghalat hai — 👁️ daba kar password dekh lein, Caps Lock check karein. Agar password Settings se badla tha to naya wala likhein, purana temporary password ab nahi chalega.":"❌ "+e.message)}
+  if(!navigator.onLine){$("loginErr").textContent="📴 Internet band hai — pehle ek dafa online login zaroori hai. Net on karke dobara try karein.";return}
+  __loginBusy=true;$("loginErr").textContent="";
+  try{const d=await api("/api/login",{password:pw});storeSession(d);__sessionMsgShown=false;$("pw").value="";enter()}
+  catch(e){
+    const k=e&&e.kind;
+    $("loginErr").textContent=
+      k==="auth"?"❌ Password ghalat hai — 👁️ daba kar password dekh lein, Caps Lock check karein. Agar password Settings se badla tha to naya wala likhein, purana temporary password ab nahi chalega.":
+      k==="ratelimit"?"⏳ "+e.message+" Bar bar try na karein, waqt poora honay par ek dafa sahi password likhein.":
+      k==="timeout"?"🐢 Internet bohat slow hai — server ne waqt par jawab nahi diya. Thodi der ruk kar dobara Login dabayein.":
+      k==="server"?"🛠️ "+e.message:
+      k==="network"?"📴 Internet nahi hai ya server tak nahi pahuncha — connection check karke dobara try karein.":
+      "❌ "+(e&&e.message||"Login nahi hua");
+  }finally{__loginBusy=false}
 }
-function logout(){token="";myRole="owner";localStorage.removeItem("mj_token");localStorage.removeItem("mj_role");location.reload()}
+function logout(){clearSession();location.reload()}
 function applyRole(){const staff=myRole==="staff";const rb=$("roleBadge");if(rb){rb.style.display="";rb.textContent=staff?"👥 Staff Login":"👑 Owner Login"}document.querySelectorAll(".ownerOnly").forEach(el=>el.style.display=staff?"none":"");const rep=document.querySelector('nav.tabs button[data-tab="reports"]');if(rep)rep.style.display=staff?"none":"";if(staff&&activeTab==="reports")goTab("dash")}
 async function saveStaffPw(btn){const done=busyStart("⏳ Staff password save ho raha hai…",btn);try{const d=await api("/api/staff-password",{password:$("staffPw").value});$("staffPw").value="";toast(d.staff_login?"✅ Staff login on ho gaya — staff ko ye password dein":"✅ Staff login band ho gaya")}catch(e){toast("❌ Nahi hua: "+e.message,1)}finally{done()}}
 async function loadAutoBackups(btn){const done=busyStart("⏳ Auto backups aa rahe hain…",btn);try{const d=await api("/api/backups");const list=d.backups||[];$("autoBackupList").innerHTML=list.length?list.map(b=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><span>🕐 ${fmtDT(b.created)}<br><span class="muted">${b.kind==="cron"?"Rozana auto":"Auto"} • ${Math.max(1,Math.round((b.size||0)/1024))} KB</span></span><button class="btn ghost small" onclick="downloadAutoBackup(${b.id},this)">⬇️ Download</button></div>`).join(""):'<div class="emptyState"><span class="ic">🕐</span><b>Abhi koi auto backup nahi</b><br>Pehla backup aaj raat khud ban jayega.</div>'}catch(e){toast("❌ Backups nahi aaye: "+e.message,1)}finally{done()}}
 async function downloadAutoBackup(id,btn){const done=busyStart("⏳ Backup download ho raha hai…",btn);try{const d=await api("/api/backup-download?id="+id);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}));a.download="mj-salon-auto-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();toast("✅ Auto backup download ho gaya 💾")}catch(e){toast("❌ Download nahi hua: "+e.message,1)}finally{done()}}
-async function enter(){tickClock();applyRole();applyPageSize();const pw=$("printerWidth");if(pw)pw.value=printerW();$("login").style.display="none";$("app").style.display="block";$("tabs").style.display="flex";netUI();renderAll();showSkeleton();await refresh();syncNow()}
-async function refresh(){try{const d=await api("/api/admin");if(d.role){myRole=d.role;localStorage.setItem("mj_role",myRole)}D=d;saveLocal();applyRole();renderAll()}catch(e){if(String(e.message).includes("Login"))logout()}}
+async function enter(){tickClock();applyRole();applyPageSize();const pw=$("printerWidth");if(pw)pw.value=printerW();$("login").style.display="none";$("app").style.display="block";$("tabs").style.display="flex";netUI();renderAll();showSkeleton();warmup();await refresh();syncNow()}
+let __refreshBusy=null;
+function refresh(){
+  if(__refreshBusy)return __refreshBusy;
+  __refreshBusy=(async()=>{
+    try{const d=await api("/api/admin");if(d.role){myRole=d.role;localStorage.setItem("mj_role",myRole)}D=d;saveLocal();applyRole();renderAll()}
+    catch(e){renderAll()/* purana cache data dikhta rahe, banner wajah bata raha hai; 401 par sessionExpired khud chala */}
+    finally{__refreshBusy=null}
+  })();
+  return __refreshBusy;
+}
 function goTab(name){const b=document.querySelector('nav.tabs button[data-tab="'+name+'"]');if(b)tab(name,b)}
 function tab(name,btn){activeTab=name;document.querySelectorAll(".panel").forEach(p=>p.classList.remove("on"));$("p-"+name).classList.add("on");renderPanel(name);
   document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");window.scrollTo(0,0)}
-async function syncNow(manual){
-  if(!queue.length){if(manual)toast("Sab sync hai ✓");return}
-  if(!navigator.onLine){if(manual)toast("Offline hai — net aate hi sync hoga");return}
-  try{const ops=queue.slice();await api("/api/sync",{ops});queue=queue.slice(ops.length);saveLocal();toast("✅ Sync ho gaya");refresh()}
-  catch(e){if(manual)toast("❌ Sync nahi hua, dobara try karein",1)}
+let __syncBusy=null,__syncRetryN=0,__syncTimer=null;
+function scheduleSyncRetry(){
+  if(__syncTimer||!queue.length)return;
+  const wait=Math.min(60000,5000*Math.pow(2,__syncRetryN));__syncRetryN++;
+  __syncTimer=setTimeout(()=>{__syncTimer=null;syncNow()},wait);
 }
-function queueOp(type,payload,uuid){queue.push({uuid:uuid||uid(),type,payload});saveLocal();syncNow()}
+function syncNow(manual){
+  if(__syncBusy)return __syncBusy;
+  if(!queue.length){if(manual)toast("Sab sync hai ✓");return Promise.resolve()}
+  if(!navigator.onLine){if(manual)toast("Offline hai — net aate hi khud sync hoga");netUI();return Promise.resolve()}
+  if(!token){if(manual)toast("Pehle login karein — phir sync hoga");return Promise.resolve()}
+  __syncBusy=(async()=>{
+    try{
+      while(queue.length&&navigator.onLine&&token){
+        const ops=queue.slice(0,200);
+        const r=await api("/api/sync",{ops});
+        const doneIds={};ops.forEach(o=>doneIds[o.uuid]=1);
+        queue=queue.filter(o=>!doneIds[o.uuid]);
+        /* server ke asal bill number/hash local bill par laga do (offline bill ka number pakka ho jata hai) */
+        ((r&&r.results)||[]).forEach(res=>{
+          if(!res||!res.uuid)return;
+          const b=(D.bills||[]).find(x=>x.uuid===res.uuid);
+          if(b){if(res.bill_no)b.bill_no=res.bill_no;if(res.hash)b.hash=res.hash}
+        });
+        saveLocal();
+        if(ops.length<200)break;
+      }
+      __syncRetryN=0;
+      toast("✅ Sync ho gaya — sab data server par mehfooz hai");
+      refresh();
+    }catch(e){
+      if(e&&e.kind==="auth"){/* sessionExpired chal chuka, login ke baad sync hoga */}
+      else{if(manual)toast("❌ Sync nahi hua: "+e.message+" — khud dobara try hoga",1);scheduleSyncRetry()}
+    }finally{__syncBusy=null;netUI()}
+  })();
+  return __syncBusy;
+}
+function queueOp(type,payload,uuid){
+  const id=uuid||uid();
+  if(queue.some(o=>o.uuid===id))return id; /* wahi op dobara queue nahi hoga */
+  queue.push({uuid:id,type,payload});saveLocal();syncNow();return id;
+}
 function freeEvery(){return Math.max(2,parseInt(D.settings.free_every||"6")||6)}
 function loyalty(c){const need=freeEvery()-1,paid=(c&&c.paid_visit_days!=null)?c.paid_visit_days:Math.max(0,(c&&c.visits||0)-((c&&c.free_visit_days)||0));
  const freeDays=(c&&c.free_visit_days)||0,earned=Math.floor(paid/need),redeemed=Math.min(earned,freeDays),pending=(c&&c.pending_free!=null)?c.pending_free:Math.max(0,earned-redeemed);
@@ -775,11 +983,12 @@ function saveBill(mode){
   const billNo=nextBillNo();
   const prevHash=(D.bills.find(b=>b.hash)||{}).hash||"GENESIS";
   const created=new Date().toISOString();
-  const bill={client_id:client?client.id:null,client_uuid:clientUuid,client_name:name,phone,items:cart.slice(),
+  const billUuid=uid();
+  const bill={uuid:billUuid,client_id:client?client.id:null,client_uuid:clientUuid,client_name:name,phone,items:cart.slice(),
     subtotal:sub,discount:disc,discount_percent:m.pct,total:m.total,cash_received:m.cash,balance:m.balance,
     payment:$("posPayment").value,staff:$("posStaff").value.trim(),created,bill_no:billNo,status:"final",
     prev_hash:prevHash,hash:simpleHash(prevHash+"|"+billNo+"|"+created+"|"+m.total+"|"+JSON.stringify(cart))};
-  queueOp("bill",bill);
+  queueOp("bill",bill,billUuid);
   D.bills.unshift({...bill,items:JSON.stringify(bill.items)});
   if(client){const pkDay=d=>new Date(new Date(d).getTime()+5*3600e3).toISOString().slice(0,10);
    const already=D.bills.some(b=>b.status!=="void"&&waNum(b.phone)===waNum(phone)&&pkDay(b.created)===pkDay(created));
@@ -864,8 +1073,9 @@ function renderClients(){
 function addVisit(){
   const sel=$("visitClient").value;const c=D.clients.find(x=>String(x.uuid||x.id)===sel);
   if(!c){toast("Pehle client dalein");return}
-  const payload={client_id:c.id||null,client_uuid:c.uuid||"",service:$("visitService").value.trim(),amount:parseInt($("visitAmount").value||"0")||0,created:new Date().toISOString()};
-  queueOp("visit",payload);
+  const visitUuid=uid();
+  const payload={uuid:visitUuid,client_id:c.id||null,client_uuid:c.uuid||"",service:$("visitService").value.trim(),amount:parseInt($("visitAmount").value||"0")||0,created:new Date().toISOString()};
+  queueOp("visit",payload,visitUuid);
   D.visits.unshift({...payload,client_name:c.name});saveLocal();renderAll();
   toast("✅ Note save ho gaya — loyalty visit sirf bill se count hogi");
 }
@@ -1150,10 +1360,26 @@ async function restoreBackup(input){
   catch(e){toast("❌ Restore nahi hua: "+e.message,1)}
 }
 async function changePw(){
-  try{const d=await api("/api/password",{password:$("newPw").value});token=d.token;myRole="owner";localStorage.setItem("mj_token",token);localStorage.setItem("mj_role",myRole);$("newPw").value="";toast("✅ Password badal gaya 🔑")}
+  try{const d=await api("/api/password",{password:$("newPw").value});storeSession({token:d.token,role:"owner"});$("newPw").value="";toast("✅ Password badal gaya 🔑")}
   catch(e){toast("❌ "+e.message,1)}
 }
-if(token)enter();
+/* Boot: login reopen par yaad rahe (30 din token), expire ho to saaf message; warmup login screen par bhi */
+(function bootSession(){
+  netUI();warmup(true);
+  if(!token)return;
+  const exp=tokenExp(token);
+  if(exp&&exp*1000<Date.now()){
+    clearSession();
+    $("loginErr").textContent="🔑 Pichla login expire ho gaya hai — dobara login karein. Offline data mehfooz hai"+(queue.length?" ("+queue.length+" sync baaki)":"")+".";
+    return;
+  }
+  enter();
+  if(exp&&exp*1000-Date.now()<3*86400e3){
+    const day=new Date().toDateString();
+    if(localStorage.getItem("mj_exp_warn")!==day){localStorage.setItem("mj_exp_warn",day);
+      setTimeout(()=>toast("🔑 Login "+Math.max(1,Math.ceil((exp*1000-Date.now())/86400e3))+" din mein expire hoga — us waqt dobara password likhna hoga"),2500)}
+  }
+})();
 
 
 /* ===== App update check =====
