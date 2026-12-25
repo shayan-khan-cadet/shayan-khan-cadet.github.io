@@ -155,6 +155,9 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
 .spin{display:inline-block;width:17px;height:17px;border:3px solid rgba(0,0,0,.25);border-top-color:currentColor;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px;margin-right:8px}
 @keyframes sp{to{transform:rotate(360deg)}}
 button:disabled{opacity:.68;cursor:wait}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#svcPick button img,#svcPick .addBadge{pointer-events:none}
+.qty button:active,.chips button:active,.svcPick button:active{transform:scale(.96)}
 #toast.err{background:var(--red);color:#fff}
 .badge.gift{background:#3b2a05;color:#ffd977;border:1px solid #a97c1c}
 .loyaltyBox{margin-top:12px;padding:13px 15px;border:1px solid #6b5316;border-radius:14px;background:linear-gradient(135deg,#241b05,#171208);line-height:1.55}
@@ -177,7 +180,7 @@ button:disabled{opacity:.68;cursor:wait}
 .roleBadge{padding:8px 14px;border-radius:999px;font-weight:800;font-size:13px;background:#3a2c10;color:var(--gold2);border:1px solid var(--gold)}
 
 /* --- v28 clean polish: spacing/hierarchy/responsive (additive only) --- */
-#netBanner{display:none;position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:150;max-width:min(94vw,720px);padding:12px 18px;border-radius:14px;font-weight:800;font-size:14.5px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);line-height:1.45}
+#netBanner{pointer-events:none;display:none;position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:150;max-width:min(94vw,720px);padding:12px 18px;border-radius:14px;font-weight:800;font-size:14.5px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);line-height:1.45}
 #netBanner.off{display:block;background:#4a1d1d;color:#ffd7d7;border:1px solid #e05252}
 #netBanner.warn{display:block;background:#4a3a10;color:#ffe9ad;border:1px solid #c9a227}
 #netBanner.ok{display:block;background:#123d22;color:#b9f4cd;border:1px solid #25d366}
@@ -214,7 +217,7 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
 <p class="muted" style="margin:8px 0 16px">POS • Clients • Bills • News<br>Owner: sirf password likhein<br>Staff: apna username + password likhein</p>
 <input id="loginUser" placeholder="Staff username (owner ke liye khali chhorein)" autocomplete="username" style="margin-bottom:10px">
 <div style="position:relative"><input type="password" id="pw" placeholder="Password" autocomplete="current-password" style="padding-right:52px" onkeydown="capsCheck(event);if(event.key==='Enter')doLogin()"><button type="button" id="pwEye" aria-label="Password dikhayein" onclick="togglePw()" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:22px;cursor:pointer;padding:8px">👁️</button></div><p class="muted" id="capsWarn" style="color:#ffd166;margin-top:6px;display:none">⚠️ Caps Lock ON hai — password ghalat ja sakta hai</p>
-<button class="btn" style="width:100%" onclick="doLogin()">Login Karein</button>
+<button class="btn" style="width:100%" onclick="doLogin(this)">Login Karein</button>
 <button class="btn ghost" style="width:100%;margin-top:10px" onclick="installApp()">📲 Web App Install Karein</button>
 <p class="muted clockTxt" style="margin-top:14px;font-weight:800;color:var(--gold2)"></p>
 <p class="muted" id="loginErr" style="color:#ffb3b3;margin-top:10px"></p><p id="serverStatus">⏳ Server se rabta check ho raha hai…</p></div></div>
@@ -293,12 +296,12 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
     </div>
     <div id="priceBox"></div>
     <div class="actions">
-      <button class="btn green big" onclick="saveBill('whatsapp')">💬 Bill Save + WhatsApp par Receipt Bhejein</button>
+      <button class="btn green big" onclick="saveBill('whatsapp',this)">💬 Bill Save + WhatsApp par Receipt Bhejein</button>
       <div class="two">
-        <button class="btn big" onclick="saveBill('print')">🖨️ Bill Save + Thermal Print</button>
-        <button class="btn ghost big" onclick="saveBill(false)">Sirf Bill Save Karein</button>
+        <button class="btn big" onclick="saveBill('print',this)">🖨️ Bill Save + Thermal Print</button>
+        <button class="btn ghost big" onclick="saveBill(false,this)">Sirf Bill Save Karein</button>
       </div>
-      <button class="btn ghost" onclick="cart=[];renderCart()">Cart Saaf Karein</button>
+      <button class="btn ghost" onclick="if(cart.length){cart=[];renderCart();toast('✅ Cart saaf ho gaya')}else toast('Cart pehle se khali hai')">Cart Saaf Karein</button>
     </div>
     <p class="muted" style="margin-top:14px">🧾 <span id="nextBillNo" style="font-weight:900;color:var(--gold2)"></span> — bill number khud lagta hai, koi number skip/repeat nahi hota. Save honay ke baad bill edit/delete nahi ho sakta; ghalti ho to Void karein, record wajah ke saath reh jayega. Internet na ho to bhi bill banega aur net aate hi sync ho jayega.</p>
     <label class="fl">Thermal printer paper size</label>
@@ -312,10 +315,10 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
     <div class="step"><div class="n">✓</div><div><h2>Receipt <span>Tayyar</span> Hai</h2><small id="receiptFor"></small></div></div>
     <div class="receiptPreview" id="receiptPreview"></div>
     <div class="actions">
-      <button class="btn green big" onclick="shareLastReceipt()">💬 WhatsApp par Receipt Bhejein</button>
+      <button class="btn green big" onclick="shareLastReceipt(this)">💬 WhatsApp par Receipt Bhejein</button>
       <div class="two">
-        <button class="btn big" onclick="printLastReceipt()">🖨️ Thermal Print Karein</button>
-        <button class="btn ghost big" onclick="downloadLastReceipt()">⬇️ Receipt Photo Download</button>
+        <button class="btn big" onclick="printLastReceipt(this)">🖨️ Thermal Print Karein</button>
+        <button class="btn ghost big" onclick="downloadLastReceipt(this)">⬇️ Receipt Photo Download</button>
       </div>
       <button class="btn ghost" onclick="newBill()">➕ Naya Bill Banayein</button>
     </div>
@@ -490,22 +493,32 @@ let __toastT=null;
 function toast(m,err){const t=$("toast");t.textContent=m;t.className=err?"err":"";t.style.display="block";
   clearTimeout(__toastT);__toastT=setTimeout(()=>t.style.display="none",arguments[2]||(err?5200:3600))}
 /* ---- Loading feedback: har button par spinner, double-tap band ---- */
-window.__lastBtn=null;window.__lastClickAt=0;let __busyN=0;
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");
-  if(b){window.__lastBtn=b;window.__lastClickAt=Date.now()}},true);
+let __busyN=0;
+/* Sirf wahi button lock hoga jo handler ne khud diya ho. Background sync/refresh
+   kabhi user ke click walay button ko lock nahi karega (billing buttons kabhi
+   kaam na karne ki asal wajah yahi thi). */
 function busyStart(text,btn){
   __busyN++;const bar=$("busyBar");if(bar)bar.classList.add("on");
-  if(btn===undefined&&Date.now()-window.__lastClickAt<2500)btn=window.__lastBtn;
-  let restore=null;
+  let restore=null,watchdog=null;
   if(btn&&btn.isConnected&&!btn.dataset.busy){
     btn.dataset.busy="1";btn.dataset.html=btn.innerHTML;btn.disabled=true;
     btn.innerHTML='<span class="spin"></span>'+text;
-    restore=()=>{if(btn.dataset.busy){btn.innerHTML=btn.dataset.html;btn.disabled=false;delete btn.dataset.busy;delete btn.dataset.html}};
+    restore=()=>{if(watchdog)clearTimeout(watchdog);
+      if(btn.dataset.busy){btn.innerHTML=btn.dataset.html;btn.disabled=false;delete btn.dataset.busy;delete btn.dataset.html}};
+    watchdog=setTimeout(()=>{if(restore)restore()},30000); /* lock kabhi phansa na rahe */
   }
   let done=false;
   return ()=>{if(done)return;done=true;__busyN=Math.max(0,__busyN-1);
     if(!__busyN&&bar)bar.classList.remove("on");if(restore)restore()};
 }
+/* Pointer dabaye hue ho to background re-render rok do: mousedown/mouseup ke
+   beech button replace ho jaye to click ghayab ho jata tha. */
+let __pointerDown=false,__renderPending=false;
+document.addEventListener("pointerdown",()=>{__pointerDown=true},true);
+const __pointerUp=()=>{if(!__pointerDown)return;__pointerDown=false;
+  if(__renderPending){__renderPending=false;setTimeout(()=>renderAll(),60)}};
+document.addEventListener("pointerup",__pointerUp,true);
+document.addEventListener("pointercancel",__pointerUp,true);
 const BUSY_TEXT={"/api/news":"⏳ News bhej raha hai…","/api/promo":"⏳ Offer save ho raha hai…","/api/service":"⏳ Save ho raha hai…",
 "/api/service-delete":"⏳ Hata raha hai…","/api/login":"⏳ Login ho raha hai…",
 "/api/settings":"⏳ Save ho raha hai…","/api/password":"⏳ Password badal raha hai…",
@@ -624,7 +637,7 @@ window.addEventListener("offline",()=>{__wasOffline=true;netUI()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){warmup();if(queue.length)syncNow()}});
 window.addEventListener("focus",()=>{warmup();if(queue.length)syncNow()});
 async function api(path,body,opts){
-  const done=busyStart(BUSY_TEXT[path]||"⏳ Kaam ho raha hai…",path==="/api/admin"?null:undefined);
+  const done=busyStart(BUSY_TEXT[path]||"⏳ Kaam ho raha hai…",(opts&&opts.btn)||null);
   try{
     const d=await __mjApi(path,body,opts);
     markReachable(true);
@@ -651,13 +664,13 @@ function sessionExpired(){
 function togglePw(){const i=$("pw");const show=i.type==="password";i.type=show?"text":"password";$("pwEye").textContent=show?"🙈":"👁️";i.focus()}
 function capsCheck(e){try{$("capsWarn").style.display=e.getModifierState&&e.getModifierState("CapsLock")?"block":"none"}catch(_){}}
 let __loginBusy=false;
-async function doLogin(){
+async function doLogin(btn){
   if(__loginBusy)return;
   const pw=$("pw").value.trim();
   if(!pw){$("loginErr").textContent="Pehle password likhein";return}
   if(!navigator.onLine){$("loginErr").textContent="📴 Internet band hai — pehle ek dafa online login zaroori hai. Net on karke dobara try karein.";return}
   __loginBusy=true;$("loginErr").textContent="";
-  try{const d=await api("/api/login",{password:pw,username:($("loginUser").value||"").trim()});storeSession(d);__sessionMsgShown=false;$("pw").value="";enter()}
+  try{const d=await api("/api/login",{password:pw,username:($("loginUser").value||"").trim()},{btn});storeSession(d);__sessionMsgShown=false;$("pw").value="";enter()}
   catch(e){
     const k=e&&e.kind;
     $("loginErr").textContent=
@@ -771,7 +784,7 @@ function fillPosStaff(){const sel=$("posStaff");if(!sel)return;const cur=sel.val
   sel.innerHTML='<option value="">Koi staff nahi</option>'+(D.staff||[]).filter(x=>x.active!==0).map(x=>`<option value="${x.id}" data-name="${esc(x.name)}">${esc(x.name)}${x.role_title?" — "+esc(x.role_title):""}</option>`).join("");
   if([...sel.options].some(o=>o.value===cur))sel.value=cur}
 function renderPanel(n){if(n==="staff"){loadStaff()}else if(n==="pos"){fillPosClients();fillPosStaff();posLoyaltyPreview();renderPick();renderCart();renderBills();renderBillStats()}else if(n==="clients"){renderClients();renderVisits()}else if(n==="services")renderServices();else if(n==="news"){renderNews();renderPromoOffers()}else if(n==="reports"){renderReports();renderPromo()}else if(n==="settings")fillSettings();else renderDash()}
-function renderAll(){tickClock();renderDash();renderPanel(activeTab);$("qCount").textContent=queue.length}
+function renderAll(){if(__pointerDown){__renderPending=true;return}tickClock();renderDash();renderPanel(activeTab);$("qCount").textContent=queue.length}
 function showSkeleton(){const sk='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';["billList","clientList","serviceList","newsList"].forEach(id=>{const el=$(id);if(el&&!el.innerHTML.trim())el.innerHTML=sk})}
 function renderDash(){
   const today=new Date().toDateString();
@@ -801,7 +814,8 @@ function renderDash(){
 }
 let pickGender="";
 function setPickGender(g,btn){pickGender=g;document.querySelectorAll("#genderChips button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");renderPick()}
-let pickLimit=60;function renderPick(){
+let pickLimit=60,__pickSig="";
+function renderPick(){
   const q=($("posSearch").value||"").toLowerCase();
   const all=D.services.filter(s=>s.active);
   const list=all.filter(s=>(!pickGender||s.gender===pickGender)&&(!q||(s.name+" "+s.cat+" "+s.gender).toLowerCase().includes(q)));
@@ -809,10 +823,14 @@ let pickLimit=60;function renderPick(){
   $("pickCount").textContent=list.length+" / "+all.length+" services";
   const gc=document.querySelectorAll("#genderChips button");
   if(gc.length===3){gc[0].textContent="Sab Services ("+all.length+")";gc[1].textContent="👩 Female ("+all.filter(s=>s.gender==="female").length+")";gc[2].textContent="👨 Male ("+all.filter(s=>s.gender==="male").length+")"}
+  const sig=pickGender+"|"+q+"|"+pickLimit+"|"+list.map(x=>x.id+":"+(x.fav?1:0)+":"+x.price_text).join(",");
+  if(sig===__pickSig&&$("svcPick").children.length){syncPickState();return}
+  __pickSig=sig;
+  const __scroll=$("svcPick").scrollTop;
   const qtyMap={};cart.forEach(c=>qtyMap[c.id]=c.qty);
   $("svcPick").innerHTML=list.slice(0,pickLimit).map(s=>{const q=qtyMap[s.id]||0;return `<button data-svc="${s.id}" class="${q?"added":""}" aria-pressed="${q?"true":"false"}" onclick="addToCart(${s.id},this)">${svcPic(s)?`<img loading="lazy" decoding="async" src="${esc(svcPic(s))}" alt="" style="width:44px;height:34px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-right:7px" onerror="this.remove()">`:""}${s.fav?"⭐ ":""}${esc(s.name)} <span class="muted">(${s.gender==="male"?"M":"F"} • ${esc(s.cat)})</span><b>${esc(s.price_text)}</b><span class="addBadge">✅ Add ho gaya${q?" ×"+q:""}</span></button>`}).join("")+(list.length>pickLimit?`<button onclick="pickLimit+=90;renderPick()" style="text-align:center">⬇️ Aur services dikhayein (${list.length-pickLimit} baaki)</button>`:"")||'<p class="muted">Service nahi mili</p>';
+  $("svcPick").scrollTop=__scroll;
   syncPickState();
-
 }
 function syncPickState(){
   const qtyMap={};cart.forEach(c=>qtyMap[c.id]=c.qty);
@@ -914,7 +932,7 @@ function showReceipt(b,scroll=true){
   if(scroll)$("receiptPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function printReceipt(b){applyPageSize();$("billPrint").innerHTML=billHTML(b);setTimeout(()=>window.print(),200)}
-function printLastReceipt(){if(lastBill)printReceipt(lastBill)}
+function printLastReceipt(btn){if(!lastBill){toast("Pehle bill save karein",1);return}const done=busyStart("⏳ Print khul raha hai…",btn||null);printReceipt(lastBill);setTimeout(done,900)}
 function newBill(){$("receiptPanel").style.display="none";$("posName").value="";$("posPhone").value="";cart=[];renderCart();window.scrollTo({top:0,behavior:"smooth"});$("posName").focus()}
 function receiptText(b){
   const s=D.settings,items=billItems(b);
@@ -976,8 +994,8 @@ async function receiptImageBlob(b){
   x.fillText("Service achi lagi to Google par honest review dein ⭐",W/2,y);
   return new Promise(r=>cv.toBlob(r,"image/png"));
 }
-async function shareReceipt(b){
-  const text=receiptText(b);const done=busyStart("⏳ Receipt ban rahi hai…");
+async function shareReceipt(b,btn){
+  const text=receiptText(b);const done=busyStart("⏳ Receipt ban rahi hai…",btn||null);
   try{
     const blob=await receiptImageBlob(b);
     const file=new File([blob],"MJ-Salon-Receipt-Bill-"+(b.bill_no||"")+".png",{type:"image/png"});
@@ -994,18 +1012,21 @@ async function shareReceipt(b){
   }catch(e){if(e&&e.name!=="AbortError")toast("❌ Share nahi hua — dobara try karein",1)}
   finally{done()}
 }
-function shareLastReceipt(){if(lastBill)shareReceipt(lastBill)}
-async function downloadLastReceipt(){if(!lastBill)return;const done=busyStart("⏳ Receipt photo ban rahi hai…");
+function shareLastReceipt(btn){if(lastBill)shareReceipt(lastBill,btn);else toast("Pehle bill save karein",1)}
+async function downloadLastReceipt(btn){if(!lastBill){toast("Pehle bill save karein",1);return}const done=busyStart("⏳ Receipt photo ban rahi hai…",btn||null);
   try{const blob=await receiptImageBlob(lastBill);
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);
   a.download="MJ-Salon-Receipt-Bill-"+(lastBill.bill_no||"")+".png";a.click();toast("✅ Receipt photo download ho gayi")}
   catch(e){toast("❌ Photo nahi bani — dobara try karein",1)}finally{done()}}
 function nextBillNo(){return D.bills.reduce((a,b)=>Math.max(a,b.bill_no||0),0)+1}
 function simpleHash(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(16)}
-function saveBill(mode){
-  if(window.__billLock)return;window.__billLock=true;setTimeout(()=>window.__billLock=false,1600);
-  if(!cart.length){window.__billLock=false;toast("Pehle Step 2 se service choose karein");return}
-  if(!$("posName").value.trim()&&!confirm("Client ka naam nahi likha. Receipt 'Walk-in' ke naam se banegi. Theek hai?")){window.__billLock=false;$("posName").focus();return}
+function saveBill(mode,btn){
+  if(window.__billLock){toast("⏳ Bill save ho raha hai, ek second…");return}
+  if(!cart.length){toast("❌ Pehle Step 2 se service choose karein",1);return}
+  if(!$("posName").value.trim()&&!confirm("Client ka naam nahi likha. Receipt 'Walk-in' ke naam se banegi. Theek hai?")){$("posName").focus();return}
+  window.__billLock=true;
+  const done=busyStart("⏳ Bill save ho raha hai…",btn||null);
+  try{
   const m=billMath(),sub=m.sub,disc=m.disc;
   const name=$("posName").value.trim(),phone=$("posPhone").value.trim();
   let client=D.clients.find(c=>phone&&waNum(c.phone)===waNum(phone));
@@ -1033,6 +1054,8 @@ function saveBill(mode){
   showReceipt(bill);
   if(mode==="print"||mode===true)printReceipt(bill);
   if(mode==="whatsapp")setTimeout(()=>shareReceipt(bill),350);
+  }catch(e){toast("❌ Bill save nahi hua: "+e.message,1)}
+  finally{window.__billLock=false;setTimeout(done,500)}
 }
 function renderBillStats(){
   const today=new Date().toDateString();
@@ -1413,6 +1436,7 @@ function renderStaff(){
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
       <button class="btn small" onclick="staffOpenId=staffOpenId===${st.id}?0:${st.id};renderStaff()">${open?"Band Karein":"💰 Pay / Details Kholein"}</button>
       <button class="btn ghost small" onclick="openStaffForm(${st.id})">✏️ Edit</button>
+      <button class="btn red small" onclick="delStaff(${st.id},this)">🗑️ Delete Staff</button>
       <button class="btn ghost small" onclick="markAtt(${st.id},'present',this)">${attToday&&attToday.status==="present"?"✅ Aaj Present":"Aaj Present"}</button>
       <button class="btn ghost small" onclick="markAtt(${st.id},'absent',this)">${attToday&&attToday.status==="absent"?"❌ Aaj Absent":"Aaj Absent"}</button>
       <button class="btn ghost small" onclick="markAtt(${st.id},'leave',this)">🌴 Chhutti</button>
@@ -1434,8 +1458,8 @@ function renderStaff(){
       <button class="btn green" onclick="addPay(${st.id},this)">➕ Entry Save Karein</button>
       <h3 style="margin-top:16px">📒 Is Mahinay ka Pay Record</h3>
       ${pays.length?`<table><tr><th>Tareekh</th><th>Qisam</th><th>Amount</th><th>Tareeqa</th><th>Note</th><th></th></tr>${pays.map(x=>`<tr><td>${esc(x.paid_date||"")}</td><td>${payKindLbl(x.kind)}</td><td><b>${rs(x.amount)}</b></td><td>${esc(x.method||"")}</td><td>${esc(x.note||"")}</td><td><button class="del" title="Entry hatayein" onclick="delPay(${x.id})">✕</button></td></tr>`).join("")}</table>`:'<p class="muted">Is mahinay abhi koi pay entry nahi.</p>'}
-      <div style="margin-top:14px"><button class="btn red small" onclick="delStaff(${st.id},'${esc(st.name).replace(/'/g,"")}')">🗑️ Staff Hamesha ke liye Hatayein</button>
-      <span class="muted"> (sirf ghalti se bana ho to; kaam chhorne par Edit se Inactive karein, record reh jayega)</span></div>
+      <div style="margin-top:14px"><button class="btn red small" onclick="delStaff(${st.id},this)">🗑️ Delete Staff</button>
+      <span class="muted"> (history ho to archive/inactive hoga, bills aur pay record mehfooz rahega; history na ho to hamesha ke liye hat jayega)</span></div>
     </div>`:""}
     </div>`}).join("")
   :'<div class="emptyState"><span class="ic">👥</span><b>Abhi koi staff add nahi</b><br>Upar <b>Naya Staff Dalein</b> dabayein — naam, salary aur username likhein, phir uska password set karein.</div>';
@@ -1492,10 +1516,16 @@ async function markAtt(id,status,btn){
   try{await api("/api/staff-attendance",{staff_id:id,status});toast("✅ Hazri lag gayi: "+status);await loadStaff()}
   catch(e){toast("❌ Nahi hua: "+e.message,1)}finally{done()}
 }
-async function delStaff(id,name){
-  if(!confirm(name+" ko hamesha ke liye hata dein? Uska pay/hazri record bhi hat jayega. Kaam chhorne par sirf Inactive karna behtar hai."))return;
-  try{await api("/api/staff",{id,del:true});staffOpenId=0;toast("Staff hat gaya");await refresh();await loadStaff()}
-  catch(e){toast("❌ Nahi hua: "+e.message,1)}
+async function delStaff(id,btn){
+  const st=STAFF?(STAFF.staff||[]).find(x=>x.id===id):null;
+  const name=st?st.name:"Is staff";
+  if(!confirm(name+" ko delete kar dein?\n\nAgar uske bills, pay ya hazri ka record hai to wo archive/inactive ho jayega — login band, active list se bahar, lekin purana record mehfooz rahega.\nAgar koi record nahi hai to hamesha ke liye hat jayega."))return;
+  const done=busyStart("⏳ Staff delete ho raha hai…",btn||null);
+  try{const d=await api("/api/staff",{id,del:true});staffOpenId=0;
+    toast(d.archived?"✅ "+name+" archive ho gaya — login band, purana bills/pay record mehfooz hai":"✅ "+name+" delete ho gaya");
+    await refresh();await loadStaff()}
+  catch(e){toast("❌ Delete nahi hua: "+e.message,1)}
+  finally{done()}
 }
 function fillSettings(){const s=D.settings;$("stShop").value=s.shop||"";$("stWhatsapp").value=s.whatsapp||"";$("stArea").value=s.area||"";
   $("stHours").value=s.hours||"";$("stTagline").value=s.tagline||"";$("stFree").value=s.free_every||6;$("stFreeText").value=s.free_service_text||""}
