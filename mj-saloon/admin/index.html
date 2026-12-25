@@ -163,6 +163,18 @@ button:disabled{opacity:.68;cursor:wait}
 .alertCard{border:1px solid #2f9e5f!important;background:linear-gradient(135deg,#0d2b18,#171208)!important}
 .navBadge{display:inline-block;min-width:20px;padding:1px 6px;border-radius:99px;background:#e5484d;color:#fff;font-size:11px;font-weight:900;vertical-align:top}
 .filterChips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.filterChips button{padding:9px 13px;border-radius:99px;border:1px solid #55451d;background:#1c160b;color:inherit;font-weight:800;cursor:pointer}.filterChips button.on{background:var(--gold2);color:#1c1403}
+
+/* --- update: skeleton / empty / transitions / layout-shift --- */
+.panel.on{animation:panelIn .28s ease both}
+@keyframes panelIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.skel{border-radius:16px;background:linear-gradient(100deg,var(--card2) 40%,#2e2517 50%,var(--card2) 60%);background-size:200% 100%;animation:shimmer 1.2s infinite;min-height:74px;margin:10px 0}
+@keyframes shimmer{from{background-position:180% 0}to{background-position:-20% 0}}
+.emptyState{text-align:center;padding:34px 18px;color:var(--muted)}
+.emptyState .ic{font-size:44px;display:block;margin-bottom:8px}
+.emptyState b{color:var(--text);font-size:17px}
+.svcCard img,#svcPick img{aspect-ratio:4/3;object-fit:cover}
+.moreBtn{width:100%;margin:12px 0}
+.roleBadge{padding:8px 14px;border-radius:999px;font-weight:800;font-size:13px;background:#3a2c10;color:var(--gold2);border:1px solid var(--gold)}
 </style></head><body><div id="busyBar"></div>
 <div id="toast"></div>
 <div id="login"><div class="loginCard"><div class="logo">MJ</div><h1 class="serif">MJ Salon Admin</h1>
@@ -176,7 +188,7 @@ button:disabled{opacity:.68;cursor:wait}
 <div id="app">
 <header class="top"><h1>MJ <span>Salon</span></h1>
 <p class="muted" style="font-weight:700">Admin Dashboard • Billing • Clients</p>
-<div class="topbar"><span class="clock clockTxt"></span><span id="netBadge">Online</span></div>
+<div class="topbar"><span class="clock clockTxt"></span><span id="netBadge">Online</span><span class="roleBadge" id="roleBadge" style="display:none"></span></div>
 <div class="topbar">
 <button class="btn ghost small" onclick="syncNow(true)">Sync (<span id="qCount">0</span>)</button>
 <button class="btn ghost small" onclick="logout()">Logout</button></div></header>
@@ -346,18 +358,25 @@ button:disabled{opacity:.68;cursor:wait}
 </section>
 
 <section class="panel" id="p-settings">
-  <div class="card"><h2>⚙️ Salon <span>Maloomat</span></h2>
+  <div class="card ownerOnly"><h2>⚙️ Salon <span>Maloomat</span></h2>
     <div class="row"><input id="stShop" placeholder="Salon ka naam"><input id="stWhatsapp" placeholder="Booking WhatsApp number (03xx-xxxxxxx)"></div>
     <div class="row"><input id="stArea" placeholder="Area / Address"><input id="stHours" placeholder="Timings"></div>
     <div class="row"><input id="stTagline" placeholder="Tagline"><input id="stFree" type="number" min="2" max="20" placeholder="Har kitni visit free? (6)"></div>
     <label class="fl">Free service ki limit / shart</label><input id="stFreeText" placeholder="Maslan: Rs. 1,500 tak ki selected service free">
     <button class="btn" onclick="saveSettings()">Save Karein</button></div>
-  <div class="card"><h2>💾 Backup <span>/ Restore</span></h2>
+  <div class="card ownerOnly"><h2>💾 Backup <span>/ Restore</span></h2>
     <p class="muted">Saara all-time data (clients, visits, bills, services) ek file mein download karein. Restore se wahi file wapas load ho jati hai — purana data delete nahi hota.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
     <button class="btn" onclick="downloadBackup()">Backup Download</button>
-    <label class="btn ghost" style="cursor:pointer">Backup Restore<input type="file" accept=".json" style="display:none" onchange="restoreBackup(this)"></label></div></div>
-  <div class="card"><h2>🔑 Password <span>Badlein</span></h2>
+    <button class="btn ghost" onclick="loadAutoBackups(this)">🕐 Auto Backups Dekhein</button>
+    <label class="btn ghost" style="cursor:pointer">Backup Restore<input type="file" accept=".json" style="display:none" onchange="restoreBackup(this)"></label></div>
+    <p class="muted" style="margin-top:10px">Har roz raat ko auto backup server par khud ban jata hai (aakhri 14 mehfooz rehte hain).</p>
+    <div id="autoBackupList" style="margin-top:8px"></div></div>
+  <div class="card ownerOnly"><h2>👥 Staff <span>Login</span></h2>
+    <p class="muted">Staff ke liye alag password rakhein. Staff login se billing aur client add hoga, lekin prices, settings aur delete nahi hoga. Khali chhor kar save karein to staff login band ho jayega.</p>
+    <input type="password" id="staffPw" placeholder="Staff password (kam az kam 6 characters)">
+    <button class="btn" onclick="saveStaffPw(this)">Staff Password Save Karein</button></div>
+  <div class="card ownerOnly"><h2>🔑 Password <span>Badlein</span></h2>
     <input type="password" id="newPw" placeholder="Naya password (kam az kam 6 characters)">
     <button class="btn" onclick="changePw()">Password Badlein</button></div>
   <div class="card"><h2>🖥️ Desktop <span>App</span></h2>
@@ -381,7 +400,7 @@ button:disabled{opacity:.68;cursor:wait}
 <div id="billPrint"></div>
 <script>
 const API="https://mj-salon-api.pages.dev";const $=id=>document.getElementById(id);
-let token=localStorage.getItem("mj_token")||"";
+let token=localStorage.getItem("mj_token")||"";let myRole=localStorage.getItem("mj_role")||"owner";
 let D=JSON.parse(localStorage.getItem("mj_cache")||'{"services":[],"clients":[],"bills":[],"news":[],"promos":[],"staff":[],"visits":[],"page_visits":[],"loyalty_alerts":[],"settings":{}}');
 let queue=JSON.parse(localStorage.getItem("mj_queue")||"[]");let cart=[];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -437,7 +456,11 @@ window.addEventListener("online",()=>{netUI();syncNow()});window.addEventListene
 async function api(path,body){
   const done=busyStart(BUSY_TEXT[path]||"⏳ Kaam ho raha hai…",path==="/api/admin"?null:undefined);
   try{
-    const r=await fetch(API+path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json","X-Auth-Token":token},body:body?JSON.stringify(body):undefined});
+    const ctrl=new AbortController();const slow=path.includes("backup")||path.includes("sync")||path.includes("restore");
+    const timer=setTimeout(()=>ctrl.abort(),slow?30000:15000);
+    let r;try{r=await fetch(API+path,{method:body?"POST":"GET",credentials:"include",signal:ctrl.signal,headers:{"Content-Type":"application/json","X-Auth-Token":token},body:body?JSON.stringify(body):undefined})}
+    catch(e){if(e&&e.name==="AbortError")throw new Error("Server jawab dene mein dair kar raha hai — internet check karke dobara try karein");throw e}
+    finally{clearTimeout(timer)}
     const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Masla aa gaya");return d;
   }catch(e){
     if(e instanceof TypeError)throw new Error("Internet nahi hai ya server tak nahi pahuncha — dobara try karein");
@@ -450,12 +473,16 @@ async function doLogin(){
   const pw=$("pw").value.trim();
   if(!pw){$("loginErr").textContent="Pehle password likhein";return}
   $("loginErr").textContent="";
-  try{const d=await api("/api/login",{password:pw});token=d.token;localStorage.setItem("mj_token",token);enter()}
+  try{const d=await api("/api/login",{password:pw});token=d.token;myRole=d.role||"owner";localStorage.setItem("mj_token",token);localStorage.setItem("mj_role",myRole);enter()}
   catch(e){$("loginErr").textContent=!navigator.onLine?"Internet nahi hai — pehle ek dafa online login zaroori hai":(String(e.message).includes("Password ghalat")?"❌ Password ghalat hai — 👁️ daba kar password dekh lein, Caps Lock check karein. Agar password Settings se badla tha to naya wala likhein, purana temporary password ab nahi chalega.":"❌ "+e.message)}
 }
-function logout(){token="";localStorage.removeItem("mj_token");location.reload()}
-async function enter(){tickClock();applyPageSize();const pw=$("printerWidth");if(pw)pw.value=printerW();$("login").style.display="none";$("app").style.display="block";$("tabs").style.display="flex";netUI();renderAll();await refresh();syncNow()}
-async function refresh(){try{D=await api("/api/admin");saveLocal();renderAll()}catch(e){if(String(e.message).includes("Login"))logout()}}
+function logout(){token="";myRole="owner";localStorage.removeItem("mj_token");localStorage.removeItem("mj_role");location.reload()}
+function applyRole(){const staff=myRole==="staff";const rb=$("roleBadge");if(rb){rb.style.display="";rb.textContent=staff?"👥 Staff Login":"👑 Owner Login"}document.querySelectorAll(".ownerOnly").forEach(el=>el.style.display=staff?"none":"");const rep=document.querySelector('nav.tabs button[data-tab="reports"]');if(rep)rep.style.display=staff?"none":"";if(staff&&activeTab==="reports")goTab("dash")}
+async function saveStaffPw(btn){const done=busyStart("⏳ Staff password save ho raha hai…",btn);try{const d=await api("/api/staff-password",{password:$("staffPw").value});$("staffPw").value="";toast(d.staff_login?"✅ Staff login on ho gaya — staff ko ye password dein":"✅ Staff login band ho gaya")}catch(e){toast("❌ Nahi hua: "+e.message,1)}finally{done()}}
+async function loadAutoBackups(btn){const done=busyStart("⏳ Auto backups aa rahe hain…",btn);try{const d=await api("/api/backups");const list=d.backups||[];$("autoBackupList").innerHTML=list.length?list.map(b=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><span>🕐 ${fmtDT(b.created)}<br><span class="muted">${b.kind==="cron"?"Rozana auto":"Auto"} • ${Math.max(1,Math.round((b.size||0)/1024))} KB</span></span><button class="btn ghost small" onclick="downloadAutoBackup(${b.id},this)">⬇️ Download</button></div>`).join(""):'<div class="emptyState"><span class="ic">🕐</span><b>Abhi koi auto backup nahi</b><br>Pehla backup aaj raat khud ban jayega.</div>'}catch(e){toast("❌ Backups nahi aaye: "+e.message,1)}finally{done()}}
+async function downloadAutoBackup(id,btn){const done=busyStart("⏳ Backup download ho raha hai…",btn);try{const d=await api("/api/backup-download?id="+id);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}));a.download="mj-salon-auto-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();toast("✅ Auto backup download ho gaya 💾")}catch(e){toast("❌ Download nahi hua: "+e.message,1)}finally{done()}}
+async function enter(){tickClock();applyRole();applyPageSize();const pw=$("printerWidth");if(pw)pw.value=printerW();$("login").style.display="none";$("app").style.display="block";$("tabs").style.display="flex";netUI();renderAll();showSkeleton();await refresh();syncNow()}
+async function refresh(){try{const d=await api("/api/admin");if(d.role){myRole=d.role;localStorage.setItem("mj_role",myRole)}D=d;saveLocal();applyRole();renderAll()}catch(e){if(String(e.message).includes("Login"))logout()}}
 function goTab(name){const b=document.querySelector('nav.tabs button[data-tab="'+name+'"]');if(b)tab(name,b)}
 function tab(name,btn){activeTab=name;document.querySelectorAll(".panel").forEach(p=>p.classList.remove("on"));$("p-"+name).classList.add("on");renderPanel(name);
   document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");window.scrollTo(0,0)}
@@ -505,6 +532,7 @@ function posClientPick(){const name=$("posName").value.trim().toLowerCase();if(!
   if(c.gender==="female"||c.gender==="male")$("posGender").value=c.gender;posLoyaltyPreview();}
 function renderPanel(n){if(n==="pos"){fillPosClients();posLoyaltyPreview();renderPick();renderCart();renderBills();renderBillStats()}else if(n==="clients"){renderClients();renderVisits()}else if(n==="services")renderServices();else if(n==="news"){renderNews();renderPromoOffers()}else if(n==="reports"){renderReports();renderPromo()}else if(n==="settings")fillSettings();else renderDash()}
 function renderAll(){tickClock();renderDash();renderPanel(activeTab);$("qCount").textContent=queue.length}
+function showSkeleton(){const sk='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';["billList","clientList","serviceList","newsList"].forEach(id=>{const el=$(id);if(el&&!el.innerHTML.trim())el.innerHTML=sk})}
 function renderDash(){
   const today=new Date().toDateString();
   const tBills=D.bills.filter(b=>new Date(b.created).toDateString()===today&&b.status!=="void");
@@ -784,8 +812,9 @@ function renderBillStats(){
    ${Object.entries(byPay).map(([k,v])=>esc(k)+": <b>"+rs(v)+"</b>").join(" &nbsp;•&nbsp ")||"Abhi aaj koi bill nahi."}<br>
    <span class="muted">Har bill ka number sequential hai, save honay ke baad bill edit/delete nahi ho sakta. Void bill bhi record mein wajah ke saath rehta hai — count kabhi chhup nahi sakta.</span></p>`;
 }
+let billLimit=25;
 function renderBills(){
-  $("billList").innerHTML=D.bills.length?D.bills.slice(0,50).map((b,i)=>{
+  $("billList").innerHTML=D.bills.length?D.bills.slice(0,billLimit).map((b,i)=>{
     const items=billItems(b),vd=b.status==="void";
     return `<div class="billCard" style="${vd?"opacity:.6":""}">
      <div class="hd"><b style="font-size:18px">Bill #${b.bill_no||"—"} — ${esc(b.client_name||"Walk-in")}</b>
@@ -797,9 +826,10 @@ function renderBills(){
      <div class="acts">
        <button class="btn small" onclick="reprint(${i})">🖨️ Thermal Print</button>
        <button class="btn green small" onclick="shareBillAt(${i})">💬 WhatsApp Receipt</button>
-       ${vd?"":`<button class="btn red small" onclick="voidBill(${i})">Void Karein</button>`}
+       ${vd||myRole==="staff"?"":`<button class="btn red small" onclick="voidBill(${i})">Void Karein</button>`}
      </div></div>`}).join("")
-  :'<p class="muted">Abhi koi bill nahi bana.</p>';
+  +(D.bills.length>billLimit?`<button class="btn moreBtn" onclick="billLimit+=25;renderBills()">⬇️ Aur bills dikhayein (${D.bills.length-billLimit} baaki)</button>`:"")
+  :'<div class="emptyState"><span class="ic">🧾</span><b>Abhi koi bill nahi bana</b><br>Upar Step 1 se client aur Step 2 se service choose karke pehla bill banayein.</div>';
 }
 function billAt(i){const b={...D.bills[i]};b.items=billItems(b);return b}
 function shareBillAt(i){shareReceipt(billAt(i))}
@@ -819,16 +849,16 @@ function addClient(){
   D.clients.unshift({id:0,uuid:u,name,phone,gender:$("clGender").value,notes:$("clNotes").value,visits:0});
   $("clName").value=$("clPhone").value=$("clNotes").value="";saveLocal();renderAll();toast("✅ Client save ho gaya");
 }
-let clientFilter="";
+let clientFilter="",clientLimit=50;
 function setClientFilter(f,btn){clientFilter=f;document.querySelectorAll("#clientFilters button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");renderClients()}
 function renderClients(){
   const q=($("clSearch").value||"").toLowerCase();
   const list=D.clients.filter(c=>(!clientFilter||(clientFilter==="gift"?c.source==="gift-page":isFreeNext(c)))&&(!q||(c.name+" "+c.phone+" "+(c.source||"")).toLowerCase().includes(q)));
-  $("clientList").innerHTML=list.length?`<table><tr><th>Naam</th><th>Number</th><th>Loyalty Visits</th><th>Kharcha</th><th>Aakhri Visit</th><th></th></tr>${list.map(c=>`<tr>
+  $("clientList").innerHTML=list.length?`<table><tr><th>Naam</th><th>Number</th><th>Loyalty Visits</th><th>Kharcha</th><th>Aakhri Visit</th><th></th></tr>${list.slice(0,clientLimit).map(c=>`<tr>
     <td><b>${esc(c.name)}</b> ${c.gender?`<span class="badge">${c.gender==="male"?"Male":"Female"}</span>`:""} ${c.source==="gift-page"?'<span class="badge gift">🎁 Gift Page</span>':""} ${isFreeNext(c)?'<span class="badge free">Agli FREE</span>':""}<br><span class="muted">${esc(c.notes||"")}${c.gift_at?" • Gift: "+new Date(c.gift_at).toLocaleDateString("en-PK"):""}</span></td>
     <td>${esc(c.phone)}</td><td><span class="stars">${stars(c)}</span><br><span class="muted">Total bill-days: ${c.visits||0}</span></td><td>${rs(c.spent||0)}</td>
     <td>${c.last_visit?new Date(c.last_visit).toLocaleDateString("en-PK"):"—"}</td>
-    <td>${waBtn(c.phone,`Assalamualaikum ${c.name}! MJ Salon & Skin Care se.`,"💬 WhatsApp")}</td></tr>`).join("")}</table>`:'<p class="muted">Koi client nahi mila.</p>';
+    <td>${waBtn(c.phone,`Assalamualaikum ${c.name}! MJ Salon & Skin Care se.`,"💬 WhatsApp")}</td></tr>`).join("")}</table>`+(list.length>clientLimit?`<button class="btn moreBtn" onclick="clientLimit+=50;renderClients()">⬇️ Aur clients dikhayein (${list.length-clientLimit} baaki)</button>`:""):'<div class="emptyState"><span class="ic">👥</span><b>Koi client nahi mila</b><br>Search badal kar dekhein, ya upar se naya client dalein.</div>';
   $("visitClient").innerHTML=D.clients.map(c=>`<option value="${esc(c.uuid||c.id)}">${esc(c.name)} (${esc(c.phone)})</option>`).join("");
 }
 function addVisit(){
@@ -844,8 +874,14 @@ function renderVisits(){
 }
 
 let svcGender="",edId=0,edImg="",edFav=0,edActive=1;
-function svcPic(s){return s.img||(s.id<=193?("../img/svc/"+s.id+".jpg"):"")}
+function svcPic(s){return s.img||(s.id<=193?("../img/svc/t/"+s.id+".webp"):"")}
 function setSvcGender(g,btn){svcGender=g;document.querySelectorAll("#svcGenderChips button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");renderServices()}
+function svcBtns(s){if(myRole==="staff")return '<span class="muted">Price sirf owner badal sakta hai</span>';
+ return `<div style="display:flex;flex-direction:column;gap:8px">
+     <button class="btn small" onclick="openSvcEditor(${s.id})">✏️ Edit Karein</button>
+     <button class="btn ${s.fav?"green":"ghost"} small" onclick="quickFav(${s.id})">${s.fav?"⭐ Favourite":"☆ Favourite"}</button>
+     <button class="btn ${s.active?"ghost":"green"} small" onclick="toggleSvc(${s.id})">${s.active?"Chhupayein":"Dikhayein"}</button>
+   </div>`}
 let svcLimit=60;function renderServices(){
   const q=($("svSearch").value||"").toLowerCase();
   const fN=D.services.filter(s=>s.gender==="female").length,mN=D.services.filter(s=>s.gender==="male").length;
@@ -861,11 +897,7 @@ let svcLimit=60;function renderServices(){
    <b style="color:var(--gold2)">${esc(s.price_text)}</b>${s.old_price_num?` <s class="muted">Rs. ${Number(s.old_price_num).toLocaleString("en-PK")}</s>`:""}
    ${s.badge?`<span class="tag">${esc(s.badge)}</span>`:""}${s.active?"":'<span class="tag off">Menu se chhupi hai</span>'}
    ${s.desc?`<br><span class="muted">${esc(s.desc)}</span>`:""}</div>
-   <div style="display:flex;flex-direction:column;gap:8px">
-     <button class="btn small" onclick="openSvcEditor(${s.id})">✏️ Edit Karein</button>
-     <button class="btn ${s.fav?"green":"ghost"} small" onclick="quickFav(${s.id})">${s.fav?"⭐ Favourite":"☆ Favourite"}</button>
-     <button class="btn ${s.active?"ghost":"green"} small" onclick="toggleSvc(${s.id})">${s.active?"Chhupayein":"Dikhayein"}</button>
-   </div></div>`).join("")+
+   ${svcBtns(s)}</div>`).join("")+
    (list.length>svcLimit?`<button class="btn" style="width:100%;margin:10px 0" onclick="svcLimit+=90;renderServices()">⬇️ Aur services dikhayein (${list.length-svcLimit} baaki)</button>`:"")+
    `<p class="muted">Total ${D.services.length} services — Female ${fN}, Male ${mN}, Favourite ${favN}. Edit se price, details, tag aur photo sab badlega.</p>`;
 }
@@ -955,7 +987,7 @@ function renderNews(){
   $("newsList").innerHTML=D.news.length?`<table><tr><th>News</th><th>Halat</th><th></th></tr>${D.news.map(n=>`<tr><td>${esc(n.text)}</td>
    <td>${n.active?'<span class="badge free">Live</span>':'<span class="badge">Band</span>'}</td>
    <td><button class="btn ghost small" onclick="newsAct(${n.id},'toggle')">${n.active?"Band karein":"Live karein"}</button>
-   <button class="btn red small" onclick="newsAct(${n.id},'del')">Hatayein</button></td></tr>`).join("")}</table>`:'<p class="muted">Abhi koi news nahi.</p>';
+   <button class="btn red small" onclick="newsAct(${n.id},'del')">Hatayein</button></td></tr>`).join("")}</table>`:'<div class="emptyState"><span class="ic">📣</span><b>Abhi koi news nahi</b><br>Upar news likh kar Live dabayein, menu ke upar sliding ticker mein aa jayegi.</div>';
 }
 async function newsAct(id,act){try{await api("/api/news",{id,[act]:true});await refresh();
   toast(act==="del"?"✅ News hat gayi":"✅ News ki halat badal gayi")}
@@ -1118,7 +1150,7 @@ async function restoreBackup(input){
   catch(e){toast("❌ Restore nahi hua: "+e.message,1)}
 }
 async function changePw(){
-  try{const d=await api("/api/password",{password:$("newPw").value});token=d.token;localStorage.setItem("mj_token",token);$("newPw").value="";toast("✅ Password badal gaya 🔑")}
+  try{const d=await api("/api/password",{password:$("newPw").value});token=d.token;myRole="owner";localStorage.setItem("mj_token",token);localStorage.setItem("mj_role",myRole);$("newPw").value="";toast("✅ Password badal gaya 🔑")}
   catch(e){toast("❌ "+e.message,1)}
 }
 if(token)enter();
