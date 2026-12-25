@@ -211,7 +211,8 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
 </style></head><body><div id="busyBar"></div><div id="netBanner" role="status"></div>
 <div id="toast"></div>
 <div id="login"><div class="loginCard"><div class="logo">MJ</div><h1 class="serif">MJ Salon Admin</h1>
-<p class="muted" style="margin:8px 0 16px">POS • Clients • Bills • News<br>Password likhein</p>
+<p class="muted" style="margin:8px 0 16px">POS • Clients • Bills • News<br>Owner: sirf password likhein<br>Staff: apna username + password likhein</p>
+<input id="loginUser" placeholder="Staff username (owner ke liye khali chhorein)" autocomplete="username" style="margin-bottom:10px">
 <div style="position:relative"><input type="password" id="pw" placeholder="Password" autocomplete="current-password" style="padding-right:52px" onkeydown="capsCheck(event);if(event.key==='Enter')doLogin()"><button type="button" id="pwEye" aria-label="Password dikhayein" onclick="togglePw()" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:22px;cursor:pointer;padding:8px">👁️</button></div><p class="muted" id="capsWarn" style="color:#ffd166;margin-top:6px;display:none">⚠️ Caps Lock ON hai — password ghalat ja sakta hai</p>
 <button class="btn" style="width:100%" onclick="doLogin()">Login Karein</button>
 <button class="btn ghost" style="width:100%;margin-top:10px" onclick="installApp()">📲 Web App Install Karein</button>
@@ -253,7 +254,7 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
       <div><label class="fl">WhatsApp number</label><input id="posPhone" placeholder="03xx-xxxxxxx" inputmode="tel" oninput="deb(posLoyaltyPreview)"></div>
       <div><label class="fl">Female / Male</label>
       <select id="posGender"><option value="">Choose karein</option><option value="female">👩 Female</option><option value="male">👨 Male</option></select></div>
-      <div><label class="fl">Staff ka naam</label><input id="posStaff" placeholder="Staff" autocomplete="off"></div>
+      <div><label class="fl">Staff choose karein</label><select id="posStaff"><option value="">Koi staff nahi</option></select></div>
     </div>
     <div id="posLoyalty"></div>
   </div>
@@ -383,6 +384,33 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
     <div id="promoList"></div></div>
 </section>
 
+<section class="panel" id="p-staff">
+  <div class="card"><h2>👥 Staff <span>Management</span></h2>
+    <p class="muted">Har staff ki details, apna alag login, salary, commission, advance aur pay record — sab yahan. Ye tab sirf owner ko dikhta hai.</p>
+    <div class="row" style="align-items:end"><div><label class="fl">Mahina choose karein</label><input type="month" id="staffMonth" onchange="loadStaff()"></div>
+    <button class="btn" onclick="openStaffForm(0)">➕ Naya Staff Dalein</button></div>
+    <div class="stats" id="staffStats" style="margin-top:14px"></div>
+    <div id="legacyStaffNote"></div>
+    <div id="staffList"><p class="muted">Staff load ho raha hai…</p></div></div>
+  <div class="card" id="staffFormCard" style="display:none"><h2 id="staffFormTitle">➕ Naya <span>Staff</span></h2>
+    <input type="hidden" id="sfId">
+    <div class="row"><div><label class="fl">Naam *</label><input id="sfName" placeholder="Maslan: Ali Raza"></div>
+    <div><label class="fl">Phone / WhatsApp</label><input id="sfPhone" placeholder="03xx-xxxxxxx"></div></div>
+    <div class="row"><div><label class="fl">Kaam / Role</label><select id="sfRole"><option>Barber</option><option>Beautician</option><option>Receptionist</option><option>Manager</option><option>Helper</option><option>Laser Technician</option><option>Makeup Artist</option><option>Doosra</option></select></div>
+    <div><label class="fl">Joining date</label><input type="date" id="sfJoined"></div></div>
+    <div class="row"><div><label class="fl">Monthly salary (Rs.)</label><input type="number" id="sfSalary" placeholder="Maslan: 30000"></div>
+    <div><label class="fl">Commission % (bills par)</label><input type="number" id="sfCommission" min="0" max="100" step="0.5" placeholder="Maslan: 10"></div></div>
+    <div class="row"><div><label class="fl">Login username</label><input id="sfUsername" placeholder="Maslan: ali (chhoti abc, space nahi)"></div>
+    <div><label class="fl">Status</label><select id="sfActive"><option value="1">✅ Active (kaam kar raha hai)</option><option value="0">⏸️ Inactive (chhor gaya / band)</option></select></div></div>
+    <div class="row"><div><label class="fl">CNIC (optional)</label><input id="sfCnic" placeholder="xxxxx-xxxxxxx-x"></div>
+    <div><label class="fl">Address (optional)</label><input id="sfAddress" placeholder="Ghar ka pata"></div></div>
+    <label class="fl">Notes</label><textarea id="sfNotes" rows="2" placeholder="Koi khaas baat…"></textarea>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn" onclick="saveStaffForm(this)">💾 Staff Save Karein</button>
+      <button class="btn ghost" onclick="$('staffFormCard').style.display='none'">Cancel</button></div>
+    <p class="muted" style="margin-top:10px">🔑 Password save karne ke baad staff ke card par <b>Password Set Karein</b> se lagega. Purana password dikh nahi sakta (security ke liye band hota hai) — bhool jaye to naya set karke de dein.</p></div>
+</section>
+
 <section class="panel" id="p-reports">
   <div class="stats" id="reportStats"></div>
   <div class="card"><h2>📊 Staff <span>Sales</span></h2><div id="staffReport"></div>
@@ -406,7 +434,7 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
     <p class="muted" style="margin-top:10px">Har roz raat ko auto backup server par khud ban jata hai (aakhri 14 mehfooz rehte hain).</p>
     <div id="autoBackupList" style="margin-top:8px"></div></div>
   <div class="card ownerOnly"><h2>👥 Staff <span>Login</span></h2>
-    <p class="muted">Staff ke liye alag password rakhein. Staff login se billing aur client add hoga, lekin prices, settings aur delete nahi hoga. Khali chhor kar save karein to staff login band ho jayega.</p>
+    <p class="muted">Har staff ka <b>apna alag username + password</b> ab <b>Staff tab</b> mein lagta hai. Neeche wala purana shared password hai — sab staff ek hi password se login karte thay. Naye individual login lagane ke baad isay khali chhor kar save karke band kar dein. Staff login se billing aur client add hoga, lekin prices, settings, staff/pay aur delete nahi hoga.</p>
     <input type="password" id="staffPw" placeholder="Staff password (kam az kam 6 characters)">
     <button class="btn" onclick="saveStaffPw(this)">Staff Password Save Karein</button></div>
   <div class="card ownerOnly"><h2>🔑 Password <span>Badlein</span></h2>
@@ -428,6 +456,7 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
 <button data-tab="clients" onclick="tab('clients',this)"><span class="ic">👥</span>Clients <span id="clientNavBadge"></span></button>
 <button data-tab="services" onclick="tab('services',this)"><span class="ic">✂️</span>Services</button>
 <button data-tab="news" onclick="tab('news',this)"><span class="ic">📣</span>News</button>
+<button data-tab="staff" onclick="tab('staff',this)"><span class="ic">🧑‍🤝‍🧑</span>Staff</button>
 <button data-tab="reports" onclick="tab('reports',this)"><span class="ic">📊</span>Reports</button>
 <button data-tab="settings" onclick="tab('settings',this)"><span class="ic">⚙️</span>Maloomat</button></nav>
 <div id="billPrint"></div>
@@ -628,7 +657,7 @@ async function doLogin(){
   if(!pw){$("loginErr").textContent="Pehle password likhein";return}
   if(!navigator.onLine){$("loginErr").textContent="📴 Internet band hai — pehle ek dafa online login zaroori hai. Net on karke dobara try karein.";return}
   __loginBusy=true;$("loginErr").textContent="";
-  try{const d=await api("/api/login",{password:pw});storeSession(d);__sessionMsgShown=false;$("pw").value="";enter()}
+  try{const d=await api("/api/login",{password:pw,username:($("loginUser").value||"").trim()});storeSession(d);__sessionMsgShown=false;$("pw").value="";enter()}
   catch(e){
     const k=e&&e.kind;
     $("loginErr").textContent=
@@ -641,7 +670,7 @@ async function doLogin(){
   }finally{__loginBusy=false}
 }
 function logout(){clearSession();location.reload()}
-function applyRole(){const staff=myRole==="staff";const rb=$("roleBadge");if(rb){rb.style.display="";rb.textContent=staff?"👥 Staff Login":"👑 Owner Login"}document.querySelectorAll(".ownerOnly").forEach(el=>el.style.display=staff?"none":"");const rep=document.querySelector('nav.tabs button[data-tab="reports"]');if(rep)rep.style.display=staff?"none":"";if(staff&&activeTab==="reports")goTab("dash")}
+function applyRole(){const staff=myRole==="staff";const rb=$("roleBadge");if(rb){rb.style.display="";rb.textContent=staff?"👥 Staff Login":"👑 Owner Login"}document.querySelectorAll(".ownerOnly").forEach(el=>el.style.display=staff?"none":"");["reports","staff"].forEach(t=>{const b=document.querySelector('nav.tabs button[data-tab="'+t+'"]');if(b)b.style.display=staff?"none":""});if(staff&&(activeTab==="reports"||activeTab==="staff"))goTab("dash")}
 async function saveStaffPw(btn){const done=busyStart("⏳ Staff password save ho raha hai…",btn);try{const d=await api("/api/staff-password",{password:$("staffPw").value});$("staffPw").value="";toast(d.staff_login?"✅ Staff login on ho gaya — staff ko ye password dein":"✅ Staff login band ho gaya")}catch(e){toast("❌ Nahi hua: "+e.message,1)}finally{done()}}
 async function loadAutoBackups(btn){const done=busyStart("⏳ Auto backups aa rahe hain…",btn);try{const d=await api("/api/backups");const list=d.backups||[];$("autoBackupList").innerHTML=list.length?list.map(b=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><span>🕐 ${fmtDT(b.created)}<br><span class="muted">${b.kind==="cron"?"Rozana auto":"Auto"} • ${Math.max(1,Math.round((b.size||0)/1024))} KB</span></span><button class="btn ghost small" onclick="downloadAutoBackup(${b.id},this)">⬇️ Download</button></div>`).join(""):'<div class="emptyState"><span class="ic">🕐</span><b>Abhi koi auto backup nahi</b><br>Pehla backup aaj raat khud ban jayega.</div>'}catch(e){toast("❌ Backups nahi aaye: "+e.message,1)}finally{done()}}
 async function downloadAutoBackup(id,btn){const done=busyStart("⏳ Backup download ho raha hai…",btn);try{const d=await api("/api/backup-download?id="+id);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}));a.download="mj-salon-auto-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();toast("✅ Auto backup download ho gaya 💾")}catch(e){toast("❌ Download nahi hua: "+e.message,1)}finally{done()}}
@@ -738,7 +767,10 @@ function posClientPick(){const name=$("posName").value.trim().toLowerCase();if(!
   if(ph){$("posPhone").value=ph;toast("✅ "+c.name+" ka number khud aa gaya: "+ph)}
   else toast("ℹ️ Is client ka number save nahi hai — number haath se likh dein");
   if(c.gender==="female"||c.gender==="male")$("posGender").value=c.gender;posLoyaltyPreview();}
-function renderPanel(n){if(n==="pos"){fillPosClients();posLoyaltyPreview();renderPick();renderCart();renderBills();renderBillStats()}else if(n==="clients"){renderClients();renderVisits()}else if(n==="services")renderServices();else if(n==="news"){renderNews();renderPromoOffers()}else if(n==="reports"){renderReports();renderPromo()}else if(n==="settings")fillSettings();else renderDash()}
+function fillPosStaff(){const sel=$("posStaff");if(!sel)return;const cur=sel.value;
+  sel.innerHTML='<option value="">Koi staff nahi</option>'+(D.staff||[]).filter(x=>x.active!==0).map(x=>`<option value="${x.id}" data-name="${esc(x.name)}">${esc(x.name)}${x.role_title?" — "+esc(x.role_title):""}</option>`).join("");
+  if([...sel.options].some(o=>o.value===cur))sel.value=cur}
+function renderPanel(n){if(n==="staff"){loadStaff()}else if(n==="pos"){fillPosClients();fillPosStaff();posLoyaltyPreview();renderPick();renderCart();renderBills();renderBillStats()}else if(n==="clients"){renderClients();renderVisits()}else if(n==="services")renderServices();else if(n==="news"){renderNews();renderPromoOffers()}else if(n==="reports"){renderReports();renderPromo()}else if(n==="settings")fillSettings();else renderDash()}
 function renderAll(){tickClock();renderDash();renderPanel(activeTab);$("qCount").textContent=queue.length}
 function showSkeleton(){const sk='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';["billList","clientList","serviceList","newsList"].forEach(id=>{const el=$(id);if(el&&!el.innerHTML.trim())el.innerHTML=sk})}
 function renderDash(){
@@ -986,7 +1018,7 @@ function saveBill(mode){
   const billUuid=uid();
   const bill={uuid:billUuid,client_id:client?client.id:null,client_uuid:clientUuid,client_name:name,phone,items:cart.slice(),
     subtotal:sub,discount:disc,discount_percent:m.pct,total:m.total,cash_received:m.cash,balance:m.balance,
-    payment:$("posPayment").value,staff:$("posStaff").value.trim(),created,bill_no:billNo,status:"final",
+    payment:$("posPayment").value,staff:($("posStaff").selectedOptions[0]||{}).dataset?.name||"",staff_id:parseInt($("posStaff").value)||null,created,bill_no:billNo,status:"final",
     prev_hash:prevHash,hash:simpleHash(prevHash+"|"+billNo+"|"+created+"|"+m.total+"|"+JSON.stringify(cart))};
   queueOp("bill",bill,billUuid);
   D.bills.unshift({...bill,items:JSON.stringify(bill.items)});
@@ -1337,13 +1369,134 @@ function renderReports(){
    <div class="stat"><b>${rs(sum(7*day))}</b><span>Is Haftay</span></div>
    <div class="stat"><b>${rs(sum(30*day))}</b><span>Is Mahinay</span></div>
    <div class="stat"><b>${rs(finBills.reduce((a,b)=>a+b.total,0))}</b><span>All-Time (recorded bills)</span></div>`;
-  const byStaff={};finBills.forEach(b=>{const k=b.staff||"—";byStaff[k]=(byStaff[k]||0)+b.total});
-  $("staffReport").innerHTML=Object.keys(byStaff).length?`<table><tr><th>Staff</th><th>Sales</th></tr>${Object.entries(byStaff).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${esc(k)}</td><td><b>${rs(v)}</b></td></tr>`).join("")}</table>`:'<p class="muted">Abhi bills nahi.</p>';
+  const byStaff={};finBills.forEach(b=>{const k=b.staff||"— (staff nahi chuna)";byStaff[k]=byStaff[k]||{bills:0,sales:0};byStaff[k].bills++;byStaff[k].sales+=b.total});
+  $("staffReport").innerHTML=Object.keys(byStaff).length?`<table><tr><th>Staff</th><th>Bills</th><th>Sales</th></tr>${Object.entries(byStaff).sort((a,b)=>b[1].sales-a[1].sales).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.bills}</td><td><b>${rs(v.sales)}</b></td></tr>`).join("")}</table><p class="muted" style="margin-top:8px">Salary, commission aur pay record <b>Staff tab</b> mein hai.</p>`:'<p class="muted">Abhi bills nahi.</p>';
   const bySvc={};finBills.forEach(b=>{let items=[];try{items=JSON.parse(b.items)}catch(e){}items.forEach(i=>bySvc[i.name]=(bySvc[i.name]||0)+(i.qty||1))});
   $("topServices").innerHTML=Object.keys(bySvc).length?`<table><tr><th>Service</th><th>Kitni Dafa</th></tr>${Object.entries(bySvc).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,v])=>`<tr><td>${esc(k)}</td><td><b>${v}</b></td></tr>`).join("")}</table>`:'<p class="muted">Abhi data nahi.</p>';
 }
 async function addStaff(){const n=$("newStaff").value.trim();if(!n)return;
   try{await api("/api/staff",{name:n});$("newStaff").value="";refresh()}catch(e){toast("❌ Nahi hua: "+e.message,1)}}
+
+let STAFF=null,staffOpenId=0;
+function staffMonthVal(){const el=$("staffMonth");if(el&&!el.value)el.value=new Date(Date.now()+5*3600e3).toISOString().slice(0,7);return el?el.value:new Date().toISOString().slice(0,7)}
+async function loadStaff(){
+  if(myRole==="staff")return;
+  const month=staffMonthVal();
+  try{STAFF=await api("/api/staff?month="+month);renderStaff()}
+  catch(e){$("staffList").innerHTML='<p class="muted">❌ Staff load nahi hua: '+esc(e.message)+' — net check karke Staff tab dobara kholein.</p>'}
+}
+function payKindLbl(k){return {salary:"💰 Salary di",advance:"💸 Advance diya",deduction:"✂️ Katauti",bonus:"🎁 Bonus"}[k]||k}
+function renderStaff(){
+  if(!STAFF)return;const t=STAFF.totals||{};
+  $("staffStats").innerHTML=`
+   <div class="stat"><b>${t.active||0} / ${t.total||0}</b><span>Staff (Active / Total)</span></div>
+   <div class="stat"><b>${rs(t.payroll_due)}</b><span>Is Mahinay Dena Baaki</span></div>
+   <div class="stat"><b>${rs(t.paid_this_month)}</b><span>Is Mahinay Salary Di</span></div>
+   <div class="stat"><b>${rs(t.advances_this_month)}</b><span>Is Mahinay Advance Diya</span></div>`;
+  $("legacyStaffNote").innerHTML=STAFF.legacy_shared_login?'<p class="muted" style="margin:10px 0">⚠️ Purana <b>shared staff password</b> abhi bhi on hai (sab ek password se login kar sakte hain). Har staff ka apna login lagane ke baad Maloomat → Staff Login se usay band kar dein.</p>':"";
+  const today=new Date(Date.now()+5*3600e3).toISOString().slice(0,10);
+  $("staffList").innerHTML=(STAFF.staff||[]).length?STAFF.staff.map(st=>{
+    const pays=(STAFF.payments||[]).filter(x=>x.staff_id===st.id);
+    const attToday=(STAFF.attendance||[]).find(x=>x.staff_id===st.id&&x.date===today);
+    const open=staffOpenId===st.id;
+    return `<div style="border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px;${st.active?"":"opacity:.65"}">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:start">
+      <div><b style="font-size:18px">${esc(st.name)}</b> ${st.active?'<span class="badge free">Active</span>':'<span class="badge">Inactive</span>'}
+      <div class="muted">${esc(st.role_title||"Staff")}${st.phone?" • 📞 "+esc(st.phone):""}${st.joined?" • Joining: "+esc(st.joined):""}</div>
+      <div class="muted">🔑 Login: ${st.username?("<b>"+esc(st.username)+"</b> "+(st.has_login?"✅ password laga hai":"⚠️ password nahi laga")):"⚠️ username nahi rakha"}${st.last_login?" • Aakhri login: "+fmtDT(st.last_login):""}</div></div>
+      <div style="text-align:right"><div class="muted">Is mahinay dena baaki</div><b style="font-size:20px;color:${st.due>0?"#ffd166":"#7ee787"}">${rs(st.due)}</b></div></div>
+    <div class="muted" style="margin-top:8px;line-height:1.7">
+      Salary <b>${rs(st.salary)}</b>${st.commission_pct?` + Commission ${st.commission_pct}% = <b>${rs(st.commission)}</b> (${st.month_bills} bills, ${rs(st.month_sales)} sales)`:""}${st.bonus?` + Bonus <b>${rs(st.bonus)}</b>`:""}
+      − Advance <b>${rs(st.advances)}</b> − Katauti <b>${rs(st.deductions)}</b> − Salary di <b>${rs(st.paid_salary)}</b> = <b>Baaki ${rs(st.due)}</b><br>
+      📅 Hazri is mahinay: ✅ ${st.present||0} present • ❌ ${st.absent||0} absent • 🌴 ${st.leave||0} chhutti
+      ${st.cnic?"<br>CNIC: "+esc(st.cnic):""}${st.address?"<br>Address: "+esc(st.address):""}${st.notes?"<br>Notes: "+esc(st.notes):""}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn small" onclick="staffOpenId=staffOpenId===${st.id}?0:${st.id};renderStaff()">${open?"Band Karein":"💰 Pay / Details Kholein"}</button>
+      <button class="btn ghost small" onclick="openStaffForm(${st.id})">✏️ Edit</button>
+      <button class="btn ghost small" onclick="markAtt(${st.id},'present',this)">${attToday&&attToday.status==="present"?"✅ Aaj Present":"Aaj Present"}</button>
+      <button class="btn ghost small" onclick="markAtt(${st.id},'absent',this)">${attToday&&attToday.status==="absent"?"❌ Aaj Absent":"Aaj Absent"}</button>
+      <button class="btn ghost small" onclick="markAtt(${st.id},'leave',this)">🌴 Chhutti</button>
+    </div>
+    ${open?`<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+      <h3>🔑 Login Password</h3>
+      <p class="muted">Purana password dikh nahi sakta (security). Naya password likh kar set karein, phir staff ko username <b>${esc(st.username||"—")}</b> aur ye password de dein. Login screen par staff username + password likhega.</p>
+      <div class="row"><input type="text" id="pwStaff${st.id}" placeholder="Naya password (kam az kam 6 characters)">
+      <button class="btn" onclick="setStaffPw(${st.id},this)">Password Set Karein</button>
+      ${st.has_login?`<button class="btn ghost" onclick="disableStaffPw(${st.id},this)">Login Band Karein</button>`:""}</div>
+      <h3 style="margin-top:16px">💰 Pay Entry Dalein</h3>
+      <div class="row">
+        <select id="payKind${st.id}"><option value="salary">💰 Salary di</option><option value="advance">💸 Advance diya</option><option value="deduction">✂️ Katauti</option><option value="bonus">🎁 Bonus</option></select>
+        <input type="number" id="payAmt${st.id}" placeholder="Amount Rs.">
+        <select id="payMethod${st.id}"><option>Cash</option><option>EasyPaisa</option><option>JazzCash</option><option>Bank Transfer</option></select>
+        <input type="date" id="payDate${st.id}" value="${today}">
+        <input id="payNote${st.id}" placeholder="Note (optional)">
+      </div>
+      <button class="btn green" onclick="addPay(${st.id},this)">➕ Entry Save Karein</button>
+      <h3 style="margin-top:16px">📒 Is Mahinay ka Pay Record</h3>
+      ${pays.length?`<table><tr><th>Tareekh</th><th>Qisam</th><th>Amount</th><th>Tareeqa</th><th>Note</th><th></th></tr>${pays.map(x=>`<tr><td>${esc(x.paid_date||"")}</td><td>${payKindLbl(x.kind)}</td><td><b>${rs(x.amount)}</b></td><td>${esc(x.method||"")}</td><td>${esc(x.note||"")}</td><td><button class="del" title="Entry hatayein" onclick="delPay(${x.id})">✕</button></td></tr>`).join("")}</table>`:'<p class="muted">Is mahinay abhi koi pay entry nahi.</p>'}
+      <div style="margin-top:14px"><button class="btn red small" onclick="delStaff(${st.id},'${esc(st.name).replace(/'/g,"")}')">🗑️ Staff Hamesha ke liye Hatayein</button>
+      <span class="muted"> (sirf ghalti se bana ho to; kaam chhorne par Edit se Inactive karein, record reh jayega)</span></div>
+    </div>`:""}
+    </div>`}).join("")
+  :'<div class="emptyState"><span class="ic">👥</span><b>Abhi koi staff add nahi</b><br>Upar <b>Naya Staff Dalein</b> dabayein — naam, salary aur username likhein, phir uska password set karein.</div>';
+}
+function openStaffForm(id){
+  const st=id&&STAFF?(STAFF.staff||[]).find(x=>x.id===id):null;
+  $("staffFormTitle").innerHTML=st?"✏️ Staff <span>Edit</span> Karein":"➕ Naya <span>Staff</span>";
+  $("sfId").value=st?st.id:"";$("sfName").value=st?st.name:"";$("sfPhone").value=st?st.phone||"":"";
+  $("sfRole").value=st&&st.role_title?st.role_title:"Barber";$("sfJoined").value=st?st.joined||"":"";
+  $("sfSalary").value=st?st.salary||"":"";$("sfCommission").value=st?st.commission_pct||"":"";
+  $("sfUsername").value=st?st.username||"":"";$("sfActive").value=st?(st.active?"1":"0"):"1";
+  $("sfCnic").value=st?st.cnic||"":"";$("sfAddress").value=st?st.address||"":"";$("sfNotes").value=st?st.notes||"":"";
+  $("staffFormCard").style.display="";$("staffFormCard").scrollIntoView({behavior:"smooth"});$("sfName").focus();
+}
+async function saveStaffForm(btn){
+  const name=$("sfName").value.trim();if(!name){toast("Staff ka naam likhein",1);return}
+  const done=busyStart("⏳ Staff save ho raha hai…",btn);
+  try{const d=await api("/api/staff",{id:parseInt($("sfId").value)||undefined,name,phone:$("sfPhone").value.trim(),
+    role_title:$("sfRole").value,joined:$("sfJoined").value,salary:parseInt($("sfSalary").value)||0,
+    commission_pct:parseFloat($("sfCommission").value)||0,username:$("sfUsername").value.trim(),
+    active:$("sfActive").value==="1",cnic:$("sfCnic").value.trim(),address:$("sfAddress").value.trim(),notes:$("sfNotes").value.trim()});
+    $("staffFormCard").style.display="none";toast("✅ Staff save ho gaya");await refresh();await loadStaff();
+    if(d.id){staffOpenId=d.id;renderStaff()}
+  }catch(e){toast("❌ Nahi hua: "+e.message,1)}finally{done()}
+}
+async function setStaffPw(id,btn){
+  const pw=$("pwStaff"+id).value.trim();if(pw.length<6){toast("Password kam az kam 6 characters rakhein",1);return}
+  const done=busyStart("⏳ Password set ho raha hai…",btn);
+  try{const d=await api("/api/staff-password",{staff_id:id,password:pw});
+    toast("✅ Password set ho gaya — staff ko username '"+d.username+"' aur ye password de dein");await loadStaff();
+  }catch(e){toast("❌ Nahi hua: "+e.message,1)}finally{done()}
+}
+async function disableStaffPw(id,btn){
+  if(!confirm("Is staff ka login band kar dein? Wo phir login nahi kar sakega."))return;
+  const done=busyStart("⏳ Login band ho raha hai…",btn);
+  try{await api("/api/staff-password",{staff_id:id,password:""});toast("✅ Is staff ka login band ho gaya");await loadStaff()}
+  catch(e){toast("❌ Nahi hua: "+e.message,1)}finally{done()}
+}
+async function addPay(id,btn){
+  const amt=parseInt($("payAmt"+id).value)||0;if(!amt){toast("Amount likhein",1);return}
+  const done=busyStart("⏳ Pay entry save ho rahi hai…",btn);
+  try{await api("/api/staff-pay",{staff_id:id,kind:$("payKind"+id).value,month:staffMonthVal(),amount:amt,
+    method:$("payMethod"+id).value,paid_date:$("payDate"+id).value,note:$("payNote"+id).value.trim()});
+    toast("✅ Pay entry save ho gayi");await loadStaff();
+  }catch(e){toast("❌ Nahi hua: "+e.message,1)}finally{done()}
+}
+async function delPay(id){
+  if(!confirm("Ye pay entry hata dein? Hisaab dobara ban jayega."))return;
+  try{await api("/api/staff-pay",{id,del:true});toast("Entry hat gayi");await loadStaff()}
+  catch(e){toast("❌ Nahi hua: "+e.message,1)}
+}
+async function markAtt(id,status,btn){
+  const done=busyStart("⏳ Hazri lag rahi hai…",btn);
+  try{await api("/api/staff-attendance",{staff_id:id,status});toast("✅ Hazri lag gayi: "+status);await loadStaff()}
+  catch(e){toast("❌ Nahi hua: "+e.message,1)}finally{done()}
+}
+async function delStaff(id,name){
+  if(!confirm(name+" ko hamesha ke liye hata dein? Uska pay/hazri record bhi hat jayega. Kaam chhorne par sirf Inactive karna behtar hai."))return;
+  try{await api("/api/staff",{id,del:true});staffOpenId=0;toast("Staff hat gaya");await refresh();await loadStaff()}
+  catch(e){toast("❌ Nahi hua: "+e.message,1)}
+}
 function fillSettings(){const s=D.settings;$("stShop").value=s.shop||"";$("stWhatsapp").value=s.whatsapp||"";$("stArea").value=s.area||"";
   $("stHours").value=s.hours||"";$("stTagline").value=s.tagline||"";$("stFree").value=s.free_every||6;$("stFreeText").value=s.free_service_text||""}
 async function saveSettings(){
