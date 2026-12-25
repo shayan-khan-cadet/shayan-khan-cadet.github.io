@@ -1,37 +1,39 @@
 {
-  "_howToBump": "Naya desktop shell release ho to: 1) latestVersion barhao (maslan 1.0.3), 2) releaseDate + releaseNotes Roman-Urdu mein likho, 3) downloads ke links naye wale se badlo aur expires update karo, 4) ye file mj-saloon/app-version.json par push kar do. Admin button khud parh lega, admin code badalna nahi parega. Sirf web/menu/admin changes par manifest badalna zaroori nahi — wo app kholne par khud update ho jate hain.",
+  "_howToBump": "New desktop shell release: 1) raise latestVersion (e.g. 1.0.3), 2) write releaseDate + releaseNotes, 3) add fresh download links with a future expires date, 4) push this file to mj-saloon/app-version.json. The admin button reads it automatically. Web/menu/admin-only changes do not need a manifest bump — they update when the app opens.",
   "app": "MJ Salon Admin",
   "latestVersion": "1.0.2",
   "minVersion": "1.0.2",
   "releaseDate": "2026-12-24",
   "releaseNotes": [
-    "Login fix: server se peeche walay rastay (Node https) se baat hoti hai, SSL reset wala masla khatam",
-    "Input fields dobara click karke edit ho sakte hain",
-    "Dashboard par News / Promo button, App Install Settings mein",
-    "API naya address: mj-salon-api.pages.dev"
+    "Login fix: the app talks to the server through a back route (Node https), so the SSL reset problem is gone",
+    "Input fields can be tapped again and edited",
+    "News / Promo button on the dashboard, Install App in Settings",
+    "New API address: mj-salon-api.pages.dev"
   ],
   "downloads": {
     "windows": {
       "label": "Windows (zip, extract karke MJ Salon Admin.exe chalao)",
-      "url": "https://muse.ai/files/1360228227169945/29548055161523117/qz2tus4dexxd7ganawv5g2g9/MJ-Salon-Admin-1.0.2-Windows.zip",
+      "url": "https://muse.ai/files/1360228227169945/1799525237787288/5ynxuijamt1jvgo3l7xw9whx/MJ-Salon-Admin-1.0.2-Windows.zip",
       "sizeBytes": 99611092,
-      "expires": "2026-12-25",
-      "note": "Link 25 Dec 2026 tak hai, uske baad naya link lena hoga"
+      "sha256": "99560d0977ec112470178eae9fab4a3f709633652210fc4cfa11c68710c9c615",
+      "expires": "2026-12-27",
+      "note": "Link 27 Dec 2026 tak hai (48 ghante max), uske baad naya link lena hoga"
     },
     "linuxDebParts": {
       "label": "Linux .deb (8 parts, cat deb102-part-* > mj-salon-admin-1.0.2.deb)",
       "sizeBytes": 75487474,
-      "expires": "2026-12-25",
-      "note": "Links 25 Dec 2026 tak hain",
+      "sha256": "c6d4710426cf553a6a38620d555698cfc517eab4d110a27509512d37206ebdcf",
+      "expires": "2026-12-27",
+      "note": "Links 27 Dec 2026 tak hain (48 ghante max)",
       "parts": [
-        "https://muse.ai/files/1360228227169945/1698198098110985/vxcjvo8fxqs018as1iajmw07/deb102-part-aa",
-        "https://muse.ai/files/1360228227169945/1755740095976601/udgpkpnus1qr1cwd5j5g021t/deb102-part-ab",
-        "https://muse.ai/files/1360228227169945/1784375907032292/o7uwq7at44c0wlp945bdye1r/deb102-part-ac",
-        "https://muse.ai/files/1360228227169945/1698282698508337/aze4p2y7vi5hf1p42aasemf2/deb102-part-ad",
-        "https://muse.ai/files/1360228227169945/1521811676572794/j1ukvvz6pgeenar96xqrlkqp/deb102-part-ae",
-        "https://muse.ai/files/1360228227169945/1895285274992258/hjqe8d5dkv9hbsih52tc869l/deb102-part-af",
-        "https://muse.ai/files/1360228227169945/1172470962426435/bimztx89zvvq8wnt9jbqvkq8/deb102-part-ag",
-        "https://muse.ai/files/1360228227169945/1174246288901847/hpckb7a5jm0lkwoi9vm6hhkk/deb102-part-ah"
+        "https://muse.ai/files/1360228227169945/946102445190252/u61r1xsynyx0ucedey5svcdw/deb102-part-aa",
+        "https://muse.ai/files/1360228227169945/3169078780104355/sd8r96y3vga5h4ltv69x95fq/deb102-part-ab",
+        "https://muse.ai/files/1360228227169945/1403068575105738/semjl0eou9lqo2h5n49j4yas/deb102-part-ac",
+        "https://muse.ai/files/1360228227169945/29270669809296129/ozb9lu8z31o3f2wmbetls34y/deb102-part-ad",
+        "https://muse.ai/files/1360228227169945/4645455432439910/ikq20ovwwjq2nj29q3islau6/deb102-part-ae",
+        "https://muse.ai/files/1360228227169945/1699323631602760/5sojx4fdeshznyfmlxtljqqs/deb102-part-af",
+        "https://muse.ai/files/1360228227169945/29623494967309379/7hifvih6sl22k7nafjdhod4b/deb102-part-ag",
+        "https://muse.ai/files/1360228227169945/1772443274402967/0xwiteivsj6h015esmqskbdo/deb102-part-ah"
       ]
     }
   }
