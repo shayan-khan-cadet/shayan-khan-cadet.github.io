@@ -37,7 +37,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 <section class="hero">
 <img class="logo" src="../img/logo-256.webp?v=33" alt="MJ Salon logo" width="92" height="92">
 <h1>🎁 Gift / Extra <span>Discount</span> Chahiye?</h1>
-<p class="sub">MJ Salon &amp; Skin Care ki khaas loyalty offer —<br>5 visits mukammal karein, <b>6th visit par FREE service</b> paayein!</p>
+<p class="sub">MJ Salon &amp; Skin Care ki khaas loyalty offer —<br><span id="needLbl">5</span> visits mukammal karein, <b><span id="freeLbl">6th</span> visit par FREE service</b> paayein!</p>
 <div class="pill">👩 Female &nbsp;•&nbsp; 👨 Male &nbsp;•&nbsp; Sab ke liye</div>
 </section>
 
@@ -46,7 +46,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 <li><span class="num">1</span><span>Neeche apna <b>naam aur WhatsApp number</b> likhein.</span></li>
 <li><span class="num">2</span><span>Green button dabayein — WhatsApp khud khulega aur discount ki request salon ko bhejne ke liye message tayyar milega. Bas <b>Send</b> dabana hai.</span></li>
 <li><span class="num">3</span><span>Har visit par apne <b>usi naam aur number</b> se bill lazmi banwayein. System bill se visit khud count karega.</span></li>
-<li><span class="num">4</span><span><b>5 alag dinon ki bill-visits</b> mukammal honay par agli <b>6th visit FREE</b> hogi — <span id="freeText">salon ki selected service (admin limit ke mutabiq)</span>.</span></li>
+<li><span class="num">4</span><span><b><span id="needLbl2">5</span> alag dinon ki bill-visits</b> mukammal honay par agli <b><span id="freeLbl2">6th</span> visit FREE</b> hogi — <span id="freeText">salon ki selected service (admin limit ke mutabiq)</span>.</span></li>
 </ol></section>
 
 <section class="card"><h2>Apni <span>Maloomat</span> Likhein</h2>
@@ -73,11 +73,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 <p class="foot"><b>MJ Salon &amp; Skin Care, Mardan</b><br>Booking WhatsApp: <a href="https://wa.me/923160084022">0316-0084022</a><br><a href="../">Poora Menu Dekhein</a></p>
 </main>
 <script>
-const API="https://mj-salon-api.pages.dev";
+const API="https://mj-salon-api.pages.dev";const API_MIRROR="https://mj-salon.reshape404.workers.dev";const API_BASES=[API,API_MIRROR];
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(()=>{}))}
 let salonWa="923160084022",freeEvery=6,lastWaUrl="";
 const $=id=>document.getElementById(id);
 function normPhone(p){let n=String(p||"").replace(/\D/g,"");if(n.startsWith("92"))n="0"+n.slice(2);if(n.length===10&&n.startsWith("3"))n="0"+n;return n}
-function waNum(p){const n=normPhone(p);return n?"92"+n.slice(1):""}
+function waNum(p){const n=normPhone(p);return /^03\d{9}$/.test(n)?"92"+n.slice(1):""}
 function showMsg(t,ok){const m=$("msg");m.textContent=t;m.className="msg "+(ok?"ok":"err")}
 function buildWa(name,phone){
  const msg=`Assalam-o-Alaikum MJ Salon & Skin Care! 🎁\nMera naam ${name} hai. Mujhe gift / extra discount chahiye.\nMera WhatsApp number: ${phone}\nBaraye meharbani mujhe offer ki tafseel aur booking ka time bata dein. Shukriya!`;
@@ -90,10 +91,12 @@ async function mjFetchJSON(path,init,attempts,timeoutMs){
   for(let i=0;i<(attempts||1);i++){
     try{
       const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),timeoutMs||12000);
-      const r=await fetch(API+path,Object.assign({},init,{signal:ctrl.signal})).finally(()=>clearTimeout(t));
+      const r=await fetch(API_BASES[i%API_BASES.length]+path,Object.assign({},init,{signal:ctrl.signal})).finally(()=>clearTimeout(t));
       const d=await r.json().catch(()=>({}));
       if(r.ok)return d;
-      const e=new Error(d.error||"Save nahi hua");e.status=r.status;
+      const e=new Error(r.status===429?"Bohat zyada koshish ho gayi hai — thodi der baad dobara try karein":
+        r.status===403?"Gift offer kuch dair ke liye band hai":
+        r.status===400?"Naam aur sahi WhatsApp number (03xx-xxxxxxx) likhein":"Save nahi hua");e.status=r.status;
       if(r.status===429||(r.status>=400&&r.status<500&&r.status!==408))throw e;
       lastErr=e;
     }catch(e){
@@ -110,9 +113,11 @@ function netBannerUI(){const b=$("netBanner");if(!b)return;
 window.addEventListener("offline",netBannerUI);
 window.addEventListener("online",netBannerUI);
 netBannerUI();
-mjFetchJSON("/api/gift-info",{},3,8000).then(d=>{if(!d)return;
+mjFetchJSON("/api/gift-info",{},4,8000).then(d=>{if(!d)return;
  if(d.whatsapp)salonWa=waNum(d.whatsapp)||salonWa;
- if(d.free_every)freeEvery=d.free_every;
+ if(d.free_every){freeEvery=Math.max(2,parseInt(d.free_every)||6);
+   $("needLbl").textContent=freeEvery-1;$("needLbl2").textContent=freeEvery-1;
+   $("freeLbl").textContent=freeEvery+"th";$("freeLbl2").textContent=freeEvery+"th";}
  if(d.free_service_text)$("freeText").textContent=d.free_service_text;
 }).catch(()=>{});
 $("waOnlyBtn").addEventListener("click",()=>{if(lastWaUrl)location.href=lastWaUrl});
@@ -127,7 +132,7 @@ $("giftForm").addEventListener("submit",async e=>{
  try{
   if(!navigator.onLine)throw new Error("Internet band hai — net on karke dobara try karein");
   const d=await mjFetchJSON("/api/gift-lead",{method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({name,phone,gender,company:$("company").value})},2,12000);
+   body:JSON.stringify({name,phone,gender,company:$("company").value})},3,12000);
   if(d.whatsapp)salonWa=waNum(d.whatsapp)||salonWa;
   lastWaUrl=buildWa(name,phone);
   showMsg("✅ Maloomat save ho gayi! WhatsApp khul raha hai — wahan Send daba dein.",true);
@@ -148,3 +153,4 @@ if(f.maintenance&&!isAdmin){var b=document.createElement("div");b.style.cssText=
 if(f.booking_off){document.querySelectorAll("a[href*='wa.me'],a[href*='whatsapp']").forEach(function(a){a.style.display="none"})}
 }).catch(function(){})})();</script>
 </body></html>
+
