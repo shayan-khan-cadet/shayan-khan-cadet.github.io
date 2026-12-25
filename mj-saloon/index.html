@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ur"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MJ Salon & Skin Care — Mardan</title><meta name="description" content="MJ Salon & Skin Care Mardan — Makeup, Laser, Skin Care, Hair Care, Nails. Male aur Female services, prices aur booking.">
 <link rel="manifest" href="menu-manifest.json"><meta name="theme-color" content="#0c0a08"><link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preconnect" href="https://mj-salon-api.pages.dev" crossorigin><link rel="preload" as="image" type="image/webp" imagesrcset="img/female-480.webp 480w,img/female-720.webp 720w" imagesizes="(max-width:560px) 50vw,340px" fetchpriority="high"><link rel="preload" as="image" type="image/webp" imagesrcset="img/male-480.webp 480w,img/male-720.webp 720w" imagesizes="(max-width:560px) 50vw,340px" fetchpriority="high">
+<link rel="preconnect" href="https://mj-salon-api.pages.dev" crossorigin><link rel="dns-prefetch" href="https://mj-salon-api.pages.dev"><link rel="preload" as="image" type="image/webp" imagesrcset="img/female-480.webp 480w,img/female-720.webp 720w" imagesizes="(max-width:560px) 50vw,340px" fetchpriority="high"><link rel="preload" as="image" type="image/webp" imagesrcset="img/male-480.webp 480w,img/male-720.webp 720w" imagesizes="(max-width:560px) 50vw,340px" fetchpriority="high">
 <script>window.__deferredInstall=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__deferredInstall=e;document.querySelectorAll(".installBtn").forEach(b=>b.style.display="inline-flex")});window.addEventListener("appinstalled",()=>{window.__deferredInstall=null;document.querySelectorAll(".installBtn").forEach(b=>b.style.display="none")});
 async function installApp(){if(matchMedia("(display-mode: standalone)").matches)return;const d=window.__deferredInstall;if(d){d.prompt();await d.userChoice;window.__deferredInstall=null}else alert("App install karne ke liye Chrome ke \u22ee menu mein 'Install app' ya 'Add to Home screen' dabayein.")}
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{scope:"./"}).then(r=>r.update()).catch(()=>{}));</script>
@@ -71,7 +71,11 @@ footer{text-align:center;color:var(--muted);padding:36px 16px;font-size:14px;lin
 @keyframes shimmer{from{background-position:180% 0}to{background-position:-20% 0}}
 .emptyState{text-align:center;padding:40px 18px;color:var(--muted)}
 .emptyState .ic{font-size:46px;display:block;margin-bottom:8px}
-</style></head><body>
+#netBanner{display:none;background:#4a1d1d;color:#ffd7d7;text-align:center;font-weight:800;padding:10px 14px;font-size:14px}
+.tools .search{border-radius:14px}
+.card,.svc{border-radius:18px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #e8c766;outline-offset:2px}
+</style></head><body><div id="netBanner" role="status"></div>
 <div id="ticker"><div id="tickerText"></div></div>
 <div id="gate">
   <picture><source type="image/webp" srcset="img/logo-256.webp"><img class="logoImg" src="img/logo-v2.jpg" width="420" height="379" alt="MJ Salon &amp; Skin Care logo"></picture><h1>MJ Salon &amp; Skin Care</h1>
@@ -192,21 +196,51 @@ function updateNews(news,highlight){
     if(highlight&&!first){$("ticker").classList.remove("fresh");void $("ticker").offsetWidth;$("ticker").classList.add("fresh")}
   }else $("ticker").style.display="none";
 }
+/* Connectivity: GET retry (backoff+jitter), offline banner, reconnect par fresh data */
+function mjSleep(ms){return new Promise(r=>setTimeout(r,ms))}
+async function mjGetJSON(path,attempts,timeoutMs){
+  let lastErr=null;
+  for(let i=0;i<(attempts||3);i++){
+    try{
+      const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),timeoutMs||10000);
+      const r=await fetch(API+path,{cache:"no-store",signal:ctrl.signal}).finally(()=>clearTimeout(t));
+      if(r.ok)return await r.json();
+      if(r.status<500&&r.status!==408)throw new Error("http "+r.status);
+      lastErr=new Error("http "+r.status);
+    }catch(e){lastErr=e;if(e&&/^http 4/.test(e.message))throw e}
+    if(i<(attempts||3)-1)await mjSleep(Math.min(4000,500*Math.pow(2,i))+Math.random()*400);
+  }
+  throw lastErr||new Error("network");
+}
+function netBannerUI(){const b=$("netBanner");if(!b)return;
+  if(!navigator.onLine){b.style.display="block";b.textContent="📴 Internet band hai — menu ki purani maloomat dikh rahi hai, net aate hi khud fresh ho jayegi"}
+  else b.style.display="none"}
+window.addEventListener("offline",netBannerUI);
+window.addEventListener("online",()=>{netBannerUI();pollNews();loadPublic()});
+netBannerUI();
 let newsBusy=false;
 async function pollNews(){
   if(newsBusy||document.hidden)return;newsBusy=true;
-  try{const ctrl=new AbortController();setTimeout(()=>ctrl.abort(),10000);const r=await fetch(API+"/api/news",{cache:"no-store",signal:ctrl.signal});if(r.ok){const d=await r.json();newsFromServer=true;updateNews(d.news,true)}}catch(e){}
+  try{const d=await mjGetJSON("/api/news",2,8000);newsFromServer=true;updateNews(d.news,true)}catch(e){}
   newsBusy=false;
 }
 setInterval(pollNews,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollNews()});
 window.addEventListener("focus",pollNews);
 window.addEventListener("pageshow",pollNews);
-fetch(API+"/api/public",{signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined}).then(r=>r.json()).then(d=>{if(d.services&&d.services.length){d.services.forEach(s=>{if(!s.img&&s.id<=193)s.img="img/svc/"+s.id+".jpg"});const keepNews=DATA.news;DATA=d;DATA.news=keepNews;
-  // /api/public 60s cached hai — uski purani news live news ko overwrite NA kare.
-  // News ka asal source sirf no-store /api/news hai; public wali sirf fallback hai.
-  if(!newsFromServer)updateNews(d.news||[],false);
- }if(gender)show()}).catch(()=>{});
+let __publicBusy=false;
+async function loadPublic(){
+  if(__publicBusy)return;__publicBusy=true;
+  try{
+    const d=await mjGetJSON("/api/public",3,12000);
+    if(d.services&&d.services.length){d.services.forEach(s=>{if(!s.img&&s.id<=193)s.img="img/svc/"+s.id+".jpg"});const keepNews=DATA.news;DATA=d;DATA.news=keepNews;
+      if(!newsFromServer)updateNews(d.news||[],false);
+    }
+    if(gender)show();
+  }catch(e){/* seed menu dikhta rahega, offline banner wajah bata raha hai */}
+  __publicBusy=false;
+}
+loadPublic();
 pollNews();
 if(gender)show();
 </script><div id="toast"></div></body></html>
