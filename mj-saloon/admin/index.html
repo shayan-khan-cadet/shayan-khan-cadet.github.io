@@ -269,7 +269,7 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
       <button onclick="setPickGender('female',this)">👩 Female</button>
       <button onclick="setPickGender('male',this)">👨 Male</button>
       <span class="muted" id="pickCount" style="font-weight:800"></span></div>
-    <input id="posSearch" placeholder="🔎 Search services…" oninput="deb(renderPick)">
+    <input id="posSearch" placeholder="🔎 Search services…" oninput="pickLimit=60;deb(renderPick)">
     <div id="billPickBar"></div>
     <div class="svcPick" id="svcPick"></div>
   </div>
@@ -466,9 +466,11 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
 <script>
 const API="https://mj-salon-api.pages.dev";const API_MIRROR="https://mj-salon.reshape404.workers.dev";const API_BASES=[API,API_MIRROR];const $=id=>document.getElementById(id);
 let token=localStorage.getItem("mj_token")||"";let myRole=localStorage.getItem("mj_role")||"owner";
-let D=JSON.parse(localStorage.getItem("mj_cache")||'{"services":[],"clients":[],"bills":[],"news":[],"promos":[],"staff":[],"visits":[],"page_visits":[],"loyalty_alerts":[],"settings":{}}');
-let queue=JSON.parse(localStorage.getItem("mj_queue")||"[]");let cart=[];
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function mjSafeParse(k,fb){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?fb:v}catch(e){return fb}}
+let D=mjSafeParse("mj_cache",{"services":[],"clients":[],"bills":[],"news":[],"promos":[],"staff":[],"visits":[],"page_visits":[],"loyalty_alerts":[],"settings":{}});
+if(!Array.isArray(D.services))D={services:[],clients:[],bills:[],news:[],promos:[],staff:[],visits:[],page_visits:[],loyalty_alerts:[],settings:{}};
+let queue=mjSafeParse("mj_queue",[]);if(!Array.isArray(queue))queue=[];let cart=[];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rs=n=>"Rs. "+Number(n||0).toLocaleString("en-PK");
 const uid=()=>crypto.randomUUID?crypto.randomUUID():"u"+Date.now()+Math.random().toString(16).slice(2);
 function tickClock(){const t=new Date().toLocaleString("en-PK",{weekday:"short",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true});
@@ -639,9 +641,15 @@ async function warmup(force){
   if(!force&&__serverReachable!==false&&Date.now()-__warmAt<45000)return;
   __warmBusy=true;__warmAt=Date.now();
   try{
-    const fp=fetch(API+"/api/news",{cache:"no-store"});fp.catch(()=>{});
-    const r=await Promise.race([fp,__mjSleep(8000).then(()=>{throw mjErr("timeout",0,"")})]);
-    noteNetOk(); /* koi bhi HTTP jawab (401/500 bhi) = server reachable */
+    let ok=false;
+    for(const base of API_BASES){
+      try{
+        const fp=fetch(base+"/api/news",{cache:"no-store"});fp.catch(()=>{});
+        await Promise.race([fp,__mjSleep(8000).then(()=>{throw mjErr("timeout",0,"")})]);
+        ok=true;break; /* koi bhi HTTP jawab (401/500 bhi) = server reachable */
+      }catch(e){}
+    }
+    if(ok)noteNetOk();else noteNetFail();
   }catch(e){noteNetFail()}
   finally{__warmBusy=false}
 }
@@ -696,8 +704,8 @@ async function doLogin(btn){
   }finally{__loginBusy=false}
 }
 function logout(){clearSession();location.reload()}
-function applyRole(){const staff=myRole==="staff";const rb=$("roleBadge");if(rb){rb.style.display="";rb.textContent=staff?"👥 Staff Login":"👑 Owner Login"}document.querySelectorAll(".ownerOnly").forEach(el=>el.style.display=staff?"none":"");["reports","staff"].forEach(t=>{const b=document.querySelector('nav.tabs button[data-tab="'+t+'"]');if(b)b.style.display=staff?"none":""});if(staff&&(activeTab==="reports"||activeTab==="staff"))goTab("dash")}
-async function saveStaffPw(btn){const done=busyStart("⏳ Saving staff password…",btn);try{const d=await api("/api/staff-password",{password:$("staffPw").value});$("staffPw").value="";toast(d.staff_login?"✅ Staff login enabled — give staff this password":"✅ Staff login disabled")}catch(e){toast("❌ Failed: "+e.message,1)}finally{done()}}
+function applyRole(){const staff=myRole==="staff";const rb=$("roleBadge");if(rb){rb.style.display="";rb.textContent=staff?"👥 Staff Login":"👑 Owner Login"}document.querySelectorAll(".ownerOnly").forEach(el=>el.style.display=staff?"none":"");["reports","staff","news"].forEach(t=>{const b=document.querySelector('nav.tabs button[data-tab="'+t+'"]');if(b)b.style.display=staff?"none":""});if(staff&&["reports","staff","news"].includes(activeTab))goTab("dash")}
+async function saveStaffPw(btn){if($("staffPw").value&&$("staffPw").value.length<6){toast("Staff password must be at least 6 characters",1);return}const done=busyStart("⏳ Saving staff password…",btn);try{const d=await api("/api/staff-password",{password:$("staffPw").value});$("staffPw").value="";toast(d.staff_login?"✅ Staff login enabled — give staff this password":"✅ Staff login disabled")}catch(e){toast("❌ Failed: "+e.message,1)}finally{done()}}
 async function loadAutoBackups(btn){const done=busyStart("⏳ Loading auto backups…",btn);try{const d=await api("/api/backups");const list=d.backups||[];$("autoBackupList").innerHTML=list.length?list.map(b=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><span>🕐 ${fmtDT(b.created)}<br><span class="muted">${b.kind==="cron"?"Daily auto":"Auto"} • ${Math.max(1,Math.round((b.size||0)/1024))} KB</span></span><button class="btn ghost small" onclick="downloadAutoBackup(${b.id},this)">⬇️ Download</button></div>`).join(""):'<div class="emptyState"><span class="ic">🕐</span><b>No automatic backups yet</b><br>The first backup will be created automatically tonight.</div>'}catch(e){toast("❌ Backups could not load: "+e.message,1)}finally{done()}}
 async function downloadAutoBackup(id,btn){const done=busyStart("⏳ Downloading backup…",btn);try{const d=await api("/api/backup-download?id="+id);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}));a.download="mj-salon-auto-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();toast("✅ Auto backup downloaded 💾")}catch(e){toast("❌ Download failed: "+e.message,1)}finally{done()}}
 async function enter(){tickClock();applyRole();applyPageSize();const pw=$("printerWidth");if(pw)pw.value=printerW();$("login").style.display="none";$("app").style.display="block";$("tabs").style.display="flex";netUI();renderAll();showSkeleton();warmup();await refresh();syncNow()}
@@ -705,7 +713,14 @@ let __refreshBusy=null;
 function refresh(){
   if(__refreshBusy)return __refreshBusy;
   __refreshBusy=(async()=>{
-    try{const d=await api("/api/bootstrap");const adm=d.admin||d;if(adm.role){myRole=adm.role;localStorage.setItem("mj_role",myRole)}D=adm;
+    try{const d=await api("/api/bootstrap");const adm=d.admin||d;if(adm.role){myRole=adm.role;localStorage.setItem("mj_role",myRole)}
+      if(!Array.isArray(adm.services)||!Array.isArray(adm.bills)||!Array.isArray(adm.clients))throw new Error("Incomplete server data");
+      ["news","promos","staff","visits","page_visits","loyalty_alerts"].forEach(k=>{if(!Array.isArray(adm[k]))adm[k]=[]});
+      if(!adm.settings||typeof adm.settings!=="object")adm.settings={};
+      const pendingIds=new Set(queue.map(o=>o.uuid));
+      const localBills=(D.bills||[]).filter(b=>pendingIds.has(b.uuid)&&!(adm.bills||[]).some(x=>x.uuid===b.uuid));
+      const localClients=(D.clients||[]).filter(c=>c.uuid&&pendingIds.has(c.uuid)&&!(adm.clients||[]).some(x=>x.uuid===c.uuid));
+      D=adm;D.bills=[...localBills,...(D.bills||[])];D.clients=[...localClients,...(D.clients||[])];
       if(d.staff_data){STAFF=d.staff_data;try{localStorage.setItem("mj_staff_cache",JSON.stringify(STAFF))}catch(_){}}
       saveLocal();applyRole();renderAll()}
     catch(e){renderAll()/* purana cache data dikhta rahe, banner wajah bata raha hai; 401 par sessionExpired khud chala */}
@@ -738,7 +753,11 @@ function syncNow(manual){
         ((r&&r.results)||[]).forEach(res=>{
           if(!res||!res.uuid)return;
           const b=(D.bills||[]).find(x=>x.uuid===res.uuid);
-          if(b){if(res.bill_no)b.bill_no=res.bill_no;if(res.hash)b.hash=res.hash}
+          if(b){if(res.bill_no)b.bill_no=res.bill_no;if(res.hash)b.hash=res.hash;
+            if(res.free_rejected){b.payment="Cash";b.discount=0;b.discount_percent=0;b.total=b.subtotal;
+              setTimeout(()=>toast("⚠️ Bill #"+(res.bill_no||"")+" was saved as a paid bill — free visit was not due for this client yet",1),600)}
+            if(res.discount_clamped){b.discount=res.discount;b.discount_percent=50;b.total=res.total;
+              setTimeout(()=>toast("⚠️ Bill #"+(res.bill_no||"")+" discount was capped at 50% for staff login",1),600)}}
         });
         saveLocal();
         if(ops.length<200)break;
@@ -765,7 +784,9 @@ function loyalty(c){const need=freeEvery()-1,paid=(c&&c.paid_visit_days!=null)?c
 function isFreeNext(c){return loyalty(c).pending>0}
 function stars(c){const l=loyalty(c);return "⭐".repeat(l.progress)+"☆".repeat(Math.max(0,l.need-l.progress))+" "+l.progress+"/"+l.need+" visits"}
 function freeText(){return D.settings.free_service_text||"Selected salon service (as per admin limit)"}
-function copyGiftLink(){navigator.clipboard&&navigator.clipboard.writeText("https://shayankhancadet.dpdns.org/mj-saloon/gift/");toast("✅ Gift page link copied")}
+async function copyGiftLink(){const url="https://shayankhancadet.dpdns.org/mj-saloon/gift/";
+  try{await navigator.clipboard.writeText(url);toast("✅ Gift page link copied")}
+  catch(e){prompt("Copy the gift page link:",url)}}
 async function loyaltyAlertAct(id,act){try{await api("/api/loyalty-alert",{id,action:act});
  D.loyalty_alerts=(D.loyalty_alerts||[]).filter(a=>act==="done"?a.id!==id:true).map(a=>a.id===id?{...a,status:"reminded"}:a);
  saveLocal();renderAll();toast(act==="done"?"✅ Marked free visit done":"✅ Marked as reminder sent")}catch(e){toast("❌ Failed: "+e.message,1)}}
@@ -775,7 +796,7 @@ function posLoyaltyPreview(){const box=$("posLoyalty");if(!box)return;
  if(!c){box.innerHTML=name||phone?'<div class="loyaltyBox">⭐ New client — loyalty visits will start with the first bill. Each separate day bill counts as one visit.</div>':"";return}
  const l=loyalty(c);
  box.innerHTML=`<div class="loyaltyBox ${l.pending?"free":""}"><b>${esc(c.name)}</b> ${c.source==="gift-page"?'<span class="badge gift">🎁 Gift Page</span>':""}<br><span class="stars">${stars(c)}</span><br>${l.pending?`🎉 <b>This client's ${freeEvery()}th visit is FREE!</b> ${esc(freeText())}. Choose the "Free Visit" payment method and create the bill. <button class="btn green small" onclick="document.getElementById('posPayment').value='Free Visit';renderCart();toast('✅ Free Visit payment applied')">Apply Free Visit</button>`:`${l.need-l.progress} more bill-visit(s) needed for the next free visit.`}</div>`}
-function waNum(p){const n=String(p||"").replace(/\D/g,"");return n?(n.startsWith("92")?n:"92"+n.replace(/^0/,"")):""}
+function waNum(p){let n=String(p||"").replace(/\D/g,"");if(n.startsWith("0092"))n=n.slice(2);return n?(n.startsWith("92")?n:"92"+n.replace(/^0/,"")):""}
 function waBtn(phone,text,label){const n=waNum(phone);return n?`<a class="btn green small" style="text-decoration:none;display:inline-block" target="_blank" href="https://wa.me/${n}?text=${encodeURIComponent(text)}">${label||"WhatsApp"}</a>`:""}
 let __debT=null;function deb(fn){clearTimeout(__debT);__debT=setTimeout(fn,140)}
 let activeTab="dash";
@@ -787,8 +808,9 @@ function posNameTyped(){deb(posLoyaltyPreview);const box=$("posSuggest");if(!box
   const hits=(D.clients||[]).filter(c=>String(c.name||"").toLowerCase().includes(q)).slice(0,6);
   if(!hits.length){box.className="suggestBox";box.innerHTML="";return}
   box.className="suggestBox on";
-  box.innerHTML=hits.map(c=>`<button type="button" onclick="posSuggestPick('${esc(String(c.name||"").replace(/'/g,"\\'"))}')">${esc(c.name)}<small>${esc(clientPhone(c)||"number not saved")}</small></button>`).join("")}
-function posSuggestPick(name){$("posName").value=name;const box=$("posSuggest");if(box){box.className="suggestBox";box.innerHTML=""}posClientPick();$("posPhone").focus()}
+  window.__posHits=hits;
+  box.innerHTML=hits.map((c,i)=>`<button type="button" onclick="posSuggestPick(${i})">${esc(c.name)}<small>${esc(clientPhone(c)||"number not saved")}</small></button>`).join("")}
+function posSuggestPick(i){const c=(window.__posHits||[])[i];if(!c)return;$("posName").value=c.name||"";const box=$("posSuggest");if(box){box.className="suggestBox";box.innerHTML=""}posClientPick();$("posPhone").focus()}
 function posClientPick(){const name=$("posName").value.trim().toLowerCase();if(!name)return;
   const c=(D.clients||[]).find(x=>String(x.name||"").trim().toLowerCase()===name);if(!c)return;
   const ph=clientPhone(c);
@@ -798,7 +820,7 @@ function posClientPick(){const name=$("posName").value.trim().toLowerCase();if(!
 function fillPosStaff(){const sel=$("posStaff");if(!sel)return;const cur=sel.value;
   sel.innerHTML='<option value="">No staff</option>'+(D.staff||[]).filter(x=>x.active!==0).map(x=>`<option value="${x.id}" data-name="${esc(x.name)}">${esc(x.name)}${x.role_title?" — "+esc(x.role_title):""}</option>`).join("");
   if([...sel.options].some(o=>o.value===cur))sel.value=cur}
-function renderPanel(n){if(n==="staff"){loadStaff()}else if(n==="pos"){fillPosClients();fillPosStaff();posLoyaltyPreview();renderPick();renderCart();renderBills();renderBillStats()}else if(n==="clients"){renderClients();renderVisits()}else if(n==="services")renderServices();else if(n==="news"){renderNews();renderPromoOffers()}else if(n==="reports"){renderReports();renderPromo()}else if(n==="settings")fillSettings();else renderDash()}
+function renderPanel(n){if(n==="staff"){loadStaff()}else if(n==="pos"){fillPosClients();fillPosStaff();posLoyaltyPreview();renderPick();renderCart();renderBills();renderBillStats()}else if(n==="clients"){renderClients();renderVisits()}else if(n==="services")renderServices();else if(n==="news"){renderNews();renderPromoOffers();renderPromo()}else if(n==="reports"){renderReports()}else if(n==="settings")fillSettings();else renderDash()}
 function renderAll(){if(__pointerDown){__renderPending=true;return}tickClock();renderDash();renderPanel(activeTab);$("qCount").textContent=queue.length}
 function showSkeleton(){const sk='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';["billList","clientList","serviceList","newsList"].forEach(id=>{const el=$(id);if(el&&!el.innerHTML.trim())el.innerHTML=sk})}
 function renderDash(){
@@ -810,10 +832,10 @@ function renderDash(){
    <div class="stat"><b>${rs(tBills.reduce((a,b)=>a+b.total,0))}</b><span>Today's Net Sales</span></div>
    <div class="stat"><b>${tBills.length}</b><span>Today's Bills (count)${tVoid.length?" • "+tVoid.length+" void":""}</span></div>
    <div class="stat"><b>${rs(tBills.reduce((a,b)=>a+(b.discount||0),0))}</b><span>Today's Discount</span></div>
-   <div class="stat"><b>#${nextBillNo()}</b><span>Agla Bill Number</span></div>
+   <div class="stat"><b>#${nextBillNo()}</b><span>Next Bill Number</span></div>
    <div class="stat"><b>${D.clients.length}</b><span>Total Clients</span></div>
    <div class="stat"><b>${D.services.length}</b><span>Services (F:${D.services.filter(x=>x.gender==="female").length} • M:${D.services.filter(x=>x.gender==="male").length})</span></div>
-   <div class="stat"><b>${(pv.male||0)+(pv.female||0)}</b><span>Menu Visits 30 din (M:${pv.male||0} F:${pv.female||0})</span></div>
+   <div class="stat"><b>${(pv.male||0)+(pv.female||0)}</b><span>Menu Visits (30 days) M:${pv.male||0} F:${pv.female||0}</span></div>
    <div class="stat"><b>${queue.length}</b><span>Pending Sync (offline)</span></div>`;
   $("freeEveryLbl").textContent=freeEvery();
   const alerts=D.loyalty_alerts||[];
@@ -822,13 +844,13 @@ function renderDash(){
    <p style="line-height:1.6;margin:8px 0">This client's <b>${freeEvery()}th visit FREE</b> — ${esc(freeText())}.<br>Number: <b>${esc(a.client_phone)}</b> ${a.status==="reminded"?'<span class="badge free">Reminder sent</span>':""}</p>
    <div style="display:flex;gap:10px;flex-wrap:wrap">${waBtn(a.client_phone,`Assalamualaikum ${a.client_name}! 🎉 MJ Salon & Skin Care ki taraf se khushkhabri — aapki ${freeEvery()-1} visits mukammal ho gayi hain, is liye aapki agli (${freeEvery()}th) visit par ${freeText()} bilkul FREE hai. Booking ke liye reply karein. Shukriya!`,"💬 Send WhatsApp Reminder to Client")}
    <button class="btn ghost small" onclick="loyaltyAlertAct(${a.id},'reminded')">Mark Reminder Sent</button>
-   <button class="btn small" onclick="loyaltyAlertAct(${a.id},'done')">✅ Free Service De Di / Done</button></div></div>`).join("");
+   <button class="btn small" onclick="loyaltyAlertAct(${a.id},'done')">✅ Free Service Given / Done</button></div></div>`).join("");
   const free=D.clients.filter(isFreeNext);
   $("freeList").innerHTML=free.length?`<table><tr><th>Name</th><th>Number</th><th>Progress</th><th></th></tr>${free.map(c=>`<tr><td><b>${esc(c.name)}</b> <span class="badge free">Next visit FREE</span></td><td>${esc(c.phone)}</td><td><span class="stars">${stars(c)}</span></td><td>${waBtn(c.phone,`Assalamualaikum ${c.name}! MJ Salon ki taraf se khushkhabri — aapki agli visit par ${freeText()} bilkul FREE hai. Booking ke liye reply karein.`,"Send Good News")}</td></tr>`).join("")}</table>`:'<p class="muted">No client is close to a free visit yet.</p>';
   $("recentVisits").innerHTML=D.visits.length?`<table><tr><th>Client</th><th>Service</th><th>Amount</th><th>Time</th></tr>${D.visits.slice(0,10).map(v=>`<tr><td>${esc(v.client_name||"—")}</td><td>${esc(v.service)}</td><td>${rs(v.amount)}</td><td>${new Date(v.created).toLocaleString("en-PK")}</td></tr>`).join("")}</table>`:'<p class="muted">No visit record yet.</p>';
 }
 let pickGender="";
-function setPickGender(g,btn){pickGender=g;document.querySelectorAll("#genderChips button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");renderPick()}
+function setPickGender(g,btn){pickGender=g;pickLimit=60;document.querySelectorAll("#genderChips button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");renderPick()}
 let pickLimit=60,__pickSig="";
 function renderPick(){
   const q=($("posSearch").value||"").toLowerCase();
@@ -838,7 +860,7 @@ function renderPick(){
   $("pickCount").textContent=list.length+" / "+all.length+" services";
   const gc=document.querySelectorAll("#genderChips button");
   if(gc.length===3){gc[0].textContent="All Services ("+all.length+")";gc[1].textContent="👩 Female ("+all.filter(s=>s.gender==="female").length+")";gc[2].textContent="👨 Male ("+all.filter(s=>s.gender==="male").length+")"}
-  const sig=pickGender+"|"+q+"|"+pickLimit+"|"+list.map(x=>x.id+":"+(x.fav?1:0)+":"+x.price_text).join(",");
+  const sig=pickGender+"|"+q+"|"+pickLimit+"|"+list.map(x=>x.id+":"+(x.fav?1:0)+":"+x.price_text+":"+x.name+":"+(x.img||"")).join(",");
   if(sig===__pickSig&&$("svcPick").children.length){syncPickState();return}
   __pickSig=sig;
   const __scroll=$("svcPick").scrollTop;
@@ -873,7 +895,7 @@ function billMath(){
   if($("posPayment").value==="Free Visit")pct=100;
   const disc=Math.round(sub*pct/100);
   const total=Math.max(0,sub-disc);
-  const cash=parseInt($("posCash").value||"0")||0;
+  const cash=Math.max(0,parseInt($("posCash").value||"0")||0);
   return {sub,pct,disc,total,cash,balance:cash?cash-total:0};
 }
 function setDiscPct(p){$("posDiscPct").value=p;renderCart()}
@@ -948,20 +970,23 @@ function showReceipt(b,scroll=true){
 }
 function printReceipt(b){applyPageSize();$("billPrint").innerHTML=billHTML(b);setTimeout(()=>window.print(),200)}
 function printLastReceipt(btn){if(!lastBill){toast("Save the bill first",1);return}const done=busyStart("⏳ Opening print…",btn||null);printReceipt(lastBill);setTimeout(done,900)}
-function newBill(){$("receiptPanel").style.display="none";$("posName").value="";$("posPhone").value="";cart=[];renderCart();window.scrollTo({top:0,behavior:"smooth"});$("posName").focus()}
+function newBill(){$("receiptPanel").style.display="none";$("posName").value="";$("posPhone").value="";$("posGender").value="";
+  $("posPayment").value="Cash";$("posDiscPct").value=0;$("posDiscount").value=0;$("posCash").value="";
+  const sg=$("posSuggest");if(sg){sg.className="suggestBox";sg.innerHTML=""}$("posLoyalty").innerHTML="";
+  cart=[];renderCart();window.scrollTo({top:0,behavior:"smooth"});$("posName").focus()}
 function receiptText(b){
   const s=D.settings,items=billItems(b);
   return `🧾 *${s.shop||"MJ Salon & Skin Care"}* — Receipt\nBill No: #${b.bill_no||"—"}\nDate & Time: ${fmtDT(b.created)}\nClient: *${b.client_name||"Walk-in"}*\n`+
   `--------------------------\n`+
   items.map(i=>`• ${i.name} ×${i.qty} — ${rs(i.price*i.qty)}`).join("\n")+
   `\n--------------------------\nSubtotal: ${rs(b.subtotal)}\nDiscount${b.discount_percent?" ("+b.discount_percent+"%)":""}: − ${rs(b.discount)}\n*GRAND TOTAL: ${rs(b.total)}*\nPayment: ${b.payment||"Cash"}`+
-  (b.cash_received?`\nCash Received: ${rs(b.cash_received)}\nBaqi Wapas: ${rs(b.balance)}`:"")+
+  (b.cash_received?`\nCash Received: ${rs(b.cash_received)}\nChange Due: ${rs(b.balance)}`:"")+
   `\n\nShukriya ${b.client_name||""}! Dobara zaroor aayein. 🌹\nHar ${freeEvery()}th visit par ek service FREE!`;
 }
 async function receiptImageBlob(b){
   const s=D.settings,items=billItems(b);
   const W=900,pad=56,rowH=54;
-  const H=700+items.length*76+560;
+  const H=760+items.length*76+620;
   const cv=document.createElement("canvas");cv.width=W;cv.height=H;
   const x=cv.getContext("2d");
   x.fillStyle="#0c0a08";x.fillRect(0,0,W,H);
@@ -1000,7 +1025,7 @@ async function receiptImageBlob(b){
   x.strokeStyle="#c9a227";x.lineWidth=3;x.beginPath();x.moveTo(pad,y-30);x.lineTo(W-pad,y-30);x.stroke();
   tline("GRAND TOTAL",rs(b.total),true,"#e8c766");
   tline("Payment",b.payment||"Cash");
-  if(b.cash_received){tline("Cash Received",rs(b.cash_received));tline("Baqi Wapas",rs(b.balance))}
+  if(b.cash_received){tline("Cash Received",rs(b.cash_received));tline("Change Due",rs(b.balance))}
   line();
   x.textAlign="center";x.fillStyle="#f7f1e5";x.font="600 29px Arial";
   x.fillText("Shukriya "+(b.client_name||"")+"! Dobara zaroor aayein. 🌹",W/2,y);y+=42;
@@ -1039,6 +1064,11 @@ function saveBill(mode,btn){
   if(window.__billLock){toast("⏳ Saving bill, one second…");return}
   if(!cart.length){toast("❌ First choose a service in Step 2",1);return}
   if(!$("posName").value.trim()&&!confirm("No client name entered. The receipt will be made as 'Walk-in'. Continue?")){$("posName").focus();return}
+  if($("posPayment").value==="Free Visit"){
+    const ph=waNum($("posPhone").value),nm=$("posName").value.trim().toLowerCase();
+    const fc=(D.clients||[]).find(x=>(ph&&waNum(x.phone)===ph)||(nm&&String(x.name||"").trim().toLowerCase()===nm));
+    if(!fc||!isFreeNext(fc)){toast("❌ Free Visit is not due for this client yet — choose a paid payment method",1);return}
+  }
   window.__billLock=true;
   const done=busyStart("⏳ Saving bill…",btn||null);
   try{
@@ -1059,7 +1089,7 @@ function saveBill(mode,btn){
   queueOp("bill",bill,billUuid);
   D.bills.unshift({...bill,items:JSON.stringify(bill.items)});
   if(client){const pkDay=d=>new Date(new Date(d).getTime()+5*3600e3).toISOString().slice(0,10);
-   const already=D.bills.some(b=>b.status!=="void"&&waNum(b.phone)===waNum(phone)&&pkDay(b.created)===pkDay(created));
+   const already=D.bills.some(b=>b.uuid!==billUuid&&b.status!=="void"&&waNum(b.phone)===waNum(phone)&&pkDay(b.created)===pkDay(created));
    if(!already){client.visits=(client.visits||0)+1;
      if($("posPayment").value==="Free Visit")client.free_visit_days=(client.free_visit_days||0)+1;
      else client.paid_visit_days=(client.paid_visit_days||0)+1;
@@ -1083,7 +1113,7 @@ function renderBillStats(){
    <div class="stat"><b>${rs(disc)}</b><span>Today's Discount</span></div>
    <div class="stat"><b>${rs(net)}</b><span>Today's Net Sales</span></div>
    <div class="stat"><b>${vd.length}</b><span>Today's Void Bills</span></div>
-   <div class="stat"><b>#${nextBillNo()}</b><span>Agla Bill Number</span></div>`;
+   <div class="stat"><b>#${nextBillNo()}</b><span>Next Bill Number</span></div>`;
   $("nextBillNo").textContent="Bill #"+nextBillNo();
   const byPay={};fin.forEach(b=>byPay[b.payment]=(byPay[b.payment]||0)+b.total);
   $("daySummary").innerHTML=`<p style="line-height:2">📅 <b>${new Date().toLocaleDateString("en-PK",{weekday:"long",day:"2-digit",month:"long",year:"numeric"})}</b><br>
@@ -1116,6 +1146,12 @@ async function voidBill(i){
   const b=D.bills[i];if(!b||b.status==="void")return;
   const reason=prompt("Bill #"+(b.bill_no||"")+" Enter the reason for VOID (it stays on record permanently, the bill will not be deleted):");
   if(!reason||!reason.trim()){toast("Please enter a reason");return}
+  const queued=queue.some(o=>o.uuid===b.uuid);
+  if(queued||!navigator.onLine){
+    queueOp("void",{bill_uuid:b.uuid,reason:reason.trim()},uid());
+    b.status="void";b.void_reason=reason.trim();saveLocal();renderAll();
+    toast("Bill #"+(b.bill_no||"")+" voided — will sync with the bill, record preserved");return;
+  }
   try{await api("/api/bill-void",{id:b.id||0,uuid:b.uuid||"",reason:reason.trim()});
     b.status="void";b.void_reason=reason.trim();saveLocal();renderAll();toast("Bill #"+(b.bill_no||"")+" voided — record preserved");}
   catch(e){toast("❌ Void failed: "+e.message,1)}
@@ -1123,7 +1159,9 @@ async function voidBill(i){
 function reprint(i){toast("🖨️ Opening print…");printReceipt(billAt(i))}
 function addClient(){
   const name=$("clName").value.trim(),phone=$("clPhone").value.trim();
-  if(!name){toast("Enter name");return}
+  if(!name){toast("Enter name",1);return}
+  if(phone&&!/^03\d{9}$/.test(phone.replace(/\D/g,"").replace(/^92/,"0"))){toast("Enter a valid WhatsApp number (03xx-xxxxxxx)",1);return}
+  if(phone&&D.clients.some(c=>waNum(c.phone)===waNum(phone))){toast("ℹ️ This number is already saved as a client");return}
   const u=uid();queueOp("client",{name,phone,gender:$("clGender").value,notes:$("clNotes").value,created:new Date().toISOString()},u);
   D.clients.unshift({id:0,uuid:u,name,phone,gender:$("clGender").value,notes:$("clNotes").value,visits:0});
   $("clName").value=$("clPhone").value=$("clNotes").value="";saveLocal();renderAll();toast("✅ Client saved");
@@ -1188,14 +1226,14 @@ async function svcSave(payload){
   saveLocal();renderAll();
   return r;
 }
-async function quickFav(id){const s=D.services.find(x=>x.id===id);if(!s)return;
-  try{await svcSave({...s,fav:s.fav?0:1,active:s.active?1:0});toast(s.fav?"⭐ Marked favourite, it will appear first on the menu":"Favourite removed")}
+async function quickFav(id){const s=D.services.find(x=>x.id===id);if(!s)return;const nowFav=!s.fav;
+  try{await svcSave({...s,fav:nowFav?1:0,active:s.active?1:0});toast(nowFav?"⭐ Marked favourite, it will appear first on the menu":"Favourite removed")}
   catch(e){toast("❌ Failed: "+e.message,1);refresh()}}
-async function toggleSvc(id){const s=D.services.find(x=>x.id===id);if(!s)return;
-  try{await svcSave({...s,active:s.active?0:1});toast(s.active?"Service is visible on the menu ✓":"Service hidden from menu")}
+async function toggleSvc(id){const s=D.services.find(x=>x.id===id);if(!s)return;const nowActive=!s.active;
+  try{await svcSave({...s,active:nowActive?1:0});toast(nowActive?"Service is visible on the menu ✓":"Service hidden from menu")}
   catch(e){toast("❌ Failed: "+e.message,1);refresh()}}
 async function delSvc(id){const s=D.services.find(x=>x.id===id);
-  if(!confirm("“"+(s?s.name:"Service")+"” permanently? Old bills will not be affected."))return false;
+  if(!confirm("Delete “"+(s?s.name:"Service")+"” permanently? Old bills will not be affected."))return false;
   try{await api("/api/service-delete",{id});D.services=D.services.filter(x=>x.id!==id);saveLocal();renderAll();toast("Service deleted");return true}
   catch(e){toast("You need to be online");return false}}
 function edPriceSync(){const n=parseInt($("edPriceNum").value)||0;
@@ -1264,9 +1302,9 @@ async function addNews(){const t=$("newsText").value.trim();
     toast("✅ News published — live at the top of the menu 📣")}
   catch(e){toast("❌ News publish FAILED: "+e.message+" — please try again",1)}}
 function renderNews(){
-  $("newsList").innerHTML=D.news.length?`<table><tr><th>News</th><th>Halat</th><th></th></tr>${D.news.map(n=>`<tr><td>${esc(n.text)}</td>
+  $("newsList").innerHTML=D.news.length?`<table><tr><th>News</th><th>Status</th><th></th></tr>${D.news.map(n=>`<tr><td>${esc(n.text)}</td>
    <td>${n.active?'<span class="badge free">Live</span>':'<span class="badge">Off</span>'}</td>
-   <td><button class="btn ghost small" onclick="newsAct(${n.id},'toggle')">${n.active?"Close":"Publish"}</button>
+   <td><button class="btn ghost small" onclick="newsAct(${n.id},'toggle')">${n.active?"Hide":"Publish"}</button>
    <button class="btn red small" onclick="newsAct(${n.id},'del')">Remove</button></td></tr>`).join("")}</table>`:'<div class="emptyState"><span class="ic">📣</span><b>No news yet</b><br>Write news above and tap Publish; it will appear in the sliding ticker at the top of the menu.</div>';
 }
 async function newsAct(id,act){try{await api("/api/news",{id,[act]:true});await refresh();
@@ -1285,7 +1323,7 @@ function renderPromoOffers(){
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
       <button class="btn green small" onclick="togglePromoSend(${p.id})">📲 Send</button>
       <button class="btn ghost small" onclick="editPromo(${p.id})">✏️ Edit</button>
-      <button class="btn ghost small" onclick="promoAct(${p.id},'toggle')">${p.active?"Close":"Publish"}</button>
+      <button class="btn ghost small" onclick="promoAct(${p.id},'toggle')">${p.active?"Hide":"Publish"}</button>
       <button class="btn red small" onclick="promoAct(${p.id},'del')">Remove</button></div>
     <div id="promoSend-${p.id}" style="display:none;margin-top:14px;border-top:1px dashed var(--line);padding-top:14px"></div></div>`).join("")
     :'<p class="muted">No promo offers yet. Add the first offer above.</p>';
@@ -1425,7 +1463,7 @@ async function loadStaff(){
   if(STAFF&&STAFF.month===month)renderStaff();
   else if(STAFF){renderStaff()}
   else{$("staffList").innerHTML='<p class="muted">⏳ Loading staff…</p>'}
-  if(__staffBusy)return __staffBusy;
+  if(__staffBusy){__staffBusy.then(()=>{if(activeTab==="staff"&&(!STAFF||STAFF.month!==staffMonthVal()))loadStaff()});return __staffBusy}
   __staffBusy=(async()=>{
     try{const d=await api("/api/staff?month="+month);STAFF=d;
       try{localStorage.setItem("mj_staff_cache",JSON.stringify(STAFF))}catch(_){}
@@ -1473,7 +1511,7 @@ function renderStaff(){
     ${open?`<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
       <h3>🔑 Login Password</h3>
       <p class="muted">The old password cannot be shown (security). Enter a new password, then give the staff member the username <b>${esc(st.username||"—")}</b> and this password. On the login screen, staff enter their username + password.</p>
-      <div class="row"><input type="text" id="pwStaff${st.id}" placeholder="New password (at least 6 characters)">
+      <div class="row"><input type="password" id="pwStaff${st.id}" placeholder="New password (at least 6 characters)" autocomplete="new-password">
       <button class="btn" onclick="setStaffPw(${st.id},this)">Set Password</button>
       ${st.has_login?`<button class="btn ghost" onclick="disableStaffPw(${st.id},this)">Login Close</button>`:""}</div>
       <h3 style="margin-top:16px">💰 Pay Entry Add</h3>
@@ -1497,6 +1535,7 @@ function openStaffForm(id){
   const st=id&&STAFF?(STAFF.staff||[]).find(x=>x.id===id):null;
   $("staffFormTitle").innerHTML=st?"✏️ <span>Edit</span> Staff":"➕ New <span>Staff</span>";
   $("sfId").value=st?st.id:"";$("sfName").value=st?st.name:"";$("sfPhone").value=st?st.phone||"":"";
+  if(st&&st.role_title&&![...$("sfRole").options].some(o=>o.value===st.role_title)){const o=document.createElement("option");o.value=o.textContent=st.role_title;$("sfRole").appendChild(o)}
   $("sfRole").value=st&&st.role_title?st.role_title:"Barber";$("sfJoined").value=st?st.joined||"":"";
   $("sfSalary").value=st?st.salary||"":"";$("sfCommission").value=st?st.commission_pct||"":"";
   $("sfUsername").value=st?st.username||"":"";$("sfActive").value=st?(st.active?"1":"0"):"1";
@@ -1559,6 +1598,8 @@ async function delStaff(id,btn){
 function fillSettings(){const s=D.settings;$("stShop").value=s.shop||"";$("stWhatsapp").value=s.whatsapp||"";$("stArea").value=s.area||"";
   $("stHours").value=s.hours||"";$("stTagline").value=s.tagline||"";$("stFree").value=s.free_every||6;$("stFreeText").value=s.free_service_text||""}
 async function saveSettings(){
+  const wa=$("stWhatsapp").value.trim();
+  if(wa&&!/^03\d{9}$/.test(wa.replace(/\D/g,"").replace(/^92/,"0"))){toast("Enter a valid booking WhatsApp number (03xx-xxxxxxx)",1);return}
   try{await api("/api/settings",{shop:$("stShop").value,whatsapp:$("stWhatsapp").value,area:$("stArea").value,hours:$("stHours").value,tagline:$("stTagline").value,free_every:$("stFree").value,free_service_text:$("stFreeText").value});
   toast("✅ Settings saved");refresh()}catch(e){toast("❌ Failed: "+e.message,1)}}
 async function downloadBackup(){
@@ -1567,11 +1608,13 @@ async function downloadBackup(){
   a.download="mj-salon-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();toast("✅ Backup downloaded 💾");
 }
 async function restoreBackup(input){
-  const f=input.files[0];if(!f)return;
+  const f=input.files[0];input.value="";if(!f)return;
+  if(!confirm("Restore this backup? Records merge into current data — nothing is deleted, and prices/settings from the backup will apply."))return;
   try{const data=JSON.parse(await f.text());const r=await api("/api/restore",data);toast("Restore complete — "+r.restored+" records ✓");refresh()}
   catch(e){toast("❌ Restore failed: "+e.message,1)}
 }
 async function changePw(){
+  if($("newPw").value.length<6){toast("Password must be at least 6 characters",1);return}
   try{const d=await api("/api/password",{password:$("newPw").value});storeSession({token:d.token,role:"owner"});$("newPw").value="";toast("✅ Password changed 🔑")}
   catch(e){toast("❌ "+e.message,1)}
 }
@@ -1589,7 +1632,7 @@ async function changePw(){
   if(exp&&exp*1000-Date.now()<3*86400e3){
     const day=new Date().toDateString();
     if(localStorage.getItem("mj_exp_warn")!==day){localStorage.setItem("mj_exp_warn",day);
-      setTimeout(()=>toast("🔑 Login "+Math.max(1,Math.ceil((exp*1000-Date.now())/86400e3))+" days; you will need to enter your password again then"),2500)}
+      setTimeout(()=>toast("🔑 Login expires in "+Math.max(1,Math.ceil((exp*1000-Date.now())/86400e3))+" day(s); you will need to enter your password again then"),2500)}
   }
 })();
 
@@ -1618,8 +1661,10 @@ async function checkAppUpdate(targetId,btn){
   box.innerHTML='<p class="muted">⏳ Checking latest version from server…</p>';
   try{
     let r;
-    try{r=await fetch("../app-version.json?t="+Date.now(),{cache:"no-store"})}
-    catch(e){r=await fetch("https://shayankhancadet.dpdns.org/mj-saloon/app-version.json?t="+Date.now(),{cache:"no-store"})}
+    const fetchT=async u=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),10000);
+      try{return await fetch(u,{cache:"no-store",signal:c.signal})}finally{clearTimeout(t)}};
+    try{r=await fetchT("../app-version.json?t="+Date.now())}
+    catch(e){r=await fetchT("https://shayankhancadet.dpdns.org/mj-saloon/app-version.json?t="+Date.now())}
     if(!r.ok)throw new Error("The server did not respond ("+r.status+")");
     const m=await r.json();
     const latest=m.latestVersion||WEB_VERSION;
@@ -1627,9 +1672,10 @@ async function checkAppUpdate(targetId,btn){
     const notes=(m.releaseNotes||[]).map(n=>"<li>"+esc(n)+"</li>").join("");
     const dl=m.downloads||{};
     let dlHtml="";
-    if(dl.windows&&dl.windows.url)dlHtml+='<a class="btn small" style="text-decoration:none" target="_blank" href="'+esc(dl.windows.url)+'">⬇️ Windows Download</a> ';
-    if(dl.linuxDebParts&&dl.linuxDebParts.parts)dlHtml+=dl.linuxDebParts.parts.map((u,i)=>'<a class="btn ghost small" style="text-decoration:none" target="_blank" href="'+esc(u)+'">Linux Part '+(i+1)+'</a>').join(" ");
-    const expiry=(dl.windows&&dl.windows.expires)?'<p class="muted" style="margin-top:8px">Download links are valid until '+esc(dl.windows.expires)+'; after that you will need a new link.</p>':"";
+    const notExpired=x=>x&&(!x.expires||x.expires>=new Date().toISOString().slice(0,10));
+    if(notExpired(dl.windows)&&dl.windows.url)dlHtml+='<a class="btn small" style="text-decoration:none" target="_blank" href="'+esc(dl.windows.url)+'">⬇️ Windows Download</a> ';
+    if(notExpired(dl.linuxDebParts)&&dl.linuxDebParts.parts)dlHtml+=dl.linuxDebParts.parts.map((u,i)=>'<a class="btn ghost small" style="text-decoration:none" target="_blank" href="'+esc(u)+'">Linux Part '+(i+1)+'</a>').join(" ");
+    const expiry=(dl.windows&&dl.windows.expires&&notExpired(dl.windows))?'<p class="muted" style="margin-top:8px">Download links are valid until '+esc(dl.windows.expires)+'; after that you will need a new link.</p>':"";
     let head;
     if(installed&&cmpVer(installed,latest)<0){
       head='<p style="font-weight:800">🆕 New version v'+esc(latest)+' is available (you have v'+esc(installed)+' )</p>'
