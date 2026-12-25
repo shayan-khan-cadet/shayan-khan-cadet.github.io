@@ -61,6 +61,16 @@ footer{text-align:center;color:var(--muted);padding:36px 16px;font-size:14px;lin
 .card{position:relative}.oldPrice{color:var(--muted);text-decoration:line-through;font-weight:600;font-size:14px;margin-right:7px}
 .dur{color:var(--muted);font-size:13px;font-weight:700}
 
+
+/* update: transitions / skeleton / empty state */
+#app{animation:appIn .35s ease both}
+@keyframes appIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{animation:appIn .3s ease both}
+.skelGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.skel{border-radius:18px;min-height:280px;background:linear-gradient(100deg,#241c13 40%,#372a1a 50%,#241c13 60%);background-size:200% 100%;animation:shimmer 1.2s infinite}
+@keyframes shimmer{from{background-position:180% 0}to{background-position:-20% 0}}
+.emptyState{text-align:center;padding:40px 18px;color:var(--muted)}
+.emptyState .ic{font-size:46px;display:block;margin-bottom:8px}
 </style></head><body>
 <div id="ticker"><div id="tickerText"></div></div>
 <div id="gate">
@@ -80,7 +90,7 @@ footer{text-align:center;color:var(--muted);padding:36px 16px;font-size:14px;lin
   <main class="wrap">
     <div class="tools"><input class="search" id="search" placeholder="Service search karein… (maslan: facial, laser, haircut)" oninput="debRender()">
     <div class="chips" id="chips"></div></div>
-    <div id="sections"></div>
+    <div id="sections"><div class="skelGrid"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
     <div class="note" id="laserNote" style="display:none"><b>Laser Note:</b> 6–10 sessions recommended hain. Up to 80% hair reduction achievable ho sakti hai. Maintenance sessions ki zaroorat par sakti hai. Results har shakhs ke hisaab se mukhtalif hote hain.</div>
     <section class="sec" id="workSec"><h2>Hamara <span>Kaam</span></h2><div class="gallery" id="gallery"></div></section>
   </main>
@@ -157,7 +167,7 @@ function render(){
   }
   const total=shown.length+(favs.length&&cat==="Sab"&&!q?favs.length:0);
   if(used<total)html+='<div id="moreSentinel"></div>';
-  $("sections").innerHTML=html||'<div class="note">Koi service nahi mili. Search badal kar dekhein.</div>';
+  $("sections").innerHTML=html||'<div class="emptyState"><span class="ic">🔎</span><b>Koi service nahi mili</b><br>Search badal kar dekhein, ya upar category choose karein.</div>';
   const sen=$("moreSentinel");
   if(sen&&"IntersectionObserver" in window){
     const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();renderLimit+=36;render()}},{rootMargin:"900px"});
@@ -185,14 +195,14 @@ function updateNews(news,highlight){
 let newsBusy=false;
 async function pollNews(){
   if(newsBusy||document.hidden)return;newsBusy=true;
-  try{const r=await fetch(API+"/api/news",{cache:"no-store"});if(r.ok){const d=await r.json();newsFromServer=true;updateNews(d.news,true)}}catch(e){}
+  try{const ctrl=new AbortController();setTimeout(()=>ctrl.abort(),10000);const r=await fetch(API+"/api/news",{cache:"no-store",signal:ctrl.signal});if(r.ok){const d=await r.json();newsFromServer=true;updateNews(d.news,true)}}catch(e){}
   newsBusy=false;
 }
 setInterval(pollNews,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollNews()});
 window.addEventListener("focus",pollNews);
 window.addEventListener("pageshow",pollNews);
-fetch(API+"/api/public").then(r=>r.json()).then(d=>{if(d.services&&d.services.length){d.services.forEach(s=>{if(!s.img&&s.id<=193)s.img="img/svc/"+s.id+".jpg"});const keepNews=DATA.news;DATA=d;DATA.news=keepNews;
+fetch(API+"/api/public",{signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined}).then(r=>r.json()).then(d=>{if(d.services&&d.services.length){d.services.forEach(s=>{if(!s.img&&s.id<=193)s.img="img/svc/"+s.id+".jpg"});const keepNews=DATA.news;DATA=d;DATA.news=keepNews;
   // /api/public 60s cached hai — uski purani news live news ko overwrite NA kare.
   // News ka asal source sirf no-store /api/news hai; public wali sirf fallback hai.
   if(!newsFromServer)updateNews(d.news||[],false);
