@@ -99,40 +99,43 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
 .billCard{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
 .billCard .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
 .billCard .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-/* ---- Thermal receipt (58mm reel paper, 80mm bhi) ---- */
+/* ---- Thermal receipt (58mm reel paper, 80mm bhi) — DARK/BOLD print ---- */
 #billPrint{display:none}
-.receipt{width:58mm;max-width:58mm;margin:0 auto;background:#fff;color:#000;font-family:"Courier New",ui-monospace,monospace;font-size:12px;line-height:1.45;padding:3mm 2.5mm;text-align:center}
-.receipt.w80{width:80mm;max-width:80mm;font-size:13.5px}
-.receipt.w44{width:44mm;max-width:44mm;font-size:10px;line-height:1.4;padding:2.5mm 1.8mm}
+.receipt{width:58mm;max-width:58mm;margin:0 auto;background:#fff;color:#000;font-family:"Courier New",ui-monospace,monospace;font-size:13.5px;font-weight:700;line-height:1.45;padding:3mm 2.5mm;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.receipt *{color:#000!important;font-weight:700}
+.receipt.w80{width:80mm;max-width:80mm;font-size:15px}
+.receipt.w44{width:44mm;max-width:44mm;font-size:11px;line-height:1.4;padding:2.5mm 1.8mm}
 .receipt.w44 .rlogo{width:12mm;height:12mm}
-.receipt.w44 .rshop{font-size:15px}
-.receipt.w44 .rsub{font-size:9.5px}
-.receipt.w44 .rmeta{font-size:10px}
-.receipt.w44 .rmeta b{font-size:11px}
-.receipt.w44 .rclient{font-size:12px;padding:1.2mm}
-.receipt.w44 table{font-size:10px}
-.receipt.w44 th{font-size:9px}
+.receipt.w44 .rshop{font-size:16px}
+.receipt.w44 .rsub{font-size:10.5px}
+.receipt.w44 .rmeta{font-size:11px}
+.receipt.w44 .rmeta b{font-size:12px}
+.receipt.w44 .rclient{font-size:13px;padding:1.2mm}
+.receipt.w44 table{font-size:11px}
+.receipt.w44 th{font-size:10px}
 .receipt.w44 th,.receipt.w44 td{padding:.9mm .4mm}
-.receipt.w44 .rtot{font-size:10.5px}
-.receipt.w44 .rgrand{font-size:14px;padding:1.4mm 0}
-.receipt.w44 .rfoot{font-size:9.5px}
-.receipt.w44 .rvoid{font-size:13px}
-.receipt .rlogo{width:16mm;height:16mm;object-fit:contain;filter:grayscale(1) contrast(1.2)}
-.receipt .rshop{font-family:"Playfair Display",serif;font-size:19px;font-weight:800;line-height:1.2}
-.receipt .rsub{font-size:11px}
-.receipt hr{border:0;border-top:1.5px dashed #000;margin:2.2mm 0}
-.receipt .rmeta{text-align:left;font-size:12px}
-.receipt .rmeta b{font-size:13px}
-.receipt .rclient{font-size:15px;font-weight:900;text-transform:uppercase;border:1.5px solid #000;border-radius:2mm;padding:1.6mm;margin:2mm 0}
-.receipt table{width:100%;border-collapse:collapse;font-size:12px;color:#000}
-.receipt th,.receipt td{padding:1.1mm .5mm;border-bottom:1px dotted #555;text-align:left;vertical-align:top}
-.receipt th{font-size:10.5px;letter-spacing:.5px}
+.receipt.w44 .rtot{font-size:11.5px}
+.receipt.w44 .rgrand{font-size:15px;padding:1.4mm 0}
+.receipt.w44 .rfoot{font-size:10.5px}
+.receipt.w44 .rvoid{font-size:14px}
+.receipt .rlogo{width:16mm;height:16mm;object-fit:contain;filter:grayscale(1) contrast(2) brightness(.6)}
+.receipt .rshop{font-family:"Playfair Display",serif;font-size:21px;font-weight:900;line-height:1.2}
+.receipt .rsub{font-size:12px}
+.receipt hr{border:0;border-top:2px solid #000;margin:2.2mm 0}
+.receipt .rmeta{text-align:left;font-size:13px}
+.receipt .rmeta b{font-size:14px;font-weight:900}
+.receipt .rclient{font-size:16px;font-weight:900;text-transform:uppercase;border:2px solid #000;border-radius:2mm;padding:1.6mm;margin:2mm 0}
+.receipt table{width:100%;border-collapse:collapse;font-size:13px;color:#000}
+.receipt th,.receipt td{padding:1.1mm .5mm;border-bottom:1.5px solid #000;text-align:left;vertical-align:top}
+.receipt th{font-size:11.5px;font-weight:900;letter-spacing:.5px;border-bottom:2px solid #000}
+.receipt td span{font-size:11.5px!important}
 .receipt .r{text-align:right;white-space:nowrap}
-.receipt .rtot{text-align:left;font-size:12.5px}
+.receipt .rtot{text-align:left;font-size:13.5px}
 .receipt .rtot .line{display:flex;justify-content:space-between;padding:.7mm 0}
-.receipt .rgrand{display:flex;justify-content:space-between;font-size:17px;font-weight:900;border-top:2px solid #000;border-bottom:2px solid #000;padding:1.8mm 0;margin:1.5mm 0}
-.receipt .rfoot{font-size:11.5px;margin-top:2mm}
-.receipt .rvoid{font-size:16px;font-weight:900;border:2px solid #000;padding:1mm;margin:2mm 0}
+.receipt .rtot b{font-weight:900}
+.receipt .rgrand{display:flex;justify-content:space-between;font-size:19px;font-weight:900;border-top:3px solid #000;border-bottom:3px solid #000;padding:1.8mm 0;margin:1.5mm 0}
+.receipt .rfoot{font-size:12.5px;margin-top:2mm}
+.receipt .rvoid{font-size:17px;font-weight:900;border:2.5px solid #000;padding:1mm;margin:2mm 0}
 @media print{
   @page{size:58mm auto;margin:0}
   body{padding:0!important;background:#fff!important}
@@ -963,7 +966,7 @@ function billHTML(b){
   <div class="rmeta"><b>Bill No: #${b.bill_no||"—"}</b><br>Date &amp; Time: ${fmtDT(b.created)}${b.staff?"<br>Staff: "+esc(b.staff):""}</div>
   <div class="rclient">Client: ${esc(b.client_name||"Walk-in")}</div>
   ${b.phone?`<div class="rmeta" style="text-align:center">${esc(b.phone)}</div>`:""}
-  ${b.status==="void"?`<div class="rvoid">*** VOID ***<br><span style="font-size:11px;font-weight:400">${esc(b.void_reason||"")}</span></div>`:""}
+  ${b.status==="void"?`<div class="rvoid">*** VOID ***<br><span style="font-size:12px;font-weight:700">${esc(b.void_reason||"")}</span></div>`:""}
   <hr>
   <table><tr><th>SERVICE</th><th class="r">QTY</th><th class="r">AMOUNT</th></tr>
   ${items.map(i=>`<tr><td>${esc(i.name)}<br><span style="font-size:10.5px">${rs(i.price)} × ${i.qty}</span></td><td class="r">${i.qty}</td><td class="r">${rs(i.price*i.qty)}</td></tr>`).join("")}
