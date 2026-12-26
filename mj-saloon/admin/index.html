@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MJ Salon — Admin / POS</title><link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../img/icon-192.png?v=33"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0c0a08"><link rel="icon" type="image/png" sizes="192x192" href="../img/icon-192.png?v=33">
 <script>window.__deferredInstall=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__deferredInstall=e});window.addEventListener("appinstalled",()=>{window.__deferredInstall=null});
-if("serviceWorker" in navigator){const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{const last=+sessionStorage.getItem("mj-sw-reloaded")||0;if(hadCtl&&Date.now()-last>10000){sessionStorage.setItem("mj-sw-reloaded",String(Date.now()));location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js?v=56",{scope:"../",updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}</script>
+if("serviceWorker" in navigator){const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{const last=+sessionStorage.getItem("mj-sw-reloaded")||0;if(hadCtl&&Date.now()-last>10000){sessionStorage.setItem("mj-sw-reloaded",String(Date.now()));location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js?v=58",{scope:"../",updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}</script>
 <link rel="preconnect" href="https://mj-salon-api.pages.dev" crossorigin><link rel="dns-prefetch" href="https://mj-salon-api.pages.dev"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -408,7 +408,8 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
       <option value="80">Large reel printer — 80mm (this device only)</option>
     </select>
     <label class="fl">Direct print printer name (desktop app, this device)</label>
-    <input id="printerName" placeholder="MJ Printer" onchange="setPrinterName(this.value)">
+    <input id="printerName" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="MJ Printer — tap and type the exact printer name" oninput="printerNameTyped(this.value)" onchange="setPrinterName(this.value)">
+    <select id="printerPick" style="display:none" onchange="printerPicked(this.value)"><option value="">🖨️ Or pick a detected printer…</option></select>
     <p class="muted" style="margin:4px 0 0">🖨️ <b>Print — Direct (ESC/POS)</b> sends the receipt straight to this printer with no dialog — desktop app only (rename the SpeedX printer to <b>MJ Printer</b>, or type its exact Windows/CUPS name here). <b>Print — Dialog</b> opens the normal print window and works in the browser too.</p>
   </div>
 
@@ -615,13 +616,19 @@ async function installApp(){
   toast("Chrome ⋮ menu → Install app / Add to Home screen");
   alert("To install the app:\n\n📱 Phone (Chrome): ⋮ menu at the top → 'Install app' or 'Add to Home screen'\n💻 Computer (Chrome): install icon on the right of the address bar, or ⋮ menu → 'Install MJ Salon Admin'\n\nIf the install option does not appear, refresh the page once, wait 10 seconds and try again.");
 }
-/* Input focus rescue: dobara click par bhi field lazmi focus ho (Electron datalist/overlay bug) */
+/* Input focus rescue: dobara click par bhi field lazmi focus ho.
+   SELECT ko chhedo mat — mousedown ke baad focus() native dropdown band kar deta hai.
+   Window-focus par purane field ko zabardasti refocus karna hata diya: wo doosre
+   field par click ke baad focus wapas kheench leta tha, sab fields edit na honay lagtay thay. */
 document.addEventListener("mousedown",e=>{const t=e.target;
-  if(t&&/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)&&t.type!=="file"&&t.type!=="hidden"&&document.activeElement!==t){
-    setTimeout(()=>{try{t.focus({preventScroll:true})}catch(_){t.focus()}},0)}},true);
-document.addEventListener("focusin",e=>{if(e.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))window.__lastInput=e.target});
-window.addEventListener("focus",()=>{const t=window.__lastInput;
-  if(t&&t.isConnected&&document.activeElement!==t&&t.offsetParent!==null)setTimeout(()=>{try{t.focus({preventScroll:true})}catch(_){}},50)});
+  if(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName)&&t.type!=="file"&&t.type!=="hidden"&&t.type!=="checkbox"&&t.type!=="radio"&&document.activeElement!==t){
+    setTimeout(()=>{if(document.activeElement!==t)try{t.focus({preventScroll:true})}catch(_){t.focus()}},0)}},true);
+/* Jo field user edit kar raha hai usay dirty mark karo — background
+   refresh/renderAll us ki value kabhi overwrite na kare. */
+document.addEventListener("input",e=>{const t=e.target;
+  if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))t.dataset.dirty="1"},true);
+function setField(id,val){const el=$(id);if(!el)return;
+  if(document.activeElement===el||el.dataset.dirty)return;el.value=val}
 let __toastT=null;
 function toast(m,err){const t=$("toast");t.textContent=m;t.className=err?"err":"";t.style.display="block";
   clearTimeout(__toastT);__toastT=setTimeout(()=>t.style.display="none",arguments[2]||(err?5200:3600))}
@@ -981,7 +988,7 @@ function posClientPick(){const name=$("posName").value.trim().toLowerCase();if(!
   if(ph){$("posPhone").value=ph;toast("✅ "+c.name+" number filled in automatically: "+ph)}
   else toast("ℹ️ This client's number is not saved — please enter it manually");
   if(c.gender==="female"||c.gender==="male")$("posGender").value=c.gender;posLoyaltyPreview();}
-function fillPosStaff(){const sel=$("posStaff");if(!sel)return;const cur=sel.value;
+function fillPosStaff(){const sel=$("posStaff");if(!sel||document.activeElement===sel)return;const cur=sel.value;
   sel.innerHTML='<option value="">No staff</option>'+(D.staff||[]).filter(x=>x.active!==0).map(x=>`<option value="${x.id}" data-name="${esc(x.name)}">${esc(x.name)}${x.role_title?" — "+esc(x.role_title):""}</option>`).join("");
   if([...sel.options].some(o=>o.value===cur))sel.value=cur}
 function renderPanel(n){applyBillingMaintenance();if(n==="staff"){loadStaff()}else if(n==="pos"){fillPosClients();fillPosStaff();posLoyaltyPreview();renderPick();renderCart();renderBills();renderBillStats();applyBillingMaintenance()}else if(n==="clients"){renderClients();renderVisits()}else if(n==="services")renderServices();else if(n==="news"){renderNews();renderPromoOffers();renderPromo()}else if(n==="reports"){renderReports()}else if(n==="settings")fillSettings();else renderDash()}
@@ -1069,7 +1076,7 @@ function discRsEdited(){const sub=cart.reduce((a,c)=>a+c.price*c.qty,0);
 function renderCart(keepDisc){
   syncPickState();
   const m=billMath();
-  if(!keepDisc)$("posDiscount").value=m.disc;
+  if(!keepDisc&&document.activeElement!==$("posDiscount"))$("posDiscount").value=m.disc;
   $("cartBox").innerHTML=cart.length?cart.map((c,i)=>`
    <div class="cartItem">
      <div class="nm">${esc(c.name)}<small>${rs(c.price)} × ${c.qty}</small></div>
@@ -1094,10 +1101,25 @@ function fmtDT(d){return new Date(d).toLocaleString("en-PK",{day:"2-digit",month
 function serverPrinterW(){const v=D.settings&&String(D.settings.printer_width||"");return v==="58"?"58":"80"}
 function printerW(){const local=localStorage.getItem("mj_printer_w2");return(local==="58"||local==="80")?local:serverPrinterW()}
 function setPrinterWidth(w){if(w==="58"||w==="80")localStorage.setItem("mj_printer_w2",w);else localStorage.removeItem("mj_printer_w2");applyPageSize();if(lastBill)showReceipt(lastBill,false);toast(w?("Printer paper "+w+"mm set for this device ✓"):("Printer paper: server default "+serverPrinterW()+"mm ✓"))}
+let __pnDirty=false,__pnListLoaded=false;
 function syncPrinterUI(){const pw=$("printerWidth");if(pw){const local=localStorage.getItem("mj_printer_w2");pw.value=(local==="58"||local==="80")?local:""}applyPageSize();
-  const pn=$("printerName");if(pn&&document.activeElement!==pn){pn.value=localStorage.getItem("mj_printer_name")||"";
-    if(!pn.value&&window.mjDesktop&&window.mjDesktop.getPrinterName)window.mjDesktop.getPrinterName().then(r=>{if(r&&r.printerName&&document.activeElement!==pn&&!localStorage.getItem("mj_printer_name"))pn.value=r.printerName}).catch(()=>{})}
+  /* Printer name: refresh kabhi user ki typing na uraye — focused ya
+     haal hi mein edit kiya gaya field bilkul nahi chhedo. Pehle sirf
+     onchange par save hota tha, to blur se pehle refresh/tab-change par
+     likha hua naam ghayab ho jata tha aur field edit na honay jaisa lagta tha. */
+  const pn=$("printerName");
+  if(pn){pn.readOnly=false;pn.disabled=false;
+    if(document.activeElement!==pn&&!__pnDirty){pn.value=localStorage.getItem("mj_printer_name")||"";
+      if(!pn.value&&window.mjDesktop&&window.mjDesktop.getPrinterName)window.mjDesktop.getPrinterName().then(r=>{if(r&&r.printerName&&document.activeElement!==pn&&!__pnDirty&&!localStorage.getItem("mj_printer_name"))pn.value=r.printerName}).catch(()=>{})}}
+  loadPrinterList();
   applyPrintFlags()}
+function loadPrinterList(){if(__pnListLoaded||!window.mjDesktop||!window.mjDesktop.listPrinters)return;__pnListLoaded=true;
+  window.mjDesktop.listPrinters().then(r=>{const sel=$("printerPick");if(!sel||!r||!Array.isArray(r.printers)||!r.printers.length)return;
+    sel.innerHTML='<option value="">🖨️ Or pick a detected printer…</option>'+r.printers.map(p=>{const n=String((p&&p.name)||p||"").trim();return n?'<option value="'+esc(n)+'">'+esc(n)+(p&&p.isDefault?" (default)":"")+"</option>":""}).join("");
+    sel.style.display=""}).catch(()=>{__pnListLoaded=false})}
+function printerPicked(v){if(!v)return;const pn=$("printerName");if(pn)pn.value=v;setPrinterName(v)}
+function printerNameTyped(v){__pnDirty=true;const name=String(v||"").trim();
+  if(name)localStorage.setItem("mj_printer_name",name);else localStorage.removeItem("mj_printer_name")}
 /* Receipt show toggles: server "1"/"0" (missing = show, old cached settings). */
 function receiptShow(k){const v=D.settings?D.settings[k]:null;return!(v==="0"||v===0||v==="false"||v===false)}
 function receiptCustom(k){const v=String((D.settings&&D.settings[k])||"").trim();return v?esc(v).replace(/\r?\n/g,"<br>"):""}
@@ -1193,7 +1215,7 @@ function applyPrintFlags(){const f=mjPrintFlags();
   return f}
 window.__mjPrintFlags=mjPrintFlags;window.__mjApplyPrintFlags=applyPrintFlags;
 function printerName(){return (localStorage.getItem("mj_printer_name")||"").trim()||"MJ Printer"}
-function setPrinterName(v){const name=String(v||"").trim();
+function setPrinterName(v){const name=String(v||"").trim();__pnDirty=false;
   if(name)localStorage.setItem("mj_printer_name",name);else localStorage.removeItem("mj_printer_name");
   if(window.mjDesktop&&window.mjDesktop.setPrinterName)window.mjDesktop.setPrinterName(name||"MJ Printer").catch(()=>{});
   toast("🖨️ Direct printer: "+(name||"MJ Printer")+" ✓")}
@@ -1989,12 +2011,12 @@ async function delStaff(id,btn){
   catch(e){toast("❌ Delete failed: "+e.message,1)}
   finally{done()}
 }
-function fillSettings(){const s=D.settings;$("stShop").value=s.shop||"";$("stWhatsapp").value=s.whatsapp||"";$("stArea").value=s.area||"";
-  $("stHours").value=s.hours||"";$("stTagline").value=s.tagline||"";$("stFree").value=s.free_every||6;$("stFreeText").value=s.free_service_text||"";const rt=$("stReceiptTemplate");if(rt)rt.value=receiptTemplate();
-  const pw=$("stPrinterWidth");if(pw)pw.value=serverPrinterW();
-  const rh=$("stReceiptHeader");if(rh)rh.value=s.receipt_header||"";
-  const rf=$("stReceiptFooter");if(rf)rf.value=s.receipt_footer||"";
-  [["stShowWhatsapp","receipt_show_whatsapp"],["stShowAddress","receipt_show_address"],["stShowHours","receipt_show_hours"],["stShowFreeVisit","receipt_show_free_visit"],["stShowReview","receipt_show_review"]].forEach(([id,k])=>{const el=$(id);if(el)el.checked=receiptShow(k)})}
+function fillSettings(){const s=D.settings;setField("stShop",s.shop||"");setField("stWhatsapp",s.whatsapp||"");setField("stArea",s.area||"");
+  setField("stHours",s.hours||"");setField("stTagline",s.tagline||"");setField("stFree",s.free_every||6);setField("stFreeText",s.free_service_text||"");setField("stReceiptTemplate",receiptTemplate());
+  setField("stPrinterWidth",serverPrinterW());
+  setField("stReceiptHeader",s.receipt_header||"");
+  setField("stReceiptFooter",s.receipt_footer||"");
+  [["stShowWhatsapp","receipt_show_whatsapp"],["stShowAddress","receipt_show_address"],["stShowHours","receipt_show_hours"],["stShowFreeVisit","receipt_show_free_visit"],["stShowReview","receipt_show_review"]].forEach(([id,k])=>{const el=$(id);if(el&&document.activeElement!==el&&!el.dataset.dirty)el.checked=receiptShow(k)})}
 async function saveSettings(){
   const wa=$("stWhatsapp").value.trim();
   if(wa&&!/^03\d{9}$/.test(wa.replace(/\D/g,"").replace(/^92/,"0"))){toast("Enter a valid booking WhatsApp number (03xx-xxxxxxx)",1);return}
@@ -2006,6 +2028,7 @@ async function saveSettings(){
     receipt_show_whatsapp:chk("stShowWhatsapp"),receipt_show_address:chk("stShowAddress"),receipt_show_hours:chk("stShowHours"),receipt_show_free_visit:chk("stShowFreeVisit"),receipt_show_review:chk("stShowReview")};
   try{const r=await api("/api/settings",payload);
   if(r&&r.settings)D.settings={...D.settings,...r.settings};else Object.assign(D.settings,payload);
+  document.querySelectorAll("#p-settings [data-dirty]").forEach(el=>delete el.dataset.dirty);
   saveLocal();syncPrinterUI();if(lastBill)showReceipt(lastBill,false);
   toast("✅ Settings saved");refresh()}catch(e){toast("❌ Failed: "+e.message,1)}}
 async function downloadBackup(){
