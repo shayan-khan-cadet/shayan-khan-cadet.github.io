@@ -1231,7 +1231,7 @@ function escposPayload(b,reprint){
     dateText:isNaN(d)?"":d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}),
     timeText:isNaN(d)?"":d.toLocaleTimeString("en-PK",{hour:"2-digit",minute:"2-digit",hour12:true}),
     settings:{shop:s.shop,tagline:s.tagline,whatsapp:s.whatsapp||"0316-0084022",address:addr,hours:s.hours,
-      receipt_header:s.receipt_header,receipt_footer:s.receipt_footer,free_every:freeEvery(),
+      receipt_header:s.receipt_header,receipt_footer:s.receipt_footer,free_every:freeEvery(),receipt_template:receiptTemplate(),
       receipt_show_whatsapp:receiptShow("receipt_show_whatsapp")?"1":"0",
       receipt_show_address:receiptShow("receipt_show_address")?"1":"0",
       receipt_show_hours:receiptShow("receipt_show_hours")?"1":"0",
