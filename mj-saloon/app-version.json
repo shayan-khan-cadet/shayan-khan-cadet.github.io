@@ -1,22 +1,22 @@
 {
   "_howToBump": "New desktop shell release: 1) raise latestVersion (e.g. 1.0.3), 2) write releaseDate + releaseNotes, 3) add fresh download links with a future expires date, 4) push this file to mj-saloon/app-version.json. The admin button reads it automatically. Web/menu/admin-only changes do not need a manifest bump — they update when the app opens.",
   "app": "MJ Salon Admin",
-  "latestVersion": "1.1.2",
+  "latestVersion": "1.2.0",
   "minVersion": "1.0.2",
   "releaseDate": "2026-12-26",
   "releaseNotes": [
-    "Printer fix: receipt exactly 1 page, design/background print hoga, extra blank pages band",
-    "Print dialog mein paper size/margins/scale khud set ho jata hai (80mm)",
-    "English admin, Staff tab, bill edit/delete sab updates"
+    "Cache fix: har launch par fresh version, purana cache atakne wala masla khatam",
+    "Login fix: server unreachable wala error khatam",
+    "Print fix: 80mm receipt exactly 1 page, prices cut nahi hongi, blank pages band"
   ],
   "downloads": {
     "windows": {
       "label": "Windows (zip, extract karke MJ Salon Admin.exe chalao)",
-      "url": "https://muse.ai/files/1360228227169945/1905286430902687/lhg4t91qu5wcdxsww9pdk9jx/MJ-Salon-Admin-1.1.2-Windows.zip",
-      "sizeBytes": 101579586,
-      "sha256": "8a692e3dab7db46895c511a8f0adea6f1ce7a559fdc3cd51f7c61344d98a14b3",
-      "expires": "2026-12-28",
-      "note": "v1.1.2 printer fix. Link 28 Dec 2026 4:40 PM PKT tak hai"
+      "url": "https://muse.ai/files/1360228227169945/1882732576276902/stv9tw5i3e2xdwj1v23fbycv/MJ-Salon-Admin-1.2.0-Windows.zip",
+      "sizeBytes": 101579624,
+      "sha256": "3930f6732c032e2faf8ee79496cd0441ec966f7b96d8bb97b5199d9525d29309",
+      "expires": "2026-12-28T12:44:11Z",
+      "note": "v1.2.0 cache/login/print fix. Link 28 Dec 2026 5:44 PM PKT tak hai"
     },
     "linuxDebParts": {
       "label": "Linux .deb (8 parts, cat deb102-part-* > mj-salon-admin-1.0.2.deb)",
