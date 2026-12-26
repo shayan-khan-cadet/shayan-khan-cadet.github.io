@@ -566,10 +566,19 @@ function mjMakeApi(fetchFn,sleepFn,getToken,apiBase,randFn){
     /* Lean headers: GET par Content-Type nahi (fazool preflight), cookies istemal hi nahi
        hotay (token header hai) is liye credentials omit — Firefox/ISP TLS reset ka
        har extra connection ek aur fail chance tha. */
-    const headers={"X-Auth-Token":getToken?getToken():""};
-    if(body)headers["Content-Type"]="application/json";
-    if(idemKey)headers["X-Idempotency-Key"]=idemKey;
-    const init={method:method,credentials:"omit",headers:headers,body:body?JSON.stringify(body):undefined};
+    /* PERMANENT FIX (26 Dec): har request CORS "simple request" hai — text/plain
+       body, KOI custom header nahi, is liye browser OPTIONS preflight bhejta hi
+       nahi. Kuch networks par preflight reset ho jata tha: warmup GET chal raha
+       hota (Connected to server) lekin login POST "unreachable" dikhata tha.
+       Token body ke _t field mein jata hai; authed reads bhi POST ban jati hain. */
+    const tok=getToken?getToken():"";
+    let effBody=body?Object.assign({},body):null;
+    if(effBody){if(tok)effBody._t=tok;if(idemKey)effBody._idem=idemKey}
+    else if(tok)effBody={_t:tok};
+    const effMethod=effBody?"POST":method;
+    const headers={};
+    if(effBody)headers["Content-Type"]="text/plain;charset=UTF-8";
+    const init={method:effMethod,credentials:"omit",headers:headers,body:effBody?JSON.stringify(effBody):undefined};
     if(ctrl)init.signal=ctrl.signal;
     let timer=null;
     const fp=Promise.resolve().then(()=>fetchFn(base+path,init));
@@ -699,7 +708,7 @@ async function doLogin(btn){
       k==="ratelimit"?"⏳ "+e.message+" Do not keep retrying; when the wait is over, enter the correct password once.":
       k==="timeout"?"🐢 Internet is very slow — the server did not respond in time. Wait a moment and tap Login again.":
       k==="server"?"🛠️ "+e.message:
-      k==="network"?"📴 No internet or server unreachable — check your connection and try again.":
+      k==="network"?(__serverReachable===true?"⏳ Connection hiccup — server is reachable, please tap Login once more.":"📴 No internet or server unreachable — check your connection and try again."):
       "❌ "+(e&&e.message||"Login failed");
   }finally{__loginBusy=false}
 }
@@ -1465,7 +1474,7 @@ async function loadStaff(){
   else{$("staffList").innerHTML='<p class="muted">⏳ Loading staff…</p>'}
   if(__staffBusy){__staffBusy.then(()=>{if(activeTab==="staff"&&(!STAFF||STAFF.month!==staffMonthVal()))loadStaff()});return __staffBusy}
   __staffBusy=(async()=>{
-    try{const d=await api("/api/staff?month="+month);STAFF=d;
+    try{const d=await api("/api/staff-list?month="+month);STAFF=d;
       try{localStorage.setItem("mj_staff_cache",JSON.stringify(STAFF))}catch(_){}
       if(activeTab==="staff")renderStaff()}
     catch(e){
