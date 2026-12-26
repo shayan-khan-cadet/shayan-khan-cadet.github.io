@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MJ Salon — Admin / POS</title><link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../img/icon-192.png?v=33"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0c0a08"><link rel="icon" type="image/png" sizes="192x192" href="../img/icon-192.png?v=33">
 <script>window.__deferredInstall=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__deferredInstall=e});window.addEventListener("appinstalled",()=>{window.__deferredInstall=null});
-if("serviceWorker" in navigator){const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{const last=+sessionStorage.getItem("mj-sw-reloaded")||0;if(hadCtl&&Date.now()-last>10000){sessionStorage.setItem("mj-sw-reloaded",String(Date.now()));location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js?v=50",{scope:"../",updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}</script>
+if("serviceWorker" in navigator){const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{const last=+sessionStorage.getItem("mj-sw-reloaded")||0;if(hadCtl&&Date.now()-last>10000){sessionStorage.setItem("mj-sw-reloaded",String(Date.now()));location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js?v=52",{scope:"../",updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}</script>
 <link rel="preconnect" href="https://mj-salon-api.pages.dev" crossorigin><link rel="dns-prefetch" href="https://mj-salon-api.pages.dev"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -104,26 +104,27 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
    thick outlined frames + thin solid rules (no big solid-black areas that
    print as lines), crisp Arial/Georgia, content 72mm inside 80mm paper. ---- */
 #billPrint{display:none}
-.receipt{width:48mm;max-width:48mm;margin:0 auto;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;font-size:11.5px;line-height:1.4;padding:2mm 0;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.receipt.w80{width:72mm;max-width:72mm;font-size:13px}
-.receipt .rhead{border:2.5px solid #000;outline:1px solid #000;outline-offset:1.2mm;text-align:center;padding:3mm 2mm 2.6mm;margin:1.6mm}
+.receipt{width:48mm;max-width:100%;margin:0 auto;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;font-size:11.5px;line-height:1.4;padding:2mm 2.5mm;box-sizing:border-box;overflow:hidden;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.receipt.w80{width:72mm;max-width:72mm;font-size:13px;padding:2mm 3mm}
+.receipt .rhead{border:2.5px solid #000;outline:1px solid #000;outline-offset:1mm;text-align:center;padding:3mm 2mm 2.6mm;margin:1.4mm;box-sizing:border-box;max-width:100%}
 .receipt .rbar{height:2.2mm;background:#000;margin:-3mm -2mm 2.4mm}
 .receipt .rshop{font-family:Georgia,"Times New Roman",serif;font-size:19px;font-weight:900;letter-spacing:.4px;line-height:1.15;text-transform:uppercase}
-.receipt.w80 .rshop{font-size:23px}
+.receipt.w80 .rshop{font-size:21px}
 .receipt .rsub{font-size:11px;font-weight:700;margin-top:1.2mm;line-height:1.45}
 .receipt.w80 .rsub{font-size:12px}
-.receipt .rtitleRow{display:flex;justify-content:space-between;align-items:flex-end;margin:3.4mm 0 2mm}
-.receipt .rtitle{font-family:Georgia,serif;font-size:20px;font-weight:900;letter-spacing:1px}
-.receipt.w80 .rtitle{font-size:24px}
-.receipt .rno{text-align:right;font-size:11.5px;font-weight:700;line-height:1.4}
-.receipt.w80 .rno{font-size:12.5px}
+.receipt .rtitleRow{display:flex;justify-content:space-between;align-items:flex-end;gap:3mm;margin:3.4mm 0 2mm;max-width:100%}
+.receipt .rtitle{font-family:Georgia,serif;font-size:19px;font-weight:900;letter-spacing:.5px;min-width:0;white-space:nowrap}
+.receipt.w80 .rtitle{font-size:21px}
+.receipt .rno{text-align:right;font-size:11px;font-weight:700;line-height:1.4;min-width:0;flex:0 1 auto}
+.receipt.w80 .rno{font-size:11.5px}
 .receipt .rbilled{font-size:10px;font-weight:900;letter-spacing:1.6px}
 .receipt .rclient{font-size:16px;font-weight:900;text-transform:uppercase;line-height:1.25;margin:.4mm 0}
 .receipt.w80 .rclient{font-size:18px}
 .receipt .rmeta{font-size:12px;font-weight:600;line-height:1.5}
-.receipt table{width:100%;border-collapse:collapse;font-size:12px;color:#000;margin-top:2.6mm}
+.receipt table{width:100%;max-width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;color:#000;margin-top:2.6mm}
+.receipt th:first-child,.receipt td:first-child{width:52%}.receipt th:nth-child(2),.receipt td:nth-child(2){width:14%}.receipt th:last-child,.receipt td:last-child{width:34%}.receipt td,.receipt th{word-break:break-word;overflow-wrap:anywhere;box-sizing:border-box}
 .receipt.w80 table{font-size:13px}
-.receipt th{background:#000;color:#fff;font-size:11px;font-weight:900;letter-spacing:1px;padding:1.6mm 1.4mm;text-align:left}
+.receipt th{background:#000;color:#fff;font-size:11px;font-weight:900;letter-spacing:.5px;padding:1.6mm 1mm;text-align:left;white-space:nowrap}
 .receipt td{padding:1.7mm 1.4mm;border-bottom:1px solid #000;text-align:left;vertical-align:top;font-weight:700}
 .receipt td .runit{font-size:10.5px;font-weight:600}
 .receipt .r{text-align:right;white-space:nowrap}
@@ -132,9 +133,9 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
 .receipt .rtot{font-size:12.5px;font-weight:700}
 .receipt.w80 .rtot{font-size:13.5px}
 .receipt .rtot .line{display:flex;justify-content:space-between;padding:1.1mm 1.4mm 0}
-.receipt .rgrand{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:900;border:2.5px solid #000;padding:2mm 2.4mm;margin:2.2mm 0}
-.receipt.w80 .rgrand{font-size:20px}
-.receipt .rfoot{border:2.5px solid #000;outline:1px solid #000;outline-offset:1.2mm;text-align:center;padding:2.6mm 2mm;margin:3mm 1.6mm 1.6mm;font-size:11.5px;font-weight:600;line-height:1.55}
+.receipt .rgrand{display:flex;justify-content:space-between;align-items:center;gap:3mm;max-width:100%;box-sizing:border-box;font-size:16px;font-weight:900;border:2.5px solid #000;padding:2mm 2.4mm;margin:2.2mm 0}
+.receipt.w80 .rgrand{font-size:19px}
+.receipt .rfoot{border:2.5px solid #000;outline:1px solid #000;outline-offset:1mm;text-align:center;padding:2.6mm 2mm;margin:3mm 1.4mm 1.4mm;box-sizing:border-box;max-width:100%;font-size:11.5px;font-weight:600;line-height:1.55}
 .receipt.w80 .rfoot{font-size:12.5px}
 .receipt .rfoot .rthanks{font-family:Georgia,serif;font-size:15px;font-weight:900;margin-bottom:1mm}
 .receipt.w80 .rfoot .rthanks{font-size:17px}
