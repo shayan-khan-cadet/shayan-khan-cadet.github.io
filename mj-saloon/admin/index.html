@@ -126,7 +126,7 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
   #billPrint{display:block!important;height:auto!important;min-height:0!important;overflow:hidden!important;page-break-inside:avoid;page-break-after:avoid}
   #billPrint *{min-height:0!important}
   .receipt.w80{width:72mm!important;max-width:72mm!important}
-  .receipt table{table-layout:fixed}.receipt td,.receipt th{word-break:break-word;overflow-wrap:anywhere}
+  .receipt table{table-layout:fixed}.receipt th:first-child,.receipt td:first-child{width:52%}.receipt th:nth-child(2),.receipt td:nth-child(2){width:14%;text-align:center}.receipt th:last-child,.receipt td:last-child{width:34%}.receipt td,.receipt th{word-break:break-word;overflow-wrap:anywhere}
   .receipt{margin:0 auto;width:48mm!important;max-width:48mm!important;box-shadow:none!important;page-break-inside:avoid;break-inside:avoid;page-break-after:avoid;break-after:avoid}
 }
 .receiptPreview{background:#fff;border-radius:14px;padding:14px 6px;overflow-x:auto}
@@ -995,7 +995,7 @@ function printReceipt(b){
     const probe=document.createElement("div");
     probe.style.cssText="position:fixed;left:-9999px;top:0;width:"+(printerW()==="80"?"72":"48")+"mm;visibility:hidden;pointer-events:none";
     probe.innerHTML=html;document.body.appendChild(probe);
-    const hMm=probe.scrollHeight*25.4/96+2;
+    const hMm=probe.scrollHeight*25.4/96+14;
     probe.remove();
     applyPageSize(hMm);
     setTimeout(()=>window.print(),150);
