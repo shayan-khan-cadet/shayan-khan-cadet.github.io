@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>MJ Salon — Update</title>
+<style>body{font-family:system-ui,sans-serif;background:#0c0a08;color:#f7f1e5;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;padding:24px;text-align:center}.box{max-width:420px}h1{color:#e8c766;font-size:26px}p{line-height:1.6;color:#c2b299}a{color:#e8c766;font-weight:700}</style></head>
+<body><div class="box"><h1>MJ Salon Admin update ho raha hai…</h1><p id="msg">Purana cache saaf karke naya version khol raha hoon. Login aur data mehfooz rahega.</p>
+<p><a id="go" href="https://shayankhancadet.dpdns.org/mj-saloon/admin/">Agar khud na khule to yahan dabayein</a></p></div>
+<script>
+(async()=>{
+  const target='https://shayankhancadet.dpdns.org/mj-saloon/admin/?v=49&t='+Date.now();
+  document.getElementById('go').href=target;
+  try{
+    if('serviceWorker' in navigator){
+      const regs=await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.filter(r=>r.scope.includes('/mj-saloon/')).map(r=>r.unregister()));
+    }
+    if(window.caches){
+      const keys=await caches.keys();
+      await Promise.all(keys.filter(k=>k.startsWith('mj-salon')).map(k=>caches.delete(k)));
+    }
+    try{sessionStorage.removeItem('mj-sw-reloaded')}catch(e){}
+  }catch(e){}
+  document.getElementById('msg').textContent='Ho gaya — naya version khul raha hai…';
+  setTimeout(()=>location.replace(target),400);
+})();
+</script></body></html>
