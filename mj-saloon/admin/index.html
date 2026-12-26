@@ -393,9 +393,11 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
     <div class="actions">
       <button class="btn green big" onclick="saveBill('whatsapp',this)">💬 Save Bill + Send Receipt on WhatsApp</button>
       <div class="two">
-        <button class="btn big" onclick="saveBill('print',this)">🖨️ Save Bill + Thermal Print</button>
-        <button class="btn ghost big" onclick="saveBill(false,this)">Save Bill Only</button>
+        <button class="btn big" data-print-mode="escpos" onclick="saveBill('print-direct',this)">🖨️ Save Bill + Print — Direct (ESC/POS)</button>
+        <button class="btn big" data-print-mode="dialog" onclick="saveBill('print-dialog',this)">🖨️ Save Bill + Print — Dialog</button>
       </div>
+      <p class="muted" data-print-flag-note style="display:none;margin:4px 0 0"></p>
+      <button class="btn ghost big" onclick="saveBill(false,this)">Save Bill Only</button>
       <button class="btn ghost" onclick="if(cart.length){cart=[];renderCart();toast('✅ Cart cleared')}else toast('Cart is already empty')">Clear Cart</button>
     </div>
     <p class="muted" style="margin-top:14px">🧾 <span id="nextBillNo" style="font-weight:900;color:var(--gold2)"></span> — bill numbers are assigned automatically, never skipped or repeated. Once saved, a bill cannot be edited or deleted; if there is a mistake, void it and the record stays with the reason. Bills can be created without internet and sync when it returns.</p>
@@ -405,6 +407,9 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
       <option value="58">Small reel printer — 58mm (this device only)</option>
       <option value="80">Large reel printer — 80mm (this device only)</option>
     </select>
+    <label class="fl">Direct print printer name (desktop app, this device)</label>
+    <input id="printerName" placeholder="MJ Printer" onchange="setPrinterName(this.value)">
+    <p class="muted" style="margin:4px 0 0">🖨️ <b>Print — Direct (ESC/POS)</b> sends the receipt straight to this printer with no dialog — desktop app only (rename the SpeedX printer to <b>MJ Printer</b>, or type its exact Windows/CUPS name here). <b>Print — Dialog</b> opens the normal print window and works in the browser too.</p>
   </div>
 
   <div class="card" id="receiptPanel" style="display:none">
@@ -413,10 +418,14 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
     <div class="actions">
       <button class="btn green big" onclick="shareLastReceipt(this)">💬 Send Receipt on WhatsApp</button>
       <div class="two">
-        <button class="btn big" onclick="printLastReceipt(this)">🖨️ Thermal Print</button>
-        <button class="btn ghost big" onclick="downloadLastReceipt(this)">⬇️ Download Receipt Photo</button>
+        <button class="btn big" data-print-mode="escpos" onclick="printLastDirect(this)">🖨️ Print — Direct (ESC/POS)</button>
+        <button class="btn big" data-print-mode="dialog" onclick="printLastReceipt(this)">🖨️ Print — Dialog</button>
       </div>
-      <button class="btn ghost" onclick="newBill()">➕ Create New Bill</button>
+      <p class="muted" data-print-flag-note style="display:none;margin:4px 0 0"></p>
+      <div class="two">
+        <button class="btn ghost big" onclick="downloadLastReceipt(this)">⬇️ Download Receipt Photo</button>
+        <button class="btn ghost big" onclick="newBill()">➕ Create New Bill</button>
+      </div>
     </div>
   </div>
 
@@ -976,7 +985,7 @@ function fillPosStaff(){const sel=$("posStaff");if(!sel)return;const cur=sel.val
   sel.innerHTML='<option value="">No staff</option>'+(D.staff||[]).filter(x=>x.active!==0).map(x=>`<option value="${x.id}" data-name="${esc(x.name)}">${esc(x.name)}${x.role_title?" — "+esc(x.role_title):""}</option>`).join("");
   if([...sel.options].some(o=>o.value===cur))sel.value=cur}
 function renderPanel(n){applyBillingMaintenance();if(n==="staff"){loadStaff()}else if(n==="pos"){fillPosClients();fillPosStaff();posLoyaltyPreview();renderPick();renderCart();renderBills();renderBillStats();applyBillingMaintenance()}else if(n==="clients"){renderClients();renderVisits()}else if(n==="services")renderServices();else if(n==="news"){renderNews();renderPromoOffers();renderPromo()}else if(n==="reports"){renderReports()}else if(n==="settings")fillSettings();else renderDash()}
-function renderAll(){if(__pointerDown){__renderPending=true;return}tickClock();renderDash();renderPanel(activeTab);$("qCount").textContent=queue.length}
+function renderAll(){if(__pointerDown){__renderPending=true;return}tickClock();renderDash();renderPanel(activeTab);$("qCount").textContent=queue.length;applyPrintFlags()}
 function showSkeleton(){const sk='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';["billList","clientList","serviceList","newsList"].forEach(id=>{const el=$(id);if(el&&!el.innerHTML.trim())el.innerHTML=sk})}
 function renderDash(){
   const today=new Date().toDateString();
@@ -1085,7 +1094,10 @@ function fmtDT(d){return new Date(d).toLocaleString("en-PK",{day:"2-digit",month
 function serverPrinterW(){const v=D.settings&&String(D.settings.printer_width||"");return v==="58"?"58":"80"}
 function printerW(){const local=localStorage.getItem("mj_printer_w2");return(local==="58"||local==="80")?local:serverPrinterW()}
 function setPrinterWidth(w){if(w==="58"||w==="80")localStorage.setItem("mj_printer_w2",w);else localStorage.removeItem("mj_printer_w2");applyPageSize();if(lastBill)showReceipt(lastBill,false);toast(w?("Printer paper "+w+"mm set for this device ✓"):("Printer paper: server default "+serverPrinterW()+"mm ✓"))}
-function syncPrinterUI(){const pw=$("printerWidth");if(pw){const local=localStorage.getItem("mj_printer_w2");pw.value=(local==="58"||local==="80")?local:""}applyPageSize()}
+function syncPrinterUI(){const pw=$("printerWidth");if(pw){const local=localStorage.getItem("mj_printer_w2");pw.value=(local==="58"||local==="80")?local:""}applyPageSize();
+  const pn=$("printerName");if(pn&&document.activeElement!==pn){pn.value=localStorage.getItem("mj_printer_name")||"";
+    if(!pn.value&&window.mjDesktop&&window.mjDesktop.getPrinterName)window.mjDesktop.getPrinterName().then(r=>{if(r&&r.printerName&&document.activeElement!==pn&&!localStorage.getItem("mj_printer_name"))pn.value=r.printerName}).catch(()=>{})}
+  applyPrintFlags()}
 /* Receipt show toggles: server "1"/"0" (missing = show, old cached settings). */
 function receiptShow(k){const v=D.settings?D.settings[k]:null;return!(v==="0"||v===0||v==="false"||v===false)}
 function receiptCustom(k){const v=String((D.settings&&D.settings[k])||"").trim();return v?esc(v).replace(/\r?\n/g,"<br>"):""}
@@ -1151,12 +1163,84 @@ function showReceipt(b,scroll=true){
   lastBill={...b,items:billItems(b)};
   $("receiptPanel").style.display="block";
   $("receiptFor").textContent="Bill #"+(b.bill_no||"—")+" • "+(b.client_name||"Walk-in")+" • "+rs(b.total);
-  $("receiptPreview").innerHTML=billHTML(lastBill);$("billPrint").innerHTML=billHTML(lastBill);
+  $("receiptPreview").innerHTML=billHTML(lastBill);$("billPrint").innerHTML=billHTML(lastBill);applyPrintFlags();
   if(scroll)$("receiptPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
+/* ---- Print options: A = Direct (ESC/POS, desktop only), B = Dialog ----
+   Flags hook (Super Admin / flags agent): default BOTH enabled. Disable via
+   any of (later wins): server D.flags {print_escpos:0, print_dialog:0} or
+   D.flags.print {escpos:false, dialog:false}; localStorage "mj_print_flags"
+   JSON {"escpos":false}; or window.printFlags={escpos:false,dialog:true}.
+   After changing a flag at runtime call window.__mjApplyPrintFlags(). */
+function printFlagVal(v){if(v===false||v===0||v==="0"||v==="false"||v==="off"||v==="disabled")return false;
+  if(v===true||v===1||v==="1"||v==="true"||v==="on"||v==="enabled")return true;return null}
+function mjPrintFlags(){const f={escpos:true,dialog:true};
+  const apply=o=>{if(!o||typeof o!=="object")return;
+    const e=printFlagVal(o.escpos??o.print_escpos??o.escpos_enabled??o.direct??o.print_direct);if(e!==null)f.escpos=e;
+    const d=printFlagVal(o.dialog??o.print_dialog??o.dialog_enabled);if(d!==null)f.dialog=d};
+  if(typeof D!=="undefined"&&D&&D.flags){apply(D.flags);apply(D.flags.print)}
+  try{apply(JSON.parse(localStorage.getItem("mj_print_flags")||"null"))}catch(e){}
+  apply(window.printFlags);return f}
+function applyPrintFlags(){const f=mjPrintFlags();
+  document.querySelectorAll("[data-print-mode]").forEach(el=>{
+    const on=el.dataset.printMode==="escpos"?f.escpos:f.dialog;
+    el.style.display=on?"":"none";if(!el.dataset.busy)el.disabled=!on});
+  const notes=[];
+  if(!f.escpos)notes.push("🖨️ Direct (ESC/POS) print is turned off by Super Admin — use Print — Dialog.");
+  if(!f.dialog)notes.push("🖨️ Dialog print is turned off by Super Admin — use Print — Direct (ESC/POS).");
+  document.querySelectorAll("[data-print-flag-note]").forEach(el=>{
+    el.textContent=notes.join(" ");el.style.display=notes.length?"":"none"});
+  return f}
+window.__mjPrintFlags=mjPrintFlags;window.__mjApplyPrintFlags=applyPrintFlags;
+function printerName(){return (localStorage.getItem("mj_printer_name")||"").trim()||"MJ Printer"}
+function setPrinterName(v){const name=String(v||"").trim();
+  if(name)localStorage.setItem("mj_printer_name",name);else localStorage.removeItem("mj_printer_name");
+  if(window.mjDesktop&&window.mjDesktop.setPrinterName)window.mjDesktop.setPrinterName(name||"MJ Printer").catch(()=>{});
+  toast("🖨️ Direct printer: "+(name||"MJ Printer")+" ✓")}
+function escposPayload(b,reprint){
+  const s=D.settings||{},items=billItems(b);
+  const addr=(!s.area||s.area==="Mardan")?"Main Nowshera Road, Near J. Max Mall Plaza, Basement Shop 1, 2, 3, Mardan":s.area;
+  const d=new Date(b.created);
+  return {bill_no:b.bill_no,created:b.created,client_name:b.client_name,phone:b.phone,staff:b.staff,
+    status:b.status,void_reason:b.void_reason,items:items.map(i=>({name:i.name,price:i.price,qty:i.qty})),
+    subtotal:b.subtotal,discount:b.discount,discount_percent:b.discount_percent,total:b.total,
+    payment:b.payment,cash_received:b.cash_received,balance:b.balance,
+    reprint:!!reprint,widthMm:parseInt(printerW(),10)||80,printerName:printerName(),
+    dateText:isNaN(d)?"":d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}),
+    timeText:isNaN(d)?"":d.toLocaleTimeString("en-PK",{hour:"2-digit",minute:"2-digit",hour12:true}),
+    settings:{shop:s.shop,tagline:s.tagline,whatsapp:s.whatsapp||"0316-0084022",address:addr,hours:s.hours,
+      receipt_header:s.receipt_header,receipt_footer:s.receipt_footer,free_every:freeEvery(),
+      receipt_show_whatsapp:receiptShow("receipt_show_whatsapp")?"1":"0",
+      receipt_show_address:receiptShow("receipt_show_address")?"1":"0",
+      receipt_show_hours:receiptShow("receipt_show_hours")?"1":"0",
+      receipt_show_free_visit:receiptShow("receipt_show_free_visit")?"1":"0",
+      receipt_show_review:receiptShow("receipt_show_review")?"1":"0"}}}
+let _escposPrinting=false;const _directPrinted=new Set();
+async function printDirect(b,btn,opts){
+  opts=opts||{};
+  if(billingGuard())return false;
+  if(!mjPrintFlags().escpos){applyPrintFlags();toast("🖨️ Direct (ESC/POS) print is turned off — use Print — Dialog",1,7000);return false}
+  if(!(window.mjDesktop&&window.mjDesktop.printEscPos)){
+    toast("🖨️ Direct (ESC/POS) print works only in the MJ desktop app. In the browser, use Print — Dialog.",1,8000);return false}
+  if(_escposPrinting){toast("⏳ Direct print already in progress — one second…");return false}
+  const key=(b.bill_no||"")+"|"+(b.created||"");
+  const reprint=opts.reprint!=null?!!opts.reprint:_directPrinted.has(key);
+  _escposPrinting=true;const done=busyStart("⏳ Printing direct…",btn||null);
+  try{
+    const r=await window.mjDesktop.printEscPos(escposPayload(b,reprint));
+    if(r&&r.ok){_directPrinted.add(key);
+      if(r.warning)toast("⚠️ "+r.warning,0,10000);
+      else toast("✅ Printed direct on "+(r.printer||printerName())+(reprint?" (reprint)":""));
+      return true}
+    toast("❌ "+((r&&r.error)||"Direct print failed — use Print — Dialog"),1,10000);return false;
+  }catch(e){toast("❌ Direct print failed: "+e.message+" — use Print — Dialog",1,10000);return false}
+  finally{_escposPrinting=false;done()}
+}
+function printLastDirect(btn){if(!lastBill){toast("Save the bill first",1);return}printDirect(lastBill,btn)}
 let _printing=false;
 function printReceipt(b){
   if(billingGuard())return;
+  if(!mjPrintFlags().dialog){applyPrintFlags();toast("🖨️ Dialog print is turned off — use Print — Direct (ESC/POS)",1,7000);return}
   if(_printing)return;_printing=true;
   const clear=()=>{_printing=false;window.removeEventListener("afterprint",clear)};
   window.addEventListener("afterprint",clear);setTimeout(clear,6000);
@@ -1317,7 +1401,8 @@ function saveBill(mode,btn){
   saveLocal();cart=[];$("posDiscount").value=0;$("posDiscPct").value=0;$("posCash").value="";renderAll();
   toast("✅ Bill #"+billNo+" saved"+(navigator.onLine?"":" (offline — will sync when internet returns)"));
   showReceipt(bill);
-  if(mode==="print"||mode===true)printReceipt(bill);
+  if(mode==="print-direct")printDirect(bill);
+  else if(mode==="print-dialog"||mode==="print"||mode===true)printReceipt(bill);
   if(mode==="whatsapp")setTimeout(()=>shareReceipt(bill),350);
   }catch(e){toast("❌ Bill could not be saved: "+e.message,1)}
   finally{window.__billLock=false;setTimeout(done,500)}
@@ -1354,7 +1439,8 @@ function renderBills(){
      <p style="margin-top:8px">Subtotal ${rs(b.subtotal)}${b.discount?` • Discount − ${rs(b.discount)}${b.discount_percent?" ("+b.discount_percent+"%)":""}`:""} • <b style="color:var(--gold2);font-size:19px">Total ${rs(b.total)}</b></p>
      ${vd?`<p class="muted" style="color:#ffb3b3">Void reason: ${esc(b.void_reason||"")}</p>`:""}
      <div class="acts">
-       <button class="btn small" onclick="reprint(${i})">🖨️ Thermal Print</button>
+       <button class="btn small" data-print-mode="escpos" onclick="reprint(${i},'direct',this)">🖨️ Print — Direct (ESC/POS)</button>
+       <button class="btn small" data-print-mode="dialog" onclick="reprint(${i},'dialog',this)">🖨️ Print — Dialog</button>
        <button class="btn green small" onclick="shareBillAt(${i})">💬 WhatsApp Receipt</button>
        ${myRole==="staff"?"":`<button class="btn small" onclick="editBill(${i})">✏️ Edit Bill</button>
        <button class="btn red small" onclick="deleteBill(${i})">🗑️ Delete Bill</button>`}
@@ -1462,7 +1548,9 @@ async function confirmDeleteBill(i){
     err.textContent="❌ "+((e&&(e.kind==="network"||e.kind==="timeout"))?"Bill delete nahi hua — connection hiccup tha, internet theek hai to Delete dobara dabayein":(e&&e.message||"Delete failed"))}
 }
 
-function reprint(i){toast("🖨️ Opening print…");printReceipt(billAt(i))}
+function reprint(i,mode,btn){
+  if(mode==="direct"){printDirect(billAt(i),btn||null,{reprint:true});return}
+  toast("🖨️ Opening print dialog…");printReceipt(billAt(i))}
 function addClient(){
   const name=$("clName").value.trim(),phone=$("clPhone").value.trim();
   if(!name){toast("Enter name",1);return}
