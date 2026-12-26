@@ -104,6 +104,7 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
    thick outlined frames + thin solid rules (no big solid-black areas that
    print as lines), crisp Arial/Georgia, content 72mm inside 80mm paper. ---- */
 #billPrint{display:none}
+.receipt,.receipt *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 .receipt{width:48mm;max-width:100%;margin:0 auto;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;font-size:11.5px;line-height:1.4;padding:2mm 2.5mm;box-sizing:border-box;overflow:hidden;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .receipt.w80{width:72mm;max-width:72mm;font-size:13px;padding:2mm 3mm}
 .receipt .rhead{border:2.5px solid #000;outline:1px solid #000;outline-offset:1mm;text-align:center;padding:3mm 2mm 2.6mm;margin:1.4mm;box-sizing:border-box;max-width:100%}
@@ -124,7 +125,7 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
 .receipt table{width:100%;max-width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;color:#000;margin-top:2.6mm}
 .receipt th:first-child,.receipt td:first-child{width:52%}.receipt th:nth-child(2),.receipt td:nth-child(2){width:14%}.receipt th:last-child,.receipt td:last-child{width:34%}.receipt td,.receipt th{word-break:break-word;overflow-wrap:anywhere;box-sizing:border-box}
 .receipt.w80 table{font-size:13px}
-.receipt th{background:#000;color:#fff;font-size:11px;font-weight:900;letter-spacing:.5px;padding:1.6mm 1mm;text-align:left;white-space:nowrap}
+.receipt th{background:#000;color:#fff;border-top:2.5px solid #000;border-bottom:2.5px solid #000;font-size:11px;font-weight:900;letter-spacing:.5px;padding:1.6mm 1mm;text-align:left;white-space:nowrap}
 .receipt td{padding:1.7mm 1.4mm;border-bottom:1px solid #000;text-align:left;vertical-align:top;font-weight:700}
 .receipt td .runit{font-size:10.5px;font-weight:600}
 .receipt .r{text-align:right;white-space:nowrap}
@@ -145,11 +146,11 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
   @page{size:80mm auto;margin:0}
   html,body{height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
   body>*{display:none!important}
-  #billPrint{display:block!important;height:auto!important;min-height:0!important;overflow:hidden!important;page-break-inside:avoid;page-break-after:avoid}
+  #billPrint{display:block!important;min-height:0!important;overflow:hidden!important;page-break-after:avoid;break-after:avoid;margin:0!important;padding:0!important}
   #billPrint *{min-height:0!important}
   .receipt.w80{width:72mm!important;max-width:72mm!important}
   .receipt table{table-layout:fixed}.receipt th:first-child,.receipt td:first-child{width:52%}.receipt th:nth-child(2),.receipt td:nth-child(2){width:14%;text-align:center}.receipt th:last-child,.receipt td:last-child{width:34%}.receipt td,.receipt th{word-break:break-word;overflow-wrap:anywhere}
-  .receipt{margin:0 auto;width:48mm!important;max-width:48mm!important;box-shadow:none!important;page-break-inside:avoid;break-inside:avoid;page-break-after:avoid;break-after:avoid}
+  .receipt{margin:0 auto;width:48mm!important;max-width:48mm!important;box-shadow:none!important;page-break-after:avoid;break-after:avoid}
 }
 .receiptPreview{background:#fff;border-radius:14px;padding:14px 6px;overflow-x:auto}
 .receiptPreview .receipt{box-shadow:0 6px 24px rgba(0,0,0,.35)}
@@ -967,7 +968,8 @@ function setPrinterWidth(w){localStorage.setItem("mj_printer_w2",w);applyPageSiz
 function applyPageSize(hMm){let st=$("pageSizeStyle");if(!st){st=document.createElement("style");st.id="pageSizeStyle";document.head.appendChild(st)}
   /* Bounded height: "80mm auto" lets some thermal drivers feed paper continuously.
      printReceipt measures the receipt and passes its exact height so the job is 1 page. */
-  st.textContent="@media print{@page{size:"+printerW()+"mm "+(hMm?Math.ceil(hMm)+"mm":"auto")+";margin:0}}"}
+  const H=hMm?Math.ceil(hMm):0;
+  st.textContent="@media print{@page{size:"+printerW()+"mm "+(H?H+"mm":"auto")+";margin:0}"+(H?"html,body{height:"+H+"mm!important;max-height:"+H+"mm!important;overflow:hidden!important}#billPrint{height:"+H+"mm!important;max-height:"+H+"mm!important;overflow:hidden!important}":"")+"}"}
 function billItems(b){if(Array.isArray(b.items))return b.items;try{return JSON.parse(b.items||"[]")}catch(e){return[]}}
 function billHTML(b){
   const s=D.settings,items=billItems(b),w=printerW();
@@ -1012,7 +1014,7 @@ function showReceipt(b,scroll=true){
   lastBill={...b,items:billItems(b)};
   $("receiptPanel").style.display="block";
   $("receiptFor").textContent="Bill #"+(b.bill_no||"—")+" • "+(b.client_name||"Walk-in")+" • "+rs(b.total);
-  $("receiptPreview").innerHTML=billHTML(lastBill);
+  $("receiptPreview").innerHTML=billHTML(lastBill);$("billPrint").innerHTML=billHTML(lastBill);
   if(scroll)$("receiptPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
 let _printing=false;
@@ -1028,15 +1030,25 @@ function printReceipt(b){
     const probe=document.createElement("div");
     probe.style.cssText="position:fixed;left:-9999px;top:0;width:"+(printerW()==="80"?"72":"48")+"mm;visibility:hidden;pointer-events:none";
     probe.innerHTML=html;document.body.appendChild(probe);
-    const hMm=probe.scrollHeight*25.4/96+14;
+    const hMm=probe.scrollHeight*25.4/96+6;
     probe.remove();
     applyPageSize(hMm);
-    setTimeout(()=>window.print(),150);
+    setTimeout(async()=>{
+      try{
+        if(window.mjDesktop&&window.mjDesktop.printReceipt){
+          const r=await window.mjDesktop.printReceipt({widthMm:parseInt(printerW(),10)||80,heightMm:Math.ceil(hMm)});
+          if(r&&r.ok){clear();return}
+          if(r&&r.cancelled){clear();return}
+        }
+      }catch(e){}
+      window.print();
+    },150);
   };
   const img=$("billPrint").querySelector("img");
   const ready=(document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve();
   ready.then(()=>{if(img&&!img.complete){img.onload=go;img.onerror=go;setTimeout(go,800)}else go()});
 }
+window.__mjPrintLast=function(){if(lastBill)printReceipt(lastBill);else if(typeof toast==="function")toast("Save the bill first",1)};
 function printLastReceipt(btn){if(!lastBill){toast("Save the bill first",1);return}const done=busyStart("⏳ Opening print…",btn||null);printReceipt(lastBill);setTimeout(done,900)}
 function newBill(){$("receiptPanel").style.display="none";$("posName").value="";$("posPhone").value="";$("posGender").value="";
   $("posPayment").value="Cash";$("posDiscPct").value=0;$("posDiscount").value=0;$("posCash").value="";
