@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MJ Salon — Admin / POS</title><link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../img/icon-192.png?v=33"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0c0a08"><link rel="icon" type="image/png" sizes="192x192" href="../img/icon-192.png?v=33">
 <script>window.__deferredInstall=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__deferredInstall=e});window.addEventListener("appinstalled",()=>{window.__deferredInstall=null});
-if("serviceWorker" in navigator){const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{const last=+sessionStorage.getItem("mj-sw-reloaded")||0;if(hadCtl&&Date.now()-last>10000){sessionStorage.setItem("mj-sw-reloaded",String(Date.now()));location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js?v=49",{scope:"../",updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}</script>
+if("serviceWorker" in navigator){const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{const last=+sessionStorage.getItem("mj-sw-reloaded")||0;if(hadCtl&&Date.now()-last>10000){sessionStorage.setItem("mj-sw-reloaded",String(Date.now()));location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js?v=50",{scope:"../",updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}</script>
 <link rel="preconnect" href="https://mj-salon-api.pages.dev" crossorigin><link rel="dns-prefetch" href="https://mj-salon-api.pages.dev"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -101,8 +101,8 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
 .billCard .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 /* ---- Thermal receipt (58mm reel paper, 80mm bhi) ---- */
 #billPrint{display:none}
-.receipt{width:58mm;max-width:58mm;margin:0 auto;background:#fff;color:#000;font-family:"Courier New",ui-monospace,monospace;font-size:12px;line-height:1.45;padding:3mm 2.5mm;text-align:center}
-.receipt.w80{width:80mm;max-width:80mm;font-size:13.5px}
+.receipt{width:48mm;max-width:48mm;margin:0 auto;background:#fff;color:#000;font-family:"Courier New",ui-monospace,monospace;font-size:12px;line-height:1.45;padding:3mm 2.5mm;text-align:center}
+.receipt.w80{width:72mm;max-width:72mm;font-size:13.5px}
 .receipt .rlogo{width:16mm;height:16mm;object-fit:contain;filter:grayscale(1) contrast(1.2)}
 .receipt .rshop{font-family:"Playfair Display",serif;font-size:19px;font-weight:800;line-height:1.2}
 .receipt .rsub{font-size:11px}
@@ -125,7 +125,9 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
   body>*{display:none!important}
   #billPrint{display:block!important;height:auto!important;min-height:0!important;overflow:hidden!important;page-break-inside:avoid;page-break-after:avoid}
   #billPrint *{min-height:0!important}
-  .receipt{margin:0;width:100%!important;max-width:100%!important;box-shadow:none!important;page-break-inside:avoid;break-inside:avoid;page-break-after:avoid;break-after:avoid}
+  .receipt.w80{width:72mm!important;max-width:72mm!important}
+  .receipt table{table-layout:fixed}.receipt td,.receipt th{word-break:break-word;overflow-wrap:anywhere}
+  .receipt{margin:0 auto;width:48mm!important;max-width:48mm!important;box-shadow:none!important;page-break-inside:avoid;break-inside:avoid;page-break-after:avoid;break-after:avoid}
 }
 .receiptPreview{background:#fff;border-radius:14px;padding:14px 6px;overflow-x:auto}
 .receiptPreview .receipt{box-shadow:0 6px 24px rgba(0,0,0,.35)}
@@ -991,7 +993,7 @@ function printReceipt(b){
      height so the job is exactly 1 page (no blank/continuous pages). */
   let _went=false;const go=()=>{if(_went)return;_went=true;
     const probe=document.createElement("div");
-    probe.style.cssText="position:fixed;left:-9999px;top:0;width:"+printerW()+"mm;visibility:hidden;pointer-events:none";
+    probe.style.cssText="position:fixed;left:-9999px;top:0;width:"+(printerW()==="80"?"72":"48")+"mm;visibility:hidden;pointer-events:none";
     probe.innerHTML=html;document.body.appendChild(probe);
     const hMm=probe.scrollHeight*25.4/96+2;
     probe.remove();
