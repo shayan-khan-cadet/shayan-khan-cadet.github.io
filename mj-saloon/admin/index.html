@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MJ Salon — Admin / POS</title><link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../img/icon-192.png?v=33"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0c0a08"><link rel="icon" type="image/png" sizes="192x192" href="../img/icon-192.png?v=33">
 <script>window.__deferredInstall=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__deferredInstall=e});window.addEventListener("appinstalled",()=>{window.__deferredInstall=null});
-if("serviceWorker" in navigator){const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{const last=+sessionStorage.getItem("mj-sw-reloaded")||0;if(hadCtl&&Date.now()-last>10000){sessionStorage.setItem("mj-sw-reloaded",String(Date.now()));location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js?v=58",{scope:"../",updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}</script>
+if("serviceWorker" in navigator){const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{const last=+sessionStorage.getItem("mj-sw-reloaded")||0;if(hadCtl&&Date.now()-last>10000){sessionStorage.setItem("mj-sw-reloaded",String(Date.now()));location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js?v=60",{scope:"../",updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}</script>
 <link rel="preconnect" href="https://mj-salon-api.pages.dev" crossorigin><link rel="dns-prefetch" href="https://mj-salon-api.pages.dev"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -299,18 +299,26 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
 @media(min-width:760px){.quick{grid-template-columns:repeat(4,1fr)}.stats{grid-template-columns:repeat(4,1fr)}.svcPick{max-height:440px}}
 @media(max-width:480px){.card{padding:18px 15px;margin:13px 0}.quick button{padding:16px 12px;font-size:15px}.stat{padding:15px 13px}header.top{padding-top:14px}.loginCard{padding:30px 20px}}
 @media(prefers-reduced-motion:reduce){.panel.on{animation:none}.quick button,.btn{transition:none}}
+/* --- password show/hide eye (all password fields) + Refresh button --- */
+.pwWrap{position:relative}
+.pwWrap>input{padding-right:58px}
+.pwEye{position:absolute;right:6px;top:50%;transform:translateY(-50%);z-index:2;background:none;border:none;font-size:22px;line-height:1;cursor:pointer;padding:10px 8px;min-width:44px;min-height:44px}
+#hardRefreshBtn{position:fixed;right:14px;bottom:calc(94px + env(safe-area-inset-bottom));z-index:60;background:rgba(23,19,16,.96);border:1.5px solid var(--gold);color:var(--gold2);border-radius:999px;padding:12px 18px;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5);min-height:48px}
+#hardRefreshBtn:active{transform:scale(.97)}
+@media print{#hardRefreshBtn{display:none!important}}
 </style></head><body><div id="busyBar"></div><div id="netBanner" role="status"></div>
 <div id="toast"></div>
 <div id="login"><div class="loginCard"><div class="logo">MJ</div><h1 class="serif">MJ Salon Admin</h1>
 <p class="muted" style="margin:8px 0 16px">POS • Clients • Bills • News<br>Owner: enter password only<br>Staff: enter your username + password</p>
 <input id="loginUser" placeholder="Staff username (leave empty for owner)" autocomplete="username" style="margin-bottom:10px">
-<div style="position:relative"><input type="password" id="pw" placeholder="Password" autocomplete="current-password" style="padding-right:52px" onkeydown="capsCheck(event);if(event.key==='Enter')doLogin()"><button type="button" id="pwEye" aria-label="Show password" onclick="togglePw()" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:22px;cursor:pointer;padding:8px">👁️</button></div><p class="muted" id="capsWarn" style="color:#ffd166;margin-top:6px;display:none">⚠️ Caps Lock is ON — your password may be wrong</p>
+<div class="pwWrap"><input type="password" id="pw" placeholder="Password" autocomplete="current-password" onkeydown="capsCheck(event);if(event.key==='Enter')doLogin()"><button type="button" class="pwEye" id="pwEye" aria-label="Show password" aria-pressed="false" title="Show password" onclick="togglePwField(this)">👁️</button></div><p class="muted" id="capsWarn" style="color:#ffd166;margin-top:6px;display:none">⚠️ Caps Lock is ON — your password may be wrong</p>
 <button class="btn" style="width:100%" onclick="doLogin(this)">Login</button>
 <button class="btn ghost" style="width:100%;margin-top:10px" onclick="installApp()">📲 Install Web App</button>
 <p class="muted clockTxt" style="margin-top:14px;font-weight:800;color:var(--gold2)"></p>
 <p class="muted" id="loginErr" style="color:#ffb3b3;margin-top:10px"></p><p id="serverStatus">⏳ Checking server connection…</p></div></div>
 
 <div id="app">
+<button type="button" id="hardRefreshBtn" aria-label="Refresh app and clear cache" title="Refresh — clear cache and reload the latest version (you stay logged in)" onclick="hardRefresh(this)">🔄 Refresh</button>
 <header class="top"><h1>MJ <span>Salon</span></h1>
 <p class="muted" style="font-weight:700">Admin Dashboard • Billing • Clients</p>
 <div class="topbar"><span class="clock clockTxt"></span><span id="netBadge">Online</span><span class="roleBadge" id="roleBadge" style="display:none"></span></div>
@@ -570,10 +578,10 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
     <div id="autoBackupList" style="margin-top:8px"></div></div>
   <div class="card ownerOnly"><h2>👥 Staff <span>Login</span></h2>
     <p class="muted">Every staff member now has <b>their own username + password</b> in the <b>Staff tab</b>. Below is the old shared password — all staff used to log in with one password. After setting individual logins, clear it and save to disable it. Staff login can do billing and add clients, but not prices, settings, staff/pay or deletions.</p>
-    <input type="password" id="staffPw" placeholder="Staff password (at least 6 characters)">
+    <div class="pwWrap"><input type="password" id="staffPw" placeholder="Staff password (at least 6 characters)" autocomplete="new-password"><button type="button" class="pwEye" aria-label="Show password" aria-pressed="false" title="Show password" onclick="togglePwField(this)">👁️</button></div>
     <button class="btn" onclick="saveStaffPw(this)">Staff Password Save</button></div>
   <div class="card ownerOnly"><h2>🔑 Password <span>Change</span></h2>
-    <input type="password" id="newPw" placeholder="New password (at least 6 characters)">
+    <div class="pwWrap"><input type="password" id="newPw" placeholder="New password (at least 6 characters)" autocomplete="new-password"><button type="button" class="pwEye" aria-label="Show password" aria-pressed="false" title="Show password" onclick="togglePwField(this)">👁️</button></div>
     <button class="btn" onclick="changePw()">Password Change</button></div>
   <div class="card"><h2>🖥️ Desktop <span>App</span></h2>
     <p class="muted">Tap the button below — the MJ Salon app will install on your phone/computer, works offline, and billing syncs automatically.</p>
@@ -833,7 +841,88 @@ function sessionExpired(){
   netUI();warmup(true);
 }
 
-function togglePw(){const i=$("pw");const show=i.type==="password";i.type=show?"text":"password";$("pwEye").textContent=show?"🙈":"👁️";i.focus()}
+/* Password show/hide eye — shared by EVERY password field (login, shared
+   staff password, owner password change, bill-delete, per-staff password).
+   Value, focus and cursor position are preserved; only type/icon change. */
+function togglePwField(btn){
+  const wrap=btn&&btn.closest?btn.closest(".pwWrap"):null;
+  const i=wrap?wrap.querySelector("input"):null;
+  if(!i)return;
+  let selS=null,selE=null;
+  try{selS=i.selectionStart;selE=i.selectionEnd}catch(_){}
+  const show=i.type==="password";
+  i.type=show?"text":"password";
+  btn.textContent=show?"🙈":"👁️";
+  btn.setAttribute("aria-label",show?"Hide password":"Show password");
+  btn.setAttribute("aria-pressed",show?"true":"false");
+  btn.title=show?"Hide password":"Show password";
+  try{i.focus({preventScroll:true})}catch(_){i.focus()}
+  try{if(selS!=null&&i.setSelectionRange)i.setSelectionRange(selS,selE)}catch(_){}
+}
+function togglePw(){const b=$("pwEye");if(b)togglePwField(b)}
+/* ---- Refresh button: clear Cache Storage + update/unregister the MJ
+   service worker, then reload fresh (cache-busting URL, param stripped on
+   boot). localStorage is NEVER touched, so the login token/session stays.
+   Unsaved bill cart (+ client/discount fields + current tab) is stashed in
+   sessionStorage before reload and restored after, so no bill work is lost. */
+let __hardRefreshBusy=false;
+async function hardRefresh(btn){
+  if(__hardRefreshBusy)return;
+  const cartN=(typeof cart!=="undefined"&&Array.isArray(cart))?cart.length:0;
+  if(cartN&&!confirm("Your bill cart has "+cartN+" unsaved service(s). Refresh will keep the cart and restore it after reloading. Refresh now?"))return;
+  __hardRefreshBusy=true;
+  if(btn){btn.disabled=true;btn.innerHTML='<span class="spin"></span>Refreshing…'}
+  toast("🔄 Refreshing — clearing cache, you will stay logged in…");
+  try{
+    const fields={};
+    ["posName","posPhone","posGender","posStaff","posDiscPct","posDiscount","posCash","posPayment"].forEach(id=>{const el=$(id);if(el)fields[id]=el.value});
+    sessionStorage.setItem("mj_refresh_state",JSON.stringify({at:Date.now(),tab:(typeof activeTab!=="undefined"?activeTab:"dash"),cart:cartN?cart:[],fields}));
+  }catch(_){}
+  const cleanup=(async()=>{
+    try{if(window.caches){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)))}}catch(_){}
+    try{
+      if(navigator.serviceWorker){
+        const regs=await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.filter(r=>!r.scope||r.scope.includes("/mj-saloon/")).map(async r=>{
+          try{await r.update()}catch(_){}
+          try{await r.unregister()}catch(_){}
+        }));
+      }
+    }catch(_){}
+  })();
+  try{await Promise.race([cleanup,new Promise(r=>setTimeout(r,4000))])}catch(_){}
+  try{
+    const u=new URL(location.href);
+    u.searchParams.set("refresh",String(Date.now()));
+    location.replace(u.toString());
+  }catch(_){location.reload()}
+}
+function restoreRefreshState(){
+  let st=null;
+  try{
+    const raw=sessionStorage.getItem("mj_refresh_state");
+    if(raw)sessionStorage.removeItem("mj_refresh_state");
+    if(raw)st=JSON.parse(raw);
+  }catch(_){}
+  if(!st||!st.at||Date.now()-st.at>5*60*1000)return null;
+  try{
+    if(Array.isArray(st.cart)&&st.cart.length){
+      cart=st.cart.filter(c=>c&&c.name).map(c=>({id:c.id,name:String(c.name),price:Number(c.price)||0,qty:Math.max(1,parseInt(c.qty)||1)}));
+    }
+    const f=st.fields||{};
+    Object.keys(f).forEach(id=>{
+      if(id==="posStaff")return; /* options fill on Billing render; set in enter() */
+      const el=$(id);if(el){el.value=f[id];el.dataset.dirty="1"}
+    });
+    if(cart.length)setTimeout(()=>toast("✅ Refreshed — your unsaved bill cart was restored"),600);
+  }catch(_){}
+  return {tab:st.tab||"dash",staff:(st.fields||{}).posStaff||""};
+}
+/* Strip the ?refresh= cache-buster so the address bar stays clean. */
+try{
+  const __ru=new URL(location.href);
+  if(__ru.searchParams.has("refresh")){__ru.searchParams.delete("refresh");history.replaceState(null,"",__ru.pathname+__ru.search+__ru.hash)}
+}catch(_){}
 function capsCheck(e){try{$("capsWarn").style.display=e.getModifierState&&e.getModifierState("CapsLock")?"block":"none"}catch(_){}}
 let __loginBusy=false;
 async function doLogin(btn){
@@ -859,7 +948,7 @@ function applyRole(){const staff=myRole==="staff";const rb=$("roleBadge");if(rb)
 async function saveStaffPw(btn){if($("staffPw").value&&$("staffPw").value.length<6){toast("Staff password must be at least 6 characters",1);return}const done=busyStart("⏳ Saving staff password…",btn);try{const d=await api("/api/staff-password",{password:$("staffPw").value});$("staffPw").value="";toast(d.staff_login?"✅ Staff login enabled — give staff this password":"✅ Staff login disabled")}catch(e){toast("❌ Failed: "+e.message,1)}finally{done()}}
 async function loadAutoBackups(btn){const done=busyStart("⏳ Loading auto backups…",btn);try{const d=await api("/api/backups");const list=d.backups||[];$("autoBackupList").innerHTML=list.length?list.map(b=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><span>🕐 ${fmtDT(b.created)}<br><span class="muted">${b.kind==="cron"?"Daily auto":"Auto"} • ${Math.max(1,Math.round((b.size||0)/1024))} KB</span></span><button class="btn ghost small" onclick="downloadAutoBackup(${b.id},this)">⬇️ Download</button></div>`).join(""):'<div class="emptyState"><span class="ic">🕐</span><b>No automatic backups yet</b><br>The first backup will be created automatically tonight.</div>'}catch(e){toast("❌ Backups could not load: "+e.message,1)}finally{done()}}
 async function downloadAutoBackup(id,btn){const done=busyStart("⏳ Downloading backup…",btn);try{const d=await api("/api/backup-download?id="+id);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}));a.download="mj-salon-auto-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();toast("✅ Auto backup downloaded 💾")}catch(e){toast("❌ Download failed: "+e.message,1)}finally{done()}}
-async function enter(){tickClock();applyRole();syncPrinterUI();$("login").style.display="none";$("app").style.display="block";$("tabs").style.display="flex";netUI();renderAll();showSkeleton();warmup();await refresh();syncNow()}
+async function enter(){tickClock();applyRole();syncPrinterUI();$("login").style.display="none";$("app").style.display="block";$("tabs").style.display="flex";netUI();const __refreshState=restoreRefreshState();renderAll();if(__refreshState){goTab(__refreshState.tab);if(__refreshState.staff){const __ps=$("posStaff");if(__ps)__ps.value=__refreshState.staff}}showSkeleton();warmup();await refresh();syncNow()}
 let __refreshBusy=null;
 function refresh(){
   if(__refreshBusy)return __refreshBusy;
@@ -1549,8 +1638,8 @@ function deleteBill(i){
    <p class="muted">${esc(b.client_name||"Walk-in")} • Total <b>${rs(b.total)}</b><br>
    This removes the bill from sales, reports and visit counts. Enter the <b>owner password</b> to confirm — delete is not possible without it.</p>
    <label class="fl">Owner password</label>
-   <input id="dbPw" type="password" autocomplete="current-password" placeholder="Owner password" style="width:100%"
-     onkeydown="if(event.key==='Enter')confirmDeleteBill(${i})">
+   <div class="pwWrap"><input id="dbPw" type="password" autocomplete="current-password" placeholder="Owner password" style="width:100%"
+     onkeydown="if(event.key==='Enter')confirmDeleteBill(${i})"><button type="button" class="pwEye" aria-label="Show password" aria-pressed="false" title="Show password" onclick="togglePwField(this)">👁️</button></div>
    <p id="dbErr" style="color:#ff8a8a;font-weight:800;min-height:20px"></p>
    <div class="acts"><button class="btn red" id="dbBtn" onclick="confirmDeleteBill(${i})">🗑️ Delete Bill</button>
    <button class="btn ghost" onclick="closeBillModal()">Cancel</button></div>`);
@@ -1927,7 +2016,7 @@ function renderStaff(){
     ${open?`<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
       <h3>🔑 Login Password</h3>
       <p class="muted">The old password cannot be shown (security). Enter a new password, then give the staff member the username <b>${esc(st.username||"—")}</b> and this password. On the login screen, staff enter their username + password.</p>
-      <div class="row"><input type="password" id="pwStaff${st.id}" placeholder="New password (at least 6 characters)" autocomplete="new-password">
+      <div class="row"><div class="pwWrap"><input type="password" id="pwStaff${st.id}" placeholder="New password (at least 6 characters)" autocomplete="new-password"><button type="button" class="pwEye" aria-label="Show password" aria-pressed="false" title="Show password" onclick="togglePwField(this)">👁️</button></div>
       <button class="btn" onclick="setStaffPw(${st.id},this)">Set Password</button>
       ${st.has_login?`<button class="btn ghost" onclick="disableStaffPw(${st.id},this)">Login Close</button>`:""}</div>
       <h3 style="margin-top:16px">💰 Pay Entry Add</h3>
