@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MJ Salon — Admin / POS</title><link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../img/icon-192.png?v=33"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0c0a08"><link rel="icon" type="image/png" sizes="192x192" href="../img/icon-192.png?v=33">
 <script>window.__deferredInstall=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__deferredInstall=e});window.addEventListener("appinstalled",()=>{window.__deferredInstall=null});
-if("serviceWorker" in navigator){const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{const last=+sessionStorage.getItem("mj-sw-reloaded")||0;if(hadCtl&&Date.now()-last>10000){sessionStorage.setItem("mj-sw-reloaded",String(Date.now()));location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js?v=52",{scope:"../",updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}</script>
+if("serviceWorker" in navigator){const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{const last=+sessionStorage.getItem("mj-sw-reloaded")||0;if(hadCtl&&Date.now()-last>10000){sessionStorage.setItem("mj-sw-reloaded",String(Date.now()));location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js?v=53",{scope:"../",updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}</script>
 <link rel="preconnect" href="https://mj-salon-api.pages.dev" crossorigin><link rel="dns-prefetch" href="https://mj-salon-api.pages.dev"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -559,7 +559,11 @@ function saveLocal(){try{localStorage.setItem("mj_cache",JSON.stringify(D));loca
    baaki POST sirf safe/idempotent ops (sync uuid-dedupe, void, settings, id-wali updates) — nayi cheez banane wale POST ek hi dafa. */
 function mjBackoff(attempt,rand){const base=Math.min(4000,500*Math.pow(2,attempt));return base+Math.floor((rand?rand():Math.random())*400)}
 function mjSafePost(path,body){
-  if(path==="/api/sync"||path==="/api/bill-void"||path==="/api/loyalty-alert"||path==="/api/settings")return true;
+  /* bill-delete/bill-edit bhi idempotent hain (wahi payload dobara = wahi natija;
+     server already-deleted par bhi ok deta hai) — in par retry+mirror LAZMI hai.
+     Pehle ye list mein nahi thay: sirf EK koshish primary par hoti thi, wo reset
+     ho to "no internet" aa jata tha jabke baqi server retry karke chal raha hota tha. */
+  if(path==="/api/sync"||path==="/api/bill-void"||path==="/api/bill-delete"||path==="/api/bill-edit"||path==="/api/loyalty-alert"||path==="/api/settings")return true;
   if((path==="/api/service"||path==="/api/promo"||path==="/api/news")&&body&&body.id)return true;
   return false}
 function mjMaxAttempts(method,path,body){
@@ -581,7 +585,7 @@ function mjMsgFor(kind,status,serverMsg){
   if(kind==="forbidden")return serverMsg||"This action is not allowed with this login";
   if(kind==="timeout")return "The server is taking too long to respond — internet is slow, please try again";
   if(kind==="server")return "Server error"+(status?" ("+status+")":"")+" — please try again shortly, your data is safe";
-  if(kind==="network")return "No internet or server unreachable — check your connection and try again";
+  if(kind==="network")return (typeof navigator!=="undefined"&&navigator&&navigator.onLine===false)?"No internet — check your connection and try again":"Connection hiccup — server tak baat nahi pohanchi, please try once more";
   return serverMsg||"Something went wrong — please try again"}
 function mjMakeApi(fetchFn,sleepFn,getToken,apiBase,randFn){
   const bases=Array.isArray(apiBase)?apiBase:[apiBase];
@@ -1294,10 +1298,11 @@ async function confirmDeleteBill(i){
   if(!pw){err.textContent="❌ Owner password is required to delete a bill";return}
   btn.disabled=true;btn.textContent="⏳ Deleting…";
   try{
-    await api("/api/bill-delete",{id:b.id||0,uuid:b.uuid||"",password:pw});
+    await api("/api/bill-delete",{id:b.id||0,uuid:b.uuid||"",password:pw},{attempts:3});
     D.bills.splice(i,1);closeBillModal();saveLocal();renderAll();
     toast("✅ Bill #"+(b.bill_no||"")+" deleted");
-  }catch(e){btn.disabled=false;btn.textContent="🗑️ Delete Bill";err.textContent="❌ "+e.message}
+  }catch(e){btn.disabled=false;btn.textContent="🗑️ Delete Bill";
+    err.textContent="❌ "+((e&&(e.kind==="network"||e.kind==="timeout"))?"Bill delete nahi hua — connection hiccup tha, internet theek hai to Delete dobara dabayein":(e&&e.message||"Delete failed"))}
 }
 
 function reprint(i){toast("🖨️ Opening print…");printReceipt(billAt(i))}
