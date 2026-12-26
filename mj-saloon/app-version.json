@@ -1,23 +1,22 @@
 {
   "_howToBump": "New desktop shell release: 1) raise latestVersion (e.g. 1.0.3), 2) write releaseDate + releaseNotes, 3) add fresh download links with a future expires date, 4) push this file to mj-saloon/app-version.json. The admin button reads it automatically. Web/menu/admin-only changes do not need a manifest bump — they update when the app opens.",
   "app": "MJ Salon Admin",
-  "latestVersion": "1.1.1",
+  "latestVersion": "1.1.2",
   "minVersion": "1.0.2",
   "releaseDate": "2026-12-26",
   "releaseNotes": [
-    "Fresh-update fix: app har launch par naya admin load karta hai, purana cache wala version nahi chalega",
-    "Printer: 80mm default + receipt ek hi bounded page (continuous printing fix)",
-    "English admin, Staff tab, bill edit/delete — sab updates app mein nazar aayenge",
-    "Login fix barkarar: server se back route (Node https), SSL reset masla nahi"
+    "Printer fix: receipt exactly 1 page, design/background print hoga, extra blank pages band",
+    "Print dialog mein paper size/margins/scale khud set ho jata hai (80mm)",
+    "English admin, Staff tab, bill edit/delete sab updates"
   ],
   "downloads": {
     "windows": {
       "label": "Windows (zip, extract karke MJ Salon Admin.exe chalao)",
-      "url": "https://muse.ai/files/1360228227169945/4527833730855708/cfwtar95zxluefhmebrzzx1y/MJ-Salon-Admin-1.1.1-Windows.zip",
-      "sizeBytes": 101579112,
-      "sha256": "d0d16618428af33ad808feaab21c3b12ed2c2d00307dd0e8e61e4484f46704f2",
+      "url": "https://muse.ai/files/1360228227169945/1905286430902687/lhg4t91qu5wcdxsww9pdk9jx/MJ-Salon-Admin-1.1.2-Windows.zip",
+      "sizeBytes": 101579586,
+      "sha256": "8a692e3dab7db46895c511a8f0adea6f1ce7a559fdc3cd51f7c61344d98a14b3",
       "expires": "2026-12-28",
-      "note": "v1.1.1 fresh-update fix. Link 28 Dec 2026 tak hai, uske baad naya link lena hoga"
+      "note": "v1.1.2 printer fix. Link 28 Dec 2026 4:40 PM PKT tak hai"
     },
     "linuxDebParts": {
       "label": "Linux .deb (8 parts, cat deb102-part-* > mj-salon-admin-1.0.2.deb)",
