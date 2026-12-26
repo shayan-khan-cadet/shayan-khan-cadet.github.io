@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MJ Salon — Admin / POS</title><link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../img/icon-192.png?v=33"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0c0a08"><link rel="icon" type="image/png" sizes="192x192" href="../img/icon-192.png?v=33">
 <script>window.__deferredInstall=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__deferredInstall=e});window.addEventListener("appinstalled",()=>{window.__deferredInstall=null});
-if("serviceWorker" in navigator){const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtl&&!sessionStorage.getItem("mj-sw-reloaded")){sessionStorage.setItem("mj-sw-reloaded","1");location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(r=>r.update()).catch(()=>{}))}</script>
+if("serviceWorker" in navigator){const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{const last=+sessionStorage.getItem("mj-sw-reloaded")||0;if(hadCtl&&Date.now()-last>10000){sessionStorage.setItem("mj-sw-reloaded",String(Date.now()));location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js?v=49",{scope:"../",updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}</script>
 <link rel="preconnect" href="https://mj-salon-api.pages.dev" crossorigin><link rel="dns-prefetch" href="https://mj-salon-api.pages.dev"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -125,7 +125,7 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
   body>*{display:none!important}
   #billPrint{display:block!important;height:auto!important;min-height:0!important;overflow:hidden!important;page-break-inside:avoid;page-break-after:avoid}
   #billPrint *{min-height:0!important}
-  .receipt{margin:0;box-shadow:none!important;page-break-inside:avoid;page-break-after:avoid}
+  .receipt{margin:0;width:100%!important;max-width:100%!important;box-shadow:none!important;page-break-inside:avoid;break-inside:avoid;page-break-after:avoid;break-after:avoid}
 }
 .receiptPreview{background:#fff;border-radius:14px;padding:14px 6px;overflow-x:auto}
 .receiptPreview .receipt{box-shadow:0 6px 24px rgba(0,0,0,.35)}
@@ -986,15 +986,21 @@ function printReceipt(b){
   const clear=()=>{_printing=false;window.removeEventListener("afterprint",clear)};
   window.addEventListener("afterprint",clear);setTimeout(clear,6000);
   const html=billHTML(b);
-  /* Measure off-screen at exact paper width -> bounded @page height (1 page, no continuous feed) */
-  const probe=document.createElement("div");
-  probe.style.cssText="position:fixed;left:-9999px;top:0;width:"+printerW()+"mm;visibility:hidden;pointer-events:none";
-  probe.innerHTML=html;document.body.appendChild(probe);
-  const hMm=probe.scrollHeight*25.4/96+4;
-  probe.remove();
-  applyPageSize(hMm);
   $("billPrint").innerHTML=html;
-  setTimeout(()=>window.print(),200);
+  /* Wait for logo/fonts, then measure the real receipt -> bounded @page
+     height so the job is exactly 1 page (no blank/continuous pages). */
+  let _went=false;const go=()=>{if(_went)return;_went=true;
+    const probe=document.createElement("div");
+    probe.style.cssText="position:fixed;left:-9999px;top:0;width:"+printerW()+"mm;visibility:hidden;pointer-events:none";
+    probe.innerHTML=html;document.body.appendChild(probe);
+    const hMm=probe.scrollHeight*25.4/96+2;
+    probe.remove();
+    applyPageSize(hMm);
+    setTimeout(()=>window.print(),150);
+  };
+  const img=$("billPrint").querySelector("img");
+  const ready=(document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve();
+  ready.then(()=>{if(img&&!img.complete){img.onload=go;img.onerror=go;setTimeout(go,800)}else go()});
 }
 function printLastReceipt(btn){if(!lastBill){toast("Save the bill first",1);return}const done=busyStart("⏳ Opening print…",btn||null);printReceipt(lastBill);setTimeout(done,900)}
 function newBill(){$("receiptPanel").style.display="none";$("posName").value="";$("posPhone").value="";$("posGender").value="";
