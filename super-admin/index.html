@@ -19,6 +19,13 @@ a{color:#e8c766}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-widt
 .svc{display:flex;gap:8px;align-items:center;border-bottom:1px solid #332913;padding:7px 0}.svc input{margin:0}
 .switch{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #332913}
 .switch input{width:auto;transform:scale(1.5)}
+.tplgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 14px}
+.tpl{border:2px solid #4a3b1e;border-radius:12px;padding:12px;cursor:pointer;background:#100d08;text-align:center}
+.tpl.on{border-color:#c9a227;background:#2a2113;box-shadow:0 0 0 2px #c9a227 inset}
+.tpl b{color:#e8c766;display:block;font-size:16px}.tpl span{font-size:12px;color:#cbbd97}
+.mjsec{border-top:1px solid #332913;margin-top:16px;padding-top:6px}
+.checkrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #332913}
+.checkrow input{width:auto;transform:scale(1.5)}
 .login{max-width:420px;margin:8vh auto}
 </style></head><body>
 <header><h1>👑 Super Admin — Salon Systems</h1><div><button class="sec" onclick="loadOverview(this)">🔄 Refresh</button><button class="sec" onclick="showAudit(this)">📜 Audit Log</button><button class="sec" onclick="logout()">Logout</button></div></header>
@@ -170,8 +177,10 @@ async function openSalon(slug,btn){
     +'<label>Billing maintenance message (Billing tab par dikhega)</label><input id="billingmsg" value="'+esc(f.billing_message||'')+'" placeholder="Masalan: Billing kuch dair ke liye band hai">':'')
   +'<label>Customer ko message (suspend/maintenance par dikhega)</label><input id="flagmsg" value="'+esc(f.message||'')+'" placeholder="Masalan: Salon kuch dair ke liye band hai">'
   +'<button class="danger" onclick="saveFlags(this)">Kill Switch Lagayein / Hatayein</button></div>';
-  // Settings
-  if(s.api){
+  // Settings — MJ ke liye poora control panel, baqi salons generic
+  if(s.api&&s.slug==='mj'){
+   html+=mjPanel(st);
+  }else if(s.api){
    html+='<div class="card"><h3>✏️ Salon Settings / Text</h3><div id="settingsForm">';
    var keys=Object.keys(st).filter(function(k){return k.indexOf('super_')!==0&&k!=='gallery'&&k!=='cat_names'&&String(st[k]).length<300});
    if(!keys.length)html+='<p class="small">Koi editable setting nahi mili.</p>';
@@ -195,7 +204,14 @@ async function openSalon(slug,btn){
    html+='<div class="card"><h3>📣 News Ticker</h3><input id="newstext" placeholder="Nayi news likhein"><button onclick="addNews(this)">News Lagayein</button>';
    (cur.extra.news||[]).forEach(function(n){html+='<div class="svc"><div style="flex:1">'+esc(n.text)+' <span class="small">'+(n.active?'✅ live':'band')+'</span></div><button class="sec" onclick="newsAct('+n.id+',\'toggle\',this)">On/Off</button><button class="danger" onclick="newsAct('+n.id+',\'del\',this)">Delete</button></div>'});
    html+='<h3>🎁 Promo Offers</h3>';
-   (cur.extra.promos||[]).forEach(function(p){html+='<div class="svc"><div style="flex:1"><b>'+esc(p.title)+'</b> <span class="small">'+esc(p.offer)+' · '+(p.active?'✅ live':'band')+'</span></div><button class="sec" onclick="promoToggle('+p.id+',this)">On/Off</button></div>'});
+   (cur.extra.promos||[]).forEach(function(p){html+='<div class="svc"><div style="flex:1"><b>'+esc(p.title)+'</b> <span class="small">'+esc(p.offer)+' · '+esc(p.gender||'both')+' · '+(p.active?'✅ live':'band')+'</span>'+(p.desc?'<div class="small">'+esc(p.desc)+'</div>':'')+(p.validity?'<div class="small">'+esc(p.validity)+'</div>':'')+'</div><button class="sec" onclick="promoToggle('+p.id+',this)">On/Off</button><button class="sec" onclick="promoEdit('+p.id+')">Edit</button><button class="danger" onclick="promoDel('+p.id+',this)">Delete</button></div>'});
+   html+='<div class="mjsec"><h3 id="promoFormTitle">➕ Naya Promo Banayein</h3><input type="hidden" id="promo-id" value="">'
+   +'<label>Promo title</label><input id="promo-title" placeholder="Masalan: 🎉 Special Offer — 30% OFF">'
+   +'<div class="row"><div><label>Offer</label><input id="promo-offer" placeholder="30% OFF"></div>'
+   +'<div><label>Kis ke liye</label><select id="promo-gender"><option value="both">Male + Female dono</option><option value="female">Sirf Female</option><option value="male">Sirf Male</option></select></div></div>'
+   +'<label>Detail</label><textarea id="promo-desc" rows="2" placeholder="Offer ki tafseel"></textarea>'
+   +'<label>Validity note</label><input id="promo-validity" placeholder="Masalan: Limited time offer">'
+   +'<button onclick="promoSave(this)">Promo Save Karein</button><button class="sec" onclick="promoClear()">Naya / Clear</button></div>';
    html+='<h3>🧑‍🤝‍🧑 Staff</h3><p class="small">'+((cur.extra.staff||[]).map(function(x){return esc(x.name)+' ('+esc(x.role_title||'')+')'}).join(', ')||'Koi staff nahi')+'</p></div>';
   }
 
@@ -232,6 +248,73 @@ async function openSalon(slug,btn){
  }
 }
 function switchRow(id,label,on){return '<div class="switch"><span>'+label+'</span><input type="checkbox" id="flag-'+id+'" '+(on?'checked':'')+'></div>'}
+// ---- MJ Control Panel (26 Dec 2026): receipt template, printer, header/footer,
+// salon info, staff discount limit, gift/loyalty rules, news ticker switch ----
+function mjV(st,k,def){return st[k]==null||st[k]===''?def:st[k]}
+function mjField(label,key,val,ph,type){return '<label>'+label+'</label><input data-mjkey="'+key+'" '+(type?'type="'+type+'" ':'')+'value="'+esc(val)+'" placeholder="'+esc(ph||'')+'">'}
+function mjCheck(label,key,st){return '<div class="checkrow"><span>'+label+'</span><input type="checkbox" data-mjcheck="'+key+'" '+(st[key]==='0'?'':'checked')+'></div>'}
+function mjPanel(st){
+ var tpl=mjV(st,'receipt_template','classic');
+ var tpls=[['classic','🧾 Classic','Black band, bold — pehla design'],['modern','✨ Modern','Clean lines, zyada space'],['minimal','◻️ Minimal','Halka, sirf zaroori cheezein'],['premium','👑 Premium','Gold touch, fancy look']];
+ var html='<div class="card"><h3>👑 MJ Control Panel</h3><p class="small">Yahan jo badlein ge, Save dabate hi MJ admin billing, receipt aur menu par live ho jayega. Har change audit log mein likha jata hai.</p>';
+ html+='<div class="mjsec"><h3>🧾 Receipt Template (billing print design)</h3><div class="tplgrid">';
+ tpls.forEach(function(t){html+='<div class="tpl'+(tpl===t[0]?' on':'')+'" data-tpl="'+t[0]+'" onclick="pickTemplate(this)"><b>'+t[1]+'</b><span>'+t[2]+'</span></div>'});
+ html+='</div><input type="hidden" data-mjkey="receipt_template" id="mj-receipt_template" value="'+esc(tpl)+'">';
+ html+='<label>Printer paper size (default)</label><select data-mjkey="printer_width">'
+  +'<option value="80"'+(mjV(st,'printer_width','80')==='80'?' selected':'')+'>Large reel printer — 80mm</option>'
+  +'<option value="58"'+(mjV(st,'printer_width','80')==='58'?' selected':'')+'>Small reel printer — 58mm</option></select>';
+ html+=mjField('Receipt header — upar wali extra line','receipt_header',st.receipt_header||'','Khaali chhorein to koi extra line nahi');
+ html+='<label>Receipt footer — neeche wala message</label><textarea data-mjkey="receipt_footer" rows="2" placeholder="Khaali chhorein to default Thank you wala message aayega">'+esc(st.receipt_footer||'')+'</textarea>';
+ html+=mjCheck('Receipt par WhatsApp number dikhayein','receipt_show_whatsapp',st);
+ html+=mjCheck('Receipt par salon address dikhayein','receipt_show_address',st);
+ html+=mjCheck('Receipt par timings (hours) dikhayein','receipt_show_hours',st);
+ html+=mjCheck('Receipt par FREE visit wali line dikhayein','receipt_show_free_visit',st);
+ html+=mjCheck('Receipt par Google review wali line dikhayein','receipt_show_review',st);
+ html+='</div>';
+ html+='<div class="mjsec"><h3>🏪 Salon Info (menu + receipt par dikhta hai)</h3>';
+ html+=mjField('Salon ka naam','shop',st.shop||'','MJ Salon & Skin Care');
+ html+=mjField('Tagline','tagline',st.tagline||'','Makeup | Laser | Skin Care | Hair Care | Nails');
+ html+=mjField('Address','area',st.area||'','Poora address likhein');
+ html+=mjField('WhatsApp number (booking isi par aayegi)','whatsapp',st.whatsapp||'','03xx-xxxxxxx','tel');
+ html+=mjField('Timings / Hours','hours',st.hours||'','Daily 10:00 AM – 10:00 PM');
+ html+='</div>';
+ html+='<div class="mjsec"><h3>💸 Billing Rules</h3>';
+ html+=mjField('Staff discount limit % (staff is se zyada discount nahi de sakta)','staff_discount_max',mjV(st,'staff_discount_max','50'),'50','number');
+ html+='<p class="small">Owner par koi limit nahi. Staff percent de ya flat Rs, limit dono par server se lagti hai.</p></div>';
+ html+='<div class="mjsec"><h3>🎁 Gift / Loyalty Rules</h3>';
+ html+=mjCheck('Loyalty / gift offer ON rakhein (band karne se free visit + gift page ruk jayega)','loyalty_enabled',st);
+ html+=mjField('Kitni visit par FREE (masalan 6 = har 6th visit free)','free_every',mjV(st,'free_every','6'),'6','number');
+ html+=mjField('Free service ki tafseel','free_service_text',st.free_service_text||'','Selected salon service (as per admin limit)');
+ html+='</div>';
+ html+='<div class="mjsec"><h3>📣 News Ticker</h3>';
+ html+=mjCheck('Menu par news ticker ON rakhein','news_ticker_enabled',st);
+ html+='<p class="small">News likhne / on-off karne ke liye neeche News Ticker wala card hai.</p></div>';
+ html+='<button style="font-size:17px;padding:13px 22px" onclick="saveMjSettings(this)">💾 MJ Settings Save Karein</button></div>';
+ var known=['shop','tagline','area','whatsapp','hours','free_every','free_service_text','receipt_template','printer_width','receipt_header','receipt_footer','receipt_show_whatsapp','receipt_show_address','receipt_show_hours','receipt_show_free_visit','receipt_show_review','staff_discount_max','loyalty_enabled','news_ticker_enabled'];
+ var left=Object.keys(st).filter(function(k){return known.indexOf(k)<0&&k.indexOf('super_')!==0&&String(st[k]).length<300});
+ if(left.length){
+  html+='<div class="card"><h3>✏️ Baaki Settings</h3>';
+  left.forEach(function(k){html+='<label>'+esc(k)+'</label><input data-setkey="'+esc(k)+'" value="'+esc(st[k])+'">'});
+  html+='<button onclick="saveSettings(this)">Baaki Settings Save Karein</button></div>';
+ }
+ return html;
+}
+function pickTemplate(el){
+ document.querySelectorAll('.tpl').forEach(function(x){x.classList.remove('on')});
+ el.classList.add('on');
+ document.getElementById('mj-receipt_template').value=el.getAttribute('data-tpl');
+ toast('🧾 Template: '+el.getAttribute('data-tpl')+' — Save dabane par live hoga');
+}
+async function saveMjSettings(btn){
+ var settings={};
+ document.querySelectorAll('[data-mjkey]').forEach(function(i){settings[i.getAttribute('data-mjkey')]=i.value});
+ document.querySelectorAll('[data-mjcheck]').forEach(function(i){settings[i.getAttribute('data-mjcheck')]=i.checked?'1':'0'});
+ try{
+  var d=await api('/api/salon/mj/settings',{method:'POST',body:{settings:settings},btn:btn});
+  if(cur)cur.settings=Object.assign({},cur.settings,settings);
+  toast('✅ MJ settings save ho gayi — receipt template: '+settings.receipt_template);
+ }catch(e){toast('❌ '+e.message)}
+}
 async function saveFlags(btn){
  var f={suspended:document.getElementById('flag-suspended').checked,maintenance:document.getElementById('flag-maintenance').checked,booking_off:document.getElementById('flag-booking_off').checked,gift_off:document.getElementById('flag-gift_off')?document.getElementById('flag-gift_off').checked:false,billing_maintenance:document.getElementById('flag-billing_maintenance')?document.getElementById('flag-billing_maintenance').checked:false,message:document.getElementById('flagmsg').value,billing_message:document.getElementById('billingmsg')?document.getElementById('billingmsg').value:''};
  var what=f.suspended?'SUSPEND karne':(f.billing_maintenance?'sirf Billing tab maintenance par lagane (baqi sab chalega)':(f.maintenance?'maintenance lagane':'switches update karne'));
@@ -256,6 +339,32 @@ async function saveService(i,btn){
 async function addNews(btn){try{await api('/api/salon/mj/news',{method:'POST',body:{text:document.getElementById('newstext').value},btn:btn});toast('✅ News lag gayi');openSalon('mj')}catch(e){toast('❌ '+e.message)}}
 async function newsAct(id,act,btn){var b={id:id};b[act]=true;try{await api('/api/salon/mj/news',{method:'POST',body:b,btn:btn});toast('✅ Ho gaya');openSalon('mj')}catch(e){toast('❌ '+e.message)}}
 async function promoToggle(id,btn){try{await api('/api/salon/mj/promo',{method:'POST',body:{id:id,toggle:true},btn:btn});toast('✅ Ho gaya');openSalon('mj')}catch(e){toast('❌ '+e.message)}}
+function promoClear(){
+ document.getElementById('promo-id').value='';document.getElementById('promo-title').value='';
+ document.getElementById('promo-offer').value='';document.getElementById('promo-desc').value='';
+ document.getElementById('promo-validity').value='';document.getElementById('promo-gender').value='both';
+ document.getElementById('promoFormTitle').textContent='➕ Naya Promo Banayein';
+}
+function promoEdit(id){
+ var p=(cur.extra.promos||[]).find(function(x){return x.id===id});if(!p)return;
+ document.getElementById('promo-id').value=p.id;document.getElementById('promo-title').value=p.title||'';
+ document.getElementById('promo-offer').value=p.offer||'';document.getElementById('promo-desc').value=p.desc||'';
+ document.getElementById('promo-validity').value=p.validity||'';document.getElementById('promo-gender').value=p.gender||'both';
+ document.getElementById('promoFormTitle').textContent='✏️ Promo Edit Karein';
+ document.getElementById('promo-title').focus();
+}
+async function promoSave(btn){
+ var body={title:document.getElementById('promo-title').value.trim(),offer:document.getElementById('promo-offer').value.trim(),
+  desc:document.getElementById('promo-desc').value.trim(),validity:document.getElementById('promo-validity').value.trim(),
+  gender:document.getElementById('promo-gender').value,active:1};
+ var id=document.getElementById('promo-id').value;if(id)body.id=parseInt(id);
+ if(!body.title)return toast('❌ Promo title likhein');
+ try{await api('/api/salon/mj/promo',{method:'POST',body:body,btn:btn});toast('✅ Promo save ho gaya');openSalon('mj')}catch(e){toast('❌ '+e.message)}
+}
+async function promoDel(id,btn){
+ if(!confirm('Ye promo delete kar dein?'))return;
+ try{await api('/api/salon/mj/promo',{method:'POST',body:{id:id,del:true},btn:btn});toast('✅ Promo delete ho gaya');openSalon('mj')}catch(e){toast('❌ '+e.message)}
+}
 async function saveMeta(btn){
  var body={contact:document.getElementById('m-contact').value,deal:document.getElementById('m-deal').value,paid:document.getElementById('m-paid').value,reviews:document.getElementById('m-reviews').value,renewal:document.getElementById('m-renewal').value,notes:document.getElementById('m-notes').value};
  try{await api('/api/salon/'+cur.salon.slug+'/meta',{method:'POST',body:body,btn:btn});toast('✅ Record save ho gaya')}catch(e){toast('❌ '+e.message)}
