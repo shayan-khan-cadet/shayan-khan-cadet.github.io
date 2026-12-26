@@ -345,7 +345,7 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
   <h2 class="serif" style="font-size:23px;margin:22px 2px 2px">Today's <span style="color:var(--gold2)">Count / Summary</span></h2>
   <div class="stats" id="billStats"></div>
   <div class="card"><h2>📒 Today's <span>Summary</span></h2><div id="daySummary"></div></div>
-  <div class="card"><h2>Previous <span>Bills</span></h2><p class="muted" style="margin-bottom:8px">Editing/deleting is disabled — void a bill if there is a mistake. Every bill can be reprinted or sent on WhatsApp.</p><div id="billList"></div></div>
+  <div class="card"><h2>Previous <span>Bills</span></h2><p class="muted" style="margin-bottom:8px">Owner can edit or delete a bill (delete needs the owner password). Every bill can be reprinted or sent on WhatsApp.</p><div id="billList"></div></div>
 </section>
 
 <section class="panel" id="p-clients">
@@ -542,7 +542,7 @@ document.addEventListener("pointercancel",__pointerUp,true);
 const BUSY_TEXT={"/api/news":"⏳ Sending news…","/api/promo":"⏳ Saving offer…","/api/service":"⏳ Saving…",
 "/api/service-delete":"⏳ Removing…","/api/login":"⏳ Logging in…",
 "/api/settings":"⏳ Saving…","/api/password":"⏳ Changing password…",
-"/api/bill-void":"⏳ Voiding…","/api/sync":"⏳ Saving / Syncing…",
+"/api/bill-void":"⏳ Voiding…","/api/bill-edit":"⏳ Saving bill…","/api/bill-delete":"⏳ Deleting bill…","/api/sync":"⏳ Saving / Syncing…",
 "/api/staff":"⏳ Adding staff…","/api/backup":"⏳ Creating backup…",
 "/api/restore":"⏳ Restoring…","/api/admin":"⏳ Loading data…","/api/bootstrap":"⏳ Loading data…","/api/client":"⏳ Saving…"};
 function saveLocal(){try{localStorage.setItem("mj_cache",JSON.stringify(D));localStorage.setItem("mj_queue",JSON.stringify(queue))}catch(e){if(!window.__quotaWarned){window.__quotaWarned=1;toast("⚠️ Phone storage is full — clear old photos/apps, otherwise offline data will not save",1)}}const q=$("qCount");if(q)q.textContent=queue.length;netBannerRefresh()}
@@ -1131,7 +1131,7 @@ function saveBill(mode,btn){
 }
 function renderBillStats(){
   const today=new Date().toDateString();
-  const t=D.bills.filter(b=>new Date(b.created).toDateString()===today);
+  const t=D.bills.filter(b=>b.status!=="deleted"&&new Date(b.created).toDateString()===today);
   const fin=t.filter(b=>b.status!=="void"),vd=t.filter(b=>b.status==="void");
   const gross=fin.reduce((a,b)=>a+(b.subtotal||0),0),disc=fin.reduce((a,b)=>a+(b.discount||0),0),net=fin.reduce((a,b)=>a+(b.total||0),0);
   $("billStats").innerHTML=`
@@ -1146,10 +1146,11 @@ function renderBillStats(){
   $("daySummary").innerHTML=`<p style="line-height:2">📅 <b>${new Date().toLocaleDateString("en-PK",{weekday:"long",day:"2-digit",month:"long",year:"numeric"})}</b><br>
    Bills count: <b>${fin.length}</b> final${vd.length?" + <b>"+vd.length+"</b> void":""} &nbsp;•&nbsp; Gross: <b>${rs(gross)}</b> &nbsp;•&nbsp; Discount: <b>${rs(disc)}</b> &nbsp;•&nbsp; <b style="color:var(--gold2)">Net: ${rs(net)}</b><br>
    ${Object.entries(byPay).map(([k,v])=>esc(k)+": <b>"+rs(v)+"</b>").join(" &nbsp;•&nbsp ")||"No bills today yet."}<br>
-   <span class="muted">Every bill number is sequential; once saved, a bill cannot be edited or deleted. Void bills also stay on record with the reason — the count can never be hidden.</span></p>`;
+   <span class="muted">Every bill number is sequential. Owner edits/deletes are recorded in the audit log; deleting a bill needs the owner password.</span></p>`;
 }
 let billLimit=25;
 function renderBills(){
+  D.bills=D.bills.filter(b=>b.status!=="deleted");
   $("billList").innerHTML=D.bills.length?D.bills.slice(0,billLimit).map((b,i)=>{
     const items=billItems(b),vd=b.status==="void";
     return `<div class="billCard" style="${vd?"opacity:.6":""}">
@@ -1162,6 +1163,8 @@ function renderBills(){
      <div class="acts">
        <button class="btn small" onclick="reprint(${i})">🖨️ Thermal Print</button>
        <button class="btn green small" onclick="shareBillAt(${i})">💬 WhatsApp Receipt</button>
+       ${myRole==="staff"?"":`<button class="btn small" onclick="editBill(${i})">✏️ Edit Bill</button>
+       <button class="btn red small" onclick="deleteBill(${i})">🗑️ Delete Bill</button>`}
        ${vd||myRole==="staff"?"":`<button class="btn red small" onclick="voidBill(${i})">Void Bill</button>`}
      </div></div>`}).join("")
   +(D.bills.length>billLimit?`<button class="btn moreBtn" onclick="billLimit+=25;renderBills()">⬇️ Show more bills (${D.bills.length-billLimit} remaining)</button>`:"")
@@ -1183,6 +1186,83 @@ async function voidBill(i){
     b.status="void";b.void_reason=reason.trim();saveLocal();renderAll();toast("Bill #"+(b.bill_no||"")+" voided — record preserved");}
   catch(e){toast("❌ Void failed: "+e.message,1)}
 }
+/* ---- Bill edit / delete (owner only; delete needs owner password) ---- */
+function billModal(html){
+  closeBillModal();
+  const o=document.createElement("div");o.id="billModal";
+  o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:9999;display:flex;align-items:center;justify-content:center;padding:14px";
+  o.innerHTML='<div style="background:#171310;border:1.5px solid var(--gold2,#c9a227);border-radius:16px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:20px;color:#fff">'+html+'</div>';
+  o.addEventListener("click",e=>{if(e.target===o)closeBillModal()});
+  document.body.appendChild(o);return o;
+}
+function closeBillModal(){const o=$("billModal");if(o)o.remove()}
+function editBill(i){
+  const b=D.bills[i];if(!b)return;
+  const items=billItems(b);
+  const rows=items.map((x,j)=>`<div class="row" style="margin-bottom:8px">
+    <input data-eb="name" data-j="${j}" value="${esc(x.name)}" placeholder="Service name" style="flex:2">
+    <input data-eb="qty" data-j="${j}" type="number" min="1" value="${x.qty||1}" style="flex:.6" title="Quantity">
+    <input data-eb="price" data-j="${j}" type="number" min="0" value="${x.price||0}" style="flex:1" title="Price Rs." ${x.id?"readonly":""}>
+    <button class="btn red small" onclick="this.parentNode.remove()">✕</button>
+    <input type="hidden" data-eb="id" data-j="${j}" value="${x.id||""}"></div>`).join("");
+  billModal(`<h2 style="margin:0 0 4px">✏️ Edit Bill #${b.bill_no||""}</h2>
+   <p class="muted">Totals are recalculated by the server. Service prices come from the price list.</p>
+   <label class="fl">Client name</label><input id="ebName" value="${esc(b.client_name||"")}" style="width:100%">
+   <label class="fl">Phone</label><input id="ebPhone" value="${esc(b.phone||"")}" style="width:100%">
+   <label class="fl">Items (name / qty / price Rs.)</label><div id="ebItems">${rows}</div>
+   <label class="fl">Discount %</label><input id="ebDisc" type="number" min="0" max="100" value="${b.discount_percent||0}" style="width:100%">
+   <label class="fl">Payment</label><select id="ebPay" style="width:100%">
+     ${["Cash","Card","Easypaisa","JazzCash","Bank Transfer","Free Visit"].map(x=>`<option ${x===(b.payment||"Cash")?"selected":""}>${x}</option>`).join("")}</select>
+   <label class="fl">Cash received Rs.</label><input id="ebCash" type="number" min="0" value="${b.cash_received||0}" style="width:100%">
+   <p id="ebErr" style="color:#ff8a8a;font-weight:800;min-height:20px"></p>
+   <div class="acts"><button class="btn" id="ebSave" onclick="saveEditBill(${i})">💾 Save Changes</button>
+   <button class="btn ghost" onclick="closeBillModal()">Cancel</button></div>`);
+}
+async function saveEditBill(i){
+  const b=D.bills[i];if(!b)return;
+  const btn=$("ebSave"),err=$("ebErr");err.textContent="";
+  const items=[...document.querySelectorAll("#ebItems .row")].map(r=>({
+    id:parseInt(r.querySelector('[data-eb="id"]').value)||null,
+    name:r.querySelector('[data-eb="name"]').value.trim(),
+    qty:parseInt(r.querySelector('[data-eb="qty"]').value)||1,
+    price:parseInt(r.querySelector('[data-eb="price"]').value)||0})).filter(x=>x.name);
+  if(!items.length){err.textContent="❌ A bill must have at least one item";return}
+  btn.disabled=true;btn.textContent="⏳ Saving…";
+  try{
+    const d=await api("/api/bill-edit",{id:b.id||0,uuid:b.uuid||"",items,
+      client_name:$("ebName").value.trim(),phone:$("ebPhone").value.trim(),
+      discount_percent:parseFloat($("ebDisc").value)||0,payment:$("ebPay").value,
+      cash_received:parseInt($("ebCash").value)||0});
+    if(d.bill)Object.assign(b,d.bill);
+    closeBillModal();saveLocal();renderAll();
+    toast("✅ Bill #"+(b.bill_no||"")+" updated — new total "+rs(b.total));
+  }catch(e){btn.disabled=false;btn.textContent="💾 Save Changes";err.textContent="❌ "+e.message}
+}
+function deleteBill(i){
+  const b=D.bills[i];if(!b)return;
+  billModal(`<h2 style="margin:0 0 4px">🗑️ Delete Bill #${b.bill_no||""}?</h2>
+   <p class="muted">${esc(b.client_name||"Walk-in")} • Total <b>${rs(b.total)}</b><br>
+   This removes the bill from sales, reports and visit counts. Enter the <b>owner password</b> to confirm — delete is not possible without it.</p>
+   <label class="fl">Owner password</label>
+   <input id="dbPw" type="password" autocomplete="current-password" placeholder="Owner password" style="width:100%"
+     onkeydown="if(event.key==='Enter')confirmDeleteBill(${i})">
+   <p id="dbErr" style="color:#ff8a8a;font-weight:800;min-height:20px"></p>
+   <div class="acts"><button class="btn red" id="dbBtn" onclick="confirmDeleteBill(${i})">🗑️ Delete Bill</button>
+   <button class="btn ghost" onclick="closeBillModal()">Cancel</button></div>`);
+  setTimeout(()=>{const x=$("dbPw");if(x)x.focus()},60);
+}
+async function confirmDeleteBill(i){
+  const b=D.bills[i];if(!b)return;
+  const btn=$("dbBtn"),err=$("dbErr"),pw=$("dbPw").value;err.textContent="";
+  if(!pw){err.textContent="❌ Owner password is required to delete a bill";return}
+  btn.disabled=true;btn.textContent="⏳ Deleting…";
+  try{
+    await api("/api/bill-delete",{id:b.id||0,uuid:b.uuid||"",password:pw});
+    D.bills.splice(i,1);closeBillModal();saveLocal();renderAll();
+    toast("✅ Bill #"+(b.bill_no||"")+" deleted");
+  }catch(e){btn.disabled=false;btn.textContent="🗑️ Delete Bill";err.textContent="❌ "+e.message}
+}
+
 function reprint(i){toast("🖨️ Opening print…");printReceipt(billAt(i))}
 function addClient(){
   const name=$("clName").value.trim(),phone=$("clPhone").value.trim();
