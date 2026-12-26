@@ -74,7 +74,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 </main>
 <script>
 const API="https://mj-salon-api.pages.dev";const API_MIRROR="https://mj-salon.reshape404.workers.dev";const API_BASES=[API,API_MIRROR];
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(()=>{}))}
+if("serviceWorker" in navigator){const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{const last=+sessionStorage.getItem("mj-sw-reloaded")||0;if(hadCtl&&Date.now()-last>10000){sessionStorage.setItem("mj-sw-reloaded",String(Date.now()));location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js?v=49",{scope:"../",updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}
 let salonWa="923160084022",freeEvery=6,lastWaUrl="";
 const $=id=>document.getElementById(id);
 function normPhone(p){let n=String(p||"").replace(/\D/g,"");if(n.startsWith("92"))n="0"+n.slice(2);if(n.length===10&&n.startsWith("3"))n="0"+n;return n}
