@@ -103,6 +103,20 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
 #billPrint{display:none}
 .receipt{width:58mm;max-width:58mm;margin:0 auto;background:#fff;color:#000;font-family:"Courier New",ui-monospace,monospace;font-size:12px;line-height:1.45;padding:3mm 2.5mm;text-align:center}
 .receipt.w80{width:80mm;max-width:80mm;font-size:13.5px}
+.receipt.w44{width:44mm;max-width:44mm;font-size:10px;line-height:1.4;padding:2.5mm 1.8mm}
+.receipt.w44 .rlogo{width:12mm;height:12mm}
+.receipt.w44 .rshop{font-size:15px}
+.receipt.w44 .rsub{font-size:9.5px}
+.receipt.w44 .rmeta{font-size:10px}
+.receipt.w44 .rmeta b{font-size:11px}
+.receipt.w44 .rclient{font-size:12px;padding:1.2mm}
+.receipt.w44 table{font-size:10px}
+.receipt.w44 th{font-size:9px}
+.receipt.w44 th,.receipt.w44 td{padding:.9mm .4mm}
+.receipt.w44 .rtot{font-size:10.5px}
+.receipt.w44 .rgrand{font-size:14px;padding:1.4mm 0}
+.receipt.w44 .rfoot{font-size:9.5px}
+.receipt.w44 .rvoid{font-size:13px}
 .receipt .rlogo{width:16mm;height:16mm;object-fit:contain;filter:grayscale(1) contrast(1.2)}
 .receipt .rshop{font-family:"Playfair Display",serif;font-size:19px;font-weight:800;line-height:1.2}
 .receipt .rsub{font-size:11px}
@@ -306,7 +320,8 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
     <p class="muted" style="margin-top:14px">🧾 <span id="nextBillNo" style="font-weight:900;color:var(--gold2)"></span> — bill numbers are assigned automatically, never skipped or repeated. Once saved, a bill cannot be edited or deleted; if there is a mistake, void it and the record stays with the reason. Bills can be created without internet and sync when it returns.</p>
     <label class="fl">Thermal printer paper size</label>
     <select id="printerWidth" onchange="setPrinterWidth(this.value)">
-      <option value="58">Small reel printer — 58mm (common size)</option>
+      <option value="44">Extra small reel printer — 44mm</option>
+      <option value="58">Small reel printer — 57/58mm (common size)</option>
       <option value="80">Large reel printer — 80mm</option>
     </select>
   </div>
@@ -933,14 +948,14 @@ function renderCart(keepDisc){
   </div>`;
 }
 function fmtDT(d){return new Date(d).toLocaleString("en-PK",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true})}
-function printerW(){return localStorage.getItem("mj_printer_w")||"58"}
+function printerW(){const w=localStorage.getItem("mj_printer_w");if(w==="57")return"58";return["44","58","80"].includes(w)?w:"58"}
 function setPrinterWidth(w){localStorage.setItem("mj_printer_w",w);applyPageSize();if(lastBill)showReceipt(lastBill,false);toast("Printer paper "+w+"mm set ✓")}
 function applyPageSize(){let st=$("pageSizeStyle");if(!st){st=document.createElement("style");st.id="pageSizeStyle";document.head.appendChild(st)}
   st.textContent="@media print{@page{size:"+printerW()+"mm auto;margin:0}}"}
 function billItems(b){if(Array.isArray(b.items))return b.items;try{return JSON.parse(b.items||"[]")}catch(e){return[]}}
 function billHTML(b){
   const s=D.settings,items=billItems(b),w=printerW();
-  return `<div class="receipt${w==="80"?" w80":""}">
+  return `<div class="receipt${w==="80"?" w80":w==="44"?" w44":""}">
   <img class="rlogo" src="../img/icon-192.png?v=33" alt="">
   <div class="rshop">${esc(s.shop||"MJ Salon & Skin Care")}</div>
   <div class="rsub">${esc(s.tagline||"Makeup | Laser | Skin Care | Hair Care")}<br>${esc(s.area||"Mardan")}${s.hours?" • "+esc(s.hours):""}${s.whatsapp?"<br>WhatsApp: "+esc(s.whatsapp):""}</div>
