@@ -18,22 +18,13 @@
       "expires": "2026-12-28T13:43:16Z",
       "note": "v1.3.0 Direct ESC/POS + Dialog print. Link 28 Dec 2026 6:43 PM PKT tak hai"
     },
-    "linuxDebParts": {
-      "label": "Linux .deb (8 parts, cat deb102-part-* > mj-salon-admin-1.0.2.deb)",
-      "sizeBytes": 75487474,
-      "sha256": "c6d4710426cf553a6a38620d555698cfc517eab4d110a27509512d37206ebdcf",
-      "expires": "2026-12-27",
-      "note": "Links 27 Dec 2026 tak hain (48 ghante max)",
-      "parts": [
-        "https://muse.ai/files/1360228227169945/946102445190252/u61r1xsynyx0ucedey5svcdw/deb102-part-aa",
-        "https://muse.ai/files/1360228227169945/3169078780104355/sd8r96y3vga5h4ltv69x95fq/deb102-part-ab",
-        "https://muse.ai/files/1360228227169945/1403068575105738/semjl0eou9lqo2h5n49j4yas/deb102-part-ac",
-        "https://muse.ai/files/1360228227169945/29270669809296129/ozb9lu8z31o3f2wmbetls34y/deb102-part-ad",
-        "https://muse.ai/files/1360228227169945/4645455432439910/ikq20ovwwjq2nj29q3islau6/deb102-part-ae",
-        "https://muse.ai/files/1360228227169945/1699323631602760/5sojx4fdeshznyfmlxtljqqs/deb102-part-af",
-        "https://muse.ai/files/1360228227169945/29623494967309379/7hifvih6sl22k7nafjdhod4b/deb102-part-ag",
-        "https://muse.ai/files/1360228227169945/1772443274402967/0xwiteivsj6h015esmqskbdo/deb102-part-ah"
-      ]
+    "linuxDeb": {
+      "label": "Linux .deb (sudo apt install ./mj-salon-admin_1.3.0_amd64.deb)",
+      "url": "https://muse.ai/files/1360228227169945/1172584225503367/njqgjfmik4y7os8lyyj8dlxz/mj-salon-admin_1.3.0_amd64.deb",
+      "sizeBytes": 68416350,
+      "sha256": "b6c2b227177abc4bea5c9b083cabe27587ce2ddc86876d450384b4eda0efea4b",
+      "expires": "2026-12-28T13:44:15Z",
+      "note": "v1.3.0 single file, parts nahi. Link 28 Dec 2026 6:44 PM PKT tak hai"
     }
   }
 }
