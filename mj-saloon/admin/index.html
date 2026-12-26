@@ -139,10 +139,11 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
 .receipt.w80 .rgrand{font-size:19px}
 @media print{
   @page{margin:0}
-  html,body{height:auto!important;margin:0!important;padding:0!important;background:#fff!important}
+  html,body{height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;background:#fff!important;overflow:hidden!important}
   body>*{display:none!important}
-  #billPrint{display:block!important;position:static!important;width:100%!important}
-  .receipt{margin:0 auto;box-shadow:none!important;page-break-inside:avoid}
+  #billPrint{display:block!important;position:static!important;width:100%!important;height:auto!important;min-height:0!important;overflow:hidden!important;page-break-inside:avoid!important;break-inside:avoid!important;page-break-after:avoid!important}
+  .receipt{margin:0 auto;box-shadow:none!important;height:auto!important;min-height:0!important;overflow:hidden!important;page-break-inside:avoid!important;break-inside:avoid!important}
+  #billPrint *{min-height:0!important}
 }
 .receiptPreview{background:#fff;border-radius:14px;padding:14px 6px;overflow-x:auto}
 .receiptPreview .receipt{border:1px solid #ccc}
@@ -954,9 +955,12 @@ function renderCart(keepDisc){
 function fmtDT(d){return new Date(d).toLocaleString("en-PK",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true})}
 function printerW(){const w=localStorage.getItem("mj_printer_w");if(w==="57")return"58";return["44","58","80"].includes(w)?w:"58"}
 function setPrinterWidth(w){localStorage.setItem("mj_printer_w",w);applyPageSize();if(lastBill)showReceipt(lastBill,false);toast("Printer paper "+w+"mm set ✓")}
-function applyPageSize(){let st=$("pageSizeStyle");if(!st){st=document.createElement("style");st.id="pageSizeStyle";document.head.appendChild(st)}
-  /* Printer-driver paper size wins; forcing a custom page size breaks printing. */
-  st.textContent="@media print{@page{margin:0}}"}
+function applyPageSize(hMm){let st=$("pageSizeStyle");if(!st){st=document.createElement("style");st.id="pageSizeStyle";document.head.appendChild(st)}
+  /* Bound the print page to the receipt itself: width = paper width,
+     height = measured receipt height. An unbounded/auto page height made
+     the thermal printer feed pages/lines non-stop. */
+  const w=printerW(),h=hMm&&hMm>20?Math.ceil(hMm):160;
+  st.textContent="@media print{@page{size:"+w+"mm "+h+"mm;margin:0}}"}
 function billItems(b){if(Array.isArray(b.items))return b.items;try{return JSON.parse(b.items||"[]")}catch(e){return[]}}
 function billHTML(b){
   const s=D.settings,items=billItems(b),w=printerW();
@@ -990,7 +994,7 @@ function billHTML(b){
   <div class="rthanks">Thank you for your business!</div>
   <div class="rfoot">One service FREE on every ${freeEvery()}th visit!<br>
   If you liked our service, please leave an honest review on Google.<br>
-  ${esc(!s.area||s.area==="Mardan"?"Main Nowshera Road, Sheikh Maltoon Town, Mardan":s.area)}${s.hours?"<br>"+esc(s.hours):""}<br>
+  ${esc(!s.area||s.area==="Mardan"?"Main Nowshera Road, Near J. Max Mall Plaza, Basement Shop 1, 2, 3, Mardan":s.area)}${s.hours?"<br>"+esc(s.hours):""}<br>
   WhatsApp: ${esc(s.whatsapp||"0316-0084022")}</div>
   </div>`;
 }
@@ -1002,7 +1006,11 @@ function showReceipt(b,scroll=true){
   $("receiptPreview").innerHTML=billHTML(lastBill);
   if(scroll)$("receiptPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
-function printReceipt(b){applyPageSize();$("billPrint").innerHTML=billHTML(b);
+function printReceipt(b){const bp=$("billPrint");bp.innerHTML=billHTML(b);
+  /* Measure receipt off-screen, bound @page height to it (one page only). */
+  bp.style.cssText="display:block;position:absolute;left:-9999px;top:0;visibility:hidden";
+  const hMm=bp.firstElementChild?bp.firstElementChild.getBoundingClientRect().height*25.4/96+4:160;
+  bp.style.cssText="";applyPageSize(hMm);
   requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{try{window.print()}catch(e){toast("Print could not open — check printer",1)}},150)))}
 function printLastReceipt(btn){if(!lastBill){toast("Save the bill first",1);return}const done=busyStart("⏳ Opening print…",btn||null);printReceipt(lastBill);setTimeout(done,900)}
 function newBill(){$("receiptPanel").style.display="none";$("posName").value="";$("posPhone").value="";$("posGender").value="";
