@@ -3,7 +3,7 @@
   "app": "MJ Salon Admin",
   "latestVersion": "1.0.2",
   "minVersion": "1.0.2",
-  "releaseDate": "2026-12-24",
+  "releaseDate": "2026-12-26",
   "releaseNotes": [
     "Login fix: the app talks to the server through a back route (Node https), so the SSL reset problem is gone",
     "Input fields can be tapped again and edited",
@@ -13,11 +13,11 @@
   "downloads": {
     "windows": {
       "label": "Windows (zip, extract karke MJ Salon Admin.exe chalao)",
-      "url": "https://muse.ai/files/1360228227169945/1799525237787288/5ynxuijamt1jvgo3l7xw9whx/MJ-Salon-Admin-1.0.2-Windows.zip",
-      "sizeBytes": 99611092,
-      "sha256": "99560d0977ec112470178eae9fab4a3f709633652210fc4cfa11c68710c9c615",
-      "expires": "2026-12-27",
-      "note": "Link 27 Dec 2026 tak hai (48 ghante max), uske baad naya link lena hoga"
+      "url": "https://muse.ai/files/1360228227169945/2363995774377587/h84tt7gv8zxuhdihdrnvo1ed/MJ-Salon-Admin-1.0.2-Windows-FIXED.zip",
+      "sizeBytes": 101735501,
+      "sha256": "b23fabdcf60544431b2fb72bf50eea3bdad18ea8f1f05efbaa1fd2af4055d125",
+      "expires": "2026-12-28",
+      "note": "Fixed package (ffmpeg.dll included). Link 28 Dec 2026 tak hai, uske baad naya link lena hoga"
     },
     "linuxDebParts": {
       "label": "Linux .deb (8 parts, cat deb102-part-* > mj-salon-admin-1.0.2.deb)",
