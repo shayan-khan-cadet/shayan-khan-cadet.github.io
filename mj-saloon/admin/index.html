@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MJ Salon — Admin / POS</title><link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../img/icon-192.png?v=33"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0c0a08"><link rel="icon" type="image/png" sizes="192x192" href="../img/icon-192.png?v=33">
 <script>window.__deferredInstall=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__deferredInstall=e});window.addEventListener("appinstalled",()=>{window.__deferredInstall=null});
-if("serviceWorker" in navigator){const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{const last=+sessionStorage.getItem("mj-sw-reloaded")||0;if(hadCtl&&Date.now()-last>10000){sessionStorage.setItem("mj-sw-reloaded",String(Date.now()));location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js?v=53",{scope:"../",updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}</script>
+if("serviceWorker" in navigator){const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{const last=+sessionStorage.getItem("mj-sw-reloaded")||0;if(hadCtl&&Date.now()-last>10000){sessionStorage.setItem("mj-sw-reloaded",String(Date.now()));location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js?v=56",{scope:"../",updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}</script>
 <link rel="preconnect" href="https://mj-salon-api.pages.dev" crossorigin><link rel="dns-prefetch" href="https://mj-salon-api.pages.dev"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -99,58 +99,119 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
 .billCard{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
 .billCard .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
 .billCard .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-/* ---- Thermal receipt: client-liked design (receipt-design-58mm.png), rebuilt
-   thermal-safe for SpeedX SP-200U 80mm: same black-band layout, but bands are
-   thick outlined frames + thin solid rules (no big solid-black areas that
-   print as lines), crisp Arial/Georgia, content 72mm inside 80mm paper. ---- */
+/* ---- Thermal receipt (SpeedX SP-200U 80mm; 58mm option) ----
+   Print rules that keep it perfect on the real printer:
+   - Content 72mm centred on 80mm paper (4mm clear each side); text block
+     68mm, so prices sit well inside the ~72mm printable area, never clipped.
+   - NO solid black bands/fills anywhere (they print as stripes on thermal);
+     frames and rules are borders only. All text pure black, bold.
+   - Amount column is wide (42%) so "Rs. 125,000" fits on one line.
+   - Page height is measured per bill (printReceipt -> applyPageSize):
+     @page 80mm x (receipt height + 5mm feed slack), margin 0, and html/body
+     height is NEVER forced to the page height (that exact-fit forcing is
+     what spilled blank extra pages). Content is shorter than the page, so
+     the job is always exactly 1 page in Electron and Chrome.
+   Templates: tpl-classic (default) / tpl-modern / tpl-minimal / tpl-premium,
+   chosen by server setting receipt_template (Super Admin / owner Settings). */
 #billPrint{display:none}
-.receipt,.receipt *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-.receipt{width:48mm;max-width:100%;margin:0 auto;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;font-size:11.5px;line-height:1.4;padding:2mm 2.5mm;box-sizing:border-box;overflow:hidden;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.receipt.w80{width:72mm;max-width:72mm;font-size:13px;padding:2mm 3mm}
-.receipt .rhead{border:2.5px solid #000;outline:1px solid #000;outline-offset:1mm;text-align:center;padding:3mm 2mm 2.6mm;margin:1.4mm;box-sizing:border-box;max-width:100%}
-.receipt .rbar{height:2.2mm;background:#000;margin:-3mm -2mm 2.4mm}
-.receipt .rshop{font-family:Georgia,"Times New Roman",serif;font-size:19px;font-weight:900;letter-spacing:.4px;line-height:1.15;text-transform:uppercase}
-.receipt.w80 .rshop{font-size:21px}
-.receipt .rsub{font-size:11px;font-weight:700;margin-top:1.2mm;line-height:1.45}
+.receipt,.receipt *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;box-sizing:border-box}
+.receipt{width:48mm;max-width:100%;margin:0 auto;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;line-height:1.45;padding:2mm 1.8mm;text-align:left;overflow:hidden}
+.receipt.w80{width:72mm;max-width:72mm;font-size:13px;padding:2.5mm 2mm}
+.receipt .rorn{display:none;text-align:center;font-size:12px;letter-spacing:4px;margin-top:1.2mm}
+.receipt .rhead{text-align:center;padding:2.6mm 1.5mm 2.2mm}
+.receipt .rbar,.receipt .rbar2{display:none}
+.receipt .rshop{font-family:Georgia,"Times New Roman",serif;font-size:16px;font-weight:900;letter-spacing:.3px;line-height:1.18;text-transform:uppercase;overflow-wrap:break-word}
+.receipt.w80 .rshop{font-size:20px}
+.receipt .rsub{font-size:10.5px;font-weight:700;margin-top:1.2mm;line-height:1.5;overflow-wrap:break-word}
 .receipt.w80 .rsub{font-size:12px}
-.receipt .rtitleRow{display:flex;justify-content:space-between;align-items:flex-end;gap:3mm;margin:3.4mm 0 2mm;max-width:100%}
-.receipt .rtitle{font-family:Georgia,serif;font-size:19px;font-weight:900;letter-spacing:.5px;min-width:0;white-space:nowrap}
-.receipt.w80 .rtitle{font-size:21px}
-.receipt .rno{text-align:right;font-size:11px;font-weight:700;line-height:1.4;min-width:0;flex:0 1 auto}
+.receipt .rtitleRow{display:flex;justify-content:space-between;align-items:flex-end;gap:3mm;margin:3mm 0 2mm}
+.receipt .rtitle{font-family:Georgia,serif;font-size:16px;font-weight:900;letter-spacing:.5px;white-space:nowrap}
+.receipt.w80 .rtitle{font-size:20px}
+.receipt .rno{text-align:right;font-size:10.5px;font-weight:700;line-height:1.45;white-space:nowrap}
 .receipt.w80 .rno{font-size:11.5px}
-.receipt .rbilled{font-size:10px;font-weight:900;letter-spacing:1.6px}
-.receipt .rclient{font-size:16px;font-weight:900;text-transform:uppercase;line-height:1.25;margin:.4mm 0}
-.receipt.w80 .rclient{font-size:18px}
-.receipt .rmeta{font-size:12px;font-weight:600;line-height:1.5}
-.receipt table{width:100%;max-width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;color:#000;margin-top:2.6mm}
-.receipt th:first-child,.receipt td:first-child{width:52%}.receipt th:nth-child(2),.receipt td:nth-child(2){width:14%}.receipt th:last-child,.receipt td:last-child{width:34%}.receipt td,.receipt th{word-break:break-word;overflow-wrap:anywhere;box-sizing:border-box}
-.receipt.w80 table{font-size:13px}
-.receipt th{background:#000;color:#fff;border-top:2.5px solid #000;border-bottom:2.5px solid #000;font-size:11px;font-weight:900;letter-spacing:.5px;padding:1.6mm 1mm;text-align:left;white-space:nowrap}
-.receipt td{padding:1.7mm 1.4mm;border-bottom:1px solid #000;text-align:left;vertical-align:top;font-weight:700}
-.receipt td .runit{font-size:10.5px;font-weight:600}
-.receipt .r{text-align:right;white-space:nowrap}
-.receipt th.r{text-align:right}
-.receipt td.c,.receipt th.c{text-align:center}
-.receipt .rtot{font-size:12.5px;font-weight:700}
-.receipt.w80 .rtot{font-size:13.5px}
-.receipt .rtot .line{display:flex;justify-content:space-between;padding:1.1mm 1.4mm 0}
-.receipt .rgrand{display:flex;justify-content:space-between;align-items:center;gap:3mm;max-width:100%;box-sizing:border-box;font-size:16px;font-weight:900;border:2.5px solid #000;padding:2mm 2.4mm;margin:2.2mm 0}
-.receipt.w80 .rgrand{font-size:19px}
-.receipt .rfoot{border:2.5px solid #000;outline:1px solid #000;outline-offset:1mm;text-align:center;padding:2.6mm 2mm;margin:3mm 1.4mm 1.4mm;box-sizing:border-box;max-width:100%;font-size:11.5px;font-weight:600;line-height:1.55}
-.receipt.w80 .rfoot{font-size:12.5px}
-.receipt .rfoot .rthanks{font-family:Georgia,serif;font-size:15px;font-weight:900;margin-bottom:1mm}
-.receipt.w80 .rfoot .rthanks{font-size:17px}
-.receipt .rfoot .rbar2{height:2.2mm;background:#000;margin:2.4mm -2mm -2.6mm}
-.receipt .rvoid{font-size:16px;font-weight:900;border:2.5px solid #000;padding:1.4mm;margin:2mm 0;text-align:center}
+.receipt .rbilled{font-size:9.5px;font-weight:900;letter-spacing:1.8px}
+.receipt .rclient{font-size:14px;font-weight:900;text-transform:uppercase;line-height:1.25;margin:.4mm 0;overflow-wrap:break-word}
+.receipt.w80 .rclient{font-size:17px}
+.receipt .rmeta{font-size:11px;font-weight:700;line-height:1.5;overflow-wrap:break-word}
+.receipt.w80 .rmeta{font-size:12px}
+.receipt table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px;color:#000;margin-top:2.4mm}
+.receipt.w80 table{font-size:12.5px}
+.receipt th:first-child,.receipt td:first-child{width:46%}
+.receipt th:nth-child(2),.receipt td:nth-child(2){width:12%}
+.receipt th:last-child,.receipt td:last-child{width:42%}
+.receipt th{font-size:10px;font-weight:900;letter-spacing:.6px;padding:1.4mm .8mm;text-align:left;white-space:nowrap;color:#000;background:transparent}
+.receipt.w80 th{font-size:11px}
+.receipt td{padding:1.6mm .8mm;text-align:left;vertical-align:top;font-weight:700;color:#000;word-break:break-word;overflow-wrap:anywhere}
+.receipt td .runit{font-size:10px;font-weight:700}
+.receipt .r{text-align:right;white-space:nowrap;padding-right:0}
+.receipt th.r{text-align:right;padding-right:0}
+.receipt td.c,.receipt th.c{text-align:center;padding-left:0;padding-right:0}
+.receipt .rtot{font-size:12px;font-weight:700}
+.receipt.w80 .rtot{font-size:13px}
+.receipt .rtot .line{display:flex;justify-content:space-between;gap:3mm;padding:1.1mm 0 0}
+.receipt .rtot .line b{white-space:nowrap}
+.receipt .rgrand{display:flex;justify-content:space-between;align-items:center;gap:3mm;font-size:15px;font-weight:900;padding:2mm;margin:2.2mm 0}
+.receipt.w80 .rgrand{font-size:18px}
+.receipt .rgrand span:last-child{white-space:nowrap}
+.receipt .rfoot{text-align:center;padding:2.4mm 1.5mm;margin-top:3mm;font-size:10.5px;font-weight:700;line-height:1.6;overflow-wrap:break-word}
+.receipt.w80 .rfoot{font-size:12px}
+.receipt .rfoot .rthanks{font-family:Georgia,serif;font-size:14px;font-weight:900;margin-bottom:1mm}
+.receipt.w80 .rfoot .rthanks{font-size:16px}
+.receipt .rvoid{font-size:15px;font-weight:900;border:2.5px solid #000;padding:1.4mm;margin:2mm 0;text-align:center}
+/* --- Classic (default): double-framed header/footer, boxed total --- */
+.receipt.tpl-classic .rhead{border:2.5px solid #000;outline:1px solid #000;outline-offset:1mm;margin:1.4mm}
+.receipt.tpl-classic th{border-top:2.5px solid #000;border-bottom:2.5px solid #000}
+.receipt.tpl-classic td{border-bottom:1px solid #000}
+.receipt.tpl-classic .rgrand{border:2.5px solid #000}
+.receipt.tpl-classic .rfoot{border:2.5px solid #000;outline:1px solid #000;outline-offset:1mm;margin-left:1.4mm;margin-right:1.4mm;margin-bottom:1.4mm}
+/* --- Modern: left-aligned, clean rules, dashed separators --- */
+.receipt.tpl-modern{font-family:Arial,Helvetica,sans-serif}
+.receipt.tpl-modern .rhead{text-align:left;padding:1mm 0 2.4mm;border-bottom:3px solid #000}
+.receipt.tpl-modern .rshop{font-family:Arial,Helvetica,sans-serif;letter-spacing:1px}
+.receipt.tpl-modern .rtitle{font-family:Arial,Helvetica,sans-serif;letter-spacing:2px}
+.receipt.tpl-modern .rbilled{letter-spacing:2.4px}
+.receipt.tpl-modern th{border-bottom:1.5px solid #000}
+.receipt.tpl-modern td{border-bottom:1px dashed #000}
+.receipt.tpl-modern .rgrand{border-top:3px solid #000;border-bottom:1px solid #000;padding:2mm 0}
+.receipt.tpl-modern .rfoot{border-top:1px dashed #000;text-align:left;padding-left:0;padding-right:0}
+.receipt.tpl-modern .rfoot .rthanks{font-family:Arial,Helvetica,sans-serif;letter-spacing:.4px}
+/* --- Minimal: centred, no frames, dashed lines only, compact --- */
+.receipt.tpl-minimal{text-align:center}
+.receipt.tpl-minimal .rhead{padding:1mm 0 2mm;border-bottom:1px dashed #000}
+.receipt.tpl-minimal .rshop{font-family:Arial,Helvetica,sans-serif}
+.receipt.tpl-minimal .rtitleRow{flex-direction:column;align-items:center;gap:.6mm;margin:2.4mm 0 1.6mm}
+.receipt.tpl-minimal .rtitle{font-family:Arial,Helvetica,sans-serif;letter-spacing:3px}
+.receipt.tpl-minimal .rno{text-align:center}
+.receipt.tpl-minimal .rmeta{text-align:center}
+.receipt.tpl-minimal th{border-bottom:1px dashed #000}
+.receipt.tpl-minimal td{border-bottom:1px dashed #000}
+.receipt.tpl-minimal .rgrand{border-top:1px dashed #000;border-bottom:1px dashed #000;padding:1.8mm 0}
+.receipt.tpl-minimal .rfoot{border-top:1px dashed #000}
+.receipt.tpl-minimal .rfoot .rthanks{font-family:Arial,Helvetica,sans-serif}
+/* --- Premium (black-golden design, thermal-safe): double frame around the
+       whole receipt, star ornament, double-ruled total. Borders only —
+       no gold/grey fills, they would print pale/striped on thermal. --- */
+.receipt.tpl-premium{width:45mm;border:2.5px solid #000;outline:1px solid #000;outline-offset:1.2mm;margin-top:1.6mm;margin-bottom:1.6mm}
+.receipt.tpl-premium.w80{width:69mm;max-width:69mm}
+.receipt.tpl-premium .rorn{display:block}
+.receipt.tpl-premium .rhead{padding:2mm 1.5mm 2.2mm;border-bottom:1px solid #000}
+.receipt.tpl-premium .rshop{letter-spacing:1px}
+.receipt.tpl-premium .rtitle{letter-spacing:2px}
+.receipt.tpl-premium th{border-top:1px solid #000;border-bottom:2.5px solid #000}
+.receipt.tpl-premium td{border-bottom:1px solid #000}
+.receipt.tpl-premium .rgrand{border-top:2.5px solid #000;border-bottom:2.5px solid #000;outline:1px solid #000;outline-offset:.8mm;margin-left:.8mm;margin-right:.8mm}
+.receipt.tpl-premium .rfoot{border-top:1px solid #000}
 @media print{
   @page{size:80mm auto;margin:0}
-  html,body{height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
+  html,body{height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}
   body>*{display:none!important}
-  #billPrint{display:block!important;min-height:0!important;overflow:hidden!important;page-break-after:avoid;break-after:avoid;margin:0!important;padding:0!important}
-  #billPrint *{min-height:0!important}
+  #billPrint{display:block!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:0!important;page-break-after:avoid;break-after:avoid}
+  .receipt{margin:0 auto!important;box-shadow:none!important;page-break-inside:avoid;break-inside:avoid}
+  .receipt.tpl-premium{margin:1.6mm auto!important}
   .receipt.w80{width:72mm!important;max-width:72mm!important}
-  .receipt table{table-layout:fixed}.receipt th:first-child,.receipt td:first-child{width:52%}.receipt th:nth-child(2),.receipt td:nth-child(2){width:14%;text-align:center}.receipt th:last-child,.receipt td:last-child{width:34%}.receipt td,.receipt th{word-break:break-word;overflow-wrap:anywhere}
-  .receipt{margin:0 auto;width:48mm!important;max-width:48mm!important;box-shadow:none!important;page-break-after:avoid;break-after:avoid}
+  .receipt.tpl-premium.w80{width:69mm!important;max-width:69mm!important}
+  .receipt:not(.w80){width:48mm!important;max-width:48mm!important}
+  .receipt.tpl-premium:not(.w80){width:45mm!important;max-width:45mm!important}
 }
 .receiptPreview{background:#fff;border-radius:14px;padding:14px 6px;overflow-x:auto}
 .receiptPreview .receipt{box-shadow:0 6px 24px rgba(0,0,0,.35)}
@@ -460,6 +521,14 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
     <div class="row"><input id="stArea" placeholder="Area / Address"><input id="stHours" placeholder="Timings"></div>
     <div class="row"><input id="stTagline" placeholder="Tagline"><input id="stFree" type="number" min="2" max="20" placeholder="Every how many visits free? (6)"></div>
     <label class="fl">Free service limit / condition</label><input id="stFreeText" placeholder="e.g. Selected service free up to Rs. 1,500">
+    <label class="fl">🧾 Receipt template (thermal print design)</label>
+    <select id="stReceiptTemplate" onchange="previewReceiptTemplate(this.value)">
+      <option value="classic">Classic — framed, boxed total (default)</option>
+      <option value="modern">Modern — clean left-aligned, dashed lines</option>
+      <option value="minimal">Minimal — centred, simple dashed lines</option>
+      <option value="premium">Premium — double frame + stars (black-golden style)</option>
+    </select>
+    <p class="muted" style="margin:4px 0 10px">Changing this shows a live preview on the last receipt in Billing. Press Save to apply it for every print (also settable from Super Admin).</p>
     <button class="btn" onclick="saveSettings()">Save</button></div>
   <div class="card ownerOnly"><h2>💾 Backup <span>/ Restore</span></h2>
     <p class="muted">Download all-time data (clients, visits, bills, services) in one file. Restore loads that file back — existing data is not deleted.</p>
@@ -992,11 +1061,16 @@ function renderCart(keepDisc){
 function fmtDT(d){return new Date(d).toLocaleString("en-PK",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true})}
 function printerW(){return localStorage.getItem("mj_printer_w2")||"80"}
 function setPrinterWidth(w){localStorage.setItem("mj_printer_w2",w);applyPageSize();if(lastBill)showReceipt(lastBill,false);toast("Printer paper "+w+"mm set ✓")}
+function receiptTemplate(){const t=(D.settings&&D.settings.receipt_template)||"classic";return["classic","modern","minimal","premium"].includes(t)?t:"classic"}
+function previewReceiptTemplate(t){if(!["classic","modern","minimal","premium"].includes(t))t="classic";D.settings.receipt_template=t;if(lastBill)showReceipt(lastBill,false);toast("Receipt template: "+t+" — press Save in Settings to apply ✓")}
 function applyPageSize(hMm){let st=$("pageSizeStyle");if(!st){st=document.createElement("style");st.id="pageSizeStyle";document.head.appendChild(st)}
-  /* Bounded height: "80mm auto" lets some thermal drivers feed paper continuously.
-     printReceipt measures the receipt and passes its exact height so the job is 1 page. */
+  /* Bounded page height: printReceipt measures the receipt and sets
+     @page to receipt height + feed slack, so the job is exactly 1 page and
+     the printer stops/cuts right after the receipt. html/body height is
+     deliberately NOT forced to the page height — that exact fit spilled
+     blank extra pages whenever rounding/driver printable area differed. */
   const H=hMm?Math.ceil(hMm):0;
-  st.textContent="@media print{@page{size:"+printerW()+"mm "+(H?H+"mm":"auto")+";margin:0}"+(H?"html,body{height:"+H+"mm!important;max-height:"+H+"mm!important;overflow:hidden!important}#billPrint{height:"+H+"mm!important;max-height:"+H+"mm!important;overflow:hidden!important}":"")+"}"}
+  st.textContent="@media print{@page{size:"+printerW()+"mm "+(H?H+"mm":"auto")+";margin:0}}" }
 function billItems(b){if(Array.isArray(b.items))return b.items;try{return JSON.parse(b.items||"[]")}catch(e){return[]}}
 function billHTML(b){
   const s=D.settings,items=billItems(b),w=printerW();
@@ -1004,10 +1078,11 @@ function billHTML(b){
   const d=new Date(b.created);
   const dstr=d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
   const tstr=d.toLocaleTimeString("en-PK",{hour:"2-digit",minute:"2-digit",hour12:true});
-  return `<div class="receipt${w==="80"?" w80":""}">
-  <div class="rhead"><div class="rbar"></div>
+  return `<div class="receipt tpl-${receiptTemplate()}${w==="80"?" w80":""}">
+  <div class="rhead">
     <div class="rshop">${esc(s.shop||"MJ Salon & Skin Care")}</div>
     <div class="rsub">${esc(s.tagline||"Makeup \u2022 Laser \u2022 Skin Care \u2022 Hair Care")}${s.whatsapp?"<br>WhatsApp: "+esc(s.whatsapp):""}</div>
+    <div class="rorn">\u2605 \u2605 \u2605</div>
   </div>
   <div class="rtitleRow"><div class="rtitle">RECEIPT</div>
     <div class="rno">No. ${b.bill_no||"\u2014"}<br>${dstr},<br>${tstr}</div></div>
@@ -1032,7 +1107,7 @@ function billHTML(b){
     If you liked our service, please leave<br>an honest review on Google.<br>
     ${esc(addr)}<br>
     ${s.hours?"Daily "+esc(s.hours)+"<br>":""}${s.whatsapp?"WhatsApp: "+esc(s.whatsapp):""}
-    <div class="rbar2"></div>
+    <div class="rorn">\u2605 \u2605 \u2605</div>
   </div>
   </div>`;
 }
@@ -1058,7 +1133,7 @@ function printReceipt(b){
     const probe=document.createElement("div");
     probe.style.cssText="position:fixed;left:-9999px;top:0;width:"+(printerW()==="80"?"72":"48")+"mm;visibility:hidden;pointer-events:none";
     probe.innerHTML=html;document.body.appendChild(probe);
-    const hMm=probe.scrollHeight*25.4/96+6;
+    const hMm=Math.ceil(probe.scrollHeight*25.4/96)+5;
     probe.remove();
     applyPageSize(hMm);
     setTimeout(async()=>{
@@ -1792,11 +1867,11 @@ async function delStaff(id,btn){
   finally{done()}
 }
 function fillSettings(){const s=D.settings;$("stShop").value=s.shop||"";$("stWhatsapp").value=s.whatsapp||"";$("stArea").value=s.area||"";
-  $("stHours").value=s.hours||"";$("stTagline").value=s.tagline||"";$("stFree").value=s.free_every||6;$("stFreeText").value=s.free_service_text||""}
+  $("stHours").value=s.hours||"";$("stTagline").value=s.tagline||"";$("stFree").value=s.free_every||6;$("stFreeText").value=s.free_service_text||"";const rt=$("stReceiptTemplate");if(rt)rt.value=receiptTemplate()}
 async function saveSettings(){
   const wa=$("stWhatsapp").value.trim();
   if(wa&&!/^03\d{9}$/.test(wa.replace(/\D/g,"").replace(/^92/,"0"))){toast("Enter a valid booking WhatsApp number (03xx-xxxxxxx)",1);return}
-  try{await api("/api/settings",{shop:$("stShop").value,whatsapp:$("stWhatsapp").value,area:$("stArea").value,hours:$("stHours").value,tagline:$("stTagline").value,free_every:$("stFree").value,free_service_text:$("stFreeText").value});
+  try{await api("/api/settings",{shop:$("stShop").value,whatsapp:$("stWhatsapp").value,area:$("stArea").value,hours:$("stHours").value,tagline:$("stTagline").value,free_every:$("stFree").value,free_service_text:$("stFreeText").value,receipt_template:$("stReceiptTemplate")?$("stReceiptTemplate").value:receiptTemplate()});
   toast("✅ Settings saved");refresh()}catch(e){toast("❌ Failed: "+e.message,1)}}
 async function downloadBackup(){
   let data;try{data=await api("/api/backup")}catch(e){data={...D,exported:new Date().toISOString(),note:"offline cache backup"}}
