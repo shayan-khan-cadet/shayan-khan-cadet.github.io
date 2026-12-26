@@ -157,6 +157,7 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
 .receipt.w80 .rfoot{font-size:12px}
 .receipt .rfoot .rthanks{font-family:Georgia,serif;font-size:14px;font-weight:900;margin-bottom:1mm}
 .receipt.w80 .rfoot .rthanks{font-size:16px}
+.receipt .rcustom{margin-top:1.2mm;line-height:1.5;overflow-wrap:break-word}
 .receipt .rvoid{font-size:15px;font-weight:900;border:2.5px solid #000;padding:1.4mm;margin:2mm 0;text-align:center}
 /* --- Classic (default): double-framed header/footer, boxed total --- */
 .receipt.tpl-classic .rhead{border:2.5px solid #000;outline:1px solid #000;outline-offset:1mm;margin:1.4mm}
@@ -398,10 +399,11 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
       <button class="btn ghost" onclick="if(cart.length){cart=[];renderCart();toast('✅ Cart cleared')}else toast('Cart is already empty')">Clear Cart</button>
     </div>
     <p class="muted" style="margin-top:14px">🧾 <span id="nextBillNo" style="font-weight:900;color:var(--gold2)"></span> — bill numbers are assigned automatically, never skipped or repeated. Once saved, a bill cannot be edited or deleted; if there is a mistake, void it and the record stays with the reason. Bills can be created without internet and sync when it returns.</p>
-    <label class="fl">Thermal printer paper size</label>
+    <label class="fl">Thermal printer paper size (this device)</label>
     <select id="printerWidth" onchange="setPrinterWidth(this.value)">
-      <option value="58">Small reel printer — 58mm (common size)</option>
-      <option value="80">Large reel printer — 80mm</option>
+      <option value="">Use server default (Super Admin / Settings)</option>
+      <option value="58">Small reel printer — 58mm (this device only)</option>
+      <option value="80">Large reel printer — 80mm (this device only)</option>
     </select>
   </div>
 
@@ -529,6 +531,24 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
       <option value="premium">Premium — double frame + stars (black-golden style)</option>
     </select>
     <p class="muted" style="margin:4px 0 10px">Changing this shows a live preview on the last receipt in Billing. Press Save to apply it for every print (also settable from Super Admin).</p>
+    <label class="fl">🖨️ Printer paper — server default</label>
+    <select id="stPrinterWidth">
+      <option value="80">Large reel printer — 80mm</option>
+      <option value="58">Small reel printer — 58mm</option>
+    </select>
+    <p class="muted" style="margin:4px 0 10px">Default for every device. A device can override it in Billing → Thermal printer paper size.</p>
+    <label class="fl">Receipt header text (optional, extra line under salon name)</label>
+    <textarea id="stReceiptHeader" rows="2" maxlength="200" placeholder="e.g. GST / NTN number, branch name…"></textarea>
+    <label class="fl">Receipt footer text (optional, extra line above address)</label>
+    <textarea id="stReceiptFooter" rows="2" maxlength="300" placeholder="e.g. Exchange within 3 days with receipt…"></textarea>
+    <label class="fl">Show on printed receipt</label>
+    <div style="display:grid;gap:8px;margin:6px 0 12px">
+      <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="stShowWhatsapp" style="width:22px;height:22px;min-height:22px;margin:0"> WhatsApp number</label>
+      <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="stShowAddress" style="width:22px;height:22px;min-height:22px;margin:0"> Address</label>
+      <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="stShowHours" style="width:22px;height:22px;min-height:22px;margin:0"> Opening hours</label>
+      <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="stShowFreeVisit" style="width:22px;height:22px;min-height:22px;margin:0"> Free-visit line</label>
+      <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="stShowReview" style="width:22px;height:22px;min-height:22px;margin:0"> Google review line</label>
+    </div>
     <button class="btn" onclick="saveSettings()">Save</button></div>
   <div class="card ownerOnly"><h2>💾 Backup <span>/ Restore</span></h2>
     <p class="muted">Download all-time data (clients, visits, bills, services) in one file. Restore loads that file back — existing data is not deleted.</p>
@@ -823,7 +843,7 @@ function applyRole(){const staff=myRole==="staff";const rb=$("roleBadge");if(rb)
 async function saveStaffPw(btn){if($("staffPw").value&&$("staffPw").value.length<6){toast("Staff password must be at least 6 characters",1);return}const done=busyStart("⏳ Saving staff password…",btn);try{const d=await api("/api/staff-password",{password:$("staffPw").value});$("staffPw").value="";toast(d.staff_login?"✅ Staff login enabled — give staff this password":"✅ Staff login disabled")}catch(e){toast("❌ Failed: "+e.message,1)}finally{done()}}
 async function loadAutoBackups(btn){const done=busyStart("⏳ Loading auto backups…",btn);try{const d=await api("/api/backups");const list=d.backups||[];$("autoBackupList").innerHTML=list.length?list.map(b=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><span>🕐 ${fmtDT(b.created)}<br><span class="muted">${b.kind==="cron"?"Daily auto":"Auto"} • ${Math.max(1,Math.round((b.size||0)/1024))} KB</span></span><button class="btn ghost small" onclick="downloadAutoBackup(${b.id},this)">⬇️ Download</button></div>`).join(""):'<div class="emptyState"><span class="ic">🕐</span><b>No automatic backups yet</b><br>The first backup will be created automatically tonight.</div>'}catch(e){toast("❌ Backups could not load: "+e.message,1)}finally{done()}}
 async function downloadAutoBackup(id,btn){const done=busyStart("⏳ Downloading backup…",btn);try{const d=await api("/api/backup-download?id="+id);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}));a.download="mj-salon-auto-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();toast("✅ Auto backup downloaded 💾")}catch(e){toast("❌ Download failed: "+e.message,1)}finally{done()}}
-async function enter(){tickClock();applyRole();applyPageSize();const pw=$("printerWidth");if(pw)pw.value=printerW();$("login").style.display="none";$("app").style.display="block";$("tabs").style.display="flex";netUI();renderAll();showSkeleton();warmup();await refresh();syncNow()}
+async function enter(){tickClock();applyRole();syncPrinterUI();$("login").style.display="none";$("app").style.display="block";$("tabs").style.display="flex";netUI();renderAll();showSkeleton();warmup();await refresh();syncNow()}
 let __refreshBusy=null;
 function refresh(){
   if(__refreshBusy)return __refreshBusy;
@@ -837,7 +857,7 @@ function refresh(){
       const localClients=(D.clients||[]).filter(c=>c.uuid&&pendingIds.has(c.uuid)&&!(adm.clients||[]).some(x=>x.uuid===c.uuid));
       D=adm;D.bills=[...localBills,...(D.bills||[])];D.clients=[...localClients,...(D.clients||[])];
       if(d.staff_data){STAFF=d.staff_data;try{localStorage.setItem("mj_staff_cache",JSON.stringify(STAFF))}catch(_){}}
-      saveLocal();applyRole();renderAll()}
+      saveLocal();applyRole();syncPrinterUI();renderAll()}
     catch(e){renderAll()/* purana cache data dikhta rahe, banner wajah bata raha hai; 401 par sessionExpired khud chala */}
     finally{__refreshBusy=null}
   })();
@@ -1059,8 +1079,16 @@ function renderCart(keepDisc){
   </div>`;
 }
 function fmtDT(d){return new Date(d).toLocaleString("en-PK",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true})}
-function printerW(){return localStorage.getItem("mj_printer_w2")||"80"}
-function setPrinterWidth(w){localStorage.setItem("mj_printer_w2",w);applyPageSize();if(lastBill)showReceipt(lastBill,false);toast("Printer paper "+w+"mm set ✓")}
+/* Printer width: server setting printer_width (Super Admin / owner Settings)
+   is the default for every device; the Billing select is a per-device
+   override in localStorage ("" = follow server). */
+function serverPrinterW(){const v=D.settings&&String(D.settings.printer_width||"");return v==="58"?"58":"80"}
+function printerW(){const local=localStorage.getItem("mj_printer_w2");return(local==="58"||local==="80")?local:serverPrinterW()}
+function setPrinterWidth(w){if(w==="58"||w==="80")localStorage.setItem("mj_printer_w2",w);else localStorage.removeItem("mj_printer_w2");applyPageSize();if(lastBill)showReceipt(lastBill,false);toast(w?("Printer paper "+w+"mm set for this device ✓"):("Printer paper: server default "+serverPrinterW()+"mm ✓"))}
+function syncPrinterUI(){const pw=$("printerWidth");if(pw){const local=localStorage.getItem("mj_printer_w2");pw.value=(local==="58"||local==="80")?local:""}applyPageSize()}
+/* Receipt show toggles: server "1"/"0" (missing = show, old cached settings). */
+function receiptShow(k){const v=D.settings?D.settings[k]:null;return!(v==="0"||v===0||v==="false"||v===false)}
+function receiptCustom(k){const v=String((D.settings&&D.settings[k])||"").trim();return v?esc(v).replace(/\r?\n/g,"<br>"):""}
 function receiptTemplate(){const t=(D.settings&&D.settings.receipt_template)||"classic";return["classic","modern","minimal","premium"].includes(t)?t:"classic"}
 function previewReceiptTemplate(t){if(!["classic","modern","minimal","premium"].includes(t))t="classic";D.settings.receipt_template=t;if(lastBill)showReceipt(lastBill,false);toast("Receipt template: "+t+" — press Save in Settings to apply ✓")}
 function applyPageSize(hMm){let st=$("pageSizeStyle");if(!st){st=document.createElement("style");st.id="pageSizeStyle";document.head.appendChild(st)}
@@ -1075,13 +1103,23 @@ function billItems(b){if(Array.isArray(b.items))return b.items;try{return JSON.p
 function billHTML(b){
   const s=D.settings,items=billItems(b),w=printerW();
   const addr=(!s.area||s.area==="Mardan")?"Main Nowshera Road, Near J. Max Mall Plaza, Basement Shop 1, 2, 3, Mardan":s.area;
+  const showWa=receiptShow("receipt_show_whatsapp"),customHead=receiptCustom("receipt_header"),customFoot=receiptCustom("receipt_footer");
+  const hoursLine=s.hours?(/^daily\b/i.test(String(s.hours).trim())?esc(s.hours):"Daily "+esc(s.hours)):"";
+  const footLines=[
+    receiptShow("receipt_show_free_visit")?`One service <b>FREE</b> on every ${freeEvery()}th visit!`:"",
+    receiptShow("receipt_show_review")?"If you liked our service, please leave<br>an honest review on Google.":"",
+    customFoot?`<span class="rcustom">${customFoot}</span>`:"",
+    receiptShow("receipt_show_address")?esc(addr):"",
+    receiptShow("receipt_show_hours")?hoursLine:"",
+    (showWa&&s.whatsapp)?"WhatsApp: "+esc(s.whatsapp):""
+  ].filter(Boolean).join("<br>");
   const d=new Date(b.created);
   const dstr=d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
   const tstr=d.toLocaleTimeString("en-PK",{hour:"2-digit",minute:"2-digit",hour12:true});
   return `<div class="receipt tpl-${receiptTemplate()}${w==="80"?" w80":""}">
   <div class="rhead">
     <div class="rshop">${esc(s.shop||"MJ Salon & Skin Care")}</div>
-    <div class="rsub">${esc(s.tagline||"Makeup \u2022 Laser \u2022 Skin Care \u2022 Hair Care")}${s.whatsapp?"<br>WhatsApp: "+esc(s.whatsapp):""}</div>
+    <div class="rsub">${esc(s.tagline||"Makeup \u2022 Laser \u2022 Skin Care \u2022 Hair Care")}${(showWa&&s.whatsapp)?"<br>WhatsApp: "+esc(s.whatsapp):""}${customHead?'<div class="rcustom">'+customHead+"</div>":""}</div>
     <div class="rorn">\u2605 \u2605 \u2605</div>
   </div>
   <div class="rtitleRow"><div class="rtitle">RECEIPT</div>
@@ -1103,10 +1141,7 @@ function billHTML(b){
   </div>
   <div class="rfoot">
     <div class="rthanks">Thank you for your business!</div>
-    One service <b>FREE</b> on every ${freeEvery()}th visit!<br>
-    If you liked our service, please leave<br>an honest review on Google.<br>
-    ${esc(addr)}<br>
-    ${s.hours?"Daily "+esc(s.hours)+"<br>":""}${s.whatsapp?"WhatsApp: "+esc(s.whatsapp):""}
+    ${footLines}
     <div class="rorn">\u2605 \u2605 \u2605</div>
   </div>
   </div>`;
@@ -1867,11 +1902,23 @@ async function delStaff(id,btn){
   finally{done()}
 }
 function fillSettings(){const s=D.settings;$("stShop").value=s.shop||"";$("stWhatsapp").value=s.whatsapp||"";$("stArea").value=s.area||"";
-  $("stHours").value=s.hours||"";$("stTagline").value=s.tagline||"";$("stFree").value=s.free_every||6;$("stFreeText").value=s.free_service_text||"";const rt=$("stReceiptTemplate");if(rt)rt.value=receiptTemplate()}
+  $("stHours").value=s.hours||"";$("stTagline").value=s.tagline||"";$("stFree").value=s.free_every||6;$("stFreeText").value=s.free_service_text||"";const rt=$("stReceiptTemplate");if(rt)rt.value=receiptTemplate();
+  const pw=$("stPrinterWidth");if(pw)pw.value=serverPrinterW();
+  const rh=$("stReceiptHeader");if(rh)rh.value=s.receipt_header||"";
+  const rf=$("stReceiptFooter");if(rf)rf.value=s.receipt_footer||"";
+  [["stShowWhatsapp","receipt_show_whatsapp"],["stShowAddress","receipt_show_address"],["stShowHours","receipt_show_hours"],["stShowFreeVisit","receipt_show_free_visit"],["stShowReview","receipt_show_review"]].forEach(([id,k])=>{const el=$(id);if(el)el.checked=receiptShow(k)})}
 async function saveSettings(){
   const wa=$("stWhatsapp").value.trim();
   if(wa&&!/^03\d{9}$/.test(wa.replace(/\D/g,"").replace(/^92/,"0"))){toast("Enter a valid booking WhatsApp number (03xx-xxxxxxx)",1);return}
-  try{await api("/api/settings",{shop:$("stShop").value,whatsapp:$("stWhatsapp").value,area:$("stArea").value,hours:$("stHours").value,tagline:$("stTagline").value,free_every:$("stFree").value,free_service_text:$("stFreeText").value,receipt_template:$("stReceiptTemplate")?$("stReceiptTemplate").value:receiptTemplate()});
+  const chk=id=>{const el=$(id);return el?(el.checked?"1":"0"):"1"};
+  const payload={shop:$("stShop").value,whatsapp:$("stWhatsapp").value,area:$("stArea").value,hours:$("stHours").value,tagline:$("stTagline").value,free_every:$("stFree").value,free_service_text:$("stFreeText").value,receipt_template:$("stReceiptTemplate")?$("stReceiptTemplate").value:receiptTemplate(),
+    printer_width:$("stPrinterWidth")?$("stPrinterWidth").value:serverPrinterW(),
+    receipt_header:$("stReceiptHeader")?$("stReceiptHeader").value:"",
+    receipt_footer:$("stReceiptFooter")?$("stReceiptFooter").value:"",
+    receipt_show_whatsapp:chk("stShowWhatsapp"),receipt_show_address:chk("stShowAddress"),receipt_show_hours:chk("stShowHours"),receipt_show_free_visit:chk("stShowFreeVisit"),receipt_show_review:chk("stShowReview")};
+  try{const r=await api("/api/settings",payload);
+  if(r&&r.settings)D.settings={...D.settings,...r.settings};else Object.assign(D.settings,payload);
+  saveLocal();syncPrinterUI();if(lastBill)showReceipt(lastBill,false);
   toast("✅ Settings saved");refresh()}catch(e){toast("❌ Failed: "+e.message,1)}}
 async function downloadBackup(){
   let data;try{data=await api("/api/backup")}catch(e){data={...D,exported:new Date().toISOString(),note:"offline cache backup"}}
