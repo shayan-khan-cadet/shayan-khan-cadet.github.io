@@ -1,4 +1,4 @@
-const C='mj-salon-v40';
+const C='mj-salon-v41';
 const ASSETS=['./','index.html','admin/','admin/index.html','gift/','gift/index.html','manifest.json','menu-manifest.json','img/male-480.webp?v=33','img/female-480.webp?v=33','img/logo-256.webp?v=33','img/icon-192.png?v=33','img/icon-512.png?v=33','img/icon-maskable-512.png?v=33'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.allSettled(ASSETS.map(a=>c.add(a)))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
