@@ -99,54 +99,35 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
 .billCard{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
 .billCard .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
 .billCard .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-/* ---- Thermal receipt — PLAIN thermal-safe: white bg, black bold text only.
-   NO black bands / images / shadows / gradients: SpeedX-type thermal drivers
-   render solid bands as horizontal stripes with unreadable text. ---- */
+/* ---- Thermal receipt (58mm reel paper, 80mm bhi) ---- */
 #billPrint{display:none}
-.receipt{width:54mm;max-width:54mm;margin:0 auto;background:#fff;color:#000;font-family:"Courier New",Courier,monospace;font-size:13px;font-weight:700;line-height:1.45;padding:2mm 1.5mm;text-align:center}
-.receipt *{background:#fff!important;color:#000!important;font-family:"Courier New",Courier,monospace;font-weight:700;box-shadow:none!important;text-shadow:none!important}
-.receipt.w80{width:76mm;max-width:76mm;font-size:14px}
-.receipt.w44{width:40mm;max-width:40mm;font-size:11px;line-height:1.4}
-.receipt .rshop{font-size:17px;font-weight:900;line-height:1.25;text-transform:uppercase}
-.receipt .rsub{font-size:11px;margin-top:1mm}
-.receipt .rwa{font-size:12.5px;font-weight:900;margin-top:1mm}
+.receipt{width:58mm;max-width:58mm;margin:0 auto;background:#fff;color:#000;font-family:"Courier New",ui-monospace,monospace;font-size:12px;line-height:1.45;padding:3mm 2.5mm;text-align:center}
+.receipt.w80{width:80mm;max-width:80mm;font-size:13.5px}
+.receipt .rlogo{width:16mm;height:16mm;object-fit:contain;filter:grayscale(1) contrast(1.2)}
+.receipt .rshop{font-family:"Playfair Display",serif;font-size:19px;font-weight:800;line-height:1.2}
+.receipt .rsub{font-size:11px}
 .receipt hr{border:0;border-top:1.5px dashed #000;margin:2.2mm 0}
-.receipt .rtitle .big{font-size:19px;font-weight:900;letter-spacing:2px}
-.receipt .rtitle .no{font-size:11.5px;font-weight:900;line-height:1.5;margin-top:1mm}
-.receipt .rbillto{text-align:left;margin-top:1mm}
-.receipt .rbillto .lbl{font-size:11px;font-weight:900;letter-spacing:1.5px}
-.receipt .rclient{font-size:15px;font-weight:900;text-transform:uppercase;line-height:1.3}
-.receipt .rmeta{font-size:12px}
-.receipt table{width:100%;border-collapse:collapse;font-size:12.5px;color:#000}
-.receipt th{font-size:11.5px;font-weight:900;padding:1.2mm 1mm;text-align:left;border-top:1.5px solid #000;border-bottom:1.5px solid #000}
-.receipt td{padding:1.2mm 1mm;border-bottom:1px dashed #000;text-align:left;vertical-align:top}
-.receipt td span{font-size:11px!important}
+.receipt .rmeta{text-align:left;font-size:12px}
+.receipt .rmeta b{font-size:13px}
+.receipt .rclient{font-size:15px;font-weight:900;text-transform:uppercase;border:1.5px solid #000;border-radius:2mm;padding:1.6mm;margin:2mm 0}
+.receipt table{width:100%;border-collapse:collapse;font-size:12px;color:#000}
+.receipt th,.receipt td{padding:1.1mm .5mm;border-bottom:1px dotted #555;text-align:left;vertical-align:top}
+.receipt th{font-size:10.5px;letter-spacing:.5px}
 .receipt .r{text-align:right;white-space:nowrap}
-.receipt .rtot{text-align:left;font-size:13px}
-.receipt .rtot table td{border-bottom:0;padding:.7mm 1mm}
-.receipt .rgrand{font-size:17px;font-weight:900;border:2px solid #000;padding:1.6mm 2mm;margin:1.5mm 0;text-align:center}
-.receipt .rthanks{font-size:13.5px;font-weight:900}
-.receipt .rfoot{font-size:11px;margin-top:1mm;line-height:1.5}
-.receipt .rvoid{font-size:16px;font-weight:900;border:2px solid #000;padding:1mm;margin:2mm 0;text-align:center}
-.receipt.w44 .rshop{font-size:14px}
-.receipt.w44 .rtitle .big{font-size:16px}
-.receipt.w44 .rclient{font-size:13px}
-.receipt.w44 table{font-size:11px}
-.receipt.w44 .rgrand{font-size:14px}
-.receipt.w80 .rshop{font-size:20px}
-.receipt.w80 .rtitle .big{font-size:22px}
-.receipt.w80 table{font-size:13.5px}
-.receipt.w80 .rgrand{font-size:19px}
+.receipt .rtot{text-align:left;font-size:12.5px}
+.receipt .rtot .line{display:flex;justify-content:space-between;padding:.7mm 0}
+.receipt .rgrand{display:flex;justify-content:space-between;font-size:17px;font-weight:900;border-top:2px solid #000;border-bottom:2px solid #000;padding:1.8mm 0;margin:1.5mm 0}
+.receipt .rfoot{font-size:11.5px;margin-top:2mm}
+.receipt .rvoid{font-size:16px;font-weight:900;border:2px solid #000;padding:1mm;margin:2mm 0}
 @media print{
-  @page{margin:0}
-  html,body{height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;background:#fff!important;overflow:hidden!important}
+  @page{size:58mm auto;margin:0}
+  body{padding:0!important;background:#fff!important}
   body>*{display:none!important}
-  #billPrint{display:block!important;position:static!important;width:100%!important;height:auto!important;min-height:0!important;overflow:hidden!important;page-break-inside:avoid!important;break-inside:avoid!important;page-break-after:avoid!important}
-  .receipt{margin:0 auto;box-shadow:none!important;height:auto!important;min-height:0!important;overflow:hidden!important;page-break-inside:avoid!important;break-inside:avoid!important}
-  #billPrint *{min-height:0!important}
+  #billPrint{display:block!important}
+  .receipt{margin:0;box-shadow:none!important}
 }
 .receiptPreview{background:#fff;border-radius:14px;padding:14px 6px;overflow-x:auto}
-.receiptPreview .receipt{border:1px solid #ccc}
+.receiptPreview .receipt{box-shadow:0 6px 24px rgba(0,0,0,.35)}
 @media(max-width:560px){
   #app{padding:16px 12px}.card{padding:20px 16px}
   .stats{grid-template-columns:1fr 1fr}.stat b{font-size:23px}
@@ -325,8 +306,7 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
     <p class="muted" style="margin-top:14px">🧾 <span id="nextBillNo" style="font-weight:900;color:var(--gold2)"></span> — bill numbers are assigned automatically, never skipped or repeated. Once saved, a bill cannot be edited or deleted; if there is a mistake, void it and the record stays with the reason. Bills can be created without internet and sync when it returns.</p>
     <label class="fl">Thermal printer paper size</label>
     <select id="printerWidth" onchange="setPrinterWidth(this.value)">
-      <option value="44">Extra small reel printer — 44mm</option>
-      <option value="58">Small reel printer — 57/58mm (common size)</option>
+      <option value="58">Small reel printer — 58mm (common size)</option>
       <option value="80">Large reel printer — 80mm</option>
     </select>
   </div>
@@ -953,49 +933,40 @@ function renderCart(keepDisc){
   </div>`;
 }
 function fmtDT(d){return new Date(d).toLocaleString("en-PK",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true})}
-function printerW(){const w=localStorage.getItem("mj_printer_w");if(w==="57")return"58";return["44","58","80"].includes(w)?w:"58"}
+function printerW(){return localStorage.getItem("mj_printer_w")||"58"}
 function setPrinterWidth(w){localStorage.setItem("mj_printer_w",w);applyPageSize();if(lastBill)showReceipt(lastBill,false);toast("Printer paper "+w+"mm set ✓")}
-function applyPageSize(hMm){let st=$("pageSizeStyle");if(!st){st=document.createElement("style");st.id="pageSizeStyle";document.head.appendChild(st)}
-  /* Bound the print page to the receipt itself: width = paper width,
-     height = measured receipt height. An unbounded/auto page height made
-     the thermal printer feed pages/lines non-stop. */
-  const w=printerW(),h=hMm&&hMm>20?Math.ceil(hMm):160;
-  st.textContent="@media print{@page{size:"+w+"mm "+h+"mm;margin:0}}"}
+function applyPageSize(){let st=$("pageSizeStyle");if(!st){st=document.createElement("style");st.id="pageSizeStyle";document.head.appendChild(st)}
+  st.textContent="@media print{@page{size:"+printerW()+"mm auto;margin:0}}"}
 function billItems(b){if(Array.isArray(b.items))return b.items;try{return JSON.parse(b.items||"[]")}catch(e){return[]}}
 function billHTML(b){
   const s=D.settings,items=billItems(b),w=printerW();
-  const tot=(l,v)=>`<tr><td>${l}</td><td class="r"><b>${v}</b></td></tr>`;
-  return `<div class="receipt${w==="80"?" w80":w==="44"?" w44":""}">
+  return `<div class="receipt${w==="80"?" w80":""}">
+  <img class="rlogo" src="../img/icon-192.png?v=33" alt="">
   <div class="rshop">${esc(s.shop||"MJ Salon & Skin Care")}</div>
-  <div class="rsub">${esc(s.tagline||"Makeup - Laser - Skin Care - Hair Care")}</div>
-  <div class="rwa">WhatsApp: ${esc(s.whatsapp||"0316-0084022")}</div>
+  <div class="rsub">${esc(s.tagline||"Makeup | Laser | Skin Care | Hair Care")}<br>${esc(!s.area||s.area==="Mardan"?"Main Nowshera Road, Near J. Max Mall Plaza, Basement Shop 1, 2, 3, Mardan":s.area)}${s.hours?" • "+esc(s.hours):""}${s.whatsapp?"<br>WhatsApp: "+esc(s.whatsapp):""}</div>
   <hr>
-  <div class="rtitle"><div class="big">RECEIPT</div><div class="no">No. ${b.bill_no||"-"}<br>${fmtDT(b.created)}</div></div>
-  <hr>
-  <div class="rbillto"><div class="lbl">BILLED TO</div>
-  <div class="rclient">${esc(b.client_name||"Walk-in")}</div>
-  ${b.phone?`<div class="rmeta">Phone: ${esc(b.phone)}</div>`:""}
-  ${b.staff?`<div class="rmeta">Staff: ${esc(b.staff)}</div>`:""}</div>
-  ${b.status==="void"?`<div class="rvoid">*** VOID ***<br><span style="font-size:12px">${esc(b.void_reason||"")}</span></div>`:""}
+  <div class="rmeta"><b>Bill No: #${b.bill_no||"—"}</b><br>Date &amp; Time: ${fmtDT(b.created)}${b.staff?"<br>Staff: "+esc(b.staff):""}</div>
+  <div class="rclient">Client: ${esc(b.client_name||"Walk-in")}</div>
+  ${b.phone?`<div class="rmeta" style="text-align:center">${esc(b.phone)}</div>`:""}
+  ${b.status==="void"?`<div class="rvoid">*** VOID ***<br><span style="font-size:11px;font-weight:400">${esc(b.void_reason||"")}</span></div>`:""}
   <hr>
   <table><tr><th>SERVICE</th><th class="r">QTY</th><th class="r">AMOUNT</th></tr>
-  ${items.map(i=>`<tr><td>${esc(i.name)}<br><span>${rs(i.price)} x ${i.qty}</span></td><td class="r">${i.qty}</td><td class="r">${rs(i.price*i.qty)}</td></tr>`).join("")}
+  ${items.map(i=>`<tr><td>${esc(i.name)}<br><span style="font-size:10.5px">${rs(i.price)} × ${i.qty}</span></td><td class="r">${i.qty}</td><td class="r">${rs(i.price*i.qty)}</td></tr>`).join("")}
   </table>
-  <div class="rtot"><table>
-    ${tot("Subtotal",rs(b.subtotal))}
-    ${b.discount?tot("Discount"+(b.discount_percent?" ("+b.discount_percent+"%)":""),"- "+rs(b.discount)):""}
-  </table>
-    <div class="rgrand">TOTAL&nbsp;&nbsp;${rs(b.total)}</div>
-  <table>
-    ${tot("Payment",esc(b.payment||"Cash"))}
-    ${b.cash_received?tot("Received / Paid",rs(b.cash_received))+tot("Change Due",rs(b.balance)):""}
-  </table></div>
   <hr>
-  <div class="rthanks">Thank you for your business!</div>
-  <div class="rfoot">One service FREE on every ${freeEvery()}th visit!<br>
-  If you liked our service, please leave an honest review on Google.<br>
-  ${esc(!s.area||s.area==="Mardan"?"Main Nowshera Road, Near J. Max Mall Plaza, Basement Shop 1, 2, 3, Mardan":s.area)}${s.hours?"<br>"+esc(s.hours):""}<br>
-  WhatsApp: ${esc(s.whatsapp||"0316-0084022")}</div>
+  <div class="rtot">
+    <div class="line"><span>Subtotal</span><b>${rs(b.subtotal)}</b></div>
+    <div class="line"><span>Discount${b.discount_percent?" ("+b.discount_percent+"%)":""}</span><b>− ${rs(b.discount)}</b></div>
+    <div class="rgrand"><span>TOTAL</span><span>${rs(b.total)}</span></div>
+    <div class="line"><span>Payment</span><b>${esc(b.payment||"Cash")}</b></div>
+    ${b.cash_received?`<div class="line"><span>Cash Received</span><b>${rs(b.cash_received)}</b></div>
+    <div class="line"><span>Change Due</span><b>${rs(b.balance)}</b></div>`:""}
+  </div>
+  <hr>
+  <div class="rfoot">Thank you ${esc(b.client_name||"")}! Please visit again. 🌹<br>
+  One service <b>FREE</b> on every ${freeEvery()}th visit!<br>
+  If you liked our service, please leave an honest review on Google. ⭐<br>
+  - - - - - - - - - - - - - - - -<br>Bill #${b.bill_no||"—"} • ${esc(s.shop||"MJ Salon")}</div>
   </div>`;
 }
 let lastBill=null;
@@ -1006,12 +977,7 @@ function showReceipt(b,scroll=true){
   $("receiptPreview").innerHTML=billHTML(lastBill);
   if(scroll)$("receiptPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
-function printReceipt(b){const bp=$("billPrint");bp.innerHTML=billHTML(b);
-  /* Measure receipt off-screen, bound @page height to it (one page only). */
-  bp.style.cssText="display:block;position:absolute;left:-9999px;top:0;visibility:hidden";
-  const hMm=bp.firstElementChild?bp.firstElementChild.getBoundingClientRect().height*25.4/96+4:160;
-  bp.style.cssText="";applyPageSize(hMm);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{try{window.print()}catch(e){toast("Print could not open — check printer",1)}},150)))}
+function printReceipt(b){applyPageSize();$("billPrint").innerHTML=billHTML(b);setTimeout(()=>window.print(),200)}
 function printLastReceipt(btn){if(!lastBill){toast("Save the bill first",1);return}const done=busyStart("⏳ Opening print…",btn||null);printReceipt(lastBill);setTimeout(done,900)}
 function newBill(){$("receiptPanel").style.display="none";$("posName").value="";$("posPhone").value="";$("posGender").value="";
   $("posPayment").value="Cash";$("posDiscPct").value=0;$("posDiscount").value=0;$("posCash").value="";
