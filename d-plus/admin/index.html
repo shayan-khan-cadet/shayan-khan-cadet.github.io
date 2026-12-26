@@ -569,8 +569,12 @@ function rs(n) { return 'Rs ' + Number(n || 0).toLocaleString('en-PK'); }
 function pktToday() { return new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10); }
 async function api(path, opts) {
   opts = opts || {};
-  var res = await fetch('https://dplus-vip.reshape404.workers.dev' + path, { method: opts.method || 'GET', body: opts.body,
-    headers: { 'Content-Type': 'application/json', 'X-Owner-Password': PW } });
+  /* Simple request only: text/plain, no custom headers = no CORS preflight. */
+  var payload = {};
+  try { payload = opts.body ? JSON.parse(opts.body) : {}; } catch (e) { payload = {}; }
+  payload._pw = PW;
+  var res = await fetch('https://dplus-vip.reshape404.workers.dev' + path, { method: 'POST', body: JSON.stringify(payload),
+    headers: { 'Content-Type': 'text/plain;charset=UTF-8' } });
   return res.json();
 }
 function post(path, obj) { return api(path, { method: 'POST', body: JSON.stringify(obj) }); }
@@ -602,7 +606,7 @@ async function login() {
   // slow internet par logout nahi hoga.
   enterApp();
   try {
-    var res = await fetch('https://dplus-vip.reshape404.workers.dev/api/stats', { headers: { 'X-Owner-Password': PW } });
+    var res = await fetch('https://dplus-vip.reshape404.workers.dev/api/stats', { method: 'POST', body: JSON.stringify({ _pw: PW }), headers: { 'Content-Type': 'text/plain;charset=UTF-8' } });
     if (res.status === 401) {
       localStorage.removeItem('dplus_pw');
       PW = '';
@@ -915,7 +919,7 @@ async function renderSales() {
 }
 async function delSale(id) { await post('/api/sale-delete', { id: id }); refreshAll(); }
 async function downloadSales() {
-  var res = await fetch('https://dplus-vip.reshape404.workers.dev/api/export-sales.csv', { headers: { 'X-Owner-Password': PW } });
+  var res = await fetch('https://dplus-vip.reshape404.workers.dev/api/export-sales.csv', { method: 'POST', body: JSON.stringify({ _pw: PW }), headers: { 'Content-Type': 'text/plain;charset=UTF-8' } });
   var blob = await res.blob();
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -1008,7 +1012,7 @@ async function delClient(phone) {
   refreshAll();
 }
 async function downloadExcel() {
-  var res = await fetch('https://dplus-vip.reshape404.workers.dev/api/export.csv', { headers: { 'X-Owner-Password': PW } });
+  var res = await fetch('https://dplus-vip.reshape404.workers.dev/api/export.csv', { method: 'POST', body: JSON.stringify({ _pw: PW }), headers: { 'Content-Type': 'text/plain;charset=UTF-8' } });
   var blob = await res.blob();
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -1677,11 +1681,4 @@ async function shareBill() {
 
 if (PW) { document.getElementById('pw').value = PW; login(); }
 </script>
-<!-- sk-super-guard -->
-<script>(function(){var slug="dplus";fetch("https://sk-super-admin.pages.dev/api/flags?salon="+slug,{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){var f=(d&&d.flags)||{};var isAdmin=location.pathname.indexOf("/admin")>=0||location.pathname.indexOf("/staff")>=0;var isGift=false;
-function overlay(title,msg){var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:#14100a;color:#f3ead8;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:system-ui,sans-serif";o.innerHTML="<div style='font-size:44px'>🛠</div><h1 style='color:#e8c766'>"+title+"</h1><p>"+(msg||"Kuch dair baad dobara try karein.")+"</p>";document.body.appendChild(o);document.body.style.overflow="hidden"}
-if(f.suspended){overlay("Salon kuch dair ke liye band hai",f.message);return}
-if(f.maintenance&&!isAdmin){var b=document.createElement("div");b.style.cssText="position:fixed;top:0;left:0;right:0;background:#8f6d1d;color:#fff;z-index:99998;text-align:center;padding:10px;font-family:system-ui,sans-serif;font-weight:700";b.textContent="🛠 "+(f.message||"Maintenance chal rahi hai — kuch features kuch dair band ho sakte hain");document.body.appendChild(b)}
-if(f.booking_off){document.querySelectorAll("a[href*='wa.me'],a[href*='whatsapp']").forEach(function(a){a.style.display="none"})}
-}).catch(function(){})})();</script>
 </body></html>
