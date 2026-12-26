@@ -401,7 +401,7 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
 
   <div class="card"><h2>💬 WhatsApp <span>Promo</span> Send</h2>
     <p class="muted">Write the message, then use the button next to each client to open WhatsApp — the message will be ready, just tap Send. (WhatsApp policy does not allow bulk auto-send; messages must be sent one by one.)</p>
-    <textarea id="promoText" rows="3">Assalamualaikum! MJ Salon &amp; Skin Care ki taraf se khaas offer hai. Booking ke liye reply karein.</textarea>
+    <textarea id="promoText" rows="3">Hello! There is a special offer from MJ Salon &amp; Skin Care. Reply to book your appointment.</textarea>
     <div id="promoList"></div></div>
 </section>
 
@@ -869,11 +869,11 @@ function renderDash(){
   const badge=$("clientNavBadge");if(badge)badge.innerHTML=alerts.length?`<span class="navBadge">${alerts.length}</span>`:"";
   $("loyaltyAlerts").innerHTML=alerts.map(a=>`<div class="card alertCard"><h2>🎉 <span>${esc(a.client_name)}</span> completed ${freeEvery()-1} visits!</h2>
    <p style="line-height:1.6;margin:8px 0">This client's <b>${freeEvery()}th visit FREE</b> — ${esc(freeText())}.<br>Number: <b>${esc(a.client_phone)}</b> ${a.status==="reminded"?'<span class="badge free">Reminder sent</span>':""}</p>
-   <div style="display:flex;gap:10px;flex-wrap:wrap">${waBtn(a.client_phone,`Assalamualaikum ${a.client_name}! 🎉 MJ Salon & Skin Care ki taraf se khushkhabri — aapki ${freeEvery()-1} visits mukammal ho gayi hain, is liye aapki agli (${freeEvery()}th) visit par ${freeText()} bilkul FREE hai. Booking ke liye reply karein. Shukriya!`,"💬 Send WhatsApp Reminder to Client")}
+   <div style="display:flex;gap:10px;flex-wrap:wrap">${waBtn(a.client_phone,`Hello ${a.client_name}! 🎉 Great news from MJ Salon & Skin Care — you have completed ${freeEvery()-1} visits, so on your next (${freeEvery()}th) visit, ${freeText()} is completely FREE. Reply to book your appointment. Thank you!`,"💬 Send WhatsApp Reminder to Client")}
    <button class="btn ghost small" onclick="loyaltyAlertAct(${a.id},'reminded')">Mark Reminder Sent</button>
    <button class="btn small" onclick="loyaltyAlertAct(${a.id},'done')">✅ Free Service Given / Done</button></div></div>`).join("");
   const free=D.clients.filter(isFreeNext);
-  $("freeList").innerHTML=free.length?`<table><tr><th>Name</th><th>Number</th><th>Progress</th><th></th></tr>${free.map(c=>`<tr><td><b>${esc(c.name)}</b> <span class="badge free">Next visit FREE</span></td><td>${esc(c.phone)}</td><td><span class="stars">${stars(c)}</span></td><td>${waBtn(c.phone,`Assalamualaikum ${c.name}! MJ Salon ki taraf se khushkhabri — aapki agli visit par ${freeText()} bilkul FREE hai. Booking ke liye reply karein.`,"Send Good News")}</td></tr>`).join("")}</table>`:'<p class="muted">No client is close to a free visit yet.</p>';
+  $("freeList").innerHTML=free.length?`<table><tr><th>Name</th><th>Number</th><th>Progress</th><th></th></tr>${free.map(c=>`<tr><td><b>${esc(c.name)}</b> <span class="badge free">Next visit FREE</span></td><td>${esc(c.phone)}</td><td><span class="stars">${stars(c)}</span></td><td>${waBtn(c.phone,`Hello ${c.name}! Great news from MJ Salon — on your next visit, ${freeText()} is completely FREE. Reply to book your appointment.`,"Send Good News")}</td></tr>`).join("")}</table>`:'<p class="muted">No client is close to a free visit yet.</p>';
   $("recentVisits").innerHTML=D.visits.length?`<table><tr><th>Client</th><th>Service</th><th>Amount</th><th>Time</th></tr>${D.visits.slice(0,10).map(v=>`<tr><td>${esc(v.client_name||"—")}</td><td>${esc(v.service)}</td><td>${rs(v.amount)}</td><td>${new Date(v.created).toLocaleString("en-PK")}</td></tr>`).join("")}</table>`:'<p class="muted">No visit record yet.</p>';
 }
 let pickGender="";
@@ -981,9 +981,9 @@ function billHTML(b){
     <div class="line"><span>Change Due</span><b>${rs(b.balance)}</b></div>`:""}
   </div>
   <hr>
-  <div class="rfoot">Shukriya ${esc(b.client_name||"")}! Dobara zaroor aayein. 🌹<br>
-  Har ${freeEvery()}th visit par ek service <b>FREE</b>!<br>
-  Agar service achi lagi to Google par honest review zaroor dein. ⭐<br>
+  <div class="rfoot">Thank you ${esc(b.client_name||"")}! Please visit us again. 🌹<br>
+  One service <b>FREE</b> on every ${freeEvery()}th visit!<br>
+  If you liked our service, please leave an honest review on Google. ⭐<br>
   - - - - - - - - - - - - - - - -<br>Bill #${b.bill_no||"—"} • ${esc(s.shop||"MJ Salon")}</div>
   </div>`;
 }
@@ -1008,7 +1008,7 @@ function receiptText(b){
   items.map(i=>`• ${i.name} ×${i.qty} — ${rs(i.price*i.qty)}`).join("\n")+
   `\n--------------------------\nSubtotal: ${rs(b.subtotal)}\nDiscount${b.discount_percent?" ("+b.discount_percent+"%)":""}: − ${rs(b.discount)}\n*GRAND TOTAL: ${rs(b.total)}*\nPayment: ${b.payment||"Cash"}`+
   (b.cash_received?`\nCash Received: ${rs(b.cash_received)}\nChange Due: ${rs(b.balance)}`:"")+
-  `\n\nShukriya ${b.client_name||""}! Dobara zaroor aayein. 🌹\nHar ${freeEvery()}th visit par ek service FREE!`;
+  `\n\nThank you ${b.client_name||""}! Please visit us again. 🌹\nOne service FREE on every ${freeEvery()}th visit!`;
 }
 async function receiptImageBlob(b){
   const s=D.settings,items=billItems(b);
@@ -1055,10 +1055,10 @@ async function receiptImageBlob(b){
   if(b.cash_received){tline("Cash Received",rs(b.cash_received));tline("Change Due",rs(b.balance))}
   line();
   x.textAlign="center";x.fillStyle="#f7f1e5";x.font="600 29px Arial";
-  x.fillText("Shukriya "+(b.client_name||"")+"! Dobara zaroor aayein. 🌹",W/2,y);y+=42;
+  x.fillText("Thank you "+(b.client_name||"")+"! Please visit us again. 🌹",W/2,y);y+=42;
   x.fillStyle="#c2b299";x.font="400 26px Arial";
-  x.fillText("Har "+freeEvery()+"th visit par ek service FREE!",W/2,y);y+=38;
-  x.fillText("Service achi lagi to Google par honest review dein ⭐",W/2,y);
+  x.fillText("One service FREE on every "+freeEvery()+"th visit!",W/2,y);y+=38;
+  x.fillText("If you liked our service, please leave an honest review on Google ⭐",W/2,y);
   return new Promise(r=>cv.toBlob(r,"image/png"));
 }
 async function shareReceipt(b,btn){
@@ -1202,7 +1202,7 @@ function renderClients(){
     <td><b>${esc(c.name)}</b> ${c.gender?`<span class="badge">${c.gender==="male"?"Male":"Female"}</span>`:""} ${c.source==="gift-page"?'<span class="badge gift">🎁 Gift Page</span>':""} ${isFreeNext(c)?'<span class="badge free">Next FREE</span>':""}<br><span class="muted">${esc(c.notes||"")}${c.gift_at?" • Gift: "+new Date(c.gift_at).toLocaleDateString("en-PK"):""}</span></td>
     <td>${esc(c.phone)}</td><td><span class="stars">${stars(c)}</span><br><span class="muted">Total bill-days: ${c.visits||0}</span></td><td>${rs(c.spent||0)}</td>
     <td>${c.last_visit?new Date(c.last_visit).toLocaleDateString("en-PK"):"—"}</td>
-    <td>${waBtn(c.phone,`Assalamualaikum ${c.name}! MJ Salon & Skin Care se.`,"💬 WhatsApp")}</td></tr>`).join("")}</table>`+(list.length>clientLimit?`<button class="btn moreBtn" onclick="clientLimit+=50;renderClients()">⬇️ Show more clients (${list.length-clientLimit} remaining)</button>`:""):'<div class="emptyState"><span class="ic">👥</span><b>No client found</b><br>Try a different search, or add a new client above.</div>';
+    <td>${waBtn(c.phone,`Hello ${c.name}! This is MJ Salon & Skin Care.`,"💬 WhatsApp")}</td></tr>`).join("")}</table>`+(list.length>clientLimit?`<button class="btn moreBtn" onclick="clientLimit+=50;renderClients()">⬇️ Show more clients (${list.length-clientLimit} remaining)</button>`:""):'<div class="emptyState"><span class="ic">👥</span><b>No client found</b><br>Try a different search, or add a new client above.</div>';
   $("visitClient").innerHTML=D.clients.map(c=>`<option value="${esc(c.uuid||c.id)}">${esc(c.name)} (${esc(c.phone)})</option>`).join("");
 }
 function addVisit(){
@@ -1378,7 +1378,7 @@ async function promoAct(id,act){
 function promoMsg(p){
   const shop=(D.settings&&D.settings.shop)||"MJ Salon & Skin Care";
   const wa=(D.settings&&D.settings.whatsapp)||"0316-0084022";
-  return `🎁 *${shop}* ki taraf se khaas offer!\n\n*${p.title}*${p.offer?"\nDeal: *"+p.offer+"*":""}${p.desc?"\n"+p.desc:""}${p.validity?"\n⏳ "+p.validity:""}\n\nBooking ke liye WhatsApp karein: ${wa}\nYa salon visit karein. Shukriya! 🌹`;
+  return `🎁 A special offer from *${shop}*!\n\n*${p.title}*${p.offer?"\nDeal: *"+p.offer+"*":""}${p.desc?"\n"+p.desc:""}${p.validity?"\n⏳ "+p.validity:""}\n\nWhatsApp for booking: ${wa}\nOr visit the salon. Thank you! 🌹`;
 }
 function promoSendState(id){
   const inp=$("promoNum-"+id),btn=$("promoSendBtn-"+id),hint=$("promoHint-"+id);
