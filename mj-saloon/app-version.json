@@ -1,22 +1,22 @@
 {
   "_howToBump": "New desktop shell release: 1) raise latestVersion (e.g. 1.0.3), 2) write releaseDate + releaseNotes, 3) add fresh download links with a future expires date, 4) push this file to mj-saloon/app-version.json. The admin button reads it automatically. Web/menu/admin-only changes do not need a manifest bump — they update when the app opens.",
   "app": "MJ Salon Admin",
-  "latestVersion": "1.2.0",
+  "latestVersion": "1.3.0",
   "minVersion": "1.0.2",
   "releaseDate": "2026-12-26",
   "releaseNotes": [
-    "Cache fix: har launch par fresh version, purana cache atakne wala masla khatam",
-    "Login fix: server unreachable wala error khatam",
-    "Print fix: 80mm receipt exactly 1 page, prices cut nahi hongi, blank pages band"
+    "Print ke dono options: Print — Direct (ESC/POS) bina dialog seedha printer par (printer ka naam MJ Printer rakho), aur Print — Dialog purana wala print window",
+    "Super Admin se koi bhi print option band kiya ja sakta hai (Suspend ESC/POS Direct Print / Suspend Dialog Print) — doosra option chalta rahega",
+    "Cache/login/print fix bhi shamil hain (80mm receipt exactly 1 page)"
   ],
   "downloads": {
     "windows": {
       "label": "Windows (zip, extract karke MJ Salon Admin.exe chalao)",
-      "url": "https://muse.ai/files/1360228227169945/1882732576276902/stv9tw5i3e2xdwj1v23fbycv/MJ-Salon-Admin-1.2.0-Windows.zip",
-      "sizeBytes": 101579624,
-      "sha256": "3930f6732c032e2faf8ee79496cd0441ec966f7b96d8bb97b5199d9525d29309",
-      "expires": "2026-12-28T12:44:11Z",
-      "note": "v1.2.0 cache/login/print fix. Link 28 Dec 2026 5:44 PM PKT tak hai"
+      "url": "https://muse.ai/files/1360228227169945/1474949677599493/r5b9hgbtqr46hzdq88x4omfi/MJ-Salon-Admin-1.3.0-Windows.zip",
+      "sizeBytes": 101588109,
+      "sha256": "29d014392c507750cd70e13d9b254179ed31e2a915466ec20d481a3d0337c8bc",
+      "expires": "2026-12-28T13:43:16Z",
+      "note": "v1.3.0 Direct ESC/POS + Dialog print. Link 28 Dec 2026 6:43 PM PKT tak hai"
     },
     "linuxDebParts": {
       "label": "Linux .deb (8 parts, cat deb102-part-* > mj-salon-admin-1.0.2.deb)",
