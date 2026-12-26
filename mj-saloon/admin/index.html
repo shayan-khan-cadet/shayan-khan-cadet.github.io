@@ -120,11 +120,12 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
 .receipt .rfoot{font-size:11.5px;margin-top:2mm}
 .receipt .rvoid{font-size:16px;font-weight:900;border:2px solid #000;padding:1mm;margin:2mm 0}
 @media print{
-  @page{size:58mm auto;margin:0}
-  body{padding:0!important;background:#fff!important}
+  @page{size:80mm auto;margin:0}
+  html,body{height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
   body>*{display:none!important}
-  #billPrint{display:block!important}
-  .receipt{margin:0;box-shadow:none!important}
+  #billPrint{display:block!important;height:auto!important;min-height:0!important;overflow:hidden!important;page-break-inside:avoid;page-break-after:avoid}
+  #billPrint *{min-height:0!important}
+  .receipt{margin:0;box-shadow:none!important;page-break-inside:avoid;page-break-after:avoid}
 }
 .receiptPreview{background:#fff;border-radius:14px;padding:14px 6px;overflow-x:auto}
 .receiptPreview .receipt{box-shadow:0 6px 24px rgba(0,0,0,.35)}
@@ -935,8 +936,10 @@ function renderCart(keepDisc){
 function fmtDT(d){return new Date(d).toLocaleString("en-PK",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true})}
 function printerW(){return localStorage.getItem("mj_printer_w")||"80"}
 function setPrinterWidth(w){localStorage.setItem("mj_printer_w",w);applyPageSize();if(lastBill)showReceipt(lastBill,false);toast("Printer paper "+w+"mm set ✓")}
-function applyPageSize(){let st=$("pageSizeStyle");if(!st){st=document.createElement("style");st.id="pageSizeStyle";document.head.appendChild(st)}
-  st.textContent="@media print{@page{size:"+printerW()+"mm auto;margin:0}}"}
+function applyPageSize(hMm){let st=$("pageSizeStyle");if(!st){st=document.createElement("style");st.id="pageSizeStyle";document.head.appendChild(st)}
+  /* Bounded height: "80mm auto" lets some thermal drivers feed paper continuously.
+     printReceipt measures the receipt and passes its exact height so the job is 1 page. */
+  st.textContent="@media print{@page{size:"+printerW()+"mm "+(hMm?Math.ceil(hMm)+"mm":"auto")+";margin:0}}"}
 function billItems(b){if(Array.isArray(b.items))return b.items;try{return JSON.parse(b.items||"[]")}catch(e){return[]}}
 function billHTML(b){
   const s=D.settings,items=billItems(b),w=printerW();
@@ -977,7 +980,22 @@ function showReceipt(b,scroll=true){
   $("receiptPreview").innerHTML=billHTML(lastBill);
   if(scroll)$("receiptPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
-function printReceipt(b){applyPageSize();$("billPrint").innerHTML=billHTML(b);setTimeout(()=>window.print(),200)}
+let _printing=false;
+function printReceipt(b){
+  if(_printing)return;_printing=true;
+  const clear=()=>{_printing=false;window.removeEventListener("afterprint",clear)};
+  window.addEventListener("afterprint",clear);setTimeout(clear,6000);
+  const html=billHTML(b);
+  /* Measure off-screen at exact paper width -> bounded @page height (1 page, no continuous feed) */
+  const probe=document.createElement("div");
+  probe.style.cssText="position:fixed;left:-9999px;top:0;width:"+printerW()+"mm;visibility:hidden;pointer-events:none";
+  probe.innerHTML=html;document.body.appendChild(probe);
+  const hMm=probe.scrollHeight*25.4/96+4;
+  probe.remove();
+  applyPageSize(hMm);
+  $("billPrint").innerHTML=html;
+  setTimeout(()=>window.print(),200);
+}
 function printLastReceipt(btn){if(!lastBill){toast("Save the bill first",1);return}const done=busyStart("⏳ Opening print…",btn||null);printReceipt(lastBill);setTimeout(done,900)}
 function newBill(){$("receiptPanel").style.display="none";$("posName").value="";$("posPhone").value="";$("posGender").value="";
   $("posPayment").value="Cash";$("posDiscPct").value=0;$("posDiscount").value=0;$("posCash").value="";
