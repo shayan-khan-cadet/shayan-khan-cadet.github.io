@@ -933,7 +933,7 @@ function renderCart(keepDisc){
   </div>`;
 }
 function fmtDT(d){return new Date(d).toLocaleString("en-PK",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true})}
-function printerW(){return localStorage.getItem("mj_printer_w")||"58"}
+function printerW(){return localStorage.getItem("mj_printer_w")||"80"}
 function setPrinterWidth(w){localStorage.setItem("mj_printer_w",w);applyPageSize();if(lastBill)showReceipt(lastBill,false);toast("Printer paper "+w+"mm set ✓")}
 function applyPageSize(){let st=$("pageSizeStyle");if(!st){st=document.createElement("style");st.id="pageSizeStyle";document.head.appendChild(st)}
   st.textContent="@media print{@page{size:"+printerW()+"mm auto;margin:0}}"}
