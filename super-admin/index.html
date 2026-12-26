@@ -73,7 +73,7 @@ async function api(path,opts){
 }
 async function boot(){
  // Cache-first: purane cards foran, status/overview peeche — khaali spinner nahi
- if(token&&overviewStale&&overviewStale.salons)renderOverview(overviewStale,'⏳ Refresh ho raha hai…');
+ if(token&&overviewStale&&overviewStale.salons){try{renderOverview(overviewStale,'⏳ Refresh ho raha hai…')}catch(e){overviewStale=null;try{localStorage.removeItem('sk_super_overview')}catch(_){}}}
  for(var i=0;i<3;i++){
   try{
    var s=await fetchMirror('/api/status',{},10000).then(function(r){return r.json()});
@@ -93,7 +93,7 @@ async function doSetup(btn){
  try{var d=await api('/api/setup',{method:'POST',body:{password:a},btn:btn});token=d.token;localStorage.setItem('sk_super_token',token);toast('✅ Password set ho gaya');loadOverview()}catch(e){toast('❌ '+e.message)}
 }
 function showLogin(){
- document.getElementById('app').innerHTML='<div class="card login"><h2>👑 Super Admin Login</h2><label>Password</label><input id="pw" type="password" autocomplete="current-password" onkeydown="if(event.key===\\'Enter\\')doLogin()"><button onclick="doLogin(this)">Login</button></div>';
+ document.getElementById('app').innerHTML='<div class="card login"><h2>👑 Super Admin Login</h2><label>Password</label><input id="pw" type="password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')doLogin()"><button onclick="doLogin(this)">Login</button></div>';
 }
 async function doLogin(btn){
  try{var d=await api('/api/login',{method:'POST',body:{password:document.getElementById('pw').value},btn:btn});token=d.token;localStorage.setItem('sk_super_token',token);toast('✅ Login ho gaya');loadOverview()}catch(e){toast('❌ '+e.message)}
@@ -110,7 +110,7 @@ async function loadOverview(btn,followups){
  followups=followups||0;
  var force=!!btn;var btnEl=(btn&&btn.nodeType)?btn:null;
  // Purana data foran dikhao, naya peeche refresh — page kabhi khaali/phansa nahi lagega
- if(overviewStale&&overviewStale.salons)renderOverview(overviewStale,'⏳ Refresh ho raha hai…');
+ if(overviewStale&&overviewStale.salons){try{renderOverview(overviewStale,'⏳ Refresh ho raha hai…')}catch(e){overviewStale=null}}
  else document.getElementById('app').innerHTML='<p>⏳ Saare salons check ho rahe hain…</p>';
  try{
   var d=await api('/api/overview'+(force?'?force=1':''),{btn:btnEl,timeout:7000,attempts:2});
@@ -137,14 +137,14 @@ function renderOverview(d,note){
    +(s.flags&&s.flags.maintenance?'<span class="pill warn">🛠 Maintenance</span>':'')
    +(s.flags&&s.flags.billing_maintenance?'<span class="pill warn">🧾 Billing Maintenance</span>':'')
    +(s.stale?'<span class="pill warn">⚠️ Purana data'+(s.refreshError?' ('+esc(s.refreshError)+')':'')+'</span>':'')
-   +'<p class="small">👤 '+esc(s.meta.contact)+'<br>💼 '+esc(s.meta.deal)+'<br>💰 '+esc(s.meta.paid)+'<br>⭐ '+esc(s.meta.reviews)+'</p>'
+   +'<p class="small">👤 '+esc(s.meta&&s.meta.contact)+'<br>💼 '+esc(s.meta&&s.meta.deal)+'<br>💰 '+esc(s.meta&&s.meta.paid)+'<br>⭐ '+esc(s.meta&&s.meta.reviews)+'</p>'
    +(s.warn?'<p class="warn small">⚠️ '+esc(s.warn)+'</p>':'')
    +(s.stats&&!s.stats.error?'<p class="small">Aaj: '+s.stats.billsToday+' bills · Rs '+s.stats.salesToday+'<br>Is mahinay: Rs '+s.stats.salesMonth+' · Clients '+s.stats.clients+' · Staff '+s.stats.staff+'<br>Last backup: '+esc(s.stats.lastBackup||'—')+'</p>':'')
    +(s.stats&&s.stats.error?'<p class="bad small">'+esc(s.stats.error)+'</p>':'')
    +'<div>'+(s.menu?'<a href="'+s.menu+'" target="_blank"><button class="sec">Menu</button></a>':'')
    +(s.admin?'<a href="'+s.admin+'" target="_blank"><button class="sec">Owner Admin</button></a>':'')
    +(s.gift?'<a href="'+s.gift+'" target="_blank"><button class="sec">Gift</button></a>':'')
-   +'<button onclick="openSalon(\\''+s.slug+'\\',this)">⚙️ Manage</button></div></div>';
+   +'<button onclick="openSalon(\''+s.slug+'\',this)">⚙️ Manage</button></div></div>';
   });
   html+='</div><div class="card"><h3>🔐 Super Admin Password Badlein</h3><div class="row"><input id="curpw" type="password" placeholder="Maujooda password"><input id="newpw" type="password" placeholder="Naya password (8+)"></div><button class="sec" onclick="changePw(this)">Password Badlein</button></div>';
   document.getElementById('app').innerHTML=(note?'<p class="warn small">'+esc(note)+(note.indexOf('⚠️')>=0?' <button class="sec" onclick="loadOverview(\'force\')">🔄 Dobara Try Karein</button>':'')+'</p>':'')+html;
@@ -193,7 +193,7 @@ async function openSalon(slug,btn){
   // MJ news/promo/staff
   if(s.slug==='mj'&&cur.extra){
    html+='<div class="card"><h3>📣 News Ticker</h3><input id="newstext" placeholder="Nayi news likhein"><button onclick="addNews(this)">News Lagayein</button>';
-   (cur.extra.news||[]).forEach(function(n){html+='<div class="svc"><div style="flex:1">'+esc(n.text)+' <span class="small">'+(n.active?'✅ live':'band')+'</span></div><button class="sec" onclick="newsAct('+n.id+',\\'toggle\\',this)">On/Off</button><button class="danger" onclick="newsAct('+n.id+',\\'del\\',this)">Delete</button></div>'});
+   (cur.extra.news||[]).forEach(function(n){html+='<div class="svc"><div style="flex:1">'+esc(n.text)+' <span class="small">'+(n.active?'✅ live':'band')+'</span></div><button class="sec" onclick="newsAct('+n.id+',\'toggle\',this)">On/Off</button><button class="danger" onclick="newsAct('+n.id+',\'del\',this)">Delete</button></div>'});
    html+='<h3>🎁 Promo Offers</h3>';
    (cur.extra.promos||[]).forEach(function(p){html+='<div class="svc"><div style="flex:1"><b>'+esc(p.title)+'</b> <span class="small">'+esc(p.offer)+' · '+(p.active?'✅ live':'band')+'</span></div><button class="sec" onclick="promoToggle('+p.id+',this)">On/Off</button></div>'});
    html+='<h3>🧑‍🤝‍🧑 Staff</h3><p class="small">'+((cur.extra.staff||[]).map(function(x){return esc(x.name)+' ('+esc(x.role_title||'')+')'}).join(', ')||'Koi staff nahi')+'</p></div>';
@@ -308,7 +308,7 @@ async function doCleanup(mode,btn){
   loadCleanupCounts();
  }catch(e){
   if(e.message.indexOf('Session khatam')===0)return;
-  document.getElementById('app').innerHTML='<button class="sec" onclick="loadOverview()">⬅ Saare Salons</button><div class="card"><p class="bad">❌ '+esc(e.message)+'</p><button onclick="openSalon(\''+slug+'\')">🔄 Dobara Try Karein</button></div>';
+  document.getElementById('app').innerHTML='<button class="sec" onclick="loadOverview()">⬅ Saare Salons</button><div class="card"><p class="bad">❌ '+esc(e.message)+'</p><button onclick="openSalon(\''+cur.salon.slug+'\')">🔄 Dobara Try Karein</button></div>';
  }
 }
 async function showAudit(btn){
