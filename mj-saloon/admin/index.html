@@ -275,6 +275,13 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
 </section>
 
 <section class="panel" id="p-pos">
+  <div class="card" id="billingMaintenance" style="display:none;text-align:center;padding:48px 22px">
+    <div style="font-size:52px;line-height:1.2">🛠️</div>
+    <h2 style="margin:10px 0 6px">Billing <span>Maintenance</span></h2>
+    <p class="muted" id="billingMaintenanceMsg" style="font-size:16px;line-height:1.6">Billing is under maintenance for a while — please try again later.</p>
+    <p class="muted">Dashboard, Clients, Services, News, Staff, Reports and Settings are working normally.</p>
+    <button class="btn ghost" onclick="refresh()">🔄 Check Again</button>
+  </div>
   <div class="card">
     <div class="step"><div class="n">1</div><div><h2>Client <span>Name</span></h2><small>The receipt will be made in this name • <span class="clockTxt"></span></small></div></div>
     <label class="fl">Client name *</label>
@@ -769,6 +776,7 @@ function refresh(){
 }
 function goTab(name){const b=document.querySelector('nav.tabs button[data-tab="'+name+'"]');if(b)tab(name,b)}
 function tab(name,btn){activeTab=name;document.querySelectorAll(".panel").forEach(p=>p.classList.remove("on"));$("p-"+name).classList.add("on");renderPanel(name);
+  if(name==="pos"&&token)refresh();/* billing maintenance flag taza check */
   document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");window.scrollTo(0,0)}
 let __syncBusy=null,__syncRetryN=0,__syncTimer=null;
 function scheduleSyncRetry(){
@@ -786,8 +794,13 @@ function syncNow(manual){
       while(queue.length&&navigator.onLine&&token){
         const ops=queue.slice(0,200);
         const r=await api("/api/sync",{ops});
-        const doneIds={};ops.forEach(o=>doneIds[o.uuid]=1);
+        /* Billing maintenance par reject hue bill/void ops queue mein rehte hain —
+           switch off honay par khud sync ho jayenge, bill ghayab nahi hoga. */
+        const heldIds={};((r&&r.results)||[]).forEach(res=>{if(res&&res.rejected==="billing_maintenance")heldIds[res.uuid]=1});
+        const doneIds={};ops.forEach(o=>{if(!heldIds[o.uuid])doneIds[o.uuid]=1});
         queue=queue.filter(o=>!doneIds[o.uuid]);
+        if(Object.keys(heldIds).length){if(!D.flags)D.flags={};D.flags.billing_maintenance=true;applyBillingMaintenance();
+          toast("🛠️ Billing maintenance is ON — bills are saved on this device and will sync when it is turned off",1);saveLocal();break}
         /* server ke asal bill number/hash local bill par laga do (offline bill ka number pakka ho jata hai) */
         ((r&&r.results)||[]).forEach(res=>{
           if(!res||!res.uuid)return;
@@ -816,6 +829,20 @@ function queueOp(type,payload,uuid){
   if(queue.some(o=>o.uuid===id))return id; /* wahi op dobara queue nahi hoga */
   queue.push({uuid:id,type,payload});saveLocal();syncNow();return id;
 }
+/* Billing maintenance (Super Admin kill switch): sirf Billing tab band,
+   baqi saare tabs normal. Flag bootstrap se aata hai, server bhi block karta hai. */
+function billingMaintOn(){return !!(D&&D.flags&&D.flags.billing_maintenance)}
+function billingMaintMsg(){return (D&&D.flags&&D.flags.billing_message)||"Billing is under maintenance for a while — please try again later."}
+function applyBillingMaintenance(){
+  const panel=$("p-pos"),box=$("billingMaintenance");if(!panel||!box)return;
+  const on=billingMaintOn();
+  box.style.display=on?"block":"none";
+  const msg=$("billingMaintenanceMsg");if(msg)msg.textContent=billingMaintMsg();
+  [...panel.children].forEach(el=>{if(el===box)return;
+    if(on){if(el.dataset.bmPrev==null)el.dataset.bmPrev=el.style.display||"";el.style.display="none"}
+    else if(el.dataset.bmPrev!=null){el.style.display=el.dataset.bmPrev;delete el.dataset.bmPrev}});
+}
+function billingGuard(){if(billingMaintOn()){toast("🛠️ "+billingMaintMsg(),1);return true}return false}
 function freeEvery(){return Math.max(2,parseInt(D.settings.free_every||"6")||6)}
 function loyalty(c){const need=freeEvery()-1,paid=(c&&c.paid_visit_days!=null)?c.paid_visit_days:Math.max(0,(c&&c.visits||0)-((c&&c.free_visit_days)||0));
  const freeDays=(c&&c.free_visit_days)||0,earned=Math.floor(paid/need),redeemed=Math.min(earned,freeDays),pending=(c&&c.pending_free!=null)?c.pending_free:Math.max(0,earned-redeemed);
@@ -859,7 +886,7 @@ function posClientPick(){const name=$("posName").value.trim().toLowerCase();if(!
 function fillPosStaff(){const sel=$("posStaff");if(!sel)return;const cur=sel.value;
   sel.innerHTML='<option value="">No staff</option>'+(D.staff||[]).filter(x=>x.active!==0).map(x=>`<option value="${x.id}" data-name="${esc(x.name)}">${esc(x.name)}${x.role_title?" — "+esc(x.role_title):""}</option>`).join("");
   if([...sel.options].some(o=>o.value===cur))sel.value=cur}
-function renderPanel(n){if(n==="staff"){loadStaff()}else if(n==="pos"){fillPosClients();fillPosStaff();posLoyaltyPreview();renderPick();renderCart();renderBills();renderBillStats()}else if(n==="clients"){renderClients();renderVisits()}else if(n==="services")renderServices();else if(n==="news"){renderNews();renderPromoOffers();renderPromo()}else if(n==="reports"){renderReports()}else if(n==="settings")fillSettings();else renderDash()}
+function renderPanel(n){applyBillingMaintenance();if(n==="staff"){loadStaff()}else if(n==="pos"){fillPosClients();fillPosStaff();posLoyaltyPreview();renderPick();renderCart();renderBills();renderBillStats();applyBillingMaintenance()}else if(n==="clients"){renderClients();renderVisits()}else if(n==="services")renderServices();else if(n==="news"){renderNews();renderPromoOffers();renderPromo()}else if(n==="reports"){renderReports()}else if(n==="settings")fillSettings();else renderDash()}
 function renderAll(){if(__pointerDown){__renderPending=true;return}tickClock();renderDash();renderPanel(activeTab);$("qCount").textContent=queue.length}
 function showSkeleton(){const sk='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';["billList","clientList","serviceList","newsList"].forEach(id=>{const el=$(id);if(el&&!el.innerHTML.trim())el.innerHTML=sk})}
 function renderDash(){
@@ -1019,6 +1046,7 @@ function showReceipt(b,scroll=true){
 }
 let _printing=false;
 function printReceipt(b){
+  if(billingGuard())return;
   if(_printing)return;_printing=true;
   const clear=()=>{_printing=false;window.removeEventListener("afterprint",clear)};
   window.addEventListener("afterprint",clear);setTimeout(clear,6000);
@@ -1115,6 +1143,7 @@ async function receiptImageBlob(b){
   return new Promise(r=>cv.toBlob(r,"image/png"));
 }
 async function shareReceipt(b,btn){
+  if(billingGuard())return;
   const text=receiptText(b);const done=busyStart("⏳ Preparing receipt…",btn||null);
   try{
     const blob=await receiptImageBlob(b);
@@ -1133,7 +1162,7 @@ async function shareReceipt(b,btn){
   finally{done()}
 }
 function shareLastReceipt(btn){if(lastBill)shareReceipt(lastBill,btn);else toast("Save the bill first",1)}
-async function downloadLastReceipt(btn){if(!lastBill){toast("Save the bill first",1);return}const done=busyStart("⏳ Preparing receipt photo…",btn||null);
+async function downloadLastReceipt(btn){if(billingGuard())return;if(!lastBill){toast("Save the bill first",1);return}const done=busyStart("⏳ Preparing receipt photo…",btn||null);
   try{const blob=await receiptImageBlob(lastBill);
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);
   a.download="MJ-Salon-Receipt-Bill-"+(lastBill.bill_no||"")+".png";a.click();toast("✅ Receipt photo downloaded")}
@@ -1141,6 +1170,7 @@ async function downloadLastReceipt(btn){if(!lastBill){toast("Save the bill first
 function nextBillNo(){return D.bills.reduce((a,b)=>Math.max(a,b.bill_no||0),0)+1}
 function simpleHash(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(16)}
 function saveBill(mode,btn){
+  if(billingGuard())return;
   if(window.__billLock){toast("⏳ Saving bill, one second…");return}
   if(!cart.length){toast("❌ First choose a service in Step 2",1);return}
   if(!$("posName").value.trim()&&!confirm("No client name entered. The receipt will be made as 'Walk-in'. Continue?")){$("posName").focus();return}
@@ -1226,6 +1256,7 @@ function renderBills(){
 function billAt(i){const b={...D.bills[i]};b.items=billItems(b);return b}
 function shareBillAt(i){shareReceipt(billAt(i))}
 async function voidBill(i){
+  if(billingGuard())return;
   const b=D.bills[i];if(!b||b.status==="void")return;
   const reason=prompt("Bill #"+(b.bill_no||"")+" Enter the reason for VOID (it stays on record permanently, the bill will not be deleted):");
   if(!reason||!reason.trim()){toast("Please enter a reason");return}
@@ -1250,6 +1281,7 @@ function billModal(html){
 }
 function closeBillModal(){const o=$("billModal");if(o)o.remove()}
 function editBill(i){
+  if(billingGuard())return;
   const b=D.bills[i];if(!b)return;
   const items=billItems(b);
   const rows=items.map((x,j)=>`<div class="row" style="margin-bottom:8px">
@@ -1272,6 +1304,7 @@ function editBill(i){
    <button class="btn ghost" onclick="closeBillModal()">Cancel</button></div>`);
 }
 async function saveEditBill(i){
+  if(billingGuard())return;
   const b=D.bills[i];if(!b)return;
   const btn=$("ebSave"),err=$("ebErr");err.textContent="";
   const items=[...document.querySelectorAll("#ebItems .row")].map(r=>({
@@ -1292,6 +1325,7 @@ async function saveEditBill(i){
   }catch(e){btn.disabled=false;btn.textContent="💾 Save Changes";err.textContent="❌ "+e.message}
 }
 function deleteBill(i){
+  if(billingGuard())return;
   const b=D.bills[i];if(!b)return;
   billModal(`<h2 style="margin:0 0 4px">🗑️ Delete Bill #${b.bill_no||""}?</h2>
    <p class="muted">${esc(b.client_name||"Walk-in")} • Total <b>${rs(b.total)}</b><br>
@@ -1305,6 +1339,7 @@ function deleteBill(i){
   setTimeout(()=>{const x=$("dbPw");if(x)x.focus()},60);
 }
 async function confirmDeleteBill(i){
+  if(billingGuard())return;
   const b=D.bills[i];if(!b)return;
   const btn=$("dbBtn"),err=$("dbErr"),pw=$("dbPw").value;err.textContent="";
   if(!pw){err.textContent="❌ Owner password is required to delete a bill";return}
