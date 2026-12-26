@@ -101,10 +101,10 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
 .billCard .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 /* ---- Thermal receipt — black-band design (like Shayan receipt), DARK/BOLD ---- */
 #billPrint{display:none}
-.receipt{width:58mm;max-width:58mm;margin:0 auto;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;font-size:13.5px;font-weight:700;line-height:1.45;padding:0;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden}
+.receipt{width:54mm;max-width:54mm;margin:0 auto;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;font-size:13.5px;font-weight:700;line-height:1.45;padding:0;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden}
 .receipt *{color:#000!important;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.receipt.w80{width:80mm;max-width:80mm;font-size:15px}
-.receipt.w44{width:44mm;max-width:44mm;font-size:11px;line-height:1.4}
+.receipt.w80{width:76mm;max-width:76mm;font-size:15px}
+.receipt.w44{width:40mm;max-width:40mm;font-size:11px;line-height:1.4}
 .receipt .rband{background:#000!important;padding:3mm 2mm;text-align:center}
 .receipt .rband *{color:#fff!important}
 .receipt .rlogo{width:13mm;height:13mm;object-fit:contain;filter:grayscale(1) invert(1) contrast(2)}
@@ -158,11 +158,14 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
 .receipt.w80 table{font-size:14.5px}
 .receipt.w80 .rgrand{font-size:20px}
 @media print{
-  @page{size:58mm auto;margin:0}
-  body{padding:0!important;background:#fff!important}
+  /* No custom @page size: 58mm-auto is rejected/mismatched by many Windows
+     receipt-printer drivers and the job silently never prints. Let the
+     selected printer's own paper size apply; receipt width fits inside. */
+  @page{margin:0}
+  html,body{height:auto!important;margin:0!important;padding:0!important;background:#fff!important}
   body>*{display:none!important}
-  #billPrint{display:block!important}
-  .receipt{margin:0;box-shadow:none!important}
+  #billPrint{display:block!important;position:static!important;width:100%!important}
+  .receipt{margin:0 auto;box-shadow:none!important;page-break-inside:avoid}
 }
 .receiptPreview{background:#fff;border-radius:14px;padding:14px 6px;overflow-x:auto}
 .receiptPreview .receipt{box-shadow:0 6px 24px rgba(0,0,0,.35)}
@@ -975,7 +978,8 @@ function fmtDT(d){return new Date(d).toLocaleString("en-PK",{day:"2-digit",month
 function printerW(){const w=localStorage.getItem("mj_printer_w");if(w==="57")return"58";return["44","58","80"].includes(w)?w:"58"}
 function setPrinterWidth(w){localStorage.setItem("mj_printer_w",w);applyPageSize();if(lastBill)showReceipt(lastBill,false);toast("Printer paper "+w+"mm set ✓")}
 function applyPageSize(){let st=$("pageSizeStyle");if(!st){st=document.createElement("style");st.id="pageSizeStyle";document.head.appendChild(st)}
-  st.textContent="@media print{@page{size:"+printerW()+"mm auto;margin:0}}"}
+  /* Printer-driver paper size wins; forcing a custom page size breaks printing. */
+  st.textContent="@media print{@page{margin:0}}"}
 function billItems(b){if(Array.isArray(b.items))return b.items;try{return JSON.parse(b.items||"[]")}catch(e){return[]}}
 function billHTML(b){
   const s=D.settings,items=billItems(b),w=printerW();
@@ -1021,7 +1025,8 @@ function showReceipt(b,scroll=true){
   $("receiptPreview").innerHTML=billHTML(lastBill);
   if(scroll)$("receiptPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
-function printReceipt(b){applyPageSize();$("billPrint").innerHTML=billHTML(b);setTimeout(()=>window.print(),200)}
+function printReceipt(b){applyPageSize();$("billPrint").innerHTML=billHTML(b);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{try{window.print()}catch(e){toast("Print could not open — check printer",1)}},150)))}
 function printLastReceipt(btn){if(!lastBill){toast("Save the bill first",1);return}const done=busyStart("⏳ Opening print…",btn||null);printReceipt(lastBill);setTimeout(done,900)}
 function newBill(){$("receiptPanel").style.display="none";$("posName").value="";$("posPhone").value="";$("posGender").value="";
   $("posPayment").value="Cash";$("posDiscPct").value=0;$("posDiscount").value=0;$("posCash").value="";
