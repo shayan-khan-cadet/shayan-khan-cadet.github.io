@@ -1,22 +1,22 @@
 {
   "_howToBump": "New desktop shell release: 1) raise latestVersion (e.g. 1.0.3), 2) write releaseDate + releaseNotes, 3) add fresh download links with a future expires date, 4) push this file to mj-saloon/app-version.json. The admin button reads it automatically. Web/menu/admin-only changes do not need a manifest bump — they update when the app opens.",
   "app": "MJ Salon Admin",
-  "latestVersion": "1.3.0",
+  "latestVersion": "1.3.1",
   "minVersion": "1.0.2",
   "releaseDate": "2026-12-26",
   "releaseNotes": [
-    "Print ke dono options: Print — Direct (ESC/POS) bina dialog seedha printer par (printer ka naam MJ Printer rakho), aur Print — Dialog purana wala print window",
-    "Super Admin se koi bhi print option band kiya ja sakta hai (Suspend ESC/POS Direct Print / Suspend Dialog Print) — doosra option chalta rahega",
-    "Cache/login/print fix bhi shamil hain (80mm receipt exactly 1 page)"
+    "Direct ESC/POS print par bhi Super Admin/admin wala receipt template lagega",
+    "Balance Due fix, password show/hide eye, Refresh button (cache clear karke fresh load, login/cart safe)",
+    "Cache/login/print fix shamil (80mm receipt exactly 1 page)"
   ],
   "downloads": {
     "windows": {
       "label": "Windows (zip, extract karke MJ Salon Admin.exe chalao)",
-      "url": "https://muse.ai/files/1360228227169945/1474949677599493/r5b9hgbtqr46hzdq88x4omfi/MJ-Salon-Admin-1.3.0-Windows.zip",
-      "sizeBytes": 101588109,
-      "sha256": "29d014392c507750cd70e13d9b254179ed31e2a915466ec20d481a3d0337c8bc",
-      "expires": "2026-12-28T13:43:16Z",
-      "note": "v1.3.0 Direct ESC/POS + Dialog print. Link 28 Dec 2026 6:43 PM PKT tak hai"
+      "url": "https://muse.ai/files/1360228227169945/29436508436018400/owt44hycpr2oubr2vv0m00f1/MJ-Salon-Admin-1.3.1-Windows.zip",
+      "sizeBytes": 101588346,
+      "sha256": "40577d6daf15ae258d5624bd5990ec7dd67efbecc0dcc39ea6a503dea5ce8384",
+      "expires": "2026-12-28T14:33:59Z",
+      "note": "v1.3.1 final. Link 28 Dec 2026 7:33 PM PKT tak hai"
     },
     "linuxDeb": {
       "label": "Linux .deb (sudo apt install ./mj-salon-admin_1.3.0_amd64.deb)",
