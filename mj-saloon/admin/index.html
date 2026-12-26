@@ -99,26 +99,47 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
 .billCard{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
 .billCard .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
 .billCard .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-/* ---- Thermal receipt (58mm reel paper, 80mm bhi) ---- */
+/* ---- Thermal receipt: client-liked design (receipt-design-58mm.png), rebuilt
+   thermal-safe for SpeedX SP-200U 80mm: same black-band layout, but bands are
+   thick outlined frames + thin solid rules (no big solid-black areas that
+   print as lines), crisp Arial/Georgia, content 72mm inside 80mm paper. ---- */
 #billPrint{display:none}
-.receipt{width:48mm;max-width:48mm;margin:0 auto;background:#fff;color:#000;font-family:"Courier New",ui-monospace,monospace;font-size:12px;line-height:1.45;padding:3mm 2.5mm;text-align:center}
-.receipt.w80{width:72mm;max-width:72mm;font-size:13.5px}
-.receipt .rlogo{width:16mm;height:16mm;object-fit:contain;filter:grayscale(1) contrast(1.2)}
-.receipt .rshop{font-family:"Playfair Display",serif;font-size:19px;font-weight:800;line-height:1.2}
-.receipt .rsub{font-size:11px}
-.receipt hr{border:0;border-top:1.5px dashed #000;margin:2.2mm 0}
-.receipt .rmeta{text-align:left;font-size:12px}
-.receipt .rmeta b{font-size:13px}
-.receipt .rclient{font-size:15px;font-weight:900;text-transform:uppercase;border:1.5px solid #000;border-radius:2mm;padding:1.6mm;margin:2mm 0}
-.receipt table{width:100%;border-collapse:collapse;font-size:12px;color:#000}
-.receipt th,.receipt td{padding:1.1mm .5mm;border-bottom:1px dotted #555;text-align:left;vertical-align:top}
-.receipt th{font-size:10.5px;letter-spacing:.5px}
+.receipt{width:48mm;max-width:48mm;margin:0 auto;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;font-size:11.5px;line-height:1.4;padding:2mm 0;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.receipt.w80{width:72mm;max-width:72mm;font-size:13px}
+.receipt .rhead{border:2.5px solid #000;outline:1px solid #000;outline-offset:1.2mm;text-align:center;padding:3mm 2mm 2.6mm;margin:1.6mm}
+.receipt .rbar{height:2.2mm;background:#000;margin:-3mm -2mm 2.4mm}
+.receipt .rshop{font-family:Georgia,"Times New Roman",serif;font-size:19px;font-weight:900;letter-spacing:.4px;line-height:1.15;text-transform:uppercase}
+.receipt.w80 .rshop{font-size:23px}
+.receipt .rsub{font-size:11px;font-weight:700;margin-top:1.2mm;line-height:1.45}
+.receipt.w80 .rsub{font-size:12px}
+.receipt .rtitleRow{display:flex;justify-content:space-between;align-items:flex-end;margin:3.4mm 0 2mm}
+.receipt .rtitle{font-family:Georgia,serif;font-size:20px;font-weight:900;letter-spacing:1px}
+.receipt.w80 .rtitle{font-size:24px}
+.receipt .rno{text-align:right;font-size:11.5px;font-weight:700;line-height:1.4}
+.receipt.w80 .rno{font-size:12.5px}
+.receipt .rbilled{font-size:10px;font-weight:900;letter-spacing:1.6px}
+.receipt .rclient{font-size:16px;font-weight:900;text-transform:uppercase;line-height:1.25;margin:.4mm 0}
+.receipt.w80 .rclient{font-size:18px}
+.receipt .rmeta{font-size:12px;font-weight:600;line-height:1.5}
+.receipt table{width:100%;border-collapse:collapse;font-size:12px;color:#000;margin-top:2.6mm}
+.receipt.w80 table{font-size:13px}
+.receipt th{background:#000;color:#fff;font-size:11px;font-weight:900;letter-spacing:1px;padding:1.6mm 1.4mm;text-align:left}
+.receipt td{padding:1.7mm 1.4mm;border-bottom:1px solid #000;text-align:left;vertical-align:top;font-weight:700}
+.receipt td .runit{font-size:10.5px;font-weight:600}
 .receipt .r{text-align:right;white-space:nowrap}
-.receipt .rtot{text-align:left;font-size:12.5px}
-.receipt .rtot .line{display:flex;justify-content:space-between;padding:.7mm 0}
-.receipt .rgrand{display:flex;justify-content:space-between;font-size:17px;font-weight:900;border-top:2px solid #000;border-bottom:2px solid #000;padding:1.8mm 0;margin:1.5mm 0}
-.receipt .rfoot{font-size:11.5px;margin-top:2mm}
-.receipt .rvoid{font-size:16px;font-weight:900;border:2px solid #000;padding:1mm;margin:2mm 0}
+.receipt th.r{text-align:right}
+.receipt td.c,.receipt th.c{text-align:center}
+.receipt .rtot{font-size:12.5px;font-weight:700}
+.receipt.w80 .rtot{font-size:13.5px}
+.receipt .rtot .line{display:flex;justify-content:space-between;padding:1.1mm 1.4mm 0}
+.receipt .rgrand{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:900;border:2.5px solid #000;padding:2mm 2.4mm;margin:2.2mm 0}
+.receipt.w80 .rgrand{font-size:20px}
+.receipt .rfoot{border:2.5px solid #000;outline:1px solid #000;outline-offset:1.2mm;text-align:center;padding:2.6mm 2mm;margin:3mm 1.6mm 1.6mm;font-size:11.5px;font-weight:600;line-height:1.55}
+.receipt.w80 .rfoot{font-size:12.5px}
+.receipt .rfoot .rthanks{font-family:Georgia,serif;font-size:15px;font-weight:900;margin-bottom:1mm}
+.receipt.w80 .rfoot .rthanks{font-size:17px}
+.receipt .rfoot .rbar2{height:2.2mm;background:#000;margin:2.4mm -2mm -2.6mm}
+.receipt .rvoid{font-size:16px;font-weight:900;border:2.5px solid #000;padding:1.4mm;margin:2mm 0;text-align:center}
 @media print{
   @page{size:80mm auto;margin:0}
   html,body{height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
@@ -945,33 +966,40 @@ function applyPageSize(hMm){let st=$("pageSizeStyle");if(!st){st=document.create
 function billItems(b){if(Array.isArray(b.items))return b.items;try{return JSON.parse(b.items||"[]")}catch(e){return[]}}
 function billHTML(b){
   const s=D.settings,items=billItems(b),w=printerW();
+  const addr=(!s.area||s.area==="Mardan")?"Main Nowshera Road, Near J. Max Mall Plaza, Basement Shop 1, 2, 3, Mardan":s.area;
+  const d=new Date(b.created);
+  const dstr=d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+  const tstr=d.toLocaleTimeString("en-PK",{hour:"2-digit",minute:"2-digit",hour12:true});
   return `<div class="receipt${w==="80"?" w80":""}">
-  <img class="rlogo" src="../img/icon-192.png?v=33" alt="">
-  <div class="rshop">${esc(s.shop||"MJ Salon & Skin Care")}</div>
-  <div class="rsub">${esc(s.tagline||"Makeup | Laser | Skin Care | Hair Care")}<br>${esc(!s.area||s.area==="Mardan"?"Main Nowshera Road, Near J. Max Mall Plaza, Basement Shop 1, 2, 3, Mardan":s.area)}${s.hours?" • "+esc(s.hours):""}${s.whatsapp?"<br>WhatsApp: "+esc(s.whatsapp):""}</div>
-  <hr>
-  <div class="rmeta"><b>Bill No: #${b.bill_no||"—"}</b><br>Date &amp; Time: ${fmtDT(b.created)}${b.staff?"<br>Staff: "+esc(b.staff):""}</div>
-  <div class="rclient">Client: ${esc(b.client_name||"Walk-in")}</div>
-  ${b.phone?`<div class="rmeta" style="text-align:center">${esc(b.phone)}</div>`:""}
-  ${b.status==="void"?`<div class="rvoid">*** VOID ***<br><span style="font-size:11px;font-weight:400">${esc(b.void_reason||"")}</span></div>`:""}
-  <hr>
-  <table><tr><th>SERVICE</th><th class="r">QTY</th><th class="r">AMOUNT</th></tr>
-  ${items.map(i=>`<tr><td>${esc(i.name)}<br><span style="font-size:10.5px">${rs(i.price)} × ${i.qty}</span></td><td class="r">${i.qty}</td><td class="r">${rs(i.price*i.qty)}</td></tr>`).join("")}
+  <div class="rhead"><div class="rbar"></div>
+    <div class="rshop">${esc(s.shop||"MJ Salon & Skin Care")}</div>
+    <div class="rsub">${esc(s.tagline||"Makeup \u2022 Laser \u2022 Skin Care \u2022 Hair Care")}${s.whatsapp?"<br>WhatsApp: "+esc(s.whatsapp):""}</div>
+  </div>
+  <div class="rtitleRow"><div class="rtitle">RECEIPT</div>
+    <div class="rno">No. ${b.bill_no||"\u2014"}<br>${dstr},<br>${tstr}</div></div>
+  <div class="rbilled">BILLED TO</div>
+  <div class="rclient">${esc(b.client_name||"Walk-in")}</div>
+  <div class="rmeta">${b.phone?"Phone: "+esc(b.phone)+"<br>":""}${b.staff?"Staff: "+esc(b.staff):""}</div>
+  ${b.status==="void"?`<div class="rvoid">*** VOID ***<br><span style="font-size:11px;font-weight:600">${esc(b.void_reason||"")}</span></div>`:""}
+  <table><tr><th>SERVICE</th><th class="c">QTY</th><th class="r">AMOUNT</th></tr>
+  ${items.map(i=>`<tr><td>${esc(i.name)}<br><span class="runit">${rs(i.price)} \u00d7 ${i.qty}</span></td><td class="c">${i.qty}</td><td class="r">${rs(i.price*i.qty)}</td></tr>`).join("")}
   </table>
-  <hr>
   <div class="rtot">
     <div class="line"><span>Subtotal</span><b>${rs(b.subtotal)}</b></div>
-    <div class="line"><span>Discount${b.discount_percent?" ("+b.discount_percent+"%)":""}</span><b>− ${rs(b.discount)}</b></div>
+    ${b.discount?`<div class="line"><span>Discount${b.discount_percent?" ("+b.discount_percent+"%)":""}</span><b>\u2212 ${rs(b.discount)}</b></div>`:""}
     <div class="rgrand"><span>TOTAL</span><span>${rs(b.total)}</span></div>
     <div class="line"><span>Payment</span><b>${esc(b.payment||"Cash")}</b></div>
-    ${b.cash_received?`<div class="line"><span>Cash Received</span><b>${rs(b.cash_received)}</b></div>
+    ${b.cash_received?`<div class="line"><span>Received / Paid</span><b>${rs(b.cash_received)}</b></div>
     <div class="line"><span>Change Due</span><b>${rs(b.balance)}</b></div>`:""}
   </div>
-  <hr>
-  <div class="rfoot">Thank you ${esc(b.client_name||"")}! Please visit again. 🌹<br>
-  One service <b>FREE</b> on every ${freeEvery()}th visit!<br>
-  If you liked our service, please leave an honest review on Google. ⭐<br>
-  - - - - - - - - - - - - - - - -<br>Bill #${b.bill_no||"—"} • ${esc(s.shop||"MJ Salon")}</div>
+  <div class="rfoot">
+    <div class="rthanks">Thank you for your business!</div>
+    One service <b>FREE</b> on every ${freeEvery()}th visit!<br>
+    If you liked our service, please leave<br>an honest review on Google.<br>
+    ${esc(addr)}<br>
+    ${s.hours?"Daily "+esc(s.hours)+"<br>":""}${s.whatsapp?"WhatsApp: "+esc(s.whatsapp):""}
+    <div class="rbar2"></div>
+  </div>
   </div>`;
 }
 let lastBill=null;
