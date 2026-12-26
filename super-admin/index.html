@@ -93,7 +93,7 @@ async function doSetup(btn){
  try{var d=await api('/api/setup',{method:'POST',body:{password:a},btn:btn});token=d.token;localStorage.setItem('sk_super_token',token);toast('✅ Password set ho gaya');loadOverview()}catch(e){toast('❌ '+e.message)}
 }
 function showLogin(){
- document.getElementById('app').innerHTML='<div class="card login"><h2>👑 Super Admin Login</h2><label>Password</label><input id="pw" type="password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')doLogin()"><button onclick="doLogin(this)">Login</button></div>';
+ document.getElementById('app').innerHTML='<div class="card login"><h2>👑 Super Admin Login</h2><label>Password</label><input id="pw" type="password" autocomplete="current-password" onkeydown="if(event.key===\\'Enter\\')doLogin()"><button onclick="doLogin(this)">Login</button></div>';
 }
 async function doLogin(btn){
  try{var d=await api('/api/login',{method:'POST',body:{password:document.getElementById('pw').value},btn:btn});token=d.token;localStorage.setItem('sk_super_token',token);toast('✅ Login ho gaya');loadOverview()}catch(e){toast('❌ '+e.message)}
@@ -135,6 +135,7 @@ function renderOverview(d,note){
    +(s.services!=null?'<span class="pill">Services: '+s.services+'</span>':'')
    +(s.flags&&s.flags.suspended?'<span class="pill bad">⛔ SUSPENDED</span>':'')
    +(s.flags&&s.flags.maintenance?'<span class="pill warn">🛠 Maintenance</span>':'')
+   +(s.flags&&s.flags.billing_maintenance?'<span class="pill warn">🧾 Billing Maintenance</span>':'')
    +(s.stale?'<span class="pill warn">⚠️ Purana data'+(s.refreshError?' ('+esc(s.refreshError)+')':'')+'</span>':'')
    +'<p class="small">👤 '+esc(s.meta.contact)+'<br>💼 '+esc(s.meta.deal)+'<br>💰 '+esc(s.meta.paid)+'<br>⭐ '+esc(s.meta.reviews)+'</p>'
    +(s.warn?'<p class="warn small">⚠️ '+esc(s.warn)+'</p>':'')
@@ -143,7 +144,7 @@ function renderOverview(d,note){
    +'<div>'+(s.menu?'<a href="'+s.menu+'" target="_blank"><button class="sec">Menu</button></a>':'')
    +(s.admin?'<a href="'+s.admin+'" target="_blank"><button class="sec">Owner Admin</button></a>':'')
    +(s.gift?'<a href="'+s.gift+'" target="_blank"><button class="sec">Gift</button></a>':'')
-   +'<button onclick="openSalon(\''+s.slug+'\',this)">⚙️ Manage</button></div></div>';
+   +'<button onclick="openSalon(\\''+s.slug+'\\',this)">⚙️ Manage</button></div></div>';
   });
   html+='</div><div class="card"><h3>🔐 Super Admin Password Badlein</h3><div class="row"><input id="curpw" type="password" placeholder="Maujooda password"><input id="newpw" type="password" placeholder="Naya password (8+)"></div><button class="sec" onclick="changePw(this)">Password Badlein</button></div>';
   document.getElementById('app').innerHTML=(note?'<p class="warn small">'+esc(note)+(note.indexOf('⚠️')>=0?' <button class="sec" onclick="loadOverview(\'force\')">🔄 Dobara Try Karein</button>':'')+'</p>':'')+html;
@@ -165,6 +166,8 @@ async function openSalon(slug,btn){
   +switchRow('maintenance','Maintenance Mode — menu par banner',f.maintenance)
   +switchRow('booking_off','Booking/WhatsApp button band',f.booking_off)
   +(s.gift?switchRow('gift_off','Gift page band',f.gift_off):'')
+  +(s.slug==='mj'?switchRow('billing_maintenance','🧾 Billing Maintenance — sirf Billing tab band, baqi sab chalega',f.billing_maintenance)
+    +'<label>Billing maintenance message (Billing tab par dikhega)</label><input id="billingmsg" value="'+esc(f.billing_message||'')+'" placeholder="Masalan: Billing kuch dair ke liye band hai">':'')
   +'<label>Customer ko message (suspend/maintenance par dikhega)</label><input id="flagmsg" value="'+esc(f.message||'')+'" placeholder="Masalan: Salon kuch dair ke liye band hai">'
   +'<button class="danger" onclick="saveFlags(this)">Kill Switch Lagayein / Hatayein</button></div>';
   // Settings
@@ -190,7 +193,7 @@ async function openSalon(slug,btn){
   // MJ news/promo/staff
   if(s.slug==='mj'&&cur.extra){
    html+='<div class="card"><h3>📣 News Ticker</h3><input id="newstext" placeholder="Nayi news likhein"><button onclick="addNews(this)">News Lagayein</button>';
-   (cur.extra.news||[]).forEach(function(n){html+='<div class="svc"><div style="flex:1">'+esc(n.text)+' <span class="small">'+(n.active?'✅ live':'band')+'</span></div><button class="sec" onclick="newsAct('+n.id+',\'toggle\',this)">On/Off</button><button class="danger" onclick="newsAct('+n.id+',\'del\',this)">Delete</button></div>'});
+   (cur.extra.news||[]).forEach(function(n){html+='<div class="svc"><div style="flex:1">'+esc(n.text)+' <span class="small">'+(n.active?'✅ live':'band')+'</span></div><button class="sec" onclick="newsAct('+n.id+',\\'toggle\\',this)">On/Off</button><button class="danger" onclick="newsAct('+n.id+',\\'del\\',this)">Delete</button></div>'});
    html+='<h3>🎁 Promo Offers</h3>';
    (cur.extra.promos||[]).forEach(function(p){html+='<div class="svc"><div style="flex:1"><b>'+esc(p.title)+'</b> <span class="small">'+esc(p.offer)+' · '+(p.active?'✅ live':'band')+'</span></div><button class="sec" onclick="promoToggle('+p.id+',this)">On/Off</button></div>'});
    html+='<h3>🧑‍🤝‍🧑 Staff</h3><p class="small">'+((cur.extra.staff||[]).map(function(x){return esc(x.name)+' ('+esc(x.role_title||'')+')'}).join(', ')||'Koi staff nahi')+'</p></div>';
@@ -230,8 +233,8 @@ async function openSalon(slug,btn){
 }
 function switchRow(id,label,on){return '<div class="switch"><span>'+label+'</span><input type="checkbox" id="flag-'+id+'" '+(on?'checked':'')+'></div>'}
 async function saveFlags(btn){
- var f={suspended:document.getElementById('flag-suspended').checked,maintenance:document.getElementById('flag-maintenance').checked,booking_off:document.getElementById('flag-booking_off').checked,gift_off:document.getElementById('flag-gift_off')?document.getElementById('flag-gift_off').checked:false,message:document.getElementById('flagmsg').value};
- var what=f.suspended?'SUSPEND karne':(f.maintenance?'maintenance lagane':'switches update karne');
+ var f={suspended:document.getElementById('flag-suspended').checked,maintenance:document.getElementById('flag-maintenance').checked,booking_off:document.getElementById('flag-booking_off').checked,gift_off:document.getElementById('flag-gift_off')?document.getElementById('flag-gift_off').checked:false,billing_maintenance:document.getElementById('flag-billing_maintenance')?document.getElementById('flag-billing_maintenance').checked:false,message:document.getElementById('flagmsg').value,billing_message:document.getElementById('billingmsg')?document.getElementById('billingmsg').value:''};
+ var what=f.suspended?'SUSPEND karne':(f.billing_maintenance?'sirf Billing tab maintenance par lagane (baqi sab chalega)':(f.maintenance?'maintenance lagane':'switches update karne'));
  if(!confirm(cur.salon.name+' ko '+what+' ki tasdeeq karein?'))return;
  try{await api('/api/salon/'+cur.salon.slug+'/flags',{method:'POST',body:f,btn:btn});toast('✅ Kill switch lag gaya');openSalon(cur.salon.slug)}catch(e){toast('❌ '+e.message)}
 }
