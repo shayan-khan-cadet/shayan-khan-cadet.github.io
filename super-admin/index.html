@@ -143,6 +143,8 @@ function renderOverview(d,note){
    +(s.flags&&s.flags.suspended?'<span class="pill bad">⛔ SUSPENDED</span>':'')
    +(s.flags&&s.flags.maintenance?'<span class="pill warn">🛠 Maintenance</span>':'')
    +(s.flags&&s.flags.billing_maintenance?'<span class="pill warn">🧾 Billing Maintenance</span>':'')
+   +(s.flags&&s.flags.print_escpos_off?'<span class="pill warn">🖨️ Direct (ESC/POS) Print OFF</span>':'')
+   +(s.flags&&s.flags.print_dialog_off?'<span class="pill warn">🖨️ Dialog Print OFF</span>':'')
    +(s.stale?'<span class="pill warn">⚠️ Purana data'+(s.refreshError?' ('+esc(s.refreshError)+')':'')+'</span>':'')
    +'<p class="small">👤 '+esc(s.meta&&s.meta.contact)+'<br>💼 '+esc(s.meta&&s.meta.deal)+'<br>💰 '+esc(s.meta&&s.meta.paid)+'<br>⭐ '+esc(s.meta&&s.meta.reviews)+'</p>'
    +(s.warn?'<p class="warn small">⚠️ '+esc(s.warn)+'</p>':'')
@@ -174,7 +176,9 @@ async function openSalon(slug,btn){
   +switchRow('booking_off','Booking/WhatsApp button band',f.booking_off)
   +(s.gift?switchRow('gift_off','Gift page band',f.gift_off):'')
   +(s.slug==='mj'?switchRow('billing_maintenance','🧾 Billing Maintenance — sirf Billing tab band, baqi sab chalega',f.billing_maintenance)
-    +'<label>Billing maintenance message (Billing tab par dikhega)</label><input id="billingmsg" value="'+esc(f.billing_message||'')+'" placeholder="Masalan: Billing kuch dair ke liye band hai">':'')
+    +'<label>Billing maintenance message (Billing tab par dikhega)</label><input id="billingmsg" value="'+esc(f.billing_message||'')+'" placeholder="Masalan: Billing kuch dair ke liye band hai">'
+    +switchRow('print_escpos_off','🖨️ Suspend ESC/POS Direct Print — Direct (ESC/POS) button band, Dialog print chalega',f.print_escpos_off)
+    +switchRow('print_dialog_off','🖨️ Suspend Dialog Print — Dialog button band, Direct (ESC/POS) print chalega',f.print_dialog_off):'')
   +'<label>Customer ko message (suspend/maintenance par dikhega)</label><input id="flagmsg" value="'+esc(f.message||'')+'" placeholder="Masalan: Salon kuch dair ke liye band hai">'
   +'<button class="danger" onclick="saveFlags(this)">Kill Switch Lagayein / Hatayein</button></div>';
   // Settings — MJ ke liye poora control panel, baqi salons generic
@@ -316,7 +320,7 @@ async function saveMjSettings(btn){
  }catch(e){toast('❌ '+e.message)}
 }
 async function saveFlags(btn){
- var f={suspended:document.getElementById('flag-suspended').checked,maintenance:document.getElementById('flag-maintenance').checked,booking_off:document.getElementById('flag-booking_off').checked,gift_off:document.getElementById('flag-gift_off')?document.getElementById('flag-gift_off').checked:false,billing_maintenance:document.getElementById('flag-billing_maintenance')?document.getElementById('flag-billing_maintenance').checked:false,message:document.getElementById('flagmsg').value,billing_message:document.getElementById('billingmsg')?document.getElementById('billingmsg').value:''};
+ var f={suspended:document.getElementById('flag-suspended').checked,maintenance:document.getElementById('flag-maintenance').checked,booking_off:document.getElementById('flag-booking_off').checked,gift_off:document.getElementById('flag-gift_off')?document.getElementById('flag-gift_off').checked:false,billing_maintenance:document.getElementById('flag-billing_maintenance')?document.getElementById('flag-billing_maintenance').checked:false,print_escpos_off:document.getElementById('flag-print_escpos_off')?document.getElementById('flag-print_escpos_off').checked:false,print_dialog_off:document.getElementById('flag-print_dialog_off')?document.getElementById('flag-print_dialog_off').checked:false,message:document.getElementById('flagmsg').value,billing_message:document.getElementById('billingmsg')?document.getElementById('billingmsg').value:''};
  var what=f.suspended?'SUSPEND karne':(f.billing_maintenance?'sirf Billing tab maintenance par lagane (baqi sab chalega)':(f.maintenance?'maintenance lagane':'switches update karne'));
  if(!confirm(cur.salon.name+' ko '+what+' ki tasdeeq karein?'))return;
  try{await api('/api/salon/'+cur.salon.slug+'/flags',{method:'POST',body:f,btn:btn});toast('✅ Kill switch lag gaya');openSalon(cur.salon.slug)}catch(e){toast('❌ '+e.message)}
