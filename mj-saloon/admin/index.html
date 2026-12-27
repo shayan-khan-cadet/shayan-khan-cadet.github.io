@@ -106,11 +106,10 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
    - NO solid black bands/fills anywhere (they print as stripes on thermal);
      frames and rules are borders only. All text pure black, bold.
    - Amount column is wide (42%) so "Rs. 125,000" fits on one line.
-   - Page height is measured per bill (printReceipt -> applyPageSize):
-     @page 80mm x (receipt height + 5mm feed slack), margin 0, and html/body
-     height is NEVER forced to the page height (that exact-fit forcing is
-     what spilled blank extra pages). Content is shorter than the page, so
-     the job is always exactly 1 page in Electron and Chrome.
+   - Page height NEVER forced: @page 80mm auto, margin 0, plain
+     window.print() — the client's own POS method, proven on their
+     SpeedX. Forcing measured height made the driver feed a huge
+     blank reel after the receipt (27 Dec).
    Templates: tpl-simple (light premium) / tpl-classic (default) / tpl-modern / tpl-minimal / tpl-premium,
    chosen by server setting receipt_template (Super Admin / owner Settings). */
 #billPrint{display:none}
@@ -228,12 +227,19 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
 .receipt.tpl-simple .rfoot .rthanks{font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:600;letter-spacing:.5px;margin-bottom:1.8mm}
 .receipt.tpl-simple.w80 .rfoot .rthanks{font-size:14px}
 @media print{
-  @page{size:80mm auto;margin:0}
-  html,body{height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}
-  body>*{display:none!important}
-  #billPrint{display:block!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:0!important;page-break-after:avoid;break-after:avoid}
-  .receipt{margin:0 auto!important;box-shadow:none!important;page-break-inside:avoid;break-inside:avoid;padding-bottom:1mm!important}
-  .receipt.tpl-premium{margin:1.6mm auto!important}
+  /* EXACT client POS method (MJ_1.html #receiptPrintArea): */
+  body *{visibility:hidden;}
+  #billPrint, #billPrint *{visibility:visible;}
+  #billPrint{
+    display:block !important;
+    position:absolute;top:0;left:0;width:80mm;padding:3mm 0 6mm;
+  }
+  #billPrint, #billPrint *{
+    color:#000 !important;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+  @page{margin:0;size:80mm auto;}
+  .receipt{margin:0 auto!important;box-shadow:none!important}
   .receipt.w80{width:72mm!important;max-width:72mm!important}
   .receipt.tpl-premium.w80{width:69mm!important;max-width:69mm!important}
   .receipt:not(.w80){width:48mm!important;max-width:48mm!important}
@@ -1240,61 +1246,12 @@ function receiptShow(k){const v=D.settings?D.settings[k]:null;return!(v==="0"||v
 function receiptCustom(k){const v=String((D.settings&&D.settings[k])||"").trim();return v?esc(v).replace(/\r?\n/g,"<br>"):""}
 function receiptTemplate(){const t=(D.settings&&D.settings.receipt_template)||"classic";return["simple","classic","modern","minimal","premium"].includes(t)?t:"classic"}
 function previewReceiptTemplate(t){if(!["simple","classic","modern","minimal","premium"].includes(t))t="classic";D.settings.receipt_template=t;if(lastBill)showReceipt(lastBill,false);toast("Receipt template: "+t+" — press Save in Settings to apply ✓")}
-function applyPageSize(hMm){let st=$("pageSizeStyle");if(!st){st=document.createElement("style");st.id="pageSizeStyle";document.head.appendChild(st)}
-  /* Bounded page height: printReceipt measures the receipt and sets
-     @page to receipt height + feed slack, so the job is exactly 1 page and
-     the printer stops/cuts right after the receipt. html/body height is
-     deliberately NOT forced to the page height — that exact fit spilled
-     blank extra pages whenever rounding/driver printable area differed. */
-  const H=hMm?Math.ceil(hMm):0;
-  st.textContent="@media print{@page{size:"+printerW()+"mm "+(H?H+"mm":"auto")+";margin:0}}" }
-function billItems(b){if(Array.isArray(b.items))return b.items;try{return JSON.parse(b.items||"[]")}catch(e){return[]}}
-function billHTML(b){
-  const s=D.settings,items=billItems(b),w=printerW();
-  const addr=(!s.area||s.area==="Mardan")?"Main Nowshera Road, Near J. Max Mall Plaza, Basement Shop 1, 2, 3, Mardan":s.area;
-  const showWa=receiptShow("receipt_show_whatsapp"),customHead=receiptCustom("receipt_header"),customFoot=receiptCustom("receipt_footer");
-  const hoursLine=s.hours?(/^daily\b/i.test(String(s.hours).trim())?esc(s.hours):"Daily "+esc(s.hours)):"";
-  const footLines=[
-    receiptShow("receipt_show_free_visit")?`One service <b>FREE</b> on every ${freeEvery()}th visit!`:"",
-    receiptShow("receipt_show_review")?"If you liked our service, please leave<br>an honest review on Google.":"",
-    customFoot?`<span class="rcustom">${customFoot}</span>`:"",
-    receiptShow("receipt_show_address")?esc(addr):"",
-    receiptShow("receipt_show_hours")?hoursLine:"",
-    (showWa&&s.whatsapp)?"WhatsApp: "+esc(s.whatsapp):""
-  ].filter(Boolean).join("<br>");
-  const d=new Date(b.created);
-  const dstr=d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
-  const tstr=d.toLocaleTimeString("en-PK",{hour:"2-digit",minute:"2-digit",hour12:true});
-  return `<div class="receipt tpl-${receiptTemplate()}${w==="80"?" w80":""}">
-  <div class="rhead">
-    <div class="rshop">${esc(s.shop||"MJ Salon & Skin Care")}</div>
-    <div class="rsub">${esc(s.tagline||"Makeup \u2022 Laser \u2022 Skin Care \u2022 Hair Care")}${(showWa&&s.whatsapp)?"<br>WhatsApp: "+esc(s.whatsapp):""}${customHead?'<div class="rcustom">'+customHead+"</div>":""}</div>
-    <div class="rorn">\u2605 \u2605 \u2605</div>
-  </div>
-  <div class="rtitleRow"><div class="rtitle">RECEIPT</div>
-    <div class="rno">No. ${b.bill_no||"\u2014"}<br>${dstr},<br>${tstr}</div></div>
-  <div class="rbilled">BILLED TO</div>
-  <div class="rclient">${esc(b.client_name||"Walk-in")}</div>
-  <div class="rmeta">${b.phone?"Phone: "+esc(b.phone)+"<br>":""}${b.staff?"Staff: "+esc(b.staff):""}</div>
-  ${b.status==="void"?`<div class="rvoid">*** VOID ***<br><span style="font-size:11px;font-weight:600">${esc(b.void_reason||"")}</span></div>`:""}
-  <table><tr><th>SERVICE</th><th class="c">QTY</th><th class="r">AMOUNT</th></tr>
-  ${items.map(i=>`<tr><td>${esc(i.name)}<br><span class="runit">${rs(i.price)} \u00d7 ${i.qty}</span></td><td class="c">${i.qty}</td><td class="r">${rs(i.price*i.qty)}</td></tr>`).join("")}
-  </table>
-  <div class="rtot">
-    <div class="line"><span>Subtotal</span><b>${rs(b.subtotal)}</b></div>
-    ${b.discount?`<div class="line"><span>Discount${b.discount_percent?" ("+b.discount_percent+"%)":""}</span><b>\u2212 ${rs(b.discount)}</b></div>`:""}
-    <div class="rgrand"><span>TOTAL</span><span>${rs(b.total)}</span></div>
-    <div class="line"><span>Payment</span><b>${esc(b.payment||"Cash")}</b></div>
-    ${b.cash_received?`<div class="line"><span>Received / Paid</span><b>${rs(b.cash_received)}</b></div>
-    <div class="line"><span>Change Due</span><b>${rs(b.balance)}</b></div>`:""}
-  </div>
-  <div class="rfoot">
-    <div class="rthanks">Thank you for your business!</div>
-    ${footLines}
-    <div class="rorn">\u2605 \u2605 \u2605</div>
-  </div>
-  </div>`;
-}
+function applyPageSize(){let st=$("pageSizeStyle");if(!st){st=document.createElement("style");st.id="pageSizeStyle";document.head.appendChild(st)}
+  /* Client's own POS method (MJ_1.html, proven on their SpeedX): @page
+     size 80mm auto, margin 0 — height NEVER forced. Forcing a measured
+     page height (@page 80mm x Hmm + Electron pageSize) made the driver
+     feed its full form length after the receipt: huge blank reel. */
+  st.textContent="@media print{@page{margin:0;size:"+printerW()+"mm auto;}#billPrint{width:"+printerW()+"mm}}"}
 let lastBill=null;
 function showReceipt(b,scroll=true){
   lastBill={...b,items:billItems(b)};
@@ -1377,35 +1334,16 @@ function printLastDirect(btn){if(!lastBill){toast("Save the bill first",1);retur
 let _printing=false;
 function printReceipt(b){
   if(billingGuard())return;
-  if(!mjPrintFlags().dialog){applyPrintFlags();toast("🖨️ Dialog print is turned off — use Print — Direct (ESC/POS)",1,7000);return}
+  if(!mjPrintFlags().dialog){applyPrintFlags();toast("\uD83D\uDDA8\uFE0F Dialog print is turned off — use Print — Direct (ESC/POS)",1,7000);return}
   if(_printing)return;_printing=true;
   const clear=()=>{_printing=false;window.removeEventListener("afterprint",clear)};
   window.addEventListener("afterprint",clear);setTimeout(clear,6000);
-  const html=billHTML(b);
-  $("billPrint").innerHTML=html;
-  /* Wait for logo/fonts, then measure the real receipt -> bounded @page
-     height so the job is exactly 1 page (no blank/continuous pages). */
-  let _went=false;const go=()=>{if(_went)return;_went=true;
-    const probe=document.createElement("div");
-    probe.style.cssText="position:fixed;left:-9999px;top:0;width:"+(printerW()==="80"?"72":"48")+"mm;visibility:hidden;pointer-events:none";
-    probe.innerHTML=html;document.body.appendChild(probe);
-    const hMm=Math.ceil(probe.scrollHeight*25.4/96)+1;
-    probe.remove();
-    applyPageSize(hMm);
-    setTimeout(async()=>{
-      try{
-        if(window.mjDesktop&&window.mjDesktop.printReceipt){
-          const r=await window.mjDesktop.printReceipt({widthMm:parseInt(printerW(),10)||80,heightMm:Math.ceil(hMm)});
-          if(r&&r.ok){clear();return}
-          if(r&&r.cancelled){clear();return}
-        }
-      }catch(e){}
-      window.print();
-    },150);
-  };
-  const img=$("billPrint").querySelector("img");
-  const ready=(document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve();
-  ready.then(()=>{if(img&&!img.complete){img.onload=go;img.onerror=go;setTimeout(go,800)}else go()});
+  /* Client POS method: fill hidden print area, plain window.print().
+     No measured height, no Electron pageSize preset — driver stops
+     at receipt end on roll paper. */
+  $("billPrint").innerHTML=billHTML(b);
+  applyPageSize();
+  setTimeout(()=>window.print(),200);
 }
 window.__mjPrintLast=function(){if(lastBill)printReceipt(lastBill);else if(typeof toast==="function")toast("Save the bill first",1)};
 function printLastReceipt(btn){if(!lastBill){toast("Save the bill first",1);return}const done=busyStart("⏳ Opening print…",btn||null);printReceipt(lastBill);setTimeout(done,900)}
