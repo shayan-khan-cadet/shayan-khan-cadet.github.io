@@ -227,7 +227,14 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
 .receipt.tpl-simple .rfoot .rthanks{font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:600;letter-spacing:.5px;margin-bottom:1.8mm}
 .receipt.tpl-simple.w80 .rfoot .rthanks{font-size:14px}
 @media print{
-  /* EXACT client POS method (MJ_1.html #receiptPrintArea): */
+  /* Client POS method (MJ_1.html #receiptPrintArea): @page 80mm auto,
+     absolute print area, plain window.print(). One necessary addition:
+     their page is short, our admin screen is ~1m tall and
+     visibility:hidden KEEPS layout height, so the invisible admin
+     paginated into 4-5 blank pages (verified printToPDF 27 Dec).
+     display:none on everything else = exactly 1 page, receipt on top. */
+  html,body{height:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:#fff!important}
+  body>*:not(#billPrint){display:none!important}
   body *{visibility:hidden;}
   #billPrint, #billPrint *{visibility:visible;}
   #billPrint{
@@ -1252,6 +1259,53 @@ function applyPageSize(){let st=$("pageSizeStyle");if(!st){st=document.createEle
      page height (@page 80mm x Hmm + Electron pageSize) made the driver
      feed its full form length after the receipt: huge blank reel. */
   st.textContent="@media print{@page{margin:0;size:"+printerW()+"mm auto;}#billPrint{width:"+printerW()+"mm}}"}
+function billItems(b){if(Array.isArray(b.items))return b.items;try{return JSON.parse(b.items||"[]")}catch(e){return[]}}
+function billHTML(b){
+  const s=D.settings,items=billItems(b),w=printerW();
+  const addr=(!s.area||s.area==="Mardan")?"Main Nowshera Road, Near J. Max Mall Plaza, Basement Shop 1, 2, 3, Mardan":s.area;
+  const showWa=receiptShow("receipt_show_whatsapp"),customHead=receiptCustom("receipt_header"),customFoot=receiptCustom("receipt_footer");
+  const hoursLine=s.hours?(/^daily\b/i.test(String(s.hours).trim())?esc(s.hours):"Daily "+esc(s.hours)):"";
+  const footLines=[
+    receiptShow("receipt_show_free_visit")?`One service <b>FREE</b> on every ${freeEvery()}th visit!`:"",
+    receiptShow("receipt_show_review")?"If you liked our service, please leave<br>an honest review on Google.":"",
+    customFoot?`<span class="rcustom">${customFoot}</span>`:"",
+    receiptShow("receipt_show_address")?esc(addr):"",
+    receiptShow("receipt_show_hours")?hoursLine:"",
+    (showWa&&s.whatsapp)?"WhatsApp: "+esc(s.whatsapp):""
+  ].filter(Boolean).join("<br>");
+  const d=new Date(b.created);
+  const dstr=d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+  const tstr=d.toLocaleTimeString("en-PK",{hour:"2-digit",minute:"2-digit",hour12:true});
+  return `<div class="receipt tpl-${receiptTemplate()}${w==="80"?" w80":""}">
+  <div class="rhead">
+    <div class="rshop">${esc(s.shop||"MJ Salon & Skin Care")}</div>
+    <div class="rsub">${esc(s.tagline||"Makeup \u2022 Laser \u2022 Skin Care \u2022 Hair Care")}${(showWa&&s.whatsapp)?"<br>WhatsApp: "+esc(s.whatsapp):""}${customHead?'<div class="rcustom">'+customHead+"</div>":""}</div>
+    <div class="rorn">\u2605 \u2605 \u2605</div>
+  </div>
+  <div class="rtitleRow"><div class="rtitle">RECEIPT</div>
+    <div class="rno">No. ${b.bill_no||"\u2014"}<br>${dstr},<br>${tstr}</div></div>
+  <div class="rbilled">BILLED TO</div>
+  <div class="rclient">${esc(b.client_name||"Walk-in")}</div>
+  <div class="rmeta">${b.phone?"Phone: "+esc(b.phone)+"<br>":""}${b.staff?"Staff: "+esc(b.staff):""}</div>
+  ${b.status==="void"?`<div class="rvoid">*** VOID ***<br><span style="font-size:11px;font-weight:600">${esc(b.void_reason||"")}</span></div>`:""}
+  <table><tr><th>SERVICE</th><th class="c">QTY</th><th class="r">AMOUNT</th></tr>
+  ${items.map(i=>`<tr><td>${esc(i.name)}<br><span class="runit">${rs(i.price)} \u00d7 ${i.qty}</span></td><td class="c">${i.qty}</td><td class="r">${rs(i.price*i.qty)}</td></tr>`).join("")}
+  </table>
+  <div class="rtot">
+    <div class="line"><span>Subtotal</span><b>${rs(b.subtotal)}</b></div>
+    ${b.discount?`<div class="line"><span>Discount${b.discount_percent?" ("+b.discount_percent+"%)":""}</span><b>\u2212 ${rs(b.discount)}</b></div>`:""}
+    <div class="rgrand"><span>TOTAL</span><span>${rs(b.total)}</span></div>
+    <div class="line"><span>Payment</span><b>${esc(b.payment||"Cash")}</b></div>
+    ${b.cash_received?`<div class="line"><span>Received / Paid</span><b>${rs(b.cash_received)}</b></div>
+    <div class="line"><span>Change Due</span><b>${rs(b.balance)}</b></div>`:""}
+  </div>
+  <div class="rfoot">
+    <div class="rthanks">Thank you for your business!</div>
+    ${footLines}
+    <div class="rorn">\u2605 \u2605 \u2605</div>
+  </div>
+  </div>`;
+}
 let lastBill=null;
 function showReceipt(b,scroll=true){
   lastBill={...b,items:billItems(b)};
