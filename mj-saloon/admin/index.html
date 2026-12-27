@@ -232,7 +232,7 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
   html,body{height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}
   body>*{display:none!important}
   #billPrint{display:block!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:0!important;page-break-after:avoid;break-after:avoid}
-  .receipt{margin:0 auto!important;box-shadow:none!important;page-break-inside:avoid;break-inside:avoid}
+  .receipt{margin:0 auto!important;box-shadow:none!important;page-break-inside:avoid;break-inside:avoid;padding-bottom:1mm!important}
   .receipt.tpl-premium{margin:1.6mm auto!important}
   .receipt.w80{width:72mm!important;max-width:72mm!important}
   .receipt.tpl-premium.w80{width:69mm!important;max-width:69mm!important}
@@ -1389,7 +1389,7 @@ function printReceipt(b){
     const probe=document.createElement("div");
     probe.style.cssText="position:fixed;left:-9999px;top:0;width:"+(printerW()==="80"?"72":"48")+"mm;visibility:hidden;pointer-events:none";
     probe.innerHTML=html;document.body.appendChild(probe);
-    const hMm=Math.ceil(probe.scrollHeight*25.4/96)+5;
+    const hMm=Math.ceil(probe.scrollHeight*25.4/96)+1;
     probe.remove();
     applyPageSize(hMm);
     setTimeout(async()=>{
