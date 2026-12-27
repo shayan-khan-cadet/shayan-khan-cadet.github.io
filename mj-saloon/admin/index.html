@@ -111,7 +111,7 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
      height is NEVER forced to the page height (that exact-fit forcing is
      what spilled blank extra pages). Content is shorter than the page, so
      the job is always exactly 1 page in Electron and Chrome.
-   Templates: tpl-classic (default) / tpl-modern / tpl-minimal / tpl-premium,
+   Templates: tpl-simple (light premium) / tpl-classic (default) / tpl-modern / tpl-minimal / tpl-premium,
    chosen by server setting receipt_template (Super Admin / owner Settings). */
 #billPrint{display:none}
 .receipt,.receipt *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;box-sizing:border-box}
@@ -202,6 +202,31 @@ tr.voidrow{opacity:.55}tr.voidrow td{text-decoration:line-through}tr.voidrow td:
 .receipt.tpl-premium td{border-bottom:1px solid #000}
 .receipt.tpl-premium .rgrand{border-top:2.5px solid #000;border-bottom:2.5px solid #000;outline:1px solid #000;outline-offset:.8mm;margin-left:.8mm;margin-right:.8mm}
 .receipt.tpl-premium .rfoot{border-top:1px solid #000}
+/* --- Simple (new, 27 Dec): light premium, thin rules, white space --- */
+.receipt.tpl-simple{font-family:Arial,Helvetica,sans-serif;font-weight:400;line-height:1.65;padding:4mm 3mm}
+.receipt.tpl-simple.w80{font-size:12.5px;padding:4.5mm 3.5mm}
+.receipt.tpl-simple .rhead{text-align:center;padding:1mm 0 3.5mm;border-bottom:1px solid #000}
+.receipt.tpl-simple .rshop{font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:700;letter-spacing:2.5px}
+.receipt.tpl-simple.w80 .rshop{font-size:18px}
+.receipt.tpl-simple .rsub{font-weight:400;margin-top:1.8mm}
+.receipt.tpl-simple .rtitleRow{margin:4mm 0 3mm;align-items:center}
+.receipt.tpl-simple .rtitle{font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:600;letter-spacing:4px}
+.receipt.tpl-simple.w80 .rtitle{font-size:13px}
+.receipt.tpl-simple .rno{font-weight:400}
+.receipt.tpl-simple .rbilled{font-size:8.5px;font-weight:600;letter-spacing:3px}
+.receipt.tpl-simple .rclient{font-size:14px;font-weight:700;text-transform:none;margin:1mm 0}
+.receipt.tpl-simple.w80 .rclient{font-size:16px}
+.receipt.tpl-simple .rmeta{font-weight:400}
+.receipt.tpl-simple table{margin-top:3.5mm}
+.receipt.tpl-simple th{font-weight:600;letter-spacing:1.5px;padding:1.8mm .8mm;border-bottom:1px solid #000}
+.receipt.tpl-simple td{font-weight:400;padding:2.2mm .8mm;border-bottom:.5px solid #000}
+.receipt.tpl-simple td .runit{font-weight:400}
+.receipt.tpl-simple .rtot{font-weight:400;margin-top:2mm}
+.receipt.tpl-simple .rtot .line{padding:1.4mm 0 0}
+.receipt.tpl-simple .rgrand{border-top:1.5px solid #000;border-bottom:.5px solid #000;padding:2.8mm 0;margin:3mm 0;font-weight:800}
+.receipt.tpl-simple .rfoot{border-top:.5px solid #000;font-weight:400;padding:3.5mm 1mm 1mm;margin-top:4mm;line-height:1.75}
+.receipt.tpl-simple .rfoot .rthanks{font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:600;letter-spacing:.5px;margin-bottom:1.8mm}
+.receipt.tpl-simple.w80 .rfoot .rthanks{font-size:14px}
 @media print{
   @page{size:80mm auto;margin:0}
   html,body{height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}
@@ -543,6 +568,7 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
     <label class="fl">Free service limit / condition</label><input id="stFreeText" placeholder="e.g. Selected service free up to Rs. 1,500">
     <label class="fl">🧾 Receipt template (thermal print design)</label>
     <select id="stReceiptTemplate" onchange="previewReceiptTemplate(this.value)">
+      <option value="simple">Simple — light, clean, lots of white space (new)</option>
       <option value="classic">Classic — framed, boxed total (default)</option>
       <option value="modern">Modern — clean left-aligned, dashed lines</option>
       <option value="minimal">Minimal — centred, simple dashed lines</option>
@@ -1212,8 +1238,8 @@ function printerNameTyped(v){__pnDirty=true;const name=String(v||"").trim();
 /* Receipt show toggles: server "1"/"0" (missing = show, old cached settings). */
 function receiptShow(k){const v=D.settings?D.settings[k]:null;return!(v==="0"||v===0||v==="false"||v===false)}
 function receiptCustom(k){const v=String((D.settings&&D.settings[k])||"").trim();return v?esc(v).replace(/\r?\n/g,"<br>"):""}
-function receiptTemplate(){const t=(D.settings&&D.settings.receipt_template)||"classic";return["classic","modern","minimal","premium"].includes(t)?t:"classic"}
-function previewReceiptTemplate(t){if(!["classic","modern","minimal","premium"].includes(t))t="classic";D.settings.receipt_template=t;if(lastBill)showReceipt(lastBill,false);toast("Receipt template: "+t+" — press Save in Settings to apply ✓")}
+function receiptTemplate(){const t=(D.settings&&D.settings.receipt_template)||"classic";return["simple","classic","modern","minimal","premium"].includes(t)?t:"classic"}
+function previewReceiptTemplate(t){if(!["simple","classic","modern","minimal","premium"].includes(t))t="classic";D.settings.receipt_template=t;if(lastBill)showReceipt(lastBill,false);toast("Receipt template: "+t+" — press Save in Settings to apply ✓")}
 function applyPageSize(hMm){let st=$("pageSizeStyle");if(!st){st=document.createElement("style");st.id="pageSizeStyle";document.head.appendChild(st)}
   /* Bounded page height: printReceipt measures the receipt and sets
      @page to receipt height + feed slack, so the job is exactly 1 page and
