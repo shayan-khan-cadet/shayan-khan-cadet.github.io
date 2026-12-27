@@ -259,7 +259,7 @@ function mjField(label,key,val,ph,type){return '<label>'+label+'</label><input d
 function mjCheck(label,key,st){return '<div class="checkrow"><span>'+label+'</span><input type="checkbox" data-mjcheck="'+key+'" '+(st[key]==='0'?'':'checked')+'></div>'}
 function mjPanel(st){
  var tpl=mjV(st,'receipt_template','classic');
- var tpls=[['classic','🧾 Classic','Black band, bold — pehla design'],['modern','✨ Modern','Clean lines, zyada space'],['minimal','◻️ Minimal','Halka, sirf zaroori cheezein'],['premium','👑 Premium','Gold touch, fancy look']];
+ var tpls=[['simple','🤍 Simple','Halka saaf design, zyada white space — naya'],['classic','🧾 Classic','Black band, bold — pehla design'],['modern','✨ Modern','Clean lines, zyada space'],['minimal','◻️ Minimal','Halka, sirf zaroori cheezein'],['premium','👑 Premium','Gold touch, fancy look']];
  var html='<div class="card"><h3>👑 MJ Control Panel</h3><p class="small">Yahan jo badlein ge, Save dabate hi MJ admin billing, receipt aur menu par live ho jayega. Har change audit log mein likha jata hai.</p>';
  html+='<div class="mjsec"><h3>🧾 Receipt Template (billing print design)</h3><div class="tplgrid">';
  tpls.forEach(function(t){html+='<div class="tpl'+(tpl===t[0]?' on':'')+'" data-tpl="'+t[0]+'" onclick="pickTemplate(this)"><b>'+t[1]+'</b><span>'+t[2]+'</span></div>'});
