@@ -1,603 +1,298 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>AI Team Video — Apni AI Team, Boss Tum!</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Team Video — Live AI Employees</title>
 <style>
 *{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-body{background:#0b0f1a;color:#fff;min-height:100vh}
-.wrap{max-width:520px;margin:0 auto;padding:16px}
-h1{font-size:26px;line-height:1.15}h1 span{color:#ffd60a}
-.sub{color:#aab4cc;margin:8px 0 18px;font-size:14px;line-height:1.5}
-label{font-size:12px;letter-spacing:.12em;color:#8fa0c0;text-transform:uppercase;display:block;margin:16px 0 8px}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{background:#151c2e;border:2px solid #232f4d;border-radius:16px;padding:14px;cursor:pointer;text-align:left;color:#fff;width:100%}
-.card.sel{border-color:#ffd60a;background:#1d2742}
-.card b{display:block;font-size:15px;margin-bottom:4px}.card small{color:#aab4cc;font-size:12px;line-height:1.35;display:block}
-.btn{background:#ffd60a;color:#111;border:0;border-radius:999px;padding:15px 22px;font-weight:800;font-size:16px;width:100%;cursor:pointer;margin-top:20px}
-.btn:disabled{opacity:.5}.btn2{background:#232f4d;color:#fff}
+body{background:#0f1220;color:#fff;min-height:100vh}
+header{padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:22px} h1 span{color:#ffd34d}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 30px}
+.card{background:#1a1f38;border:1px solid #2b3260;border-radius:16px;padding:18px;margin-bottom:14px}
+label{font-size:13px;color:#aab;display:block;margin:12px 0 6px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{background:#232a4d;border:2px solid #333c72;color:#fff;padding:10px 14px;border-radius:12px;cursor:pointer;font-size:15px}
+.opt.sel{border-color:#ffd34d;background:#2d3560}
+input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid #333c72;background:#12162c;color:#fff;font-size:16px}
+.big{background:#ffd34d;color:#141414;border:0;padding:15px 22px;border-radius:14px;font-size:17px;font-weight:800;cursor:pointer;width:100%;margin-top:16px}
 #call{display:none}
-.top{display:flex;justify-content:space-between;align-items:center;padding:6px 0 12px;gap:8px}
-.top b{font-size:15px}.rec{color:#ff4757;font-weight:800;font-size:13px;visibility:hidden;white-space:nowrap}
-#status{display:flex;align-items:center;gap:9px;background:#151c2e;border:1px solid #232f4d;border-radius:999px;padding:9px 14px;margin-bottom:12px;font-size:13.5px;color:#cdd7ee}
-#dot{width:11px;height:11px;border-radius:50%;background:#57627e;flex:none}
-#status.listening #dot{background:#2ed573;animation:pulse 1.1s infinite}
-#status.speaking #dot{background:#ffd60a;animation:pulse .55s infinite}
-#status.thinking #dot{background:#54a0ff;animation:pulse .4s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 #2ed57366}70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{background:linear-gradient(160deg,#1b2745,#121a2e);border:2px solid #232f4d;border-radius:18px;aspect-ratio:4/5;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;transition:border-color .15s}
-.tile.speaking{border-color:#2ed573;box-shadow:0 0 0 2px #2ed57355}
-.tile.listeningTile{border-color:#ffd60a}
-.tile .face{font-size:74px;filter:drop-shadow(0 8px 16px #0008)}
-.tile.speaking .face{animation:bob .28s infinite alternate}
-@keyframes bob{from{transform:translateY(0) scale(1)}to{transform:translateY(-5px) scale(1.04)}}
-.mouth{position:absolute;left:50%;top:56%;transform:translateX(-50%);width:26px;height:6px;background:#5b2c1e;border-radius:999px}
-.tile.speaking .mouth{animation:flap .15s infinite alternate}
-@keyframes flap{from{height:4px}to{height:21px}}
-.name{position:absolute;left:10px;bottom:10px;background:#000a;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700}
-.name small{color:#ffd60a;font-weight:600}
-.mic{position:absolute;right:10px;bottom:10px;background:#000a;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px}
-.tile video{width:100%;height:100%;object-fit:cover}
-#caption{background:#000;border:1px solid #232f4d;border-radius:14px;padding:13px 15px;margin-top:12px;min-height:58px;font-size:16px;line-height:1.45}
-#caption b{color:#ffd60a}#caption .interim{color:#8fa0c0;font-style:italic}
-.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
-.controls .btn{margin:0;padding:13px 8px;font-size:13.5px}
-#bossRow{display:flex;gap:8px;margin-top:12px}
-#bossText{flex:1;background:#151c2e;border:2px solid #232f4d;color:#fff;border-radius:999px;padding:11px 16px;font-size:14px;outline:none}
-#bossText:focus{border-color:#ffd60a}
-.hint{color:#8fa0c0;font-size:12px;margin-top:12px;line-height:1.55;text-align:center}
-#shareCard{display:none;background:#fff;color:#111;border-radius:16px;padding:16px;margin-top:12px;text-align:center}
-#shareCard .big{font-size:34px;font-weight:900;color:#0a7d3b}
-
-/* emotions + sync */
-.tile .emo{position:absolute;top:10px;right:10px;font-size:24px;opacity:0;transform:scale(.5);transition:all .2s}
-.tile.speaking .emo{opacity:1;transform:scale(1)}
-.tile .brows{position:absolute;left:50%;top:34%;transform:translateX(-50%);width:64px;height:10px;opacity:0;transition:opacity .2s}
-.tile.speaking .brows{opacity:1}
-.tile .brows:before,.tile .brows:after{content:"";position:absolute;top:0;width:24px;height:6px;background:#2b1a10;border-radius:99px;transition:transform .18s}
-.tile .brows:before{left:0}.tile .brows:after{right:0}
-.tile.emo-angry .brows:before{transform:rotate(24deg) translateY(3px)}
-.tile.emo-angry .brows:after{transform:rotate(-24deg) translateY(3px)}
-.tile.emo-sad .brows:before{transform:rotate(-20deg)}
-.tile.emo-sad .brows:after{transform:rotate(20deg)}
-.tile.emo-surprised .brows:before,.tile.emo-surprised .brows:after{transform:translateY(-7px)}
-.tile.emo-happy .mouth,.tile.emo-excited .mouth{border-radius:0 0 99px 99px;background:#7a3520}
-.tile.emo-sad .mouth{border-radius:99px 99px 0 0}
-.tile.emo-surprised .mouth{width:18px;border-radius:50%}
-.tile.emo-angry{border-color:#ff4757!important}
-.tile.speaking.emo-excited .face{animation:bob .16s infinite alternate}
-.tile.speaking.emo-happy .face{animation:bob .3s infinite alternate}
-.tile.speaking.emo-angry .face{animation:shake .12s infinite alternate}
-.tile.speaking.emo-sad .face{animation:droop 1.2s infinite alternate}
-.tile.speaking.emo-whisper .face{animation:bob .5s infinite alternate}
-.tile.speaking .mouth{animation:none;transition:height .07s}
-@keyframes shake{from{transform:translateX(-3px)}to{transform:translateX(3px)}}
-@keyframes droop{from{transform:translateY(2px) rotate(-2deg)}to{transform:translateY(7px) rotate(2deg)}}
-#caption .w{opacity:.45;transition:opacity .1s}
-#caption .w.on{opacity:1;color:#ffd60a;font-weight:700}
-#caption .w.done{opacity:.9}
-.voiceTag{position:absolute;left:10px;top:10px;background:#000a;padding:3px 8px;border-radius:99px;font-size:10px;color:#9fb0d0;max-width:65%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-</style></head><body><div class="wrap">
-
-<div id="setup">
-<h1>Be the Boss of your <span>AI Team</span> 🎬</h1>
-<p class="sub">Pick a team and scenario, start the call, then just <b>keep talking</b>. The team listens, answers, and talks among themselves. No buttons to press.</p>
-<label>1 · Pick your team</label>
-<div class="cards" id="teamCards"></div>
-<label>2 · Pick a scenario</label>
-<div class="cards" id="scenCards"></div>
-<label>3 · Your name (Boss)</label>
-<input id="bossName" value="Boss" maxlength="20" style="width:100%;background:#151c2e;border:2px solid #232f4d;color:#fff;border-radius:14px;padding:13px 15px;font-size:16px;outline:none">
-<button class="btn" id="startBtn">📹 Start Live Call</button>
-<p class="hint">🎧 Wear headphones so the team's voice does not enter your mic.<br>Best in Chrome. Allow the microphone — that is the heart of this system.</p>
+#status{background:#12162c;border:1px solid #2b3260;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px;display:flex;gap:10px;align-items:center}
+.dot{width:11px;height:11px;border-radius:50%;background:#888;flex:none}
+.dot.listen{background:#2ee66b;box-shadow:0 0 10px #2ee66b}.dot.speak{background:#ffd34d;box-shadow:0 0 10px #ffd34d}.dot.think{background:#4da3ff;box-shadow:0 0 10px #4da3ff}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:linear-gradient(160deg,#232a4d,#171c36);border:3px solid #2b3260;border-radius:18px;padding:16px 10px 12px;text-align:center;position:relative;overflow:hidden}
+.tile.speaking{border-color:#2ee66b}
+.tile .face{font-size:64px;line-height:1.15;display:inline-block}
+.tile.speaking .face{animation:bounce .45s infinite alternate}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+.tile .mouth{height:8px;width:34px;background:#0c0f1f;border-radius:50%;margin:2px auto 8px}
+.tile .name{font-weight:800;font-size:17px}.tile .role{font-size:12px;color:#aab}
+.tile .emo{position:absolute;top:8px;right:10px;font-size:20px}
+#bossTile{background:linear-gradient(160deg,#3a2f14,#241d0d);border-color:#6b5518}
+#bossTile video{width:100%;height:110px;object-fit:cover;border-radius:12px;background:#000}
+#caption{min-height:64px;background:#000a;border-radius:14px;padding:14px 16px;font-size:19px;line-height:1.45;margin:14px 0;text-align:center}
+#caption b{color:#ffd34d}#caption .w{opacity:.45}#caption .w.on{opacity:1}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{flex:1;background:#232a4d;color:#fff;border:1px solid #3a4480;padding:13px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;min-width:140px}
+.btn.rec{background:#c62828}
+#heard{font-size:13px;color:#9fb;margin-top:10px;min-height:18px}
+small{color:#889}
+</style></head><body>
+<header><h1>🎬 AI <span>Team</span> Video</h1><small>Live AI employees · real voices</small></header>
+<div class="wrap">
+<div id="setup" class="card">
+  <label>Choose your team</label><div class="opts" id="teamOpts"></div>
+  <label>Choose scenario</label><div class="opts" id="scenOpts"></div>
+  <label>Your name (the boss)</label><input type="text" id="bossName" value="Shayan">
+  <button class="big" id="startBtn">📞 Start Live Call</button>
+  <p style="margin-top:10px"><small>Use Chrome. Allow microphone. Headphones recommended. Just talk naturally — your team listens and replies. No buttons during the call.</small></p>
 </div>
-
 <div id="call">
-<div class="top"><b id="callTitle">AI Team Meeting</b><span class="rec" id="recDot">● REC <span id="recTime">0:00</span></span></div>
-<div id="status"><span id="dot"></span><span id="statusText">Connecting…</span></div>
-<div class="grid" id="grid"></div>
-<div id="shareCard"></div>
-<div id="caption">Call is connecting…</div>
-<div id="micDebug" style="background:#10182b;border:1px dashed #2c3a5e;border-radius:12px;padding:9px 12px;margin-top:10px;font-size:12.5px;color:#9fb0d0;line-height:1.5">🎤 Mic: checking…</div>
-<div class="controls">
-<button class="btn" id="recBtn">⏺️ Record Reel</button>
-<button class="btn btn2" id="camBtn">📷 Camera</button>
-<button class="btn btn2" id="endBtn">📞 End</button>
-</div>
-<div id="bossRow"><input id="bossText" placeholder="Type here if the mic does not work…"></div>
-<p class="hint">The 🎤 line above shows what the mic heard and each character's voice. Just speak — the team answers on its own.<br>Recording downloads in 9:16 reel size with captions.</p>
+  <div id="status"><span class="dot think" id="dot"></span><span id="statusText">Connecting…</span></div>
+  <div id="grid"></div>
+  <div id="caption">…</div>
+  <div class="row">
+    <button class="btn rec" id="recBtn">⏺ Record Reel</button>
+    <button class="btn" id="endBtn">📴 End Call</button>
+  </div>
+  <div id="heard"></div>
 </div>
 </div>
-<canvas id="comp" width="540" height="960" style="display:none"></canvas>
-
 <script>
+const API="https://ai-team-api.reshape404.workers.dev";
 const TEAMS={
- creator:{name:"Creator Team",desc:"Instagram, Facebook, thumbnails and editor — the reel team",chars:[
-  {id:"chiku",name:"Chiku",role:"Instagram",emoji:"🦊",gender:"m",accent:"en-US",pitch:1.18,rate:1.08},
-  {id:"golu",name:"Golu",role:"Facebook",emoji:"🐼",gender:"m",accent:"en-GB",pitch:0.72,rate:0.92},
-  {id:"pintu",name:"Pintu",role:"Thumbnails",emoji:"🦉",gender:"m",accent:"en-IN",pitch:1.32,rate:1.16},
-  {id:"munna",name:"Munna",role:"Video Editor",emoji:"🐺",gender:"m",accent:"en-US",pitch:0.88,rate:1.0}],
-  hire:{id:"bablu",name:"Bablu",role:"Brand Deals",emoji:"🐯",gender:"m",accent:"en-AU",pitch:1.05,rate:1.04}},
- salon:{name:"Salon Team",desc:"Reception, makeup artist, hair expert and manager",chars:[
-  {id:"zoya",name:"Zoya",role:"Reception",emoji:"🦢",gender:"f",accent:"en-US",pitch:1.22,rate:1.05},
-  {id:"mahnoor",name:"Mahnoor",role:"Makeup Artist",emoji:"🦚",gender:"f",accent:"en-GB",pitch:1.08,rate:0.98},
-  {id:"ali",name:"Ali",role:"Hair Expert",emoji:"🦁",gender:"m",accent:"en-IN",pitch:0.85,rate:1.02},
-  {id:"sana",name:"Sana",role:"Manager",emoji:"🦋",gender:"f",accent:"en-AU",pitch:1.15,rate:1.1}],
-  hire:{id:"hira",name:"Hira",role:"Nails Expert",emoji:"🐰",gender:"f",accent:"en-IN",pitch:1.3,rate:1.08}},
- office:{name:"Office Team",desc:"Sales, accounts, marketing and IT",chars:[
-  {id:"kamran",name:"Kamran",role:"Sales",emoji:"🦅",gender:"m",accent:"en-US",pitch:0.95,rate:1.12},
-  {id:"fatima",name:"Fatima",role:"Accounts",emoji:"🦉",gender:"f",accent:"en-GB",pitch:1.1,rate:0.97},
-  {id:"usman",name:"Usman",role:"Marketing",emoji:"🦊",gender:"m",accent:"en-AU",pitch:1.12,rate:1.16},
-  {id:"bilal",name:"Bilal",role:"IT Support",emoji:"🐢",gender:"m",accent:"en-GB",pitch:0.68,rate:0.9}],
-  hire:{id:"ayesha",name:"Ayesha",role:"HR",emoji:"🐱",gender:"f",accent:"en-US",pitch:1.25,rate:1.05}}
+ creator:{name:"Creator Team",chars:[
+  {id:"chiku",name:"Chiku",role:"Instagram manager",face:"😎",voice:"guy"},
+  {id:"golu",name:"Golu",role:"Facebook manager",face:"🧑🏽",voice:"ryan"},
+  {id:"pintu",name:"Pintu",role:"Thumbnail designer",face:"🎨",voice:"prabhat"},
+  {id:"munna",name:"Munna",role:"Video editor",face:"🥱",voice:"william"}],
+  hire:{id:"bablu",name:"Bablu",role:"Brand deals",face:"🤵",voice:"christopher"}},
+ salon:{name:"Salon Team",chars:[
+  {id:"aisha",name:"Aisha",role:"Receptionist",face:"👩🏽",voice:"aria"},
+  {id:"fatima",name:"Fatima",role:"Senior stylist",face:"💇‍♀️",voice:"sonia"},
+  {id:"zainab",name:"Zainab",role:"Makeup artist",face:"💄",voice:"neerja"},
+  {id:"ali",name:"Ali",role:"Accounts",face:"🧮",voice:"eric"}],
+  hire:{id:"noor",name:"Noor",role:"Social media",face:"📱",voice:"natasha"}},
+ office:{name:"Office Team",chars:[
+  {id:"sara",name:"Sara",role:"HR manager",face:"👩🏻‍💼",voice:"jenny"},
+  {id:"omar",name:"Omar",role:"Sales lead",face:"📈",voice:"christopher"},
+  {id:"hira",name:"Hira",role:"Designer",face:"🖌️",voice:"michelle"},
+  {id:"bilal",name:"Bilal",role:"Developer",face:"💻",voice:"prabhat"}],
+  hire:{id:"usman",name:"Usman",role:"Marketing intern",face:"🤩",voice:"guy"}}
 };
-const SCEN={
- meeting:{name:"Team Meeting",desc:"Daily meeting — reports, arguments and jokes"},
- earnings:{name:"Earnings Report",desc:"The money news — everyone celebrates"},
- hire:{name:"New Hire Joins",desc:"A new member joins — surprise for the boss"}
-};
-let teamKey="creator",scenKey="meeting",boss="Boss",chars=[];
-let stream=null,recorder=null,recChunks=[],recStart=0,recTimer=null,compTimer=null;
-let speakingId=null,currentLine="",currentSpeaker="";
-/* conversation state */
-let callOn=false,teamTalking=false,beatIdx=0,sceneDone=false,bossTurns=0,lastIntent="",intentCount={},history=[];
-let silenceTimer=null,promptTimer=null,gen=0; /* gen cancels stale async scene loops */
-
-function renderSetup(){
- const tc=document.getElementById('teamCards');tc.innerHTML="";
- Object.entries(TEAMS).forEach(([k,t])=>{const b=document.createElement('button');b.className='card'+(k===teamKey?' sel':'');
-  b.innerHTML=`<b>${t.chars.map(c=>c.emoji).join(' ')} ${t.name}</b><small>${t.desc}</small>`;
-  b.onclick=()=>{teamKey=k;renderSetup()};tc.appendChild(b)});
- const sc=document.getElementById('scenCards');sc.innerHTML="";
- Object.entries(SCEN).forEach(([k,s])=>{const b=document.createElement('button');b.className='card'+(k===scenKey?' sel':'');
-  b.innerHTML=`<b>${s.name}</b><small>${s.desc}</small>`;b.onclick=()=>{scenKey=k;renderSetup()};sc.appendChild(b)});
-}
-renderSetup();
-
-function earnAmt(){return teamKey==="salon"?"48,500 rupees":teamKey==="office"?"235,000 rupees":"117 dollars"}
-function earnDisplay(){return teamKey==="salon"?"Rs 48,500":teamKey==="office"?"Rs 235,000":"$117.99"}
-function beats(){
- const [a,b,c,d]=chars,h=TEAMS[teamKey].hire,earn=earnAmt();
- if(scenKey==="earnings")return[
-  [a,`Good morning ${boss}! Everyone is here, and today's report is ready.`,"","happy"],
-  [b,`Boss, look at the earnings first! We made ${earn} this month. That is way more than last month!`,"share","excited"],
-  [c,`See that, ${boss}? All of this happened because of my designs!`,"","excited"],
-  [d,`Oh really? And who stayed up all night editing? Me! Your designs did not edit themselves.`,"","angry"],
-  [a,`Stop fighting, both of you. ${boss}, just give the order. What is the next target?`,"","happy"],
-  [b,`${boss}, a bonus is definitely due after these earnings. A happy team works twice as hard!`,"","excited"],
-  [c,`Bonus or no bonus, I am designing the next video. The best one yet.`,"","happy"],
-  [d,`Fine. But send it on time this time, not at the last minute.`,"","angry"],
-  [a,`Done, ${boss}! Tomorrow you will get an even bigger report, I promise.`,"","excited"]];
- if(scenKey==="hire")return[
-  [a,`Good morning ${boss}! Everyone is present... wait a minute. Whose voice is that?`,"","surprised"],
-  [c,`Boss, I hired someone new. The workload was getting crazy.`,"","whisper"],
-  [h,`Hello ${boss}, I am ${h.name}. I will handle ${h.role}. I joined today.`,"hire","happy"],
-  [b,`Oh wow! Now my workload will finally get lighter. Welcome, ${h.name}!`,"","excited"],
-  [d,`Welcome to the team. Only one rule here. Work on time, and do not argue with me.`,"","angry"],
-  [h,`${boss}, just give me the order. What is my first task? I am ready.`,"","excited"],
-  [a,`See that, ${boss}? The team is growing. Now set bigger targets for us.`,"","happy"],
-  [c,`And the credit? I did the hiring. Please note that down too.`,"","surprised"]];
- return[
-  [a,`Good morning ${boss}! The team is ready. Shall we start the meeting?`,"","happy"],
-  [b,`Boss, yesterday's work is complete. I sent the report, please check it.`,"","happy"],
-  [c,`Everyone loved my design. The views went up because of it.`,"","excited"],
-  [d,`The views went up because of my editing, not your design. Tell the truth for once.`,"","angry"],
-  [a,`Enough, both of you are heroes. ${boss}, what is today's order?`,"","happy"],
-  [b,`Boss, one small request. Please make the tea break a little longer.`,"","whisper"],
-  [c,`Tea later. First decide today's work, time is running.`,"","surprised"],
-  [d,`I am ready, ${boss}. Whatever you say, I will deliver it today.`,"","happy"],
-  [a,`Perfect. Your wish is our command, ${boss}. Meeting over, work begins!`,"","excited"]];
-}
-
-/* ---------- dialogue engine ---------- */
-const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
-function norm(t){return (" "+t.toLowerCase().replace(/[.,!?;:'"()]/g," ")+" ")}
-const INTENTS=[
- ["bye",/allah hafiz|khuda hafiz|goodbye|bye|call khatam|band karo|اللہ حافظ|خدا حافظ/],
- ["greet",/assalam|salam|hello|hi |hey|kaisay ho|kaise ho|kya haal|السلام|سلام|ہیلو/],
- ["earn",/earn|money|revenue|income|profit|paisa|paisay|kamai|earning|income|revenue|kitna kamaya|منافع|پیسے|کمائی/],
- ["bonus",/bonus|raise|pay rise|salary|tankhwah|tankha|increment|تنخواہ|بونس/],
- ["leave",/leave|holiday|day off|chutti|break|aram|rest|vacation|چھٹی|آرام/],
- ["scold",/late|slow|lazy|mistake|wrong|why is|der kyun|slow|sust|nikamm|kaam kyun nahi|ghalti|galti|نالائق|دیر/],
- ["praise",/well done|amazing|excellent|shabash|great|good job|wah|zabardast|best|acha kaam|شاباش|زبردست/],
- ["hire",/hire|naya banda|nayi|new member|team barha|بھرتی/],
- ["work",/work|task|finish|deliver|kaam|target|order|jaldi|deadline|complete karo|banao|bhejo|کام|آرڈر/],
- ["question",/what|why|when|how|who|where|kya|kyun|kab|kaise|kitna|kon|kaun|kahan|\?|کیا|کیوں|کب|کیسے/],
-];
-function detectIntent(t){const n=norm(t);for(const [name,re] of INTENTS)if(re.test(n))return name;return "chat"}
-function replyFor(intent,text){
- const [a,b,c,d]=chars,h=TEAMS[teamKey].hire,earn=earnAmt();
- const again=(intentCount[intent]||0)>1;
- const R={
-  greet:[[a,pick([`Hello ${boss}! The team is ready, give us the order.`,`Good to see you, ${boss}! How is the mood today? Shall we start?`]),"","happy"],
-         [b,pick([`Hello ${boss}! I have been ready for ages.`,`Hello boss! Tea is finished, energy is full.`]),"","excited"]],
-  earn:[[b,pick([`Boss, we earned ${earn} this month. Clearly more than last month.`,`The earnings report is ready, ${boss}. ${earn}, and the graph is going up.`]),"share","excited"],
-        [c,`And none of this was possible without my designs. Note that down.`,"","excited"],
-        [d,`Forget the designs. My editing made the video work. Half credit each, deal?`,"","angry"]],
-  bonus:[[b,again?`Boss, the bonus topic is back again. The team is waiting, decide today please.`:`A bonus! Boss, we earned ${earn}. The team deserves it.`,"","excited"],
-         [a,`Boss, give the bonus and we will double it next month.`,"","happy"]],
-  leave:[[b,pick([`Boss, one day off and the team will come back fresh. Think about it.`,`A day off? Boss, I will finish the work first, then rest.`]),"","whisper"],
-         [d,`Give him the day off, boss. I will handle everything. I am a machine.`,"","happy"]],
-  scold:[[d,pick([`Sorry boss. It was not late because of me, but I will finish it tonight.`,`Boss, I made a mistake. It will never be late again, I promise.`]),"","sad"],
-         [a,`Boss, I will follow up myself. Please do not worry.`,"","whisper"]],
-  praise:[[c,pick([`Thank you boss! I told you, my work is the best.`,`Praise from the boss! Now I will work even harder.`]),"","excited"],
-          [b,`And what about me? I did my share too, boss.`,"","surprised"]],
-  hire:[[c,`Boss, if we need someone new, I will find them. The best person for ${h.role}.`,"","happy"],
-        [a,`A bigger team means bigger targets, boss.`,"","excited"]],
-  work:[[a,pick([`Yes boss, your wish is our command. It will be done today.`,`Understood, boss. I will tell the team, work starts now.`]),"","happy"],
-        [d,`I am ready, boss. I will deliver before the deadline.`,"","excited"]],
-  question:[[a,pick([`Good question, boss. The short answer is, work is on track. I will send the report.`,`Boss, the team has the answer. Let me confirm and tell you.`]),"","happy"],
-            [b,`Everything is clear from my side, boss. Let these people answer.`,"","whisper"]],
-  bye:[[a,`Goodbye ${boss}! Meeting again tomorrow, the report will be ready.`,"","happy"],
-       [b,`Goodbye boss! Do not forget the bonus decision.`,"","whisper"]],
-  chat:[[a,pick([`Yes boss, understood. What else?`,`Okay boss, noted. I will tell the team.`,`Hmm, you are right, boss. We will work on it.`]),"","happy"],
-        [c,pick([`Boss, listen to me sometimes too. The design is ready, just give the order.`,`That is true, boss. I agree.`]),"","surprised"],
-        [b,pick([`Boss, shall we have tea on that?`,`I am here, boss. Whatever you say will happen.`]),"","happy"]]
- };
- const lines=R[intent]||R.chat;
- const out=[lines[0]];
- if(lines[1]&&Math.random()<0.65)out.push(lines[1]);
- if(lines[2]&&Math.random()<0.35)out.push(lines[2]);
- return out;
-}
-const PROMPTS=()=>{const [a,b,c,d]=chars;return[
- [a,`${boss}? Can you hear us? We are listening, say something.`,"","surprised"],
- [b,`Boss, why so quiet? At least decide the bonus.`,"","whisper"],
- [c,`Boss, want to see my new design? Just say the word.`,"","excited"],
- [d,`Boss, the work is ready. We are only waiting for your order.`,"","happy"],
- [a,`I think the boss is thinking. Team, stay ready.`,"","whisper"]]};
-
-/* ---------- speech out (TTS queue) ---------- */
-function setStatus(mode,text){const s=document.getElementById('status');
- s.className=mode;document.getElementById('statusText').textContent=text}
-function setCaption(who,line,interim){
- currentSpeaker=who;currentLine=line;
- document.getElementById('caption').innerHTML=`<b>${who}:</b> <span class="${interim?'interim':''}">${line}</span>`}
-function markSpeaking(id){speakingId=id;
- document.querySelectorAll('.tile').forEach(t=>{
-  t.classList.toggle('speaking',t.id==='tile-'+id);
-  t.classList.toggle('listeningTile',id==='boss'&&t.id==='tile-boss')})}
-let voicesCache=[],assignedVoices={},mouthH=6,currentEmotion="happy";
-const FEMALE_NAMES=/zira|aria|jenny|sara|samantha|karen|moira|tessa|veena|heera|priya|neerja|zira|female|woman|joanna|salli|kendra|kimberly|amy|emma|nicole|fiona|catherine|hazel|susan|linda|eva|clara|lucia|isabella|sofia|natasha|olga/i;
-const MALE_NAMES=/david|mark|guy|christopher|eric|ryan|brian|matthew|george|james|daniel|alex|fred|male|man|justin|joey|kevin|russell|arthur|thomas|william|henry|ravi|prabhat|hemant|liam|noah|oliver/i;
-function voiceGender(v){if(FEMALE_NAMES.test(v.name))return 'f';if(MALE_NAMES.test(v.name))return 'm';return '?'}
-function loadVoices(){try{voicesCache=speechSynthesis.getVoices();assignVoices()}catch(e){}}
-function assignVoices(){
- if(!voicesCache.length)return;
- const en=voicesCache.filter(v=>/^en/i.test(v.lang));
- const pool=en.length?en:voicesCache;
- const used=new Set();
- const all=[...TEAMS[teamKey].chars,TEAMS[teamKey].hire];
- /* pass 1: gender + accent match, distinct voice each */
- for(const ch of all){
-  let cands=pool.filter(v=>!used.has(v.name+v.lang)&&voiceGender(v)===ch.gender&&v.lang.replace('_','-').toLowerCase()===ch.accent.toLowerCase());
-  if(!cands.length)cands=pool.filter(v=>!used.has(v.name+v.lang)&&voiceGender(v)===ch.gender);
-  if(!cands.length)cands=pool.filter(v=>!used.has(v.name+v.lang)&&voiceGender(v)==='?');
-  if(!cands.length)cands=pool.filter(v=>!used.has(v.name+v.lang));
-  const v=cands[0]||pool[0];
-  if(v){assignedVoices[ch.id]=v;used.add(v.name+v.lang)}
- }
- /* update voice tags + debug */
- all.forEach(ch=>{const el=document.getElementById('voice-'+ch.id);
-  if(el&&assignedVoices[ch.id])el.textContent='🎙 '+assignedVoices[ch.id].name.replace(/Microsoft |Google /,'').slice(0,26)});
- micDebug();
-}
-if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;
- /* some phones populate voices late */
- [300,1000,2500].forEach(t=>setTimeout(loadVoices,t))}
-function voiceFor(ch){return assignedVoices[ch.id]||null}
-const EMOTIONS={
- happy:{pitch:1.08,rate:1.02,vol:1,emoji:"😊",pause:120},
- excited:{pitch:1.22,rate:1.14,vol:1,emoji:"🤩",pause:60},
- angry:{pitch:0.88,rate:1.1,vol:1,emoji:"😠",pause:40},
- surprised:{pitch:1.3,rate:1.05,vol:1,emoji:"😲",pause:200},
- sad:{pitch:0.82,rate:0.86,vol:0.85,emoji:"😢",pause:300},
- whisper:{pitch:0.95,rate:0.92,vol:0.55,emoji:"🤫",pause:180},
- neutral:{pitch:1,rate:1,vol:1,emoji:"🙂",pause:120}};
-function inferEmotion(line){const t=line.toLowerCase();
- if(/sorry|mistake|never again/.test(t))return 'sad';
- if(/really|forget|argue|last minute|truth/.test(t))return 'angry';
- if(/wait|whose|what about me|credit/.test(t))return 'surprised';
- if(/bonus|wow|earnings|earned|best|promise|growing/.test(t))return 'excited';
- return 'happy'}
-function speakable(line){return line.replace(/\$/g,' dollars ').replace(/\bRs\b/g,'rupees').replace(/\s+/g,' ')}
-function setCaptionWords(who,line){
- currentSpeaker=who;currentLine=line;
- const words=line.split(/\s+/);
- document.getElementById('caption').innerHTML=`<b>${who}:</b> `+words.map((w,i)=>`<span class="w" id="cw-${i}">${w}</span>`).join(' ');
- return words}
-function highlightWord(i){document.querySelectorAll('#caption .w').forEach((el,j)=>{
- el.className='w'+(j<i?' done':j===i?' on':'')})}
-function speakLine(ch,line,extra,emotion){
- return new Promise(async res=>{
-  if(!callOn)return res();
-  emotion=emotion||inferEmotion(line);currentEmotion=emotion;
-  const em=EMOTIONS[emotion]||EMOTIONS.happy;
-  markSpeaking(ch.id);
-  document.querySelectorAll('.tile').forEach(t=>{t.className=t.className.replace(/emo-\w+/g,'').trim()});
-  const tile=document.getElementById('tile-'+ch.id);
-  if(tile){tile.classList.add('emo-'+emotion);
-   const eo=tile.querySelector('.emo');if(eo)eo.textContent=em.emoji}
-  const words=setCaptionWords(ch.name,line);
-  setStatus('speaking',`${em.emoji} ${ch.name} is speaking (${emotion})…`);
-  if(extra==="share"){const sh=document.getElementById('shareCard');sh.style.display='block';
-   sh.innerHTML=`<small>📊 Screen share · ${ch.name}</small><div class="big">${earnDisplay()}</div><small>This month's earnings · +157% vs last month</small>`;
-   setTimeout(()=>sh.style.display='none',7000)}
-  if(extra==="hire"&&!document.getElementById('tile-'+ch.id)){
-   chars.push(ch);document.getElementById('grid').insertAdjacentHTML('beforeend',tileHTML(ch));
-   assignVoices();markSpeaking(ch.id);
-   const t2=document.getElementById('tile-'+ch.id);if(t2)t2.classList.add('emo-'+emotion)}
-  history.push({who:ch.name,line});
-  await wait(em.pause);
-  if(!('speechSynthesis' in window)){setTimeout(res,1400);return}
-  const u=new SpeechSynthesisUtterance(speakable(line));
-  u.lang=(voiceFor(ch)&&voiceFor(ch).lang)||'en-US';
-  u.pitch=Math.min(2,Math.max(0.1,ch.pitch*em.pitch));
-  u.rate=Math.min(2,Math.max(0.5,ch.rate*em.rate));
-  u.volume=em.vol;
-  const v=voiceFor(ch);if(v)u.voice=v;
-  /* mouth + caption sync: boundary events when available, timer fallback */
-  const mouthEl=tile?tile.querySelector('.mouth'):null;
-  let wordIdx=0,boundarySeen=false,finished=false;
-  const flap=setInterval(()=>{mouthH=6+Math.random()*17;
-   if(mouthEl)mouthEl.style.height=mouthH+'px'},95);
-  const estMs=Math.max(900,line.length*62/(ch.rate*em.rate));
-  const wordTimer=setInterval(()=>{if(boundarySeen)return;
-   highlightWord(Math.min(words.length-1,wordIdx++))},estMs/words.length);
-  u.onboundary=e=>{if(e.charIndex===undefined)return;boundarySeen=true;
-   const upto=line.slice(0,e.charIndex).split(/\s+/).length-1;
-   highlightWord(Math.max(0,upto));
-   mouthH=16+Math.random()*8;if(mouthEl)mouthEl.style.height=mouthH+'px'};
-  const fin=()=>{if(finished)return;finished=true;clearInterval(flap);clearInterval(wordTimer);
-   mouthH=6;if(mouthEl)mouthEl.style.height='6px';highlightWord(words.length);res()};
-  u.onend=fin;u.onerror=fin;
-  setTimeout(fin,Math.max(3000,line.length*130));
-  speechSynthesis.speak(u);
- });
-}
+const SCEN={meeting:"🤝 Team Meeting",earnings:"💰 Earnings Report",hire:"🆕 New Hire Joins"};
+const EMOJI={neutral:"😐",happy:"😊",excited:"🤩",angry:"😠",surprised:"😲",sad:"😢",whisper:"🤫",proud:"😌",nervous:"😬"};
+let teamKey="creator",scenKey="earnings",boss="Shayan",chars=[],history=[];
+let inCall=false,speaking=false,thinking=false,lastSpokenText="",silenceTimer=null;
+let actx,analyser,mixDest,micStream=null,recorder=null,recChunks=[],recording=false;
+const $=id=>document.getElementById(id);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function teamSays(lines,myGen){
- teamTalking=true;startListening(); /* mic ON rehta hai — boss beech mein bol sakta hai (barge-in) */
- for(const [ch,line,extra,emotion] of lines){
-  if(!callOn||myGen!==gen)break;
-  await speakLine(ch,line,extra,emotion);
-  await wait(280);
- }
- teamTalking=false;markSpeaking(null);
- if(callOn&&myGen===gen){startListening();armPrompt()}
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function opts(el,obj,cur,cb){el.innerHTML="";Object.entries(obj).forEach(([k,v])=>{
+  const b=document.createElement("button");b.className="opt"+(k===cur?" sel":"");
+  b.textContent=v.name||v;b.onclick=()=>{cb(k);opts(el,obj,k,cb)};el.appendChild(b);});}
+opts($("teamOpts"),TEAMS,teamKey,k=>teamKey=k);
+opts($("scenOpts"),SCEN,scenKey,k=>scenKey=k);
+function setStatus(mode,text){$("dot").className="dot "+mode;$("statusText").textContent=text;}
+function caption(html){$("caption").innerHTML=html;}
+function buildGrid(){
+  const g=$("grid");g.innerHTML="";
+  chars.forEach(c=>{
+    const d=document.createElement("div");d.className="tile";d.id="tile-"+c.id;
+    d.innerHTML=`<span class="emo" id="emo-${c.id}"></span><span class="face">${c.face}</span><div class="mouth" id="mouth-${c.id}"></div><div class="name">${c.name}</div><div class="role">${c.role}</div>`;
+    g.appendChild(d);
+  });
+  const b=document.createElement("div");b.className="tile";b.id="bossTile";
+  b.innerHTML=`<video id="bossVideo" autoplay muted playsinline></video><div class="name">👑 ${esc(boss)}</div><div class="role">The Boss (you)</div>`;
+  g.appendChild(b);
+  if(micStream)$("bossVideo").srcObject=micStream;
 }
-
-/* ---------- speech in (continuous recognition) ---------- */
-let recog=null,listening=false,wantListen=false,finalBuf="",interimBuf="",restartAt=0;
-const LANGS=['en-US','en-IN','en-GB','ur-PK'];let langIdx=0,noResultCount=0,lastHeard='',micState='off',lastErr='';
-function micDebug(extra){let el;try{el=document.getElementById('micDebug')}catch(e){return}if(!el)return;try{void micState}catch(e){return}
- el.innerHTML='🎤 Mic: <b style="color:#fff">'+micState+'</b> · Language: '+LANGS[langIdx]+(lastErr?' · <span style="color:#ff8f9d">'+lastErr+'</span>':'')+'<br>👂 Heard: <b style="color:#ffd60a">'+(lastHeard||'— nothing yet, speak —')+'</b>'+'<br>🎙 Voices: '+Object.entries(assignedVoices).map(([k,v])=>k+': '+v.name.replace(/Microsoft |Google /,'')).join(' · ')+(extra?'<br>'+extra:'')}
-function nextLang(why){if(langIdx<LANGS.length-1){langIdx++;noResultCount=0;lastErr='language switched ('+why+')';if(recog)recog.lang=LANGS[langIdx];micDebug()}else{lastErr='no language is working — check Chrome + internet';micDebug()}}
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-function setupRecog(){
- if(!SR)return false;
- recog=new SR();
- recog.continuous=true;recog.interimResults=true;recog.maxAlternatives=1;
- recog.lang=LANGS[langIdx];
- recog.onstart=()=>{listening=true;micState='ON, listening';micDebug()};
- recog.onaudiostart=()=>{micState='ON, hearing audio';micDebug()};
- recog.onspeechstart=()=>{micState='HEARD YOU SPEAK!';micDebug()};
- recog.onresult=e=>{noResultCount=0;lastErr='';
-  let interim="";
-  for(let i=e.resultIndex;i<e.results.length;i++){
-   const r=e.results[i];
-   if(r.isFinal)finalBuf+=r[0].transcript+" ";
-   else interim+=r[0].transcript;
-  }
-  interimBuf=interim;
-  const heard=(finalBuf+interim).trim();
-  if(heard&&teamTalking){
-   /* echo guard: team ki apni awaaz speaker se mic mein aaye to ignore */
-   const hw=norm(heard).trim().split(/\s+/).filter(w=>w.length>2);
-   const lw=norm(currentLine);
-   const echo=hw.length&&hw.every(w=>lw.includes(' '+w+' '));
-   if(echo){finalBuf="";interimBuf="";return}
-   if(heard.length>=4){speechSynthesis.cancel();teamTalking=false;gen++}
-   else return;
-  }
-  if(heard){lastHeard=heard;micState='heard you!';micDebug();markSpeaking('boss');setCaption(boss,heard,true);
-   setStatus('listening','🎤 Listening… keep talking');armSilence()}
- };
- recog.onerror=e=>{
-  lastErr='error: '+e.error;micDebug();
-  if(e.error==='not-allowed'||e.error==='service-not-allowed'){
-   wantListen=false;micState='permission denied';
-   setStatus('','🎤 Mic permission denied — allow the mic in your browser, or type below.');micDebug();
-   return}
-  if(e.error==='language-not-supported'){nextLang('not on this phone');return}
-  if(e.error==='audio-capture'){micState='mic is busy in another app';micDebug();return}
-  if(e.error==='no-speech'){noResultCount++;if(noResultCount>=3)nextLang('could not understand');return}
-  if(e.error==='network'){lastErr='internet needed for voice recognition';micDebug();return}
- };
- recog.onend=()=>{
-  listening=false;if(wantListen)micState='restarting…';micDebug();
-  if(wantListen&&callOn&&!teamTalking){
-   const delay=Math.max(60,350-(Date.now()-restartAt));
-   setTimeout(()=>{if(wantListen&&callOn&&!teamTalking)startListening()},delay);
-  }
- };
- return true;
+async function fetchLines(payload){
+  const r=await fetch(API+"/chat",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({team:teamKey,scenario:scenKey,boss,history,...payload})});
+  if(!r.ok)throw new Error("chat "+r.status);
+  return (await r.json()).lines;
 }
-function startListening(){
- if(!recog||listening||teamTalking||!callOn)return;
- wantListen=true;
- try{recog.lang=LANGS[langIdx];recog.start();listening=true;restartAt=Date.now();micState='turning ON…';micDebug();
-  setStatus('listening','🎤 Listening — speak, boss, we are ready');
- }catch(e){lastErr='start fail: '+e.message;micDebug()}
+async function fetchAudio(line){
+  const r=await fetch(API+"/tts",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({text:line.text,voice:line.voice,emotion:line.emotion})});
+  if(!r.ok)throw new Error("tts "+r.status);
+  return await r.blob();
 }
-function stopListening(){
- wantListen=false;
- if(recog&&listening){try{recog.stop()}catch(e){}}
- listening=false;
+function playAudio(blob,line){
+  return new Promise(async resolve=>{
+    const c=chars.find(x=>x.id===line.who)||chars[0];
+    const tile=$("tile-"+c.id),mouth=$("mouth-"+c.id);
+    document.querySelectorAll(".tile").forEach(t=>t.classList.remove("speaking"));
+    if(tile)tile.classList.add("speaking");
+    const emo=$("emo-"+c.id);if(emo)emo.textContent=EMOJI[line.emotion]||"";
+    const words=line.text.split(/\s+/);
+    caption(`<b>${c.name}:</b> `+words.map(w=>`<span class="w">${esc(w)}</span>`).join(" "));
+    const spans=[...$("caption").querySelectorAll(".w")];
+    const url=URL.createObjectURL(blob);
+    const audio=new Audio(url);
+    const src=actx.createMediaElementSource(audio);
+    src.connect(analyser);analyser.connect(actx.destination);
+    if(mixDest)src.connect(mixDest);
+    const data=new Uint8Array(analyser.frequencyBinCount);let raf;
+    const tick=()=>{
+      analyser.getByteFrequencyData(data);
+      let sum=0;for(let i=2;i<40;i++)sum+=data[i];
+      const amp=Math.min(1,(sum/38)/140);
+      if(mouth)mouth.style.transform=`scaleY(${1+amp*3.2}) scaleX(${1-amp*.25})`;
+      if(audio.duration&&isFinite(audio.duration)){
+        const idx=Math.min(spans.length-1,Math.floor(audio.currentTime/audio.duration*spans.length));
+        spans.forEach((s,i)=>s.classList.toggle("on",i<=idx));
+      }
+      raf=requestAnimationFrame(tick);
+    };
+    audio.onended=audio.onerror=()=>{
+      cancelAnimationFrame(raf);
+      if(mouth)mouth.style.transform="";
+      if(tile)tile.classList.remove("speaking");
+      URL.revokeObjectURL(url);resolve();
+    };
+    lastSpokenText=line.text.toLowerCase();
+    history.push({who:line.who,text:line.text});
+    try{await audio.play();tick();}catch(e){audio.onended();}
+  });
+}
+async function speakLines(lines){
+  speaking=true;stopListening();setStatus("speak","Team is speaking…");
+  const blobs=lines.map(l=>fetchAudio(l).catch(()=>null));
+  for(let i=0;i<lines.length;i++){
+    if(!inCall)break;
+    const blob=await blobs[i];
+    if(blob)await playAudio(blob,lines[i]);
+    else{caption(`<b>${lines[i].who}:</b> ${esc(lines[i].text)}`);history.push({who:lines[i].who,text:lines[i].text});await wait(1400);}
+    await wait(180);
+  }
+  speaking=false;
+  if(inCall){await wait(450);startListening();armSilence();}
+}
+async function teamTurn(payload){
+  if(thinking||speaking||!inCall)return;
+  thinking=true;setStatus("think","Team is thinking…");caption("💭 …");
+  try{
+    const lines=await fetchLines(payload);
+    thinking=false;await speakLines(lines);
+  }catch(e){
+    thinking=false;
+    caption("⚠️ Connection hiccup — say something and the team will reply.");
+    if(inCall){startListening();armSilence();}
+  }
 }
 function armSilence(){
- clearTimeout(silenceTimer);
- silenceTimer=setTimeout(()=>{
-  const text=(finalBuf+" "+interimBuf).trim();
-  finalBuf="";interimBuf="";
-  if(text.length>=2)bossSpoke(text);
- },950);
+  clearTimeout(silenceTimer);
+  silenceTimer=setTimeout(()=>{if(inCall&&!speaking&&!thinking)teamTurn({});},14000);
 }
-function armPrompt(){
- clearTimeout(promptTimer);
- promptTimer=setTimeout(async()=>{
-  if(!callOn||teamTalking)return;
-  const myGen=++gen;
-  if(!sceneDone){await runScene(myGen);return}
-  const p=pick(PROMPTS());
-  await teamSays([p],myGen);
- },14000);
+let recog=null,listening=false,endpointTimer=null;
+function startListening(){
+  if(!inCall||speaking||thinking||listening)return;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){setStatus("listen","Voice input needs Chrome.");return;}
+  recog=new SR();recog.lang="en-US";recog.continuous=true;recog.interimResults=true;
+  recog.onresult=ev=>{
+    let final="",inter="";
+    for(let i=ev.resultIndex;i<ev.results.length;i++){
+      const r=ev.results[i];
+      if(r.isFinal)final+=r[0].transcript;else inter+=r[0].transcript;
+    }
+    const heard=(final||inter).trim();
+    if(heard){$("heard").textContent="🎤 You: "+heard;caption(`<b>${esc(boss)}:</b> ${esc(heard)}`);}
+    clearTimeout(endpointTimer);
+    if(final.trim())endpointTimer=setTimeout(()=>bossSaid(final.trim()),350);
+    else if(inter.trim().length>2)endpointTimer=setTimeout(()=>bossSaid(inter.trim()),1100);
+  };
+  recog.onerror=e=>{
+    listening=false;
+    if(e.error==="not-allowed")setStatus("think","Microphone blocked — allow mic in Chrome site settings.");
+    else if(inCall&&!speaking&&!thinking)setTimeout(startListening,700);
+  };
+  recog.onend=()=>{listening=false;if(inCall&&!speaking&&!thinking)setTimeout(startListening,350);};
+  try{recog.start();listening=true;setStatus("listen","Listening… just talk, boss.");}catch(e){}
 }
-
-/* ---------- conversation flow ---------- */
-async function runScene(myGen){
- const bs=beats();
- while(beatIdx<bs.length){
-  if(!callOn||myGen!==gen)return;
-  const beat=bs[beatIdx++];
-  await teamSays([beat],myGen);
-  if(!callOn||myGen!==gen)return;
-  /* pause so boss can jump in; silence -> next beat automatically */
-  const interrupted=await waitBossWindow(3600,myGen);
-  if(interrupted)return;
- }
- sceneDone=true;
- if(callOn&&myGen===gen){
-  await teamSays([[chars[0],`${boss}, the scene is done. Now you speak, the team is listening. Ask us anything.`,"","happy"]],myGen);
- }
+function stopListening(){
+  clearTimeout(endpointTimer);
+  if(recog){try{recog.onend=null;recog.onerror=null;recog.stop();}catch(e){}recog=null;}
+  listening=false;
 }
-let bossWindowResolve=null;
-function waitBossWindow(ms,myGen){
- return new Promise(res=>{
-  const t=setTimeout(()=>{bossWindowResolve=null;res(false)},ms);
-  bossWindowResolve=()=>{clearTimeout(t);bossWindowResolve=null;res(true)};
- });
+function bossSaid(text){
+  const t=text.trim();
+  if(!inCall||speaking||thinking)return;
+  if(t.length<3)return;
+  if(/^(uh|um|hmm|ah|oh|eh|mm+)[.!?]*$/i.test(t))return;
+  const norm=t.toLowerCase().replace(/[^a-z ]/g,"");
+  if(lastSpokenText&&norm.length>8&&lastSpokenText.includes(norm))return;
+  stopListening();clearTimeout(silenceTimer);
+  history.push({who:boss,text:t});
+  $("heard").textContent="🎤 Heard: "+t;
+  teamTurn({bossSaid:t});
 }
-async function bossSpoke(text){
- if(!callOn)return;teamTalking=false;speechSynthesis.cancel();
- clearTimeout(promptTimer);
- if(bossWindowResolve)bossWindowResolve();
- const myGen=++gen;
- bossTurns++;
- const intent=detectIntent(text);
- intentCount[intent]=(intentCount[intent]||0)+1;
- lastIntent=intent;history.push({who:boss,line:text});
- markSpeaking('boss');setCaption(boss,text);
- setStatus('thinking','🤔 The team is thinking…');
- stopListening();
- await wait(450+Math.random()*450);
- if(!callOn||myGen!==gen)return;
- await teamSays(replyFor(intent,text),myGen);
- /* if scene unfinished and boss went quiet, scene resumes via prompt timer */
+$("startBtn").onclick=async()=>{
+  boss=$("bossName").value.trim()||"Boss";
+  chars=[...TEAMS[teamKey].chars];
+  if(scenKey==="hire")chars.push(TEAMS[teamKey].hire);
+  history=[];inCall=true;
+  $("setup").style.display="none";$("call").style.display="block";
+  actx=new (window.AudioContext||window.webkitAudioContext)();
+  analyser=actx.createAnalyser();analyser.fftSize=256;
+  mixDest=actx.createMediaStreamDestination();
+  try{micStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});}
+  catch(e){try{micStream=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e2){}}
+  buildGrid();
+  if(micStream&&micStream.getAudioTracks().length){
+    try{actx.createMediaStreamSource(new MediaStream(micStream.getAudioTracks())).connect(mixDest);}catch(e){}
+  }
+  setStatus("think","Team joining the call…");
+  teamTurn({opening:true});
+};
+$("endBtn").onclick=()=>{
+  inCall=false;stopListening();clearTimeout(silenceTimer);
+  if(recording)stopRecording();
+  if(micStream)micStream.getTracks().forEach(t=>t.stop());
+  $("call").style.display="none";$("setup").style.display="block";
+};
+$("recBtn").onclick=()=>recording?stopRecording():startRecording();
+function startRecording(){
+  const canvas=document.createElement("canvas");canvas.width=540;canvas.height=960;
+  const ctx=canvas.getContext("2d");
+  const draw=()=>{
+    if(!recording)return;
+    ctx.fillStyle="#141830";ctx.fillRect(0,0,540,960);
+    ctx.fillStyle="#ffd34d";ctx.font="bold 30px sans-serif";ctx.textAlign="center";
+    ctx.fillText("🎬 "+TEAMS[teamKey].name,270,50);
+    chars.forEach((c,i)=>{
+      const x=30+(i%2)*255,y=90+Math.floor(i/2)*300;
+      const speakingNow=$("tile-"+c.id)?.classList.contains("speaking");
+      ctx.fillStyle="#232a4d";ctx.strokeStyle=speakingNow?"#2ee66b":"#333c72";ctx.lineWidth=5;
+      ctx.beginPath();ctx.roundRect(x,y,235,270,20);ctx.fill();ctx.stroke();
+      ctx.font="90px sans-serif";ctx.fillText(c.face,x+117,y+130);
+      ctx.fillStyle="#fff";ctx.font="bold 26px sans-serif";ctx.fillText(c.name,x+117,y+200);
+      ctx.fillStyle="#aab";ctx.font="19px sans-serif";ctx.fillText(c.role,x+117,y+232);
+    });
+    ctx.fillStyle="#fff";ctx.font="24px sans-serif";
+    wrapText(ctx,$("caption").textContent,270,800,480,32);
+    requestAnimationFrame(draw);
+  };
+  const stream=canvas.captureStream(30);
+  mixDest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+  recorder=new MediaRecorder(stream,{mimeType:MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")?"video/webm;codecs=vp9,opus":"video/webm"});
+  recChunks=[];recorder.ondataavailable=e=>e.data.size&&recChunks.push(e.data);
+  recorder.onstop=()=>{
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob(recChunks,{type:"video/webm"}));
+    a.download="ai-team-reel.webm";a.click();
+  };
+  recording=true;recorder.start();draw();
+  $("recBtn").textContent="⏹ Stop + Download Reel";
 }
-document.getElementById('bossText').addEventListener('keydown',e=>{
- if(e.key==='Enter'&&e.target.value.trim()){bossSpoke(e.target.value.trim());e.target.value=''}});
-
-/* ---------- call setup ---------- */
-function tileHTML(ch){return `<div class="tile" id="tile-${ch.id}"><div class="face">${ch.emoji}</div><div class="brows"></div><div class="mouth"></div><div class="emo">😊</div><div class="voiceTag" id="voice-${ch.id}">🎙 voice…</div>
-<div class="name">${ch.name} <small>· ${ch.role}</small></div><div class="mic">🎤</div></div>`}
-async function startCall(){
- boss=document.getElementById('bossName').value.trim()||"Boss";
- chars=[...TEAMS[teamKey].chars];
- beatIdx=0;sceneDone=false;bossTurns=0;intentCount={};history=[];gen++;
- document.getElementById('setup').style.display='none';
- document.getElementById('call').style.display='block';
- document.getElementById('callTitle').textContent=TEAMS[teamKey].name+" · "+SCEN[scenKey].name;
- document.getElementById('grid').innerHTML=
-  `<div class="tile" id="tile-boss"><div class="face">😎</div><div class="mouth"></div>
-   <div class="name">${boss} <small>· Boss</small></div><div class="mic">👑</div></div>`+chars.map(tileHTML).join('');
- callOn=true;loadVoices();assignVoices();
- setCaption("System","Call connected…");
- setStatus('thinking','📞 Connecting…');
- /* CRITICAL: recognition must start inside the click gesture, BEFORE any
-    await/TTS, and we must NOT hold a getUserMedia audio stream open —
-    on Android that blocks SpeechRecognition (audio-capture / silent no-result).
-    Camera is video-only; mic audio is grabbed only while recording. */
- const hasSR=setupRecog();
- if(hasSR){wantListen=true;startListening()}
- else{micState='no voice in this browser';lastErr='open Chrome';micDebug();
-  setStatus('','⚠️ Voice listening is not available in this browser — open Chrome, or type below.')}
- try{stream=await navigator.mediaDevices.getUserMedia({video:true});showCam()}
- catch(e){stream=null}
- const myGen=gen;
- await wait(700);
- runScene(myGen);
+function stopRecording(){recording=false;if(recorder&&recorder.state!=="inactive")recorder.stop();
+  $("recBtn").textContent="⏺ Record Reel";}
+function wrapText(ctx,text,x,y,maxW,lh){
+  const words=text.split(/\s+/);let line="",yy=y;
+  for(const w of words){const test=line?line+" "+w:w;
+    if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,yy);line=w;yy+=lh;}else line=test;}
+  if(line)ctx.fillText(line,x,yy);
 }
-function showCam(){if(!stream||!stream.getVideoTracks().length)return;
- const t=document.getElementById('tile-boss');
- t.innerHTML=`<video id="bossVid" autoplay muted playsinline></video><div class="name">${boss} <small>· Boss</small></div><div class="mic">👑</div>`;
- document.getElementById('bossVid').srcObject=stream}
-document.getElementById('startBtn').onclick=startCall;
-document.getElementById('camBtn').onclick=async()=>{
- const vid=document.getElementById('bossVid');
- if(vid&&stream){stream.getVideoTracks().forEach(t=>t.stop());
-  document.getElementById('tile-boss').innerHTML=`<div class="face">😎</div><div class="mouth"></div><div class="name">${boss} <small>· Boss</small></div><div class="mic">👑</div>`}
- else{try{const s=await navigator.mediaDevices.getUserMedia({video:true});
-   if(stream)s.getVideoTracks().forEach(t=>stream.addTrack(t));else stream=s;
-   showCam()}catch(e){alert("Camera permission denied — the call works without a camera too.")}}};
-document.getElementById('endBtn').onclick=()=>{
- callOn=false;gen++;stopListening();speechSynthesis.cancel();
- clearTimeout(silenceTimer);clearTimeout(promptTimer);
- if(recorder&&recorder.state!=="inactive")stopRec();
- if(stream)stream.getTracks().forEach(t=>t.stop());
- location.reload()};
-
-/* ---------- 9:16 canvas compositor + recording ---------- */
-function drawComp(){
- const cv=document.getElementById('comp'),x=cv.getContext('2d');
- x.fillStyle='#0b0f1a';x.fillRect(0,0,540,960);
- x.fillStyle='#ffd60a';x.font='bold 26px system-ui';x.textAlign='center';
- x.fillText('🎬 '+TEAMS[teamKey].name,270,44);
- const all=[{id:'boss',name:boss,role:'Boss',emoji:'😎'},...chars];
- const cols=2,tw=254,th=318,gap=12,ox=14,oy=64;
- all.slice(0,6).forEach((ch,i)=>{
-  const px=ox+(i%cols)*(tw+gap),py=oy+Math.floor(i/cols)*(th+gap);
-  x.fillStyle='#151c2e';roundRect(x,px,py,tw,th,20);x.fill();
-  if(speakingId===ch.id){x.strokeStyle='#2ed573';x.lineWidth=5;roundRect(x,px,py,tw,th,20);x.stroke()}
-  const vid=document.getElementById('bossVid');
-  if(ch.id==='boss'&&vid&&vid.videoWidth){x.save();roundRect(x,px,py,tw,th,20);x.clip();
-   x.drawImage(vid,px,py,tw,th);x.restore()}
-  else{x.font='110px system-ui';x.textAlign='center';x.fillText(ch.emoji,px+tw/2,py+170);
-   if(speakingId===ch.id){x.fillStyle='#5b2c1e';const mh=mouthH*1.4;
-    x.beginPath();x.ellipse(px+tw/2,py+196,20,mh/2,0,0,7);x.fill()}}
-  x.fillStyle='#000000aa';roundRect(x,px+10,py+th-44,tw-20,34,17);x.fill();
-  x.fillStyle='#fff';x.font='bold 19px system-ui';x.textAlign='left';
-  x.fillText(ch.name+' · '+ch.role,px+24,py+th-20)});
- x.fillStyle='#000000d9';roundRect(x,14,852,512,92,16);x.fill();
- x.fillStyle='#ffd60a';x.font='bold 21px system-ui';x.textAlign='left';
- wrapText(x,(currentSpeaker?currentSpeaker+': ':'')+currentLine,30,884,480,26,3);
-}
-function roundRect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
-function wrapText(x,text,px,py,maxW,lh,maxLines){const words=text.split(' ');let line='',n=0;
- for(const w of words){const t=line?line+' '+w:w;
-  if(x.measureText(t).width>maxW&&line){x.fillText(line,px,py+n*lh);line=w;if(++n>=maxLines)return}else line=t}
- if(line&&n<maxLines)x.fillText(line,px,py+n*lh)}
-async function startRec(){
- const cv=document.getElementById('comp');drawComp();
- compTimer=setInterval(drawComp,66);
- const tracks=[...cv.captureStream(15).getVideoTracks()];
- try{const mic=await navigator.mediaDevices.getUserMedia({audio:true});
-  mic.getAudioTracks().forEach(t=>tracks.push(t));window._recMic=mic}catch(e){}
- recChunks=[];recorder=new MediaRecorder(new MediaStream(tracks),{mimeType:MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm'});
- recorder.ondataavailable=e=>e.data.size&&recChunks.push(e.data);
- recorder.onstop=()=>{clearInterval(compTimer);
-  if(window._recMic){window._recMic.getTracks().forEach(t=>t.stop());window._recMic=null}
-  const blob=new Blob(recChunks,{type:'video/webm'}),a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download='ai-team-reel.webm';a.click()};
- recorder.start();recStart=Date.now();
- document.getElementById('recDot').style.visibility='visible';
- document.getElementById('recBtn').textContent='⏹️ Stop + Download';
- recTimer=setInterval(()=>{const s=Math.floor((Date.now()-recStart)/1000);
-  document.getElementById('recTime').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-  if(s>=120)stopRec()},500);
-}
-function stopRec(){clearInterval(recTimer);document.getElementById('recDot').style.visibility='hidden';
- document.getElementById('recBtn').textContent='⏺️ Record Reel';
- if(recorder&&recorder.state!=="inactive")recorder.stop()}
-document.getElementById('recBtn').onclick=()=>{recorder&&recorder.state==="recording"?stopRec():startRec()};
 </script></body></html>
