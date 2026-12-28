@@ -48,64 +48,93 @@ label{font-size:12px;letter-spacing:.12em;color:#8fa0c0;text-transform:uppercase
 .hint{color:#8fa0c0;font-size:12px;margin-top:12px;line-height:1.55;text-align:center}
 #shareCard{display:none;background:#fff;color:#111;border-radius:16px;padding:16px;margin-top:12px;text-align:center}
 #shareCard .big{font-size:34px;font-weight:900;color:#0a7d3b}
+
+/* emotions + sync */
+.tile .emo{position:absolute;top:10px;right:10px;font-size:24px;opacity:0;transform:scale(.5);transition:all .2s}
+.tile.speaking .emo{opacity:1;transform:scale(1)}
+.tile .brows{position:absolute;left:50%;top:34%;transform:translateX(-50%);width:64px;height:10px;opacity:0;transition:opacity .2s}
+.tile.speaking .brows{opacity:1}
+.tile .brows:before,.tile .brows:after{content:"";position:absolute;top:0;width:24px;height:6px;background:#2b1a10;border-radius:99px;transition:transform .18s}
+.tile .brows:before{left:0}.tile .brows:after{right:0}
+.tile.emo-angry .brows:before{transform:rotate(24deg) translateY(3px)}
+.tile.emo-angry .brows:after{transform:rotate(-24deg) translateY(3px)}
+.tile.emo-sad .brows:before{transform:rotate(-20deg)}
+.tile.emo-sad .brows:after{transform:rotate(20deg)}
+.tile.emo-surprised .brows:before,.tile.emo-surprised .brows:after{transform:translateY(-7px)}
+.tile.emo-happy .mouth,.tile.emo-excited .mouth{border-radius:0 0 99px 99px;background:#7a3520}
+.tile.emo-sad .mouth{border-radius:99px 99px 0 0}
+.tile.emo-surprised .mouth{width:18px;border-radius:50%}
+.tile.emo-angry{border-color:#ff4757!important}
+.tile.speaking.emo-excited .face{animation:bob .16s infinite alternate}
+.tile.speaking.emo-happy .face{animation:bob .3s infinite alternate}
+.tile.speaking.emo-angry .face{animation:shake .12s infinite alternate}
+.tile.speaking.emo-sad .face{animation:droop 1.2s infinite alternate}
+.tile.speaking.emo-whisper .face{animation:bob .5s infinite alternate}
+.tile.speaking .mouth{animation:none;transition:height .07s}
+@keyframes shake{from{transform:translateX(-3px)}to{transform:translateX(3px)}}
+@keyframes droop{from{transform:translateY(2px) rotate(-2deg)}to{transform:translateY(7px) rotate(2deg)}}
+#caption .w{opacity:.45;transition:opacity .1s}
+#caption .w.on{opacity:1;color:#ffd60a;font-weight:700}
+#caption .w.done{opacity:.9}
+.voiceTag{position:absolute;left:10px;top:10px;background:#000a;padding:3px 8px;border-radius:99px;font-size:10px;color:#9fb0d0;max-width:65%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style></head><body><div class="wrap">
 
 <div id="setup">
-<h1>Apni <span>AI Team</span> ke Boss bano 🎬</h1>
-<p class="sub">Team aur scenario select karo, call start karo — phir bas <b>bolte raho</b>. Team khud sunegi, khud jawab degi, aapas mein bhi baat karegi. Koi button dabane ki zaroorat nahi.</p>
-<label>1 · Team select karo</label>
+<h1>Be the Boss of your <span>AI Team</span> 🎬</h1>
+<p class="sub">Pick a team and scenario, start the call, then just <b>keep talking</b>. The team listens, answers, and talks among themselves. No buttons to press.</p>
+<label>1 · Pick your team</label>
 <div class="cards" id="teamCards"></div>
-<label>2 · Scenario select karo</label>
+<label>2 · Pick a scenario</label>
 <div class="cards" id="scenCards"></div>
-<label>3 · Tumhara naam (Boss)</label>
+<label>3 · Your name (Boss)</label>
 <input id="bossName" value="Boss" maxlength="20" style="width:100%;background:#151c2e;border:2px solid #232f4d;color:#fff;border-radius:14px;padding:13px 15px;font-size:16px;outline:none">
-<button class="btn" id="startBtn">📹 Live Call Start Karo</button>
-<p class="hint">🎧 Headphones laga lo to team ki awaaz mic mein nahi jayegi, baat bilkul saaf hogi.<br>Chrome mein best chalta hai. Mic ki permission zaroor do — wahi is system ki jaan hai.</p>
+<button class="btn" id="startBtn">📹 Start Live Call</button>
+<p class="hint">🎧 Wear headphones so the team's voice does not enter your mic.<br>Best in Chrome. Allow the microphone — that is the heart of this system.</p>
 </div>
 
 <div id="call">
 <div class="top"><b id="callTitle">AI Team Meeting</b><span class="rec" id="recDot">● REC <span id="recTime">0:00</span></span></div>
-<div id="status"><span id="dot"></span><span id="statusText">Connect ho raha hai…</span></div>
+<div id="status"><span id="dot"></span><span id="statusText">Connecting…</span></div>
 <div class="grid" id="grid"></div>
 <div id="shareCard"></div>
-<div id="caption">Call connect ho rahi hai…</div>
-<div id="micDebug" style="background:#10182b;border:1px dashed #2c3a5e;border-radius:12px;padding:9px 12px;margin-top:10px;font-size:12.5px;color:#9fb0d0;line-height:1.5">🎤 Mic: check ho raha hai…</div>
+<div id="caption">Call is connecting…</div>
+<div id="micDebug" style="background:#10182b;border:1px dashed #2c3a5e;border-radius:12px;padding:9px 12px;margin-top:10px;font-size:12.5px;color:#9fb0d0;line-height:1.5">🎤 Mic: checking…</div>
 <div class="controls">
 <button class="btn" id="recBtn">⏺️ Record Reel</button>
 <button class="btn btn2" id="camBtn">📷 Camera</button>
-<button class="btn btn2" id="endBtn">📞 Khatam</button>
+<button class="btn btn2" id="endBtn">📞 End</button>
 </div>
-<div id="bossRow"><input id="bossText" placeholder="Mic na chale to yahan type kar do…"></div>
-<p class="hint">Upar 🎤 wali line mein dikhega ke mic ne kya suna. Bas bolo — team sun kar khud jawab degi. Chup raho ge to scene khud aage barhega.<br>Recording 9:16 reel size mein download hogi, captions ke saath.</p>
+<div id="bossRow"><input id="bossText" placeholder="Type here if the mic does not work…"></div>
+<p class="hint">The 🎤 line above shows what the mic heard and each character's voice. Just speak — the team answers on its own.<br>Recording downloads in 9:16 reel size with captions.</p>
 </div>
 </div>
 <canvas id="comp" width="540" height="960" style="display:none"></canvas>
 
 <script>
 const TEAMS={
- creator:{name:"Creator Team",desc:"Instagram, Facebook, thumbnail aur editor — reel wali team",chars:[
-  {id:"chiku",name:"Chiku",role:"Instagram",emoji:"🦊",pitch:1.5,rate:1.08},
-  {id:"golu",name:"Golu",role:"Facebook",emoji:"🐼",pitch:.72,rate:.94},
-  {id:"pintu",name:"Pintu",role:"Thumbnails",emoji:"🦉",pitch:1.25,rate:1.16},
-  {id:"munna",name:"Munna",role:"Video Editor",emoji:"🐺",pitch:.9,rate:1.0}],
-  hire:{id:"bablu",name:"Bablu",role:"Brand Deals",emoji:"🐯",pitch:1.1,rate:1.03}},
- salon:{name:"Salon Team",desc:"Reception, makeup artist, hair expert aur manager",chars:[
-  {id:"zoya",name:"Zoya",role:"Reception",emoji:"🦢",pitch:1.6,rate:1.05},
-  {id:"mahnoor",name:"Mahnoor",role:"Makeup Artist",emoji:"🦚",pitch:1.4,rate:1.0},
-  {id:"ali",name:"Ali",role:"Hair Expert",emoji:"🦁",pitch:.85,rate:1.02},
-  {id:"sana",name:"Sana",role:"Manager",emoji:"🦋",pitch:1.3,rate:1.1}],
-  hire:{id:"hira",name:"Hira",role:"Nails Expert",emoji:"🐰",pitch:1.55,rate:1.08}},
- office:{name:"Office Team",desc:"Sales, accounts, marketing aur IT wala",chars:[
-  {id:"kamran",name:"Kamran",role:"Sales",emoji:"🦅",pitch:.95,rate:1.12},
-  {id:"fatima",name:"Fatima",role:"Accounts",emoji:"🦉",pitch:1.35,rate:.98},
-  {id:"usman",name:"Usman",role:"Marketing",emoji:"🦊",pitch:1.15,rate:1.16},
-  {id:"bilal",name:"Bilal",role:"IT Support",emoji:"🐢",pitch:.68,rate:.9}],
-  hire:{id:"ayesha",name:"Ayesha",role:"HR",emoji:"🐱",pitch:1.45,rate:1.05}}
+ creator:{name:"Creator Team",desc:"Instagram, Facebook, thumbnails and editor — the reel team",chars:[
+  {id:"chiku",name:"Chiku",role:"Instagram",emoji:"🦊",gender:"m",accent:"en-US",pitch:1.18,rate:1.08},
+  {id:"golu",name:"Golu",role:"Facebook",emoji:"🐼",gender:"m",accent:"en-GB",pitch:0.72,rate:0.92},
+  {id:"pintu",name:"Pintu",role:"Thumbnails",emoji:"🦉",gender:"m",accent:"en-IN",pitch:1.32,rate:1.16},
+  {id:"munna",name:"Munna",role:"Video Editor",emoji:"🐺",gender:"m",accent:"en-US",pitch:0.88,rate:1.0}],
+  hire:{id:"bablu",name:"Bablu",role:"Brand Deals",emoji:"🐯",gender:"m",accent:"en-AU",pitch:1.05,rate:1.04}},
+ salon:{name:"Salon Team",desc:"Reception, makeup artist, hair expert and manager",chars:[
+  {id:"zoya",name:"Zoya",role:"Reception",emoji:"🦢",gender:"f",accent:"en-US",pitch:1.22,rate:1.05},
+  {id:"mahnoor",name:"Mahnoor",role:"Makeup Artist",emoji:"🦚",gender:"f",accent:"en-GB",pitch:1.08,rate:0.98},
+  {id:"ali",name:"Ali",role:"Hair Expert",emoji:"🦁",gender:"m",accent:"en-IN",pitch:0.85,rate:1.02},
+  {id:"sana",name:"Sana",role:"Manager",emoji:"🦋",gender:"f",accent:"en-AU",pitch:1.15,rate:1.1}],
+  hire:{id:"hira",name:"Hira",role:"Nails Expert",emoji:"🐰",gender:"f",accent:"en-IN",pitch:1.3,rate:1.08}},
+ office:{name:"Office Team",desc:"Sales, accounts, marketing and IT",chars:[
+  {id:"kamran",name:"Kamran",role:"Sales",emoji:"🦅",gender:"m",accent:"en-US",pitch:0.95,rate:1.12},
+  {id:"fatima",name:"Fatima",role:"Accounts",emoji:"🦉",gender:"f",accent:"en-GB",pitch:1.1,rate:0.97},
+  {id:"usman",name:"Usman",role:"Marketing",emoji:"🦊",gender:"m",accent:"en-AU",pitch:1.12,rate:1.16},
+  {id:"bilal",name:"Bilal",role:"IT Support",emoji:"🐢",gender:"m",accent:"en-GB",pitch:0.68,rate:0.9}],
+  hire:{id:"ayesha",name:"Ayesha",role:"HR",emoji:"🐱",gender:"f",accent:"en-US",pitch:1.25,rate:1.05}}
 };
 const SCEN={
- meeting:{name:"Team Meeting",desc:"Roz ki meeting — report, behes aur mazaak"},
- earnings:{name:"Earnings Report",desc:"Kamai ki khabar — paisay dekh kar sab khush"},
- hire:{name:"New Hire Joins",desc:"Naya banda team mein — boss ko surprise"}
+ meeting:{name:"Team Meeting",desc:"Daily meeting — reports, arguments and jokes"},
+ earnings:{name:"Earnings Report",desc:"The money news — everyone celebrates"},
+ hire:{name:"New Hire Joins",desc:"A new member joins — surprise for the boss"}
 };
 let teamKey="creator",scenKey="meeting",boss="Boss",chars=[];
 let stream=null,recorder=null,recChunks=[],recStart=0,recTimer=null,compTimer=null;
@@ -125,38 +154,39 @@ function renderSetup(){
 }
 renderSetup();
 
-function earnAmt(){return teamKey==="salon"?"Rs 48,500":teamKey==="office"?"Rs 2,35,000":"$117.99"}
+function earnAmt(){return teamKey==="salon"?"48,500 rupees":teamKey==="office"?"235,000 rupees":"117 dollars"}
+function earnDisplay(){return teamKey==="salon"?"Rs 48,500":teamKey==="office"?"Rs 235,000":"$117.99"}
 function beats(){
  const [a,b,c,d]=chars,h=TEAMS[teamKey].hire,earn=earnAmt();
  if(scenKey==="earnings")return[
-  [a,`Assalam o alaikum ${boss}! Sab aa gaye, aaj ki report ready hai.`],
-  [b,`Boss, pehle kamai dekh lo! Is mahine ${earn} aaye hain, pichle se zyada!`,"share"],
-  [c,`Dekha ${boss}? Ye sab mere design ki wajah se hua hai!`],
-  [d,`Aur mehnat kya tumhare papa ne ki thi? Raat bhar main jaaga tha!`],
-  [a,`Laro mat dono. ${boss}, aap bas order do, agla target kya hai?`],
-  [b,`${boss}, bonus banta hai is kamai par. Team khush to kaam double!`],
-  [c,`Bonus mile ya na mile, agli video ka design main hi banaunga, best wala.`],
-  [d,`Theek hai, lekin is dafa time par bhej dena, last minute par nahi.`],
-  [a,`Done ${boss}! Kal phir report milegi, in shaa Allah is se bhi zyada.`]];
+  [a,`Good morning ${boss}! Everyone is here, and today's report is ready.`,"","happy"],
+  [b,`Boss, look at the earnings first! We made ${earn} this month. That is way more than last month!`,"share","excited"],
+  [c,`See that, ${boss}? All of this happened because of my designs!`,"","excited"],
+  [d,`Oh really? And who stayed up all night editing? Me! Your designs did not edit themselves.`,"","angry"],
+  [a,`Stop fighting, both of you. ${boss}, just give the order. What is the next target?`,"","happy"],
+  [b,`${boss}, a bonus is definitely due after these earnings. A happy team works twice as hard!`,"","excited"],
+  [c,`Bonus or no bonus, I am designing the next video. The best one yet.`,"","happy"],
+  [d,`Fine. But send it on time this time, not at the last minute.`,"","angry"],
+  [a,`Done, ${boss}! Tomorrow you will get an even bigger report, I promise.`,"","excited"]];
  if(scenKey==="hire")return[
-  [a,`Assalam o alaikum ${boss}! Sab hazir hain... ek minute, ye paanchvi awaaz kis ki hai?`],
-  [c,`Boss, maine ek naye bande ko hire kar liya hai. Kaam bohat barh gaya tha.`],
-  [h,`Ji ${boss}, main ${h.name} hoon, ${h.role} sambhalunga. Aaj hi join kiya hai.`,"hire"],
-  [b,`Arey wah! Ab mera kaam halka ho jayega. Welcome ${h.name}!`],
-  [d,`Welcome to the team. Bas ek rule hai, kaam time par, behes mere saath nahi.`],
-  [h,`${boss}, aap bas hukum karo. Pehla kaam kya dun, main ready hoon.`],
-  [a,`Dekha ${boss}, team barh gayi. Ab targets bhi baray rakhna.`],
-  [c,`Aur credit? Hire maine kiya hai, ye bhi note kar lo.`]];
+  [a,`Good morning ${boss}! Everyone is present... wait a minute. Whose voice is that?`,"","surprised"],
+  [c,`Boss, I hired someone new. The workload was getting crazy.`,"","whisper"],
+  [h,`Hello ${boss}, I am ${h.name}. I will handle ${h.role}. I joined today.`,"hire","happy"],
+  [b,`Oh wow! Now my workload will finally get lighter. Welcome, ${h.name}!`,"","excited"],
+  [d,`Welcome to the team. Only one rule here. Work on time, and do not argue with me.`,"","angry"],
+  [h,`${boss}, just give me the order. What is my first task? I am ready.`,"","excited"],
+  [a,`See that, ${boss}? The team is growing. Now set bigger targets for us.`,"","happy"],
+  [c,`And the credit? I did the hiring. Please note that down too.`,"","surprised"]];
  return[
-  [a,`Assalam o alaikum ${boss}! Team hazir hai, meeting shuru karein?`],
-  [b,`Boss, kal ka kaam complete hai. Report bhej di hai, dekh lena.`],
-  [c,`Mera design sab ko pasand aaya. Views bhi usi ki wajah se barhay.`],
-  [d,`Views design se nahi, meri editing se barhay. Sach bolo kabhi.`],
-  [a,`Bas bas, dono hero ho. ${boss}, aaj ka order kya hai?`],
-  [b,`Boss, ek request hai. Chai ka break thoda lamba kar do.`],
-  [c,`Chai baad mein, pehle aaj ka kaam decide karo, time ja raha hai.`],
-  [d,`Main ready hoon ${boss}. Jo bolo ge, aaj hi deliver kar dunga.`],
-  [a,`Perfect. ${boss} ka hukum sar aankhon par. Meeting khatam, kaam shuru!`]];
+  [a,`Good morning ${boss}! The team is ready. Shall we start the meeting?`,"","happy"],
+  [b,`Boss, yesterday's work is complete. I sent the report, please check it.`,"","happy"],
+  [c,`Everyone loved my design. The views went up because of it.`,"","excited"],
+  [d,`The views went up because of my editing, not your design. Tell the truth for once.`,"","angry"],
+  [a,`Enough, both of you are heroes. ${boss}, what is today's order?`,"","happy"],
+  [b,`Boss, one small request. Please make the tea break a little longer.`,"","whisper"],
+  [c,`Tea later. First decide today's work, time is running.`,"","surprised"],
+  [d,`I am ready, ${boss}. Whatever you say, I will deliver it today.`,"","happy"],
+  [a,`Perfect. Your wish is our command, ${boss}. Meeting over, work begins!`,"","excited"]];
 }
 
 /* ---------- dialogue engine ---------- */
@@ -165,58 +195,57 @@ function norm(t){return (" "+t.toLowerCase().replace(/[.,!?;:'"()]/g," ")+" ")}
 const INTENTS=[
  ["bye",/allah hafiz|khuda hafiz|goodbye|bye|call khatam|band karo|اللہ حافظ|خدا حافظ/],
  ["greet",/assalam|salam|hello|hi |hey|kaisay ho|kaise ho|kya haal|السلام|سلام|ہیلو/],
- ["earn",/paisa|paisay|kamai|earning|income|revenue|kitna kamaya|منافع|پیسے|کمائی/],
- ["bonus",/bonus|salary|tankhwah|tankha|increment|تنخواہ|بونس/],
- ["leave",/chutti|break|aram|rest|vacation|چھٹی|آرام/],
- ["scold",/late|der kyun|slow|sust|nikamm|kaam kyun nahi|ghalti|galti|نالائق|دیر/],
- ["praise",/shabash|great|good job|wah|zabardast|best|acha kaam|شاباش|زبردست/],
+ ["earn",/earn|money|revenue|income|profit|paisa|paisay|kamai|earning|income|revenue|kitna kamaya|منافع|پیسے|کمائی/],
+ ["bonus",/bonus|raise|pay rise|salary|tankhwah|tankha|increment|تنخواہ|بونس/],
+ ["leave",/leave|holiday|day off|chutti|break|aram|rest|vacation|چھٹی|آرام/],
+ ["scold",/late|slow|lazy|mistake|wrong|why is|der kyun|slow|sust|nikamm|kaam kyun nahi|ghalti|galti|نالائق|دیر/],
+ ["praise",/well done|amazing|excellent|shabash|great|good job|wah|zabardast|best|acha kaam|شاباش|زبردست/],
  ["hire",/hire|naya banda|nayi|new member|team barha|بھرتی/],
- ["work",/kaam|target|order|jaldi|deadline|complete karo|banao|bhejo|کام|آرڈر/],
- ["question",/kya|kyun|kab|kaise|kitna|kon|kaun|kahan|\?|کیا|کیوں|کب|کیسے/],
+ ["work",/work|task|finish|deliver|kaam|target|order|jaldi|deadline|complete karo|banao|bhejo|کام|آرڈر/],
+ ["question",/what|why|when|how|who|where|kya|kyun|kab|kaise|kitna|kon|kaun|kahan|\?|کیا|کیوں|کب|کیسے/],
 ];
 function detectIntent(t){const n=norm(t);for(const [name,re] of INTENTS)if(re.test(n))return name;return "chat"}
 function replyFor(intent,text){
  const [a,b,c,d]=chars,h=TEAMS[teamKey].hire,earn=earnAmt();
  const again=(intentCount[intent]||0)>1;
  const R={
-  greet:[[a,pick([`Walaikum assalam ${boss}! Team hazir hai, hukum karo.`,`Assalam o alaikum ${boss}! Aaj mood kaisa hai, kaam shuru karein?`])],
-         [b,pick([`Salam ${boss}! Main to kab se ready baitha hoon.`,`Walaikum assalam! Chai pi li boss, ab full energy hai.`])]],
-  earn:[[b,pick([`Boss, is mahine ${earn} aaye hain. Pichle mahine se saaf zyada hai.`,`Kamai ki report ready hai ${boss} — ${earn}, aur graph upar ja raha hai.`])],
-        [c,`Aur ye kamai mere design ke baghair mumkin nahi thi, ye bhi note kar lo.`],
-        [d,`Design chhoro, editing ne video chalayi hai. Credit aadha aadha, theek hai?`]],
-  bonus:[[b,again?`Boss, bonus ki baat phir aa gayi. Team intezaar mein hai, aaj faisla kar do.`:`Bonus! Boss, kamai ${earn} hui hai, team ka haq banta hai.`],
-         [a,`Boss, bonus mile to agla mahina is se double kar ke dikhayenge.`]],
-  leave:[[b,pick([`Boss, ek din ki chutti mil jaye to team fresh ho jayegi. Soch lo.`,`Chutti? Boss, kaam khatam karke dunga, phir ek din aram.`])],
-         [d,`Chutti isay do boss, main kaam sambhal lunga. Main to machine hoon.`]],
-  scold:[[d,pick([`Sorry boss, der meri wajah se nahi hui, lekin aaj raat tak complete kar dunga.`,`Boss, ghalti ho gayi. Aaj ke baad late nahi hoga, pakka wada.`])],
-         [a,`Boss, main khud follow up karunga. Aap fikar na karo.`]],
-  praise:[[c,pick([`Shukriya boss! Maine kaha tha na, mera kaam sab se best hai.`,`Boss ki tareef mil gayi, ab to aur mehnat karunga.`])],
-          [b,`Aur main? Mera hissa bhi tha is mein, boss.`]],
-  hire:[[c,`Boss, naya banda chahiye to main dhoond deta hoon. ${h.role} ke liye best banda launga.`],
-        [a,`Team barhay gi to target bhi baray rakhenge boss.`]],
-  work:[[a,pick([`Ji boss, hukum sar aankhon par. Aaj hi ho jayega.`,`Samajh gaya boss. Team ko bol deta hoon, kaam shuru.`])],
-        [d,`Main ready hoon boss. Deadline se pehle deliver kar dunga.`]],
-  question:[[a,pick([`Boss, acha sawal hai. Short jawab ye hai ke kaam track par hai, report bhej deta hoon.`,`Boss, is ka jawab team ke paas hai. Main confirm karke batata hoon.`])],
-            [b,`Meri taraf se sab clear hai boss, baqi ye log batayen.`]],
-  bye:[[a,`Allah hafiz ${boss}! Kal phir meeting hogi, report ready milegi.`],
-       [b,`Khuda hafiz boss! Bonus wala faisla yaad rakhna.`]],
-  chat:[[a,pick([`Ji boss, samajh gaya. Aur hukum?`,`Theek hai boss, note kar liya. Team ko bol deta hoon.`,`Hmm, sahi keh rahe ho boss. Is par kaam karte hain.`])],
-        [c,pick([`Boss, meri bhi sun lo kabhi. Design ready hai, bas order do.`,`Ye baat to sahi hai boss, main agree karta hoon.`])],
-        [b,pick([`Boss, chai ho jaye is baat par?`,`Main hazir hoon boss, jo bolo ge ho jayega.`])]]
+  greet:[[a,pick([`Hello ${boss}! The team is ready, give us the order.`,`Good to see you, ${boss}! How is the mood today? Shall we start?`]),"","happy"],
+         [b,pick([`Hello ${boss}! I have been ready for ages.`,`Hello boss! Tea is finished, energy is full.`]),"","excited"]],
+  earn:[[b,pick([`Boss, we earned ${earn} this month. Clearly more than last month.`,`The earnings report is ready, ${boss}. ${earn}, and the graph is going up.`]),"share","excited"],
+        [c,`And none of this was possible without my designs. Note that down.`,"","excited"],
+        [d,`Forget the designs. My editing made the video work. Half credit each, deal?`,"","angry"]],
+  bonus:[[b,again?`Boss, the bonus topic is back again. The team is waiting, decide today please.`:`A bonus! Boss, we earned ${earn}. The team deserves it.`,"","excited"],
+         [a,`Boss, give the bonus and we will double it next month.`,"","happy"]],
+  leave:[[b,pick([`Boss, one day off and the team will come back fresh. Think about it.`,`A day off? Boss, I will finish the work first, then rest.`]),"","whisper"],
+         [d,`Give him the day off, boss. I will handle everything. I am a machine.`,"","happy"]],
+  scold:[[d,pick([`Sorry boss. It was not late because of me, but I will finish it tonight.`,`Boss, I made a mistake. It will never be late again, I promise.`]),"","sad"],
+         [a,`Boss, I will follow up myself. Please do not worry.`,"","whisper"]],
+  praise:[[c,pick([`Thank you boss! I told you, my work is the best.`,`Praise from the boss! Now I will work even harder.`]),"","excited"],
+          [b,`And what about me? I did my share too, boss.`,"","surprised"]],
+  hire:[[c,`Boss, if we need someone new, I will find them. The best person for ${h.role}.`,"","happy"],
+        [a,`A bigger team means bigger targets, boss.`,"","excited"]],
+  work:[[a,pick([`Yes boss, your wish is our command. It will be done today.`,`Understood, boss. I will tell the team, work starts now.`]),"","happy"],
+        [d,`I am ready, boss. I will deliver before the deadline.`,"","excited"]],
+  question:[[a,pick([`Good question, boss. The short answer is, work is on track. I will send the report.`,`Boss, the team has the answer. Let me confirm and tell you.`]),"","happy"],
+            [b,`Everything is clear from my side, boss. Let these people answer.`,"","whisper"]],
+  bye:[[a,`Goodbye ${boss}! Meeting again tomorrow, the report will be ready.`,"","happy"],
+       [b,`Goodbye boss! Do not forget the bonus decision.`,"","whisper"]],
+  chat:[[a,pick([`Yes boss, understood. What else?`,`Okay boss, noted. I will tell the team.`,`Hmm, you are right, boss. We will work on it.`]),"","happy"],
+        [c,pick([`Boss, listen to me sometimes too. The design is ready, just give the order.`,`That is true, boss. I agree.`]),"","surprised"],
+        [b,pick([`Boss, shall we have tea on that?`,`I am here, boss. Whatever you say will happen.`]),"","happy"]]
  };
  const lines=R[intent]||R.chat;
- /* main reply always, second character reacts 65% of the time */
  const out=[lines[0]];
  if(lines[1]&&Math.random()<0.65)out.push(lines[1]);
  if(lines[2]&&Math.random()<0.35)out.push(lines[2]);
  return out;
 }
 const PROMPTS=()=>{const [a,b,c,d]=chars;return[
- [a,`${boss}? Awaaz aa rahi hai? Hum sun rahe hain, bolo.`],
- [b,`Boss, chup kyun ho? Bonus ka faisla hi kar do.`],
- [c,`Boss, mera naya design dekhna hai to bolo, dikhata hoon.`],
- [d,`Boss, kaam ready hai. Bas aap ke hukum ka intezaar hai.`],
- [a,`Lagta hai boss soch rahe hain. Team, tayyar raho.`]]};
+ [a,`${boss}? Can you hear us? We are listening, say something.`,"","surprised"],
+ [b,`Boss, why so quiet? At least decide the bonus.`,"","whisper"],
+ [c,`Boss, want to see my new design? Just say the word.`,"","excited"],
+ [d,`Boss, the work is ready. We are only waiting for your order.`,"","happy"],
+ [a,`I think the boss is thinking. Team, stay ready.`,"","whisper"]]};
 
 /* ---------- speech out (TTS queue) ---------- */
 function setStatus(mode,text){const s=document.getElementById('status');
@@ -228,46 +257,110 @@ function markSpeaking(id){speakingId=id;
  document.querySelectorAll('.tile').forEach(t=>{
   t.classList.toggle('speaking',t.id==='tile-'+id);
   t.classList.toggle('listeningTile',id==='boss'&&t.id==='tile-boss')})}
-let voicesCache=[];
-function loadVoices(){voicesCache=speechSynthesis.getVoices()}
-if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
-function voiceFor(ch){
- const ur=voicesCache.filter(v=>/^(ur|hi)/i.test(v.lang));
+let voicesCache=[],assignedVoices={},mouthH=6,currentEmotion="happy";
+const FEMALE_NAMES=/zira|aria|jenny|sara|samantha|karen|moira|tessa|veena|heera|priya|neerja|zira|female|woman|joanna|salli|kendra|kimberly|amy|emma|nicole|fiona|catherine|hazel|susan|linda|eva|clara|lucia|isabella|sofia|natasha|olga/i;
+const MALE_NAMES=/david|mark|guy|christopher|eric|ryan|brian|matthew|george|james|daniel|alex|fred|male|man|justin|joey|kevin|russell|arthur|thomas|william|henry|ravi|prabhat|hemant|liam|noah|oliver/i;
+function voiceGender(v){if(FEMALE_NAMES.test(v.name))return 'f';if(MALE_NAMES.test(v.name))return 'm';return '?'}
+function loadVoices(){try{voicesCache=speechSynthesis.getVoices();assignVoices()}catch(e){}}
+function assignVoices(){
+ if(!voicesCache.length)return;
  const en=voicesCache.filter(v=>/^en/i.test(v.lang));
- const pool=ur.length?ur:en;
- if(!pool.length)return null;
- const idx=Math.abs([...ch.id].reduce((s,c)=>s+c.charCodeAt(0),0))%pool.length;
- return pool[idx];
+ const pool=en.length?en:voicesCache;
+ const used=new Set();
+ const all=[...TEAMS[teamKey].chars,TEAMS[teamKey].hire];
+ /* pass 1: gender + accent match, distinct voice each */
+ for(const ch of all){
+  let cands=pool.filter(v=>!used.has(v.name+v.lang)&&voiceGender(v)===ch.gender&&v.lang.replace('_','-').toLowerCase()===ch.accent.toLowerCase());
+  if(!cands.length)cands=pool.filter(v=>!used.has(v.name+v.lang)&&voiceGender(v)===ch.gender);
+  if(!cands.length)cands=pool.filter(v=>!used.has(v.name+v.lang)&&voiceGender(v)==='?');
+  if(!cands.length)cands=pool.filter(v=>!used.has(v.name+v.lang));
+  const v=cands[0]||pool[0];
+  if(v){assignedVoices[ch.id]=v;used.add(v.name+v.lang)}
+ }
+ /* update voice tags + debug */
+ all.forEach(ch=>{const el=document.getElementById('voice-'+ch.id);
+  if(el&&assignedVoices[ch.id])el.textContent='🎙 '+assignedVoices[ch.id].name.replace(/Microsoft |Google /,'').slice(0,26)});
+ micDebug();
 }
-function speakLine(ch,line,extra){
- return new Promise(res=>{
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;
+ /* some phones populate voices late */
+ [300,1000,2500].forEach(t=>setTimeout(loadVoices,t))}
+function voiceFor(ch){return assignedVoices[ch.id]||null}
+const EMOTIONS={
+ happy:{pitch:1.08,rate:1.02,vol:1,emoji:"😊",pause:120},
+ excited:{pitch:1.22,rate:1.14,vol:1,emoji:"🤩",pause:60},
+ angry:{pitch:0.88,rate:1.1,vol:1,emoji:"😠",pause:40},
+ surprised:{pitch:1.3,rate:1.05,vol:1,emoji:"😲",pause:200},
+ sad:{pitch:0.82,rate:0.86,vol:0.85,emoji:"😢",pause:300},
+ whisper:{pitch:0.95,rate:0.92,vol:0.55,emoji:"🤫",pause:180},
+ neutral:{pitch:1,rate:1,vol:1,emoji:"🙂",pause:120}};
+function inferEmotion(line){const t=line.toLowerCase();
+ if(/sorry|mistake|never again/.test(t))return 'sad';
+ if(/really|forget|argue|last minute|truth/.test(t))return 'angry';
+ if(/wait|whose|what about me|credit/.test(t))return 'surprised';
+ if(/bonus|wow|earnings|earned|best|promise|growing/.test(t))return 'excited';
+ return 'happy'}
+function speakable(line){return line.replace(/\$/g,' dollars ').replace(/\bRs\b/g,'rupees').replace(/\s+/g,' ')}
+function setCaptionWords(who,line){
+ currentSpeaker=who;currentLine=line;
+ const words=line.split(/\s+/);
+ document.getElementById('caption').innerHTML=`<b>${who}:</b> `+words.map((w,i)=>`<span class="w" id="cw-${i}">${w}</span>`).join(' ');
+ return words}
+function highlightWord(i){document.querySelectorAll('#caption .w').forEach((el,j)=>{
+ el.className='w'+(j<i?' done':j===i?' on':'')})}
+function speakLine(ch,line,extra,emotion){
+ return new Promise(async res=>{
   if(!callOn)return res();
-  markSpeaking(ch.id);setCaption(ch.name,line);
-  setStatus('speaking',`🔊 ${ch.name} bol raha hai…`);
-  if(extra==="share"){const s=document.getElementById('shareCard');s.style.display='block';
-   s.innerHTML=`<small>📊 Screen share · ${ch.name}</small><div class="big">${earnAmt()}</div><small>Is mahine ki kamai · pichle mahine se +157%</small>`;
-   setTimeout(()=>s.style.display='none',7000)}
+  emotion=emotion||inferEmotion(line);currentEmotion=emotion;
+  const em=EMOTIONS[emotion]||EMOTIONS.happy;
+  markSpeaking(ch.id);
+  document.querySelectorAll('.tile').forEach(t=>{t.className=t.className.replace(/emo-\w+/g,'').trim()});
+  const tile=document.getElementById('tile-'+ch.id);
+  if(tile){tile.classList.add('emo-'+emotion);
+   const eo=tile.querySelector('.emo');if(eo)eo.textContent=em.emoji}
+  const words=setCaptionWords(ch.name,line);
+  setStatus('speaking',`${em.emoji} ${ch.name} is speaking (${emotion})…`);
+  if(extra==="share"){const sh=document.getElementById('shareCard');sh.style.display='block';
+   sh.innerHTML=`<small>📊 Screen share · ${ch.name}</small><div class="big">${earnDisplay()}</div><small>This month's earnings · +157% vs last month</small>`;
+   setTimeout(()=>sh.style.display='none',7000)}
   if(extra==="hire"&&!document.getElementById('tile-'+ch.id)){
    chars.push(ch);document.getElementById('grid').insertAdjacentHTML('beforeend',tileHTML(ch));
-   markSpeaking(ch.id)}
+   assignVoices();markSpeaking(ch.id);
+   const t2=document.getElementById('tile-'+ch.id);if(t2)t2.classList.add('emo-'+emotion)}
   history.push({who:ch.name,line});
+  await wait(em.pause);
   if(!('speechSynthesis' in window)){setTimeout(res,1400);return}
-  const u=new SpeechSynthesisUtterance(line);
-  u.pitch=ch.pitch;u.rate=ch.rate;u.lang='ur-PK';
+  const u=new SpeechSynthesisUtterance(speakable(line));
+  u.lang=(voiceFor(ch)&&voiceFor(ch).lang)||'en-US';
+  u.pitch=Math.min(2,Math.max(0.1,ch.pitch*em.pitch));
+  u.rate=Math.min(2,Math.max(0.5,ch.rate*em.rate));
+  u.volume=em.vol;
   const v=voiceFor(ch);if(v)u.voice=v;
-  let done=false;const fin=()=>{if(!done){done=true;res()}};
+  /* mouth + caption sync: boundary events when available, timer fallback */
+  const mouthEl=tile?tile.querySelector('.mouth'):null;
+  let wordIdx=0,boundarySeen=false,finished=false;
+  const flap=setInterval(()=>{mouthH=6+Math.random()*17;
+   if(mouthEl)mouthEl.style.height=mouthH+'px'},95);
+  const estMs=Math.max(900,line.length*62/(ch.rate*em.rate));
+  const wordTimer=setInterval(()=>{if(boundarySeen)return;
+   highlightWord(Math.min(words.length-1,wordIdx++))},estMs/words.length);
+  u.onboundary=e=>{if(e.charIndex===undefined)return;boundarySeen=true;
+   const upto=line.slice(0,e.charIndex).split(/\s+/).length-1;
+   highlightWord(Math.max(0,upto));
+   mouthH=16+Math.random()*8;if(mouthEl)mouthEl.style.height=mouthH+'px'};
+  const fin=()=>{if(finished)return;finished=true;clearInterval(flap);clearInterval(wordTimer);
+   mouthH=6;if(mouthEl)mouthEl.style.height='6px';highlightWord(words.length);res()};
   u.onend=fin;u.onerror=fin;
-  /* safety: some browsers never fire onend */
-  setTimeout(fin,Math.max(2500,line.length*115));
+  setTimeout(fin,Math.max(3000,line.length*130));
   speechSynthesis.speak(u);
  });
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function teamSays(lines,myGen){
  teamTalking=true;startListening(); /* mic ON rehta hai — boss beech mein bol sakta hai (barge-in) */
- for(const [ch,line,extra] of lines){
+ for(const [ch,line,extra,emotion] of lines){
   if(!callOn||myGen!==gen)break;
-  await speakLine(ch,line,extra);
+  await speakLine(ch,line,extra,emotion);
   await wait(280);
  }
  teamTalking=false;markSpeaking(null);
@@ -276,19 +369,19 @@ async function teamSays(lines,myGen){
 
 /* ---------- speech in (continuous recognition) ---------- */
 let recog=null,listening=false,wantListen=false,finalBuf="",interimBuf="",restartAt=0;
-const LANGS=['ur-PK','hi-IN','en-IN','en-US'];let langIdx=0,noResultCount=0,lastHeard='',micState='band hai',lastErr='';
-function micDebug(extra){const el=document.getElementById('micDebug');if(!el)return;
- el.innerHTML='🎤 Mic: <b style="color:#fff">'+micState+'</b> · Zaban: '+LANGS[langIdx]+(lastErr?' · <span style="color:#ff8f9d">'+lastErr+'</span>':'')+'<br>👂 Suna: <b style="color:#ffd60a">'+(lastHeard||'— abhi kuch nahi suna, bolo —')+'</b>'+(extra?'<br>'+extra:'')}
-function nextLang(why){if(langIdx<LANGS.length-1){langIdx++;noResultCount=0;lastErr='zaban badal di ('+why+')';if(recog)recog.lang=LANGS[langIdx];micDebug()}else{lastErr='koi zaban kaam nahi kar rahi — Chrome + internet check karo';micDebug()}}
+const LANGS=['en-US','en-IN','en-GB','ur-PK'];let langIdx=0,noResultCount=0,lastHeard='',micState='off',lastErr='';
+function micDebug(extra){let el;try{el=document.getElementById('micDebug')}catch(e){return}if(!el)return;try{void micState}catch(e){return}
+ el.innerHTML='🎤 Mic: <b style="color:#fff">'+micState+'</b> · Language: '+LANGS[langIdx]+(lastErr?' · <span style="color:#ff8f9d">'+lastErr+'</span>':'')+'<br>👂 Heard: <b style="color:#ffd60a">'+(lastHeard||'— nothing yet, speak —')+'</b>'+'<br>🎙 Voices: '+Object.entries(assignedVoices).map(([k,v])=>k+': '+v.name.replace(/Microsoft |Google /,'')).join(' · ')+(extra?'<br>'+extra:'')}
+function nextLang(why){if(langIdx<LANGS.length-1){langIdx++;noResultCount=0;lastErr='language switched ('+why+')';if(recog)recog.lang=LANGS[langIdx];micDebug()}else{lastErr='no language is working — check Chrome + internet';micDebug()}}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function setupRecog(){
  if(!SR)return false;
  recog=new SR();
  recog.continuous=true;recog.interimResults=true;recog.maxAlternatives=1;
  recog.lang=LANGS[langIdx];
- recog.onstart=()=>{listening=true;micState='ON hai, sun raha hai';micDebug()};
- recog.onaudiostart=()=>{micState='ON hai, awaaz aa rahi hai';micDebug()};
- recog.onspeechstart=()=>{micState='BOLNA SUN LIYA!';micDebug()};
+ recog.onstart=()=>{listening=true;micState='ON, listening';micDebug()};
+ recog.onaudiostart=()=>{micState='ON, hearing audio';micDebug()};
+ recog.onspeechstart=()=>{micState='HEARD YOU SPEAK!';micDebug()};
  recog.onresult=e=>{noResultCount=0;lastErr='';
   let interim="";
   for(let i=e.resultIndex;i<e.results.length;i++){
@@ -307,22 +400,22 @@ function setupRecog(){
    if(heard.length>=4){speechSynthesis.cancel();teamTalking=false;gen++}
    else return;
   }
-  if(heard){lastHeard=heard;micState='sun liya!';micDebug();markSpeaking('boss');setCaption(boss,heard,true);
-   setStatus('listening','🎤 Sun raha hoon… bolte raho');armSilence()}
+  if(heard){lastHeard=heard;micState='heard you!';micDebug();markSpeaking('boss');setCaption(boss,heard,true);
+   setStatus('listening','🎤 Listening… keep talking');armSilence()}
  };
  recog.onerror=e=>{
   lastErr='error: '+e.error;micDebug();
   if(e.error==='not-allowed'||e.error==='service-not-allowed'){
-   wantListen=false;micState='permission nahi mili';
-   setStatus('','🎤 Mic permission nahi mili — browser mein mic Allow karo, ya neeche type karo.');micDebug();
+   wantListen=false;micState='permission denied';
+   setStatus('','🎤 Mic permission denied — allow the mic in your browser, or type below.');micDebug();
    return}
-  if(e.error==='language-not-supported'){nextLang('ye zaban is phone par nahi');return}
-  if(e.error==='audio-capture'){micState='mic kisi aur app ke paas hai';micDebug();return}
-  if(e.error==='no-speech'){noResultCount++;if(noResultCount>=3)nextLang('awaaz samajh nahi aayi');return}
-  if(e.error==='network'){lastErr='internet chahiye voice sunne ke liye';micDebug();return}
+  if(e.error==='language-not-supported'){nextLang('not on this phone');return}
+  if(e.error==='audio-capture'){micState='mic is busy in another app';micDebug();return}
+  if(e.error==='no-speech'){noResultCount++;if(noResultCount>=3)nextLang('could not understand');return}
+  if(e.error==='network'){lastErr='internet needed for voice recognition';micDebug();return}
  };
  recog.onend=()=>{
-  listening=false;if(wantListen)micState='dobara on ho raha hai…';micDebug();
+  listening=false;if(wantListen)micState='restarting…';micDebug();
   if(wantListen&&callOn&&!teamTalking){
    const delay=Math.max(60,350-(Date.now()-restartAt));
    setTimeout(()=>{if(wantListen&&callOn&&!teamTalking)startListening()},delay);
@@ -333,8 +426,8 @@ function setupRecog(){
 function startListening(){
  if(!recog||listening||teamTalking||!callOn)return;
  wantListen=true;
- try{recog.lang=LANGS[langIdx];recog.start();listening=true;restartAt=Date.now();micState='ON kar raha hoon…';micDebug();
-  setStatus('listening','🎤 Sun raha hoon — bolo boss, main hazir hoon');
+ try{recog.lang=LANGS[langIdx];recog.start();listening=true;restartAt=Date.now();micState='turning ON…';micDebug();
+  setStatus('listening','🎤 Listening — speak, boss, we are ready');
  }catch(e){lastErr='start fail: '+e.message;micDebug()}
 }
 function stopListening(){
@@ -375,7 +468,7 @@ async function runScene(myGen){
  }
  sceneDone=true;
  if(callOn&&myGen===gen){
-  await teamSays([[chars[0],`${boss}, scene to ho gaya. Ab aap bolo, team sun rahi hai. Jo poochna hai poocho.`]],myGen);
+  await teamSays([[chars[0],`${boss}, the scene is done. Now you speak, the team is listening. Ask us anything.`,"","happy"]],myGen);
  }
 }
 let bossWindowResolve=null;
@@ -395,7 +488,7 @@ async function bossSpoke(text){
  intentCount[intent]=(intentCount[intent]||0)+1;
  lastIntent=intent;history.push({who:boss,line:text});
  markSpeaking('boss');setCaption(boss,text);
- setStatus('thinking','🤔 Team soch rahi hai…');
+ setStatus('thinking','🤔 The team is thinking…');
  stopListening();
  await wait(450+Math.random()*450);
  if(!callOn||myGen!==gen)return;
@@ -406,7 +499,7 @@ document.getElementById('bossText').addEventListener('keydown',e=>{
  if(e.key==='Enter'&&e.target.value.trim()){bossSpoke(e.target.value.trim());e.target.value=''}});
 
 /* ---------- call setup ---------- */
-function tileHTML(ch){return `<div class="tile" id="tile-${ch.id}"><div class="face">${ch.emoji}</div><div class="mouth"></div>
+function tileHTML(ch){return `<div class="tile" id="tile-${ch.id}"><div class="face">${ch.emoji}</div><div class="brows"></div><div class="mouth"></div><div class="emo">😊</div><div class="voiceTag" id="voice-${ch.id}">🎙 voice…</div>
 <div class="name">${ch.name} <small>· ${ch.role}</small></div><div class="mic">🎤</div></div>`}
 async function startCall(){
  boss=document.getElementById('bossName').value.trim()||"Boss";
@@ -418,17 +511,17 @@ async function startCall(){
  document.getElementById('grid').innerHTML=
   `<div class="tile" id="tile-boss"><div class="face">😎</div><div class="mouth"></div>
    <div class="name">${boss} <small>· Boss</small></div><div class="mic">👑</div></div>`+chars.map(tileHTML).join('');
- callOn=true;
- setCaption("System","Call connect ho gayi hai…");
- setStatus('thinking','📞 Connect ho raha hai…');
+ callOn=true;loadVoices();assignVoices();
+ setCaption("System","Call connected…");
+ setStatus('thinking','📞 Connecting…');
  /* CRITICAL: recognition must start inside the click gesture, BEFORE any
     await/TTS, and we must NOT hold a getUserMedia audio stream open —
     on Android that blocks SpeechRecognition (audio-capture / silent no-result).
     Camera is video-only; mic audio is grabbed only while recording. */
  const hasSR=setupRecog();
  if(hasSR){wantListen=true;startListening()}
- else{micState='is browser mein voice nahi';lastErr='Chrome browser kholo';micDebug();
-  setStatus('','⚠️ Is browser mein voice sunna nahi hai — Chrome kholo, ya neeche type karo.')}
+ else{micState='no voice in this browser';lastErr='open Chrome';micDebug();
+  setStatus('','⚠️ Voice listening is not available in this browser — open Chrome, or type below.')}
  try{stream=await navigator.mediaDevices.getUserMedia({video:true});showCam()}
  catch(e){stream=null}
  const myGen=gen;
@@ -446,7 +539,7 @@ document.getElementById('camBtn').onclick=async()=>{
   document.getElementById('tile-boss').innerHTML=`<div class="face">😎</div><div class="mouth"></div><div class="name">${boss} <small>· Boss</small></div><div class="mic">👑</div>`}
  else{try{const s=await navigator.mediaDevices.getUserMedia({video:true});
    if(stream)s.getVideoTracks().forEach(t=>stream.addTrack(t));else stream=s;
-   showCam()}catch(e){alert("Camera permission nahi mili — baghair camera bhi call chalegi.")}}};
+   showCam()}catch(e){alert("Camera permission denied — the call works without a camera too.")}}};
 document.getElementById('endBtn').onclick=()=>{
  callOn=false;gen++;stopListening();speechSynthesis.cancel();
  clearTimeout(silenceTimer);clearTimeout(promptTimer);
@@ -470,7 +563,7 @@ function drawComp(){
   if(ch.id==='boss'&&vid&&vid.videoWidth){x.save();roundRect(x,px,py,tw,th,20);x.clip();
    x.drawImage(vid,px,py,tw,th);x.restore()}
   else{x.font='110px system-ui';x.textAlign='center';x.fillText(ch.emoji,px+tw/2,py+170);
-   if(speakingId===ch.id){x.fillStyle='#5b2c1e';const mh=8+Math.abs(Math.sin(Date.now()/90))*22;
+   if(speakingId===ch.id){x.fillStyle='#5b2c1e';const mh=mouthH*1.4;
     x.beginPath();x.ellipse(px+tw/2,py+196,20,mh/2,0,0,7);x.fill()}}
   x.fillStyle='#000000aa';roundRect(x,px+10,py+th-44,tw-20,34,17);x.fill();
   x.fillStyle='#fff';x.font='bold 19px system-ui';x.textAlign='left';
