@@ -438,10 +438,7 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
     <div id="priceBox"></div>
     <div class="actions">
       <button class="btn green big" onclick="saveBill('whatsapp',this)">💬 Save Bill + Send Receipt on WhatsApp</button>
-      <div class="two">
-        <button class="btn big" data-print-mode="escpos" onclick="saveBill('print-direct',this)">🖨️ Save Bill + Print — Direct (ESC/POS)</button>
-        <button class="btn big" data-print-mode="dialog" onclick="saveBill('print-dialog',this)">🖨️ Save Bill + Print — Dialog</button>
-      </div>
+      <button class="btn big" data-print-mode="dialog" onclick="saveBill('print-dialog',this)">🖨️ Save Bill + Print</button>
       <p class="muted" data-print-flag-note style="display:none;margin:4px 0 0"></p>
       <button class="btn ghost big" onclick="saveBill(false,this)">Save Bill Only</button>
       <button class="btn ghost" onclick="if(cart.length){cart=[];renderCart();toast('✅ Cart cleared')}else toast('Cart is already empty')">Clear Cart</button>
@@ -453,10 +450,6 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
       <option value="58">Small reel printer — 58mm (this device only)</option>
       <option value="80">Large reel printer — 80mm (this device only)</option>
     </select>
-    <label class="fl">Direct print printer name (desktop app, this device)</label>
-    <input id="printerName" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="MJ Printer — tap and type the exact printer name" oninput="printerNameTyped(this.value)" onchange="setPrinterName(this.value)">
-    <select id="printerPick" style="display:none" onchange="printerPicked(this.value)"><option value="">🖨️ Or pick a detected printer…</option></select>
-    <p class="muted" style="margin:4px 0 0">🖨️ <b>Print — Direct (ESC/POS)</b> sends the receipt straight to this printer with no dialog — desktop app only (rename the SpeedX printer to <b>MJ Printer</b>, or type its exact Windows/CUPS name here). <b>Print — Dialog</b> opens the normal print window and works in the browser too.</p>
   </div>
 
   <div class="card" id="receiptPanel" style="display:none">
@@ -464,10 +457,7 @@ nav.tabs{box-shadow:0 -8px 24px rgba(0,0,0,.45)}
     <div class="receiptPreview" id="receiptPreview"></div>
     <div class="actions">
       <button class="btn green big" onclick="shareLastReceipt(this)">💬 Send Receipt on WhatsApp</button>
-      <div class="two">
-        <button class="btn big" data-print-mode="escpos" onclick="printLastDirect(this)">🖨️ Print — Direct (ESC/POS)</button>
-        <button class="btn big" data-print-mode="dialog" onclick="printLastReceipt(this)">🖨️ Print — Dialog</button>
-      </div>
+      <button class="btn big" data-print-mode="dialog" onclick="printLastReceipt(this)">🖨️ Print</button>
       <p class="muted" data-print-flag-note style="display:none;margin:4px 0 0"></p>
       <div class="two">
         <button class="btn ghost big" onclick="downloadLastReceipt(this)">⬇️ Download Receipt Photo</button>
@@ -1334,8 +1324,7 @@ function applyPrintFlags(){const f=mjPrintFlags();
     const on=el.dataset.printMode==="escpos"?f.escpos:f.dialog;
     el.style.display=on?"":"none";if(!el.dataset.busy)el.disabled=!on});
   const notes=[];
-  if(!f.escpos)notes.push("🖨️ Direct (ESC/POS) print is turned off by Super Admin — use Print — Dialog.");
-  if(!f.dialog)notes.push("🖨️ Dialog print is turned off by Super Admin — use Print — Direct (ESC/POS).");
+  if(!f.dialog)notes.push("🖨️ Print is turned off by Super Admin.");
   document.querySelectorAll("[data-print-flag-note]").forEach(el=>{
     el.textContent=notes.join(" ");el.style.display=notes.length?"":"none"});
   return f}
@@ -1530,8 +1519,7 @@ function saveBill(mode,btn){
   saveLocal();cart=[];$("posDiscount").value=0;$("posDiscPct").value=0;$("posCash").value="";renderAll();
   toast("✅ Bill #"+billNo+" saved"+(navigator.onLine?"":" (offline — will sync when internet returns)"));
   showReceipt(bill);
-  if(mode==="print-direct")printDirect(bill);
-  else if(mode==="print-dialog"||mode==="print"||mode===true)printReceipt(bill);
+  if(mode==="print-dialog"||mode==="print"||mode===true)printReceipt(bill);
   if(mode==="whatsapp")setTimeout(()=>shareReceipt(bill),350);
   }catch(e){toast("❌ Bill could not be saved: "+e.message,1)}
   finally{window.__billLock=false;setTimeout(done,500)}
@@ -1568,8 +1556,7 @@ function renderBills(){
      <p style="margin-top:8px">Subtotal ${rs(b.subtotal)}${b.discount?` • Discount − ${rs(b.discount)}${b.discount_percent?" ("+b.discount_percent+"%)":""}`:""} • <b style="color:var(--gold2);font-size:19px">Total ${rs(b.total)}</b></p>
      ${vd?`<p class="muted" style="color:#ffb3b3">Void reason: ${esc(b.void_reason||"")}</p>`:""}
      <div class="acts">
-       <button class="btn small" data-print-mode="escpos" onclick="reprint(${i},'direct',this)">🖨️ Print — Direct (ESC/POS)</button>
-       <button class="btn small" data-print-mode="dialog" onclick="reprint(${i},'dialog',this)">🖨️ Print — Dialog</button>
+       <button class="btn small" data-print-mode="dialog" onclick="reprint(${i},'dialog',this)">🖨️ Print</button>
        <button class="btn green small" onclick="shareBillAt(${i})">💬 WhatsApp Receipt</button>
        ${myRole==="staff"?"":`<button class="btn small" onclick="editBill(${i})">✏️ Edit Bill</button>
        <button class="btn red small" onclick="deleteBill(${i})">🗑️ Delete Bill</button>`}
@@ -1678,7 +1665,6 @@ async function confirmDeleteBill(i){
 }
 
 function reprint(i,mode,btn){
-  if(mode==="direct"){printDirect(billAt(i),btn||null,{reprint:true});return}
   toast("🖨️ Opening print dialog…");printReceipt(billAt(i))}
 function addClient(){
   const name=$("clName").value.trim(),phone=$("clPhone").value.trim();
