@@ -1,112 +1,268 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AI Team Video — Live AI Employees</title>
 <style>
-*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-body{background:#0f1220;color:#fff;min-height:100vh}
-header{padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
-h1{font-size:22px} h1 span{color:#ffd34d}
-.wrap{max-width:980px;margin:0 auto;padding:0 16px 30px}
-.card{background:#1a1f38;border:1px solid #2b3260;border-radius:16px;padding:18px;margin-bottom:14px}
-label{font-size:13px;color:#aab;display:block;margin:12px 0 6px}
+*{box-sizing:border-box;margin:0;font-family:Roboto,system-ui,-apple-system,Segoe UI,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#000;color:#fff;min-height:100dvh}
+button{cursor:pointer;border:0;background:none;color:#fff}
+/* ---------- setup ---------- */
+#setup{max-width:520px;margin:0 auto;padding:28px 18px}
+#setup h1{font-size:26px}#setup h1 span{color:#8ab4f8}
+#setup p.sub{color:#9aa0a6;margin:6px 0 18px;font-size:14px;line-height:1.5}
+label{font-size:13px;color:#9aa0a6;display:block;margin:16px 0 8px}
 .opts{display:flex;gap:8px;flex-wrap:wrap}
-.opt{background:#232a4d;border:2px solid #333c72;color:#fff;padding:10px 14px;border-radius:12px;cursor:pointer;font-size:15px}
-.opt.sel{border-color:#ffd34d;background:#2d3560}
-input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid #333c72;background:#12162c;color:#fff;font-size:16px}
-.big{background:#ffd34d;color:#141414;border:0;padding:15px 22px;border-radius:14px;font-size:17px;font-weight:800;cursor:pointer;width:100%;margin-top:16px}
-#call{display:none}
-#status{background:#12162c;border:1px solid #2b3260;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px;display:flex;gap:10px;align-items:center}
-.dot{width:11px;height:11px;border-radius:50%;background:#888;flex:none}
-.dot.listen{background:#2ee66b;box-shadow:0 0 10px #2ee66b}.dot.speak{background:#ffd34d;box-shadow:0 0 10px #ffd34d}.dot.think{background:#4da3ff;box-shadow:0 0 10px #4da3ff}
-#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.tile{background:linear-gradient(160deg,#232a4d,#171c36);border:3px solid #2b3260;border-radius:18px;padding:16px 10px 12px;text-align:center;position:relative;overflow:hidden}
-.tile.speaking{border-color:#2ee66b}
-.tile .face{font-size:64px;line-height:1.15;display:inline-block}
-.tile.speaking .face{animation:bounce .45s infinite alternate}
-@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-5px)}}
-.tile .mouth{height:8px;width:34px;background:#0c0f1f;border-radius:50%;margin:2px auto 8px}
-.tile .name{font-weight:800;font-size:17px}.tile .role{font-size:12px;color:#aab}
-.tile .emo{position:absolute;top:8px;right:10px;font-size:20px}
-#bossTile{background:linear-gradient(160deg,#3a2f14,#241d0d);border-color:#6b5518}
-#bossTile video{width:100%;height:110px;object-fit:cover;border-radius:12px;background:#000}
-#caption{min-height:64px;background:#000a;border-radius:14px;padding:14px 16px;font-size:19px;line-height:1.45;margin:14px 0;text-align:center}
-#caption b{color:#ffd34d}#caption .w{opacity:.45}#caption .w.on{opacity:1}
-.row{display:flex;gap:10px;flex-wrap:wrap}
-.btn{flex:1;background:#232a4d;color:#fff;border:1px solid #3a4480;padding:13px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;min-width:140px}
-.btn.rec{background:#c62828}
-#heard{font-size:13px;color:#9fb;margin-top:10px;min-height:18px}
-small{color:#889}
+.opt{background:#202124;border:2px solid #3c4043;color:#e8eaed;padding:11px 15px;border-radius:24px;font-size:15px}
+.opt.sel{border-color:#8ab4f8;background:#26334d}
+input[type=text]{width:100%;padding:13px 15px;border-radius:12px;border:1px solid #3c4043;background:#202124;color:#fff;font-size:16px}
+.big{background:#8ab4f8;color:#202124;padding:16px;border-radius:28px;font-size:17px;font-weight:700;width:100%;margin-top:22px}
+small{color:#80868b;line-height:1.5;display:block;margin-top:12px}
+/* ---------- call / Meet clone ---------- */
+#call{display:none;flex-direction:column;align-items:center}
+#phone{position:relative;width:min(430px,100vw);height:min(932px,100dvh);background:#000;display:flex;flex-direction:column;padding:6px 10px 12px;overflow:hidden}
+#statusbar{display:flex;justify-content:space-between;align-items:center;padding:4px 8px 6px;font-size:14px;font-weight:600}
+#statusbar .icons{display:flex;align-items:center;gap:6px;font-size:12px}
+#toprow{display:flex;align-items:center;gap:10px;padding:2px 2px 8px}
+#toprow .back{font-size:22px;padding:2px 4px}
+#titlePill{flex:1;display:flex;align-items:center;gap:8px;background:#202124;border-radius:24px;padding:9px 14px;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden}
+#titlePill .cal{color:#8ab4f8}
+.circleBtn{width:40px;height:40px;border-radius:50%;background:#202124;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+#metarow{display:flex;align-items:center;gap:8px;padding:0 4px 8px;font-size:12.5px;color:#bdc1c6}
+#recDot{width:9px;height:9px;border-radius:50%;background:#ea4335;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+.pill{background:#202124;border:1px solid #3c4043;border-radius:14px;padding:3px 10px;font-size:12px}
+#hostTile{position:relative;flex:none;height:26%;background:#202124;border-radius:16px;overflow:hidden;border:2px solid transparent}
+#hostTile.speaking{border-color:#8ab4f8}
+#hostVideo{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);background:#202124}
+#hostFallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:64px;background:#26334d}
+.namePill{position:absolute;left:10px;bottom:10px;background:rgba(32,33,36,.85);border-radius:16px;padding:5px 12px;font-size:13.5px;font-weight:500;z-index:3}
+.micBadge{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:rgba(32,33,36,.85);display:flex;align-items:center;justify-content:center;font-size:14px;z-index:3}
+.waveBadge{position:absolute;top:10px;right:10px;height:30px;border-radius:15px;background:#8ab4f8;display:none;align-items:center;gap:2.5px;padding:0 9px;z-index:4}
+.waveBadge i{width:3px;background:#202124;border-radius:2px;animation:wave .5s infinite alternate}
+.waveBadge i:nth-child(1){height:8px}.waveBadge i:nth-child(2){height:15px;animation-delay:.12s}
+.waveBadge i:nth-child(3){height:10px;animation-delay:.24s}.waveBadge i:nth-child(4){height:14px;animation-delay:.06s}
+@keyframes wave{from{transform:scaleY(.4)}to{transform:scaleY(1)}}
+.speaking>.waveBadge{display:flex}.speaking>.micBadge{display:none}
+#grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;min-height:0}
+.tile{position:relative;background:#202124;border-radius:16px;overflow:hidden;border:2px solid transparent;display:flex;align-items:center;justify-content:center;transition:opacity .3s}
+.tile.speaking{border-color:#8ab4f8}
+.tile.dim{opacity:.55}
+.tile.wide{grid-column:span 2}
+.tile .mascot{width:46%;max-width:150px;transition:transform .08s}
+.tile.speaking .mascot{animation:pulse .45s infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.045)}}
+.tile .who{position:absolute;left:12px;bottom:10px;z-index:3}
+.tile .who .nm{font-size:15px;font-weight:600;text-shadow:0 1px 3px #000}
+.tile .who .rl{font-size:12px;color:#9aa0a6}
+.tile .emo{position:absolute;left:12px;top:10px;font-size:19px;z-index:3}
+.tile .state{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#17181a;color:#9aa0a6;font-size:14px;z-index:2;text-align:center;padding:10px}
+.tile.connecting .state,.tile.left .state{display:flex}
+.spinner{width:30px;height:30px;border:3px solid #3c4043;border-top-color:#8ab4f8;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#captionBar{flex:none;min-height:66px;background:#000;border-top:1px solid #202124;display:flex;gap:10px;align-items:flex-start;padding:11px 6px 4px}
+#capAvatar{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;background:#3c4043;color:#fff}
+#capText{font-size:17px;line-height:1.4}
+#capText b.capName{font-size:13px;color:#9aa0a6;display:block;font-weight:500}
+#capText .w{opacity:.5}#capText .w.on{opacity:1}
+#capText .kw{color:#fdd663;font-weight:800}
+#controls{flex:none;display:flex;justify-content:center;align-items:center;gap:12px;padding:10px 0 2px}
+.ctl{width:52px;height:52px;border-radius:50%;background:#3c4043;display:flex;align-items:center;justify-content:center;font-size:21px}
+.ctl.off{background:#ea4335}
+#hangup{width:74px;height:52px;border-radius:26px;background:#ea4335;font-size:23px;display:flex;align-items:center;justify-content:center}
+#toast{position:absolute;left:50%;top:86px;transform:translateX(-50%) translateY(-8px);background:#303134;color:#e8eaed;border-radius:10px;padding:10px 16px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:20;white-space:nowrap;box-shadow:0 4px 18px #000a}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#keywordPop{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.7);font-size:44px;font-weight:900;color:#fdd663;text-shadow:0 3px 14px #000;opacity:0;pointer-events:none;z-index:15;transition:.18s}
+#keywordPop.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#endScreen{position:absolute;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:30;text-align:center;padding:24px}
+#endScreen h2{font-size:27px;font-weight:500}
+#endScreen p{color:#9aa0a6;font-size:14px}
+#rejoinBtn{background:#8ab4f8;color:#202124;padding:14px 42px;border-radius:28px;font-size:16px;font-weight:700}
+/* outside-frame toolbar (never in recording) */
+#toolbar{display:none;width:min(430px,100vw);padding:10px 12px 18px;background:#000}
+#toolbar .row{display:flex;gap:10px}
+#recBtn{flex:1;background:#c62828;color:#fff;padding:13px;border-radius:12px;font-size:15px;font-weight:700}
+#heard{font-size:12.5px;color:#81c995;margin-top:9px;min-height:16px;word-break:break-word}
 </style></head><body>
-<header><h1>🎬 AI <span>Team</span> Video</h1><small>Live AI employees · real voices</small></header>
-<div class="wrap">
-<div id="setup" class="card">
+
+<div id="setup">
+  <h1>🎬 AI <span>Team</span> Video</h1>
+  <p class="sub">Your AI employees join a live meeting. You are the boss — just talk, they answer, argue and roast each other. Record it as a reel.</p>
   <label>Choose your team</label><div class="opts" id="teamOpts"></div>
   <label>Choose scenario</label><div class="opts" id="scenOpts"></div>
   <label>Your name (the boss)</label><input type="text" id="bossName" value="Shayan">
+  <label>Meeting title</label><input type="text" id="meetTitle" value="Team update meeting">
   <button class="big" id="startBtn">📞 Start Live Call</button>
-  <p style="margin-top:10px"><small>Use Chrome. Allow microphone. Headphones recommended. Just talk naturally — your team listens and replies. No buttons during the call.</small></p>
+  <small>Use Chrome · allow camera + microphone · headphones recommended · eye-level camera, room behind you — like a real Meet call. No buttons during the call, just talk.</small>
 </div>
+
 <div id="call">
-  <div id="status"><span class="dot think" id="dot"></span><span id="statusText">Connecting…</span></div>
-  <div id="grid"></div>
-  <div id="caption">…</div>
-  <div class="row">
-    <button class="btn rec" id="recBtn">⏺ Record Reel</button>
-    <button class="btn" id="endBtn">📴 End Call</button>
+ <div id="phone">
+  <div id="statusbar"><span id="clock">10:02</span>
+    <span class="icons"><span>▂▄▆</span><span>5G</span><span>🔋</span></span></div>
+  <div id="toprow">
+    <button class="back" id="backBtn">‹</button>
+    <div id="titlePill"><span class="cal">📅</span><span id="titleText">Team update meeting</span></div>
+    <button class="circleBtn">🔊</button><button class="circleBtn">🔄</button>
   </div>
-  <div id="heard"></div>
+  <div id="metarow"><span id="recDot"></span><b style="color:#e8eaed">REC</b>
+    <span id="partCount">5 participants</span><span class="pill">🔒 Encrypted</span></div>
+  <div id="hostTile">
+    <video id="hostVideo" autoplay muted playsinline></video>
+    <div id="hostFallback">🧑</div>
+    <div class="waveBadge"><i></i><i></i><i></i><i></i></div>
+    <div class="micBadge" id="hostMic">🎤</div>
+    <div class="namePill" id="hostName">Shayan (Host)</div>
+  </div>
+  <div id="grid"></div>
+  <div id="captionBar"><div id="capAvatar">S</div><div id="capText"><b class="capName">Captions</b>Team is joining…</div></div>
+  <div id="controls">
+    <button class="ctl" id="camBtn">🎥</button>
+    <button class="ctl" id="micBtn">🎤</button>
+    <button class="ctl" id="emoBtn">😊</button>
+    <button class="ctl" id="dotsBtn">⋮</button>
+    <button id="hangup">📞</button>
+  </div>
+  <div id="toast"></div><div id="keywordPop"></div>
+  <div id="endScreen">
+    <h2>You left the call</h2>
+    <p id="endSub">Your AI team is still arguing without you.</p>
+    <button id="rejoinBtn">Rejoin</button>
+  </div>
+ </div>
+ <div id="toolbar">
+   <div class="row"><button id="recBtn">⏺ Record Reel (9:16)</button></div>
+   <div id="heard"></div>
+ </div>
 </div>
-</div>
+
 <script>
 const API="https://ai-team-api.reshape404.workers.dev";
 const TEAMS={
  creator:{name:"Creator Team",chars:[
-  {id:"chiku",name:"Chiku",role:"Instagram manager",face:"😎",voice:"guy"},
-  {id:"golu",name:"Golu",role:"Facebook manager",face:"🧑🏽",voice:"ryan"},
-  {id:"pintu",name:"Pintu",role:"Thumbnail designer",face:"🎨",voice:"prabhat"},
-  {id:"munna",name:"Munna",role:"Video editor",face:"🥱",voice:"william"}],
-  hire:{id:"bablu",name:"Bablu",role:"Brand deals",face:"🤵",voice:"christopher"}},
+  {id:"chiku",name:"Chiku",role:"Instagram manager",voice:"guy",color:"#f472b6",scarf:"#2563eb",catch:"938 comments, boss!"},
+  {id:"golu",name:"Golu",role:"Facebook manager",voice:"ryan",color:"#ef4444",scarf:"#16a34a",catch:"Numbers do not lie, boss."},
+  {id:"pintu",name:"Pintu",role:"Thumbnail designer",voice:"prabhat",color:"#facc15",scarf:"#ea580c",catch:"My thumbnail carried this video!"},
+  {id:"munna",name:"Munna",role:"Video editor",voice:"william",color:"#60a5fa",scarf:"#eab308",catch:"Small change, they said."}],
+  hire:{id:"bablu",name:"Bablu",role:"Brand deals manager",voice:"christopher",color:"#a78bfa",scarf:"#0f766e",catch:"You are absolutely right, boss!"}},
  salon:{name:"Salon Team",chars:[
-  {id:"aisha",name:"Aisha",role:"Receptionist",face:"👩🏽",voice:"aria"},
-  {id:"fatima",name:"Fatima",role:"Senior stylist",face:"💇‍♀️",voice:"sonia"},
-  {id:"zainab",name:"Zainab",role:"Makeup artist",face:"💄",voice:"neerja"},
-  {id:"ali",name:"Ali",role:"Accounts",face:"🧮",voice:"eric"}],
-  hire:{id:"noor",name:"Noor",role:"Social media",face:"📱",voice:"natasha"}},
+  {id:"aisha",name:"Aisha",role:"Receptionist",voice:"aria",color:"#f9a8d4",scarf:"#db2777",catch:"17 bookings today, boss!"},
+  {id:"fatima",name:"Fatima",role:"Senior stylist",voice:"sonia",color:"#fb923c",scarf:"#7c2d12",catch:"My brides never complain."},
+  {id:"zainab",name:"Zainab",role:"Makeup artist",voice:"neerja",color:"#e879f9",scarf:"#86198f",catch:"This look is trending, trust me!"},
+  {id:"ali",name:"Ali",role:"Accounts manager",voice:"eric",color:"#34d399",scarf:"#065f46",catch:"Boss, expenses again went up."}],
+  hire:{id:"noor",name:"Noor",role:"Social media manager",voice:"natasha",color:"#38bdf8",scarf:"#0369a1",catch:"Reel idea, boss, reel idea!"}},
  office:{name:"Office Team",chars:[
-  {id:"sara",name:"Sara",role:"HR manager",face:"👩🏻‍💼",voice:"jenny"},
-  {id:"omar",name:"Omar",role:"Sales lead",face:"📈",voice:"christopher"},
-  {id:"hira",name:"Hira",role:"Designer",face:"🖌️",voice:"michelle"},
-  {id:"bilal",name:"Bilal",role:"Developer",face:"💻",voice:"prabhat"}],
-  hire:{id:"usman",name:"Usman",role:"Marketing intern",face:"🤩",voice:"guy"}}
+  {id:"sara",name:"Sara",role:"HR manager",voice:"jenny",color:"#fda4af",scarf:"#9f1239",catch:"As per policy, boss."},
+  {id:"omar",name:"Omar",role:"Sales lead",voice:"christopher",color:"#f87171",scarf:"#991b1b",catch:"Target smashed, boss!"},
+  {id:"hira",name:"Hira",role:"Designer",voice:"michelle",color:"#fde047",scarf:"#a16207",catch:"Final final version, boss."},
+  {id:"bilal",name:"Bilal",role:"Developer",voice:"prabhat",color:"#93c5fd",scarf:"#1e40af",catch:"It worked on my machine."}],
+  hire:{id:"usman",name:"Usman",role:"Marketing intern",voice:"guy",color:"#c4b5fd",scarf:"#5b21b6",catch:"You are absolutely right, boss!"}}
 };
 const SCEN={meeting:"🤝 Team Meeting",earnings:"💰 Earnings Report",hire:"🆕 New Hire Joins"};
-const EMOJI={neutral:"😐",happy:"😊",excited:"🤩",angry:"😠",surprised:"😲",sad:"😢",whisper:"🤫",proud:"😌",nervous:"😬"};
+const SCEN_TITLE={meeting:"Team update meeting",earnings:"Monthly Team Meeting",hire:"Quick sync (5 min)"};
+const EMOJI={neutral:"",happy:"😊",excited:"🤩",angry:"😠",surprised:"😲",sad:"😢",whisper:"🤫",proud:"😌",nervous:"😬"};
 let teamKey="creator",scenKey="earnings",boss="Shayan",chars=[],history=[];
-let inCall=false,speaking=false,thinking=false,lastSpokenText="",silenceTimer=null;
+let inCall=false,speaking=false,thinking=false,lastSpokenText="",silenceTimer=null,turnCount=0;
 let actx,analyser,mixDest,micStream=null,recorder=null,recChunks=[],recording=false;
+let capSpeaker=null,capWords=[],capOn=-1,currentAmp=0,speakingId=null;
 const $=id=>document.getElementById(id);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
 function opts(el,obj,cur,cb){el.innerHTML="";Object.entries(obj).forEach(([k,v])=>{
   const b=document.createElement("button");b.className="opt"+(k===cur?" sel":"");
   b.textContent=v.name||v;b.onclick=()=>{cb(k);opts(el,obj,k,cb)};el.appendChild(b);});}
 opts($("teamOpts"),TEAMS,teamKey,k=>teamKey=k);
-opts($("scenOpts"),SCEN,scenKey,k=>scenKey=k);
-function setStatus(mode,text){$("dot").className="dot "+mode;$("statusText").textContent=text;}
-function caption(html){$("caption").innerHTML=html;}
+opts($("scenOpts"),SCEN,scenKey,k=>{scenKey=k;$("meetTitle").value=SCEN_TITLE[k];});
+setInterval(()=>{const d=new Date();$("clock").textContent=
+  ((d.getHours()%12)||12)+":"+String(d.getMinutes()).padStart(2,"0");},1000);
+
+/* ---------- mascot avatar (SVG, emotion face) ---------- */
+function mascotSVG(c,emotion){
+  const mouth={
+    happy:'<path d="M82 118 Q100 136 118 118" stroke="#3b2f2f" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    excited:'<ellipse cx="100" cy="122" rx="14" ry="17" fill="#7c2d12"/>',
+    angry:'<path d="M84 130 Q100 116 116 130" stroke="#3b2f2f" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    sad:'<path d="M86 130 Q100 120 114 130" stroke="#3b2f2f" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    surprised:'<ellipse cx="100" cy="124" rx="10" ry="13" fill="#7c2d12"/>',
+    whisper:'<ellipse cx="100" cy="122" rx="7" ry="5" fill="#7c2d12"/>',
+    proud:'<path d="M86 120 Q104 132 118 116" stroke="#3b2f2f" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    nervous:'<path d="M84 124 q6-6 12 0 q6 6 12 0 q6-6 12 0" stroke="#3b2f2f" stroke-width="4" fill="none" stroke-linecap="round"/>',
+    neutral:'<path d="M88 122 Q100 128 112 122" stroke="#3b2f2f" stroke-width="5" fill="none" stroke-linecap="round"/>'
+  }[emotion]||"";
+  const brows=emotion==="angry"
+    ?'<path d="M62 78 L88 88 M138 78 L112 88" stroke="#3b2f2f" stroke-width="6" stroke-linecap="round"/>'
+    :emotion==="sad"
+    ?'<path d="M64 84 L88 76 M136 84 L112 76" stroke="#3b2f2f" stroke-width="5" stroke-linecap="round"/>'
+    :emotion==="surprised"
+    ?'<path d="M64 72 Q76 64 88 72 M112 72 Q124 64 136 72" stroke="#3b2f2f" stroke-width="5" fill="none" stroke-linecap="round"/>':"";
+  const eyes=(emotion==="happy"||emotion==="excited")
+    ?'<path d="M64 96 Q76 84 88 96 M112 96 Q124 84 136 96" stroke="#26221f" stroke-width="6" fill="none" stroke-linecap="round"/>'
+    :'<circle cx="76" cy="94" r="8" fill="#26221f"/><circle cx="124" cy="94" r="8" fill="#26221f"/>'+
+     '<circle cx="79" cy="91" r="2.6" fill="#fff"/><circle cx="127" cy="91" r="2.6" fill="#fff"/>';
+  return `<svg viewBox="0 0 200 200" class="mascotSvg" aria-label="${esc(c.name)}">
+    <circle cx="42" cy="52" r="20" fill="${c.color}"/><circle cx="158" cy="52" r="20" fill="${c.color}"/>
+    <circle cx="42" cy="52" r="10" fill="#fff3"/><circle cx="158" cy="52" r="10" fill="#fff3"/>
+    <ellipse cx="100" cy="108" rx="72" ry="68" fill="${c.color}"/>
+    <ellipse cx="100" cy="128" rx="46" ry="38" fill="#fff8ec"/>
+    <circle cx="58" cy="112" r="10" fill="#fb7185" opacity=".55"/><circle cx="142" cy="112" r="10" fill="#fb7185" opacity=".55"/>
+    ${brows}${eyes}${mouth}
+    <path d="M34 96 Q36 30 100 28 Q164 30 166 96" stroke="#202124" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <rect x="22" y="88" width="24" height="38" rx="11" fill="#202124"/>
+    <rect x="154" y="88" width="24" height="38" rx="11" fill="#202124"/>
+    <path d="M166 122 Q160 150 128 152" stroke="#202124" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <circle cx="124" cy="152" r="7" fill="#202124"/>
+    <path d="M52 162 Q100 184 148 162 L148 182 Q100 202 52 182 Z" fill="${c.scarf}"/>
+  </svg>`;
+}
+function setEmotion(c,emotion){
+  const slot=$("mascot-"+c.id);if(slot)slot.innerHTML=mascotSVG(c,emotion);
+  const emo=$("emo-"+c.id);if(emo)emo.textContent=EMOJI[emotion]||"";
+  c._emotion=emotion;
+}
 function buildGrid(){
   const g=$("grid");g.innerHTML="";
   chars.forEach(c=>{
     const d=document.createElement("div");d.className="tile";d.id="tile-"+c.id;
-    d.innerHTML=`<span class="emo" id="emo-${c.id}"></span><span class="face">${c.face}</span><div class="mouth" id="mouth-${c.id}"></div><div class="name">${c.name}</div><div class="role">${c.role}</div>`;
+    d.innerHTML=`
+      <div class="state"><div class="spinner"></div><div class="stateText">Connecting…</div></div>
+      <span class="emo" id="emo-${c.id}"></span>
+      <div class="mascot" id="mascot-${c.id}">${mascotSVG(c,"neutral")}</div>
+      <div class="waveBadge"><i></i><i></i><i></i><i></i></div>
+      <div class="micBadge">🔇</div>
+      <div class="who"><div class="nm">${esc(c.name)}</div><div class="rl">AI Agent · ${esc(c.role)}</div></div>`;
     g.appendChild(d);
   });
-  const b=document.createElement("div");b.className="tile";b.id="bossTile";
-  b.innerHTML=`<video id="bossVideo" autoplay muted playsinline></video><div class="name">👑 ${esc(boss)}</div><div class="role">The Boss (you)</div>`;
-  g.appendChild(b);
-  if(micStream)$("bossVideo").srcObject=micStream;
+  updateParticipants();
 }
+function updateParticipants(){
+  $("partCount").textContent=(chars.length+1)+" participants";
+}
+function toast(msg,ms=3200){
+  const t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),ms);
+}
+function keywordPop(text){
+  const m=String(text).match(/\$[\d,]+|\b\d{2,}[\d,]*\b|\b\d+\s?(?:AM|PM|am|pm)\b/);
+  if(!m)return;
+  const k=$("keywordPop");k.textContent=m[0];k.classList.add("show");
+  clearTimeout(k._h);k._h=setTimeout(()=>k.classList.remove("show"),1100);
+}
+function setCaption(speaker,text){
+  capSpeaker=speaker;capWords=text.split(/\s+/);capOn=-1;
+  const av=$("capAvatar");
+  av.textContent=speaker.name[0].toUpperCase();
+  av.style.background=speaker.color||"#3c4043";
+  $("capText").innerHTML=`<b class="capName">${esc(speaker.name)}</b>`+
+    capWords.map(w=>`<span class="w${/[\d$]/.test(w)?" kw":""}">${esc(w)}</span>`).join(" ");
+}
+function captionProgress(frac){
+  const idx=Math.min(capWords.length-1,Math.floor(frac*capWords.length));
+  if(idx===capOn)return;capOn=idx;
+  [...$("capText").querySelectorAll(".w")].forEach((s,i)=>s.classList.toggle("on",i<=idx));
+}
+
+/* ---------- API ---------- */
 async function postJSON(path,body,timeout=15000){
   const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),timeout);
   try{const r=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},
@@ -117,7 +273,7 @@ async function postJSON(path,body,timeout=15000){
 async function fetchLines(payload){
   let err;
   for(let a=0;a<3;a++){
-    try{const r=await postJSON("/chat",{team:teamKey,scenario:scenKey,boss,history:history.slice(-10),...payload});
+    try{const r=await postJSON("/chat",{team:teamKey,scenario:scenKey,boss,history:history.slice(-12),...payload});
       const lines=(await r.json()).lines;
       if(lines&&lines.length)return lines;throw new Error("empty");}
     catch(e){err=e;await wait(400*(a+1));}
@@ -135,7 +291,6 @@ async function fetchAudio(line){
 }
 function localFallback(payload){
   const c=chars;const said=(payload.bossSaid||"").toLowerCase();
-  const pick=a=>a[Math.floor(Math.random()*a.length)];
   if(/bonus|money|earn|salary|pay/.test(said))return[
     {who:c[0].id,voice:c[0].voice,emotion:"excited",text:"Bonus? Boss, finally my favourite topic!"},
     {who:c[1].id,voice:c[1].voice,emotion:"proud",text:"Numbers first, party second. Mostly numbers."},
@@ -151,75 +306,93 @@ function localFallback(payload){
     {who:c[3].id,voice:c[3].voice,emotion:"sad",text:"Leading? I did the night shift again."},
     {who:c[2].id,voice:c[2].voice,emotion:"happy",text:"Boss, tell them who the real star is."}]]);
 }
+
+/* ---------- playback: sync mouth/caption to real audio ---------- */
 let fillerBlobs=[],currentAudio=null,interruptFlag=false,prefetched=null;
 async function loadFillers(){
-  const lines=chars.slice(0,4).map(c=>({who:c.id,voice:c.voice,emotion:"neutral",
-    text:["Hmm, good question boss, one second.","Wait boss, let me think.","Boss, interesting, give us a moment.","Okay boss, checking with the team."][chars.indexOf(c)%4]}));
-  fillerBlobs=await Promise.all(lines.map(async l=>({line:l,blob:await fetchAudio(l).catch(()=>null)})));
+  const texts=["Hmm, good question boss, one second.","Wait boss, let me think.","Boss, interesting, give us a moment.","Okay boss, checking with the team."];
+  fillerBlobs=await Promise.all(chars.slice(0,4).map(async(c,i)=>{
+    const line={who:c.id,voice:c.voice,emotion:"neutral",text:texts[i%4]};
+    return {line,blob:await fetchAudio(line).catch(()=>null)};}));
 }
-function playAudio(blob,line){
+function playAudio(blob,line,{overlapAt=0}={}){
   return new Promise(async resolve=>{
     const c=chars.find(x=>x.id===line.who)||chars[0];
-    const tile=$("tile-"+c.id),mouth=$("mouth-"+c.id);
-    document.querySelectorAll(".tile").forEach(t=>t.classList.remove("speaking"));
-    if(tile)tile.classList.add("speaking");
-    const emo=$("emo-"+c.id);if(emo)emo.textContent=EMOJI[line.emotion]||"";
-    const words=line.text.split(/\s+/);
-    caption(`<b>${c.name}:</b> `+words.map(w=>`<span class="w">${esc(w)}</span>`).join(" "));
-    const spans=[...$("caption").querySelectorAll(".w")];
+    const tile=$("tile-"+c.id);
+    document.querySelectorAll(".tile").forEach(t=>{
+      t.classList.toggle("speaking",t===tile);
+      t.classList.toggle("dim",t!==tile&&!t.classList.contains("connecting")&&!t.classList.contains("left"));
+    });
+    speakingId=c.id;setEmotion(c,line.emotion||"neutral");
+    setCaption(c,line.text);keywordPop(line.text);
     const url=URL.createObjectURL(blob);
     const audio=new Audio(url);currentAudio=audio;
     const src=actx.createMediaElementSource(audio);
     src.connect(analyser);analyser.connect(actx.destination);
     if(mixDest)src.connect(mixDest);
-    const data=new Uint8Array(analyser.frequencyBinCount);let raf;
+    const data=new Uint8Array(analyser.frequencyBinCount);let raf,overlapDone=false;
+    const mascotEl=$("mascot-"+c.id);
     const tick=()=>{
       analyser.getByteFrequencyData(data);
       let sum=0;for(let i=2;i<40;i++)sum+=data[i];
-      const amp=Math.min(1,(sum/38)/140);
-      if(mouth)mouth.style.transform=`scaleY(${1+amp*3.2}) scaleX(${1-amp*.25})`;
+      currentAmp=Math.min(1,(sum/38)/140);
+      if(mascotEl)mascotEl.style.transform=`scale(${1+currentAmp*.07}) translateY(${-currentAmp*4}px)`;
       if(audio.duration&&isFinite(audio.duration)){
-        const idx=Math.min(spans.length-1,Math.floor(audio.currentTime/audio.duration*spans.length));
-        spans.forEach((s,i)=>s.classList.toggle("on",i<=idx));
+        captionProgress(audio.currentTime/audio.duration);
+        if(overlapAt&&!overlapDone&&audio.currentTime>audio.duration*overlapAt){
+          overlapDone=true;resolve("overlap");}
       }
       raf=requestAnimationFrame(tick);
     };
+    let finished=false;
     audio.onended=audio.onerror=()=>{
+      if(finished)return;finished=true;
       if(currentAudio===audio)currentAudio=null;
-      cancelAnimationFrame(raf);
-      if(mouth)mouth.style.transform="";
-      if(tile)tile.classList.remove("speaking");
-      URL.revokeObjectURL(url);resolve();
+      cancelAnimationFrame(raf);currentAmp=0;
+      if(mascotEl)mascotEl.style.transform="";
+      if(speakingId===c.id){speakingId=null;
+        document.querySelectorAll(".tile").forEach(t=>t.classList.remove("speaking","dim"));}
+      URL.revokeObjectURL(url);resolve("ended");
     };
     lastSpokenText=line.text.toLowerCase();
-    history.push({who:line.who,text:line.text});
+    if(!line._noHistory)history.push({who:line.who,text:line.text});
     try{await audio.play();tick();}catch(e){audio.onended();}
   });
 }
 async function speakLines(lines){
-  speaking=true;interruptFlag=false;setStatus("speak","Team is speaking… (you can interrupt, boss)");
+  speaking=true;interruptFlag=false;turnCount++;
   startListening();
   const blobs=lines.map(l=>fetchAudio(l).catch(()=>null));
   prefetched=fetchLines({}).catch(()=>null);
   for(let i=0;i<lines.length;i++){
     if(!inCall||interruptFlag)break;
     const blob=await blobs[i];
+    if(!inCall||interruptFlag)break;
     if(blob)await playAudio(blob,lines[i]);
-    else{caption(`<b>${lines[i].who}:</b> ${esc(lines[i].text)}`);history.push({who:lines[i].who,text:lines[i].text});await wait(1400);}
-    if(!interruptFlag)await wait(120);
+    else{const c=chars.find(x=>x.id===lines[i].who)||chars[0];
+      setCaption(c,lines[i].text);history.push({who:lines[i].who,text:lines[i].text});await wait(1300);}
+    if(!interruptFlag&&i<lines.length-1)await wait(70); // <300ms gaps, reference pacing
+  }
+  // occasional laughter reaction overlapping the punchline tail
+  if(inCall&&!interruptFlag&&Math.random()<0.3){
+    const reactor=pick(chars.filter(c=>c.id!==lines[lines.length-1].who));
+    if(reactor){const line={who:reactor.id,voice:reactor.voice,emotion:"excited",
+      text:pick(["Ha ha ha! Classic!","Ha! Boss, did you hear that?","Ha ha, I cannot breathe!"]),_noHistory:true};
+      const blob=await fetchAudio(line).catch(()=>null);
+      if(blob&&inCall&&!interruptFlag)await playAudio(blob,line);}
   }
   speaking=false;
-  if(inCall&&!interruptFlag){await wait(300);startListening();armSilence();}
+  if(inCall&&!interruptFlag){await wait(250);startListening();armSilence();maybeGag();}
 }
 async function teamTurn(payload,usePrefetch=false){
   if(thinking||!inCall)return;
   if(speaking&&!payload.bossSaid)return;
-  thinking=true;setStatus("think","Team is thinking…");
+  thinking=true;
   let done=false;
   const fillerTimer=setTimeout(async()=>{
     if(done||!inCall||speaking)return;
-    const f=fillerBlobs.filter(x=>x.blob)[Math.floor(Math.random()*Math.max(1,fillerBlobs.filter(x=>x.blob).length))];
-    if(f){speaking=true;await playAudio(f.blob,f.line);speaking=false;}
+    const avail=fillerBlobs.filter(x=>x.blob);
+    if(avail.length){speaking=true;await playAudio(pick(avail).blob,pick(avail).line);speaking=false;}
   },2200);
   let lines=null;
   try{
@@ -227,17 +400,67 @@ async function teamTurn(payload,usePrefetch=false){
     if(!lines||!lines.length)lines=await fetchLines(payload);
   }catch(e){lines=localFallback(payload);}
   done=true;clearTimeout(fillerTimer);thinking=false;
+  // hire joins mid-call on first turn
+  if(scenKey==="hire"&&!chars.some(c=>c.id===TEAMS[teamKey].hire.id))joinHire();
   if(inCall)await speakLines(lines);
 }
 function armSilence(){
   clearTimeout(silenceTimer);
   silenceTimer=setTimeout(()=>{if(inCall&&!speaking&&!thinking)teamTurn({},true);},9000);
 }
-let recog=null,listening=false,endpointTimer=null;
+
+/* ---------- system gags (reference formula) ---------- */
+let gagLeftDone=false,gagLimitDone=false;
+function setTileState(c,state,text){
+  const t=$("tile-"+c.id);if(!t)return;
+  t.classList.remove("connecting","left");
+  if(state)t.classList.add(state);
+  const st=t.querySelector(".stateText");if(st&&text)st.textContent=text;
+}
+async function maybeGag(){
+  if(!inCall||speaking||thinking)return;
+  if(!gagLimitDone&&turnCount>=5){
+    gagLimitDone=true;
+    const c=pick(chars.slice(0,4));
+    toast(`⚠ ${c.name}: Limit reached. Resets at 5:00 PM`,4200);
+    setTileState(c,"left","Limit reached.\nResets at 5:00 PM");
+    await wait(3800);if(!inCall)return;
+    setTileState(c,null);toast(`${c.name} rejoined`);
+    const line={who:c.id,voice:c.voice,emotion:"angry",
+      text:pick(["I am back. Someone burned all my tokens!","Back. Who used my limit? Confess!"])};
+    speaking=true;const blob=await fetchAudio(line).catch(()=>null);
+    if(blob)await playAudio(blob,line);speaking=false;armSilence();
+    return;
+  }
+  if(!gagLeftDone&&turnCount>=3&&Math.random()<0.6){
+    gagLeftDone=true;
+    const c=pick(chars.slice(0,4));
+    toast(`${c.name} left the meeting`);
+    setTileState(c,"left",`${c.name} left the meeting`);
+    await wait(6000);if(!inCall)return;
+    setTileState(c,null);toast(`${c.name} rejoined`);
+    const line={who:c.id,voice:c.voice,emotion:"nervous",
+      text:pick(["Sorry boss, wifi died. What did I miss?","Back boss, mic was off, I swear!"])};
+    speaking=true;const blob=await fetchAudio(line).catch(()=>null);
+    if(blob)await playAudio(blob,line);speaking=false;armSilence();
+  }
+}
+function joinHire(){
+  const hire=TEAMS[teamKey].hire;
+  chars.push(hire);buildGrid();
+  chars.forEach(c=>setEmotion(c,c._emotion||"neutral"));
+  const t=$("tile-"+hire.id);if(t)t.classList.add("wide");
+  setTileState(hire,"connecting",`${hire.name} is joining…`);
+  toast(`${hire.name} joined the meeting`);
+  setTimeout(()=>setTileState(hire,null),1600);
+}
+
+/* ---------- boss voice input ---------- */
+let recog=null,listening=false,endpointTimer=null,micMuted=false;
 function startListening(){
-  if(!inCall||thinking||listening)return;
+  if(!inCall||thinking||listening||micMuted)return;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){setStatus("listen","Voice input needs Chrome.");return;}
+  if(!SR){$("heard").textContent="Voice input needs Chrome.";return;}
   recog=new SR();recog.lang="en-US";recog.continuous=true;recog.interimResults=true;
   recog.onresult=ev=>{
     let final="",inter="";
@@ -246,18 +469,19 @@ function startListening(){
       if(r.isFinal)final+=r[0].transcript;else inter+=r[0].transcript;
     }
     const heard=(final||inter).trim();
-    if(heard&&!speaking){$("heard").textContent="🎤 You: "+heard;caption(`<b>${esc(boss)}:</b> ${esc(heard)}`);}
+    if(heard&&!speaking){$("heard").textContent="🎤 You: "+heard;
+      setCaption({name:boss,color:"#8ab4f8"},heard);captionProgress(1);}
     clearTimeout(endpointTimer);
     if(final.trim())endpointTimer=setTimeout(()=>bossSaid(final.trim()),350);
     else if(inter.trim().length>2)endpointTimer=setTimeout(()=>bossSaid(inter.trim()),1100);
   };
   recog.onerror=e=>{
     listening=false;
-    if(e.error==="not-allowed")setStatus("think","Microphone blocked — allow mic in Chrome site settings.");
-    else if(inCall&&!thinking)setTimeout(startListening,700);
+    if(e.error==="not-allowed")$("heard").textContent="Microphone blocked — allow mic in Chrome site settings.";
+    else if(inCall&&!thinking&&!micMuted)setTimeout(startListening,700);
   };
-  recog.onend=()=>{listening=false;if(inCall&&!thinking)setTimeout(startListening,350);};
-  try{recog.start();listening=true;if(!speaking)setStatus("listen","Listening… just talk, boss.");}catch(e){}
+  recog.onend=()=>{listening=false;if(inCall&&!thinking&&!micMuted)setTimeout(startListening,350);};
+  try{recog.start();listening=true;}catch(e){}
 }
 function stopListening(){
   clearTimeout(endpointTimer);
@@ -266,9 +490,9 @@ function stopListening(){
 }
 function bossSaid(text){
   const t=text.trim();
-  if(!inCall||thinking)return;
+  if(!inCall||thinking||micMuted)return;
   if(t.length<3)return;
-  if(speaking&&t.split(/\s+/).length<3)return; // barge-in needs a real phrase, not echo/noise
+  if(speaking&&t.split(/\s+/).length<3)return;
   if(/^(uh|um|hmm|ah|oh|eh|mm+)[.!?]*$/i.test(t))return;
   const norm=t.toLowerCase().replace(/[^a-z ]/g,"").trim();
   const spoken=(lastSpokenText||"").replace(/[^a-z ]/g,"");
@@ -281,55 +505,233 @@ function bossSaid(text){
   $("heard").textContent="🎤 Heard: "+t;
   teamTurn({bossSaid:t});
 }
+/* boss speaking indicator from mic level */
+function watchBossLevel(){
+  if(!micStream||!micStream.getAudioTracks().length)return;
+  const an=actx.createAnalyser();an.fftSize=256;
+  try{actx.createMediaStreamSource(new MediaStream(micStream.getAudioTracks())).connect(an);}catch(e){return;}
+  const data=new Uint8Array(an.frequencyBinCount);
+  const tick=()=>{
+    if(!inCall)return;
+    an.getByteFrequencyData(data);
+    let sum=0;for(let i=2;i<40;i++)sum+=data[i];
+    const level=(sum/38)/140;
+    $("hostTile").classList.toggle("speaking",level>0.16&&!speaking&&!micMuted);
+    requestAnimationFrame(tick);
+  };tick();
+}
+
+/* ---------- opening: roll-call overlap + late join ---------- */
+async function openingSequence(){
+  const c=chars;
+  const late=c[3];
+  setTileState(late,"connecting",`${late.name} is connecting…`);
+  const greetings=[
+    {who:c[0].id,voice:c[0].voice,emotion:"excited",text:pick([`Good morning boss!`,`Boss! Finally, big news today!`])},
+    {who:c[1].id,voice:c[1].voice,emotion:"happy",text:pick([`Morning, morning everyone!`,`Hello boss, hello team!`])},
+    {who:c[2].id,voice:c[2].voice,emotion:"proud",text:pick([`Boss, wait till you see my work!`,`Present boss, and looking fabulous.`])}
+  ];
+  speaking=true;
+  const blobs=greetings.map(l=>fetchAudio(l).catch(()=>null));
+  const plays=[];
+  for(let i=0;i<greetings.length;i++){
+    const blob=await blobs[i];
+    if(blob&&inCall)plays.push(playAudio(blob,greetings[i],{overlapAt:0.55}));
+    await plays[plays.length-1];
+  }
+  await Promise.all(plays);
+  // late joiner arrives with mic excuse (reference gag)
+  await wait(500);
+  setTileState(late,null);toast(`${late.name} joined the meeting`);
+  const excuse={who:late.id,voice:late.voice,emotion:"nervous",
+    text:pick([`Sorry boss, mic was off!`,`Sorry sorry, I was here only, mic off tha!`,`Boss, wifi. Blame the wifi.`])};
+  const blob=await fetchAudio(excuse).catch(()=>null);
+  if(blob&&inCall)await playAudio(blob,excuse);
+  speaking=false;
+  if(inCall)teamTurn({opening:true});
+}
+
+/* ---------- call controls ---------- */
 $("startBtn").onclick=async()=>{
   boss=$("bossName").value.trim()||"Boss";
   chars=[...TEAMS[teamKey].chars];
-  if(scenKey==="hire")chars.push(TEAMS[teamKey].hire);
-  history=[];inCall=true;
-  $("setup").style.display="none";$("call").style.display="block";
+  history=[];inCall=true;turnCount=0;gagLeftDone=false;gagLimitDone=false;micMuted=false;
+  $("titleText").textContent=$("meetTitle").value.trim()||SCEN_TITLE[scenKey];
+  $("hostName").textContent=boss+" (Host)";
+  $("capAvatar").textContent=boss[0].toUpperCase();
+  $("setup").style.display="none";$("call").style.display="flex";$("toolbar").style.display="block";
+  $("endScreen").style.display="none";
   actx=new (window.AudioContext||window.webkitAudioContext)();
   analyser=actx.createAnalyser();analyser.fftSize=256;
   mixDest=actx.createMediaStreamDestination();
-  try{micStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});}
+  try{micStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:true});}
   catch(e){try{micStream=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e2){}}
   buildGrid();
+  const vid=$("hostVideo");
+  if(micStream&&micStream.getVideoTracks().length){vid.srcObject=micStream;$("hostFallback").style.display="none";}
+  else{$("hostFallback").style.display="flex";}
   if(micStream&&micStream.getAudioTracks().length){
     try{actx.createMediaStreamSource(new MediaStream(micStream.getAudioTracks())).connect(mixDest);}catch(e){}
   }
-  setStatus("think","Team joining the call…");loadFillers();
-  teamTurn({opening:true});
+  watchBossLevel();loadFillers();startListening();
+  openingSequence();
 };
-$("endBtn").onclick=()=>{
+function endCall(){
   inCall=false;stopListening();clearTimeout(silenceTimer);
+  if(currentAudio){try{currentAudio.pause();}catch(e){}}
   if(recording)stopRecording();
+  $("endScreen").style.display="flex";
+}
+$("hangup").onclick=endCall;
+$("backBtn").onclick=endCall;
+$("rejoinBtn").onclick=()=>{
+  $("endScreen").style.display="none";
   if(micStream)micStream.getTracks().forEach(t=>t.stop());
-  $("call").style.display="none";$("setup").style.display="block";
+  $("call").style.display="none";$("toolbar").style.display="none";$("setup").style.display="block";
 };
+$("micBtn").onclick=()=>{
+  micMuted=!micMuted;
+  $("micBtn").textContent=micMuted?"🔇":"🎤";
+  $("micBtn").classList.toggle("off",micMuted);
+  $("hostMic").textContent=micMuted?"🔇":"🎤";
+  if(micStream)micStream.getAudioTracks().forEach(t=>t.enabled=!micMuted);
+  if(micMuted)stopListening();else startListening();
+  toast(micMuted?"Microphone off":"Microphone on",1600);
+};
+$("camBtn").onclick=()=>{
+  const tracks=micStream?micStream.getVideoTracks():[];
+  const off=tracks.length&&tracks[0].enabled;
+  tracks.forEach(t=>t.enabled=!off);
+  $("camBtn").textContent=off?"🚫":"🎥";
+  $("camBtn").classList.toggle("off",!!off);
+  $("hostFallback").style.display=off?"flex":"none";
+};
+$("emoBtn").onclick=()=>toast(pick(["😂","👏","🔥","❤️"])+" "+boss+" reacted",1800);
+$("dotsBtn").onclick=()=>toast("Captions on · Recording ready · Encrypted",2200);
+
+/* ---------- recording: exact Meet frame 1080x1920 ---------- */
 $("recBtn").onclick=()=>recording?stopRecording():startRecording();
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function drawMascotCanvas(ctx,c,x,y,size,amp,emotion){
+  const cx=x+size/2,cy=y+size/2,R=size*0.36*(1+amp*.06);
+  ctx.fillStyle=c.color;
+  ctx.beginPath();ctx.arc(cx-R*.95,cy-R*.95,R*.34,0,7);ctx.arc(cx+R*.95,cy-R*.95,R*.34,0,7);ctx.fill();
+  ctx.beginPath();ctx.ellipse(cx,cy,R*1.12,R*1.05,0,0,7);ctx.fill();
+  ctx.fillStyle="#fff8ec";
+  ctx.beginPath();ctx.ellipse(cx,cy+R*.3,R*.72,R*.58,0,0,7);ctx.fill();
+  ctx.fillStyle="#26221f";
+  ctx.beginPath();ctx.arc(cx-R*.36,cy-R*.18,R*.11,0,7);ctx.arc(cx+R*.36,cy-R*.18,R*.11,0,7);ctx.fill();
+  // mouth opens with audio amplitude
+  ctx.fillStyle="#7c2d12";
+  ctx.beginPath();ctx.ellipse(cx,cy+R*.34,R*.2,R*(.05+amp*.3),0,0,7);ctx.fill();
+  // headset
+  ctx.strokeStyle="#202124";ctx.lineWidth=R*.16;ctx.lineCap="round";
+  ctx.beginPath();ctx.arc(cx,cy-R*.05,R*1.14,Math.PI*1.05,Math.PI*1.95);ctx.stroke();
+  ctx.fillStyle="#202124";
+  rr(ctx,cx-R*1.32,cy-R*.28,R*.34,R*.62,R*.16);ctx.fill();
+  rr(ctx,cx+R*.98,cy-R*.28,R*.34,R*.62,R*.16);ctx.fill();
+  ctx.strokeStyle="#202124";ctx.lineWidth=R*.1;
+  ctx.beginPath();ctx.moveTo(cx+R*1.1,cy+R*.3);ctx.quadraticCurveTo(cx+R*.9,cy+R*.78,cx+R*.42,cy+R*.8);ctx.stroke();
+  ctx.beginPath();ctx.arc(cx+R*.38,cy+R*.8,R*.1,0,7);ctx.fill();
+  // scarf
+  ctx.fillStyle=c.scarf;
+  ctx.beginPath();ctx.ellipse(cx,cy+R*1.02,R*.95,R*.3,0,0,Math.PI);ctx.fill();
+}
 function startRecording(){
-  const canvas=document.createElement("canvas");canvas.width=540;canvas.height=960;
+  const W=1080,H=1920;
+  const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
   const ctx=canvas.getContext("2d");
   const draw=()=>{
     if(!recording)return;
-    ctx.fillStyle="#141830";ctx.fillRect(0,0,540,960);
-    ctx.fillStyle="#ffd34d";ctx.font="bold 30px sans-serif";ctx.textAlign="center";
-    ctx.fillText("🎬 "+TEAMS[teamKey].name,270,50);
+    ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+    ctx.textAlign="left";ctx.fillStyle="#fff";
+    // status bar
+    ctx.font="600 38px Roboto,sans-serif";ctx.fillText($("clock").textContent,44,58);
+    ctx.textAlign="right";ctx.font="34px Roboto,sans-serif";ctx.fillText("▂▄▆ 5G 🔋",W-44,58);
+    // title row
+    ctx.textAlign="left";ctx.font="52px Roboto,sans-serif";ctx.fillText("‹",36,140);
+    ctx.fillStyle="#202124";rr(ctx,90,92,W-320,76,38);ctx.fill();
+    ctx.fillStyle="#fff";ctx.font="500 38px Roboto,sans-serif";
+    ctx.fillText("📅 "+$("titleText").textContent,124,142);
+    ctx.fillStyle="#202124";ctx.beginPath();ctx.arc(W-160,130,42,0,7);ctx.arc(W-62,130,42,0,7);ctx.fill();
+    ctx.font="36px Roboto,sans-serif";ctx.textAlign="center";
+    ctx.fillText("🔊",W-160,144);ctx.fillText("🔄",W-62,144);
+    // meta row
+    ctx.textAlign="left";ctx.fillStyle="#ea4335";
+    ctx.beginPath();ctx.arc(52,206,11,0,7);ctx.fill();
+    ctx.fillStyle="#e8eaed";ctx.font="700 32px Roboto,sans-serif";ctx.fillText("REC",76,218);
+    ctx.fillStyle="#bdc1c6";ctx.font="32px Roboto,sans-serif";
+    ctx.fillText($("partCount").textContent,180,218);
+    ctx.strokeStyle="#3c4043";rr(ctx,560,182,230,50,25);ctx.stroke();
+    ctx.fillText("🔒 Encrypted",584,218);
+    // host tile
+    const hx=26,hy=246,hw=W-52,hh=470;
+    ctx.save();rr(ctx,hx,hy,hw,hh,36);ctx.clip();
+    const vid=$("hostVideo");
+    if(vid&&vid.videoWidth&&$("hostFallback").style.display==="none"){
+      ctx.translate(W,0);ctx.scale(-1,1);
+      const s=Math.max(hw/vid.videoWidth,hh/vid.videoHeight);
+      ctx.drawImage(vid,(W-hw)/2+(hw-vid.videoWidth*s)/2,hy+(hh-vid.videoHeight*s)/2,vid.videoWidth*s,vid.videoHeight*s);
+      ctx.setTransform(1,0,0,1,0,0);
+    }else{ctx.fillStyle="#26334d";ctx.fillRect(hx,hy,hw,hh);
+      ctx.font="150px sans-serif";ctx.textAlign="center";ctx.fillText("🧑",W/2,hy+hh/2+50);}
+    ctx.restore();
+    if($("hostTile").classList.contains("speaking")){
+      ctx.strokeStyle="#8ab4f8";ctx.lineWidth=5;rr(ctx,hx,hy,hw,hh,36);ctx.stroke();}
+    ctx.fillStyle="rgba(32,33,36,.88)";rr(ctx,hx+24,hy+hh-78,ctx.measureText(boss+" (Host)").width+150,54,27);ctx.fill();
+    ctx.fillStyle="#fff";ctx.font="500 34px Roboto,sans-serif";ctx.textAlign="left";
+    ctx.fillText(boss+" (Host)",hx+48,hy+hh-42);
+    // agent grid 2x2 (+wide hire)
+    const gy=hy+hh+20,gap=18,tw=(W-52-gap)/2;
+    const rows=chars.length>4?3:2, gh=rows===2?300:236;
     chars.forEach((c,i)=>{
-      const x=30+(i%2)*255,y=90+Math.floor(i/2)*300;
-      const speakingNow=$("tile-"+c.id)?.classList.contains("speaking");
-      ctx.fillStyle="#232a4d";ctx.strokeStyle=speakingNow?"#2ee66b":"#333c72";ctx.lineWidth=5;
-      ctx.beginPath();ctx.roundRect(x,y,235,270,20);ctx.fill();ctx.stroke();
-      ctx.font="90px sans-serif";ctx.fillText(c.face,x+117,y+130);
-      ctx.fillStyle="#fff";ctx.font="bold 26px sans-serif";ctx.fillText(c.name,x+117,y+200);
-      ctx.fillStyle="#aab";ctx.font="19px sans-serif";ctx.fillText(c.role,x+117,y+232);
+      const wide=chars.length>4&&i===4;
+      const x=wide?26:26+(i%2)*(tw+gap), y=gy+Math.floor(i/2)*(gh+gap), w=wide?W-52:tw;
+      const tile=$("tile-"+c.id);
+      const isSpeaking=tile&&tile.classList.contains("speaking");
+      const state=tile&&(tile.classList.contains("connecting")||tile.classList.contains("left"));
+      ctx.fillStyle="#202124";rr(ctx,x,y,w,gh,36);ctx.fill();
+      if(isSpeaking){ctx.strokeStyle="#8ab4f8";ctx.lineWidth=5;rr(ctx,x,y,w,gh,36);ctx.stroke();}
+      if(state){
+        ctx.fillStyle="#9aa0a6";ctx.font="36px Roboto,sans-serif";ctx.textAlign="center";
+        ctx.fillText(tile.querySelector(".stateText").textContent.split("\n")[0],x+w/2,y+gh/2);
+      }else{
+        drawMascotCanvas(ctx,c,x+w/2-gh*.42,y+gh*.06,gh*.84,isSpeaking?currentAmp:0,c._emotion);
+        // mic / waveform badge
+        if(isSpeaking){ctx.fillStyle="#8ab4f8";rr(ctx,x+w-118,y+24,94,58,29);ctx.fill();
+          ctx.fillStyle="#202124";[16,30,20,27].forEach((bh,j)=>ctx.fillRect(x+w-96+j*20,y+53-bh/2,7,bh));}
+        else{ctx.fillStyle="rgba(32,33,36,.9)";ctx.beginPath();ctx.arc(x+w-52,y+52,34,0,7);ctx.fill();
+          ctx.font="30px sans-serif";ctx.textAlign="center";ctx.fillText("🔇",x+w-52,y+64);}
+      }
+      ctx.textAlign="left";ctx.fillStyle="#fff";ctx.font="600 38px Roboto,sans-serif";
+      ctx.fillText(c.name,x+30,y+gh-58);
+      ctx.fillStyle="#9aa0a6";ctx.font="30px Roboto,sans-serif";
+      ctx.fillText("AI Agent · "+c.role,x+30,y+gh-18);
     });
-    ctx.fillStyle="#fff";ctx.font="24px sans-serif";
-    wrapText(ctx,$("caption").textContent,270,800,480,32);
+    // caption bar
+    const cy=gy+rows*(gh+gap)+16;
+    if(capSpeaker){
+      ctx.fillStyle=capSpeaker.color||"#3c4043";
+      ctx.beginPath();ctx.arc(66,cy+36,34,0,7);ctx.fill();
+      ctx.fillStyle="#fff";ctx.font="700 34px Roboto,sans-serif";ctx.textAlign="center";
+      ctx.fillText(capSpeaker.name[0].toUpperCase(),66,cy+48);
+      ctx.textAlign="left";ctx.fillStyle="#9aa0a6";ctx.font="500 30px Roboto,sans-serif";
+      ctx.fillText(capSpeaker.name,122,cy+24);
+      ctx.fillStyle="#fff";ctx.font="42px Roboto,sans-serif";
+      wrapText(ctx,capWords.join(" "),122,cy+76,W-160,52,2);
+    }
+    // controls
+    const by=H-96;
+    [["🎥",W/2-330],["🎤",W/2-196],["😊",W/2-62],["⋮",W/2+72]].forEach(([icon,x])=>{
+      ctx.fillStyle="#3c4043";ctx.beginPath();ctx.arc(x,by,58,0,7);ctx.fill();
+      ctx.font="46px sans-serif";ctx.textAlign="center";ctx.fillStyle="#fff";ctx.fillText(icon,x,by+16);});
+    ctx.fillStyle="#ea4335";rr(ctx,W/2+150,by-58,190,116,58);ctx.fill();
+    ctx.font="52px sans-serif";ctx.textAlign="center";ctx.fillText("📞",W/2+245,by+18);
     requestAnimationFrame(draw);
   };
   const stream=canvas.captureStream(30);
   mixDest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
-  recorder=new MediaRecorder(stream,{mimeType:MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")?"video/webm;codecs=vp9,opus":"video/webm"});
+  recorder=new MediaRecorder(stream,{mimeType:MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")?"video/webm;codecs=vp9,opus":"video/webm",videoBitsPerSecond:8000000});
   recChunks=[];recorder.ondataavailable=e=>e.data.size&&recChunks.push(e.data);
   recorder.onstop=()=>{
     const a=document.createElement("a");
@@ -338,13 +740,15 @@ function startRecording(){
   };
   recording=true;recorder.start();draw();
   $("recBtn").textContent="⏹ Stop + Download Reel";
+  toast("Recording started",1600);
 }
 function stopRecording(){recording=false;if(recorder&&recorder.state!=="inactive")recorder.stop();
-  $("recBtn").textContent="⏺ Record Reel";}
-function wrapText(ctx,text,x,y,maxW,lh){
-  const words=text.split(/\s+/);let line="",yy=y;
+  $("recBtn").textContent="⏺ Record Reel (9:16)";}
+function wrapText(ctx,text,x,y,maxW,lh,maxLines=3){
+  const words=text.split(/\s+/);let line="",yy=y,lines=0;
   for(const w of words){const test=line?line+" "+w:w;
-    if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,yy);line=w;yy+=lh;}else line=test;}
+    if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,yy);lines++;yy+=lh;line=w;
+      if(lines>=maxLines-1)break;}else line=test;}
   if(line)ctx.fillText(line,x,yy);
 }
 </script></body></html>
