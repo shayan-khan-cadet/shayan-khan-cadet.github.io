@@ -107,17 +107,55 @@ function buildGrid(){
   g.appendChild(b);
   if(micStream)$("bossVideo").srcObject=micStream;
 }
+async function postJSON(path,body,timeout=15000){
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),timeout);
+  try{const r=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(body),signal:ctl.signal});
+    if(!r.ok)throw new Error(path+" "+r.status);return r;}
+  finally{clearTimeout(to);}
+}
 async function fetchLines(payload){
-  const r=await fetch(API+"/chat",{method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({team:teamKey,scenario:scenKey,boss,history,...payload})});
-  if(!r.ok)throw new Error("chat "+r.status);
-  return (await r.json()).lines;
+  let err;
+  for(let a=0;a<3;a++){
+    try{const r=await postJSON("/chat",{team:teamKey,scenario:scenKey,boss,history:history.slice(-10),...payload});
+      const lines=(await r.json()).lines;
+      if(lines&&lines.length)return lines;throw new Error("empty");}
+    catch(e){err=e;await wait(400*(a+1));}
+  }
+  throw err;
 }
 async function fetchAudio(line){
-  const r=await fetch(API+"/tts",{method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({text:line.text,voice:line.voice,emotion:line.emotion})});
-  if(!r.ok)throw new Error("tts "+r.status);
-  return await r.blob();
+  let err;
+  for(let a=0;a<3;a++){
+    try{const r=await postJSON("/tts",{text:line.text,voice:line.voice,emotion:line.emotion},20000);
+      return await r.blob();}
+    catch(e){err=e;await wait(350*(a+1));}
+  }
+  throw err;
+}
+function localFallback(payload){
+  const c=chars;const said=(payload.bossSaid||"").toLowerCase();
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  if(/bonus|money|earn|salary|pay/.test(said))return[
+    {who:c[0].id,voice:c[0].voice,emotion:"excited",text:"Bonus? Boss, finally my favourite topic!"},
+    {who:c[1].id,voice:c[1].voice,emotion:"proud",text:"Numbers first, party second. Mostly numbers."},
+    {who:c[2].id,voice:c[2].voice,emotion:"angry",text:"I deserve the biggest share, obviously!"},
+    {who:c[3].id,voice:c[3].voice,emotion:"whisper",text:"Boss, I just want one day off."}];
+  return pick([
+   [{who:c[0].id,voice:c[0].voice,emotion:"happy",text:"Boss, heard you loud and clear!"},
+    {who:c[1].id,voice:c[1].voice,emotion:"neutral",text:"Noted. Team, focus, results first."},
+    {who:c[2].id,voice:c[2].voice,emotion:"proud",text:"My work will speak louder than all of you."},
+    {who:c[3].id,voice:c[3].voice,emotion:"whisper",text:"Boss, what is the plan for today?"}],
+   [{who:c[1].id,voice:c[1].voice,emotion:"proud",text:"Good point, boss. We are already moving."},
+    {who:c[0].id,voice:c[0].voice,emotion:"excited",text:"Moving fast because I am leading!"},
+    {who:c[3].id,voice:c[3].voice,emotion:"sad",text:"Leading? I did the night shift again."},
+    {who:c[2].id,voice:c[2].voice,emotion:"happy",text:"Boss, tell them who the real star is."}]]);
+}
+let fillerBlobs=[],currentAudio=null,interruptFlag=false,prefetched=null;
+async function loadFillers(){
+  const lines=chars.slice(0,4).map(c=>({who:c.id,voice:c.voice,emotion:"neutral",
+    text:["Hmm, good question boss, one second.","Wait boss, let me think.","Boss, interesting, give us a moment.","Okay boss, checking with the team."][chars.indexOf(c)%4]}));
+  fillerBlobs=await Promise.all(lines.map(async l=>({line:l,blob:await fetchAudio(l).catch(()=>null)})));
 }
 function playAudio(blob,line){
   return new Promise(async resolve=>{
@@ -130,7 +168,7 @@ function playAudio(blob,line){
     caption(`<b>${c.name}:</b> `+words.map(w=>`<span class="w">${esc(w)}</span>`).join(" "));
     const spans=[...$("caption").querySelectorAll(".w")];
     const url=URL.createObjectURL(blob);
-    const audio=new Audio(url);
+    const audio=new Audio(url);currentAudio=audio;
     const src=actx.createMediaElementSource(audio);
     src.connect(analyser);analyser.connect(actx.destination);
     if(mixDest)src.connect(mixDest);
@@ -147,6 +185,7 @@ function playAudio(blob,line){
       raf=requestAnimationFrame(tick);
     };
     audio.onended=audio.onerror=()=>{
+      if(currentAudio===audio)currentAudio=null;
       cancelAnimationFrame(raf);
       if(mouth)mouth.style.transform="";
       if(tile)tile.classList.remove("speaking");
@@ -158,37 +197,45 @@ function playAudio(blob,line){
   });
 }
 async function speakLines(lines){
-  speaking=true;stopListening();setStatus("speak","Team is speaking…");
+  speaking=true;interruptFlag=false;setStatus("speak","Team is speaking… (you can interrupt, boss)");
+  startListening();
   const blobs=lines.map(l=>fetchAudio(l).catch(()=>null));
+  prefetched=fetchLines({}).catch(()=>null);
   for(let i=0;i<lines.length;i++){
-    if(!inCall)break;
+    if(!inCall||interruptFlag)break;
     const blob=await blobs[i];
     if(blob)await playAudio(blob,lines[i]);
     else{caption(`<b>${lines[i].who}:</b> ${esc(lines[i].text)}`);history.push({who:lines[i].who,text:lines[i].text});await wait(1400);}
-    await wait(180);
+    if(!interruptFlag)await wait(120);
   }
   speaking=false;
-  if(inCall){await wait(450);startListening();armSilence();}
+  if(inCall&&!interruptFlag){await wait(300);startListening();armSilence();}
 }
-async function teamTurn(payload){
-  if(thinking||speaking||!inCall)return;
-  thinking=true;setStatus("think","Team is thinking…");caption("💭 …");
+async function teamTurn(payload,usePrefetch=false){
+  if(thinking||!inCall)return;
+  if(speaking&&!payload.bossSaid)return;
+  thinking=true;setStatus("think","Team is thinking…");
+  let done=false;
+  const fillerTimer=setTimeout(async()=>{
+    if(done||!inCall||speaking)return;
+    const f=fillerBlobs.filter(x=>x.blob)[Math.floor(Math.random()*Math.max(1,fillerBlobs.filter(x=>x.blob).length))];
+    if(f){speaking=true;await playAudio(f.blob,f.line);speaking=false;}
+  },2200);
+  let lines=null;
   try{
-    const lines=await fetchLines(payload);
-    thinking=false;await speakLines(lines);
-  }catch(e){
-    thinking=false;
-    caption("⚠️ Connection hiccup — say something and the team will reply.");
-    if(inCall){startListening();armSilence();}
-  }
+    if(usePrefetch&&prefetched)lines=await prefetched;
+    if(!lines||!lines.length)lines=await fetchLines(payload);
+  }catch(e){lines=localFallback(payload);}
+  done=true;clearTimeout(fillerTimer);thinking=false;
+  if(inCall)await speakLines(lines);
 }
 function armSilence(){
   clearTimeout(silenceTimer);
-  silenceTimer=setTimeout(()=>{if(inCall&&!speaking&&!thinking)teamTurn({});},14000);
+  silenceTimer=setTimeout(()=>{if(inCall&&!speaking&&!thinking)teamTurn({},true);},9000);
 }
 let recog=null,listening=false,endpointTimer=null;
 function startListening(){
-  if(!inCall||speaking||thinking||listening)return;
+  if(!inCall||thinking||listening)return;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){setStatus("listen","Voice input needs Chrome.");return;}
   recog=new SR();recog.lang="en-US";recog.continuous=true;recog.interimResults=true;
@@ -199,7 +246,7 @@ function startListening(){
       if(r.isFinal)final+=r[0].transcript;else inter+=r[0].transcript;
     }
     const heard=(final||inter).trim();
-    if(heard){$("heard").textContent="🎤 You: "+heard;caption(`<b>${esc(boss)}:</b> ${esc(heard)}`);}
+    if(heard&&!speaking){$("heard").textContent="🎤 You: "+heard;caption(`<b>${esc(boss)}:</b> ${esc(heard)}`);}
     clearTimeout(endpointTimer);
     if(final.trim())endpointTimer=setTimeout(()=>bossSaid(final.trim()),350);
     else if(inter.trim().length>2)endpointTimer=setTimeout(()=>bossSaid(inter.trim()),1100);
@@ -207,10 +254,10 @@ function startListening(){
   recog.onerror=e=>{
     listening=false;
     if(e.error==="not-allowed")setStatus("think","Microphone blocked — allow mic in Chrome site settings.");
-    else if(inCall&&!speaking&&!thinking)setTimeout(startListening,700);
+    else if(inCall&&!thinking)setTimeout(startListening,700);
   };
-  recog.onend=()=>{listening=false;if(inCall&&!speaking&&!thinking)setTimeout(startListening,350);};
-  try{recog.start();listening=true;setStatus("listen","Listening… just talk, boss.");}catch(e){}
+  recog.onend=()=>{listening=false;if(inCall&&!thinking)setTimeout(startListening,350);};
+  try{recog.start();listening=true;if(!speaking)setStatus("listen","Listening… just talk, boss.");}catch(e){}
 }
 function stopListening(){
   clearTimeout(endpointTimer);
@@ -219,11 +266,16 @@ function stopListening(){
 }
 function bossSaid(text){
   const t=text.trim();
-  if(!inCall||speaking||thinking)return;
+  if(!inCall||thinking)return;
   if(t.length<3)return;
+  if(speaking&&t.split(/\s+/).length<3)return; // barge-in needs a real phrase, not echo/noise
   if(/^(uh|um|hmm|ah|oh|eh|mm+)[.!?]*$/i.test(t))return;
-  const norm=t.toLowerCase().replace(/[^a-z ]/g,"");
-  if(lastSpokenText&&norm.length>8&&lastSpokenText.includes(norm))return;
+  const norm=t.toLowerCase().replace(/[^a-z ]/g,"").trim();
+  const spoken=(lastSpokenText||"").replace(/[^a-z ]/g,"");
+  if(spoken&&norm.length>8&&(spoken.includes(norm)||norm.includes(spoken.slice(0,25))))return;
+  if(speaking){interruptFlag=true;prefetched=null;
+    if(currentAudio){try{currentAudio.pause();currentAudio.onended&&currentAudio.onended();}catch(e){}}
+    speaking=false;}
   stopListening();clearTimeout(silenceTimer);
   history.push({who:boss,text:t});
   $("heard").textContent="🎤 Heard: "+t;
@@ -244,7 +296,7 @@ $("startBtn").onclick=async()=>{
   if(micStream&&micStream.getAudioTracks().length){
     try{actx.createMediaStreamSource(new MediaStream(micStream.getAudioTracks())).connect(mixDest);}catch(e){}
   }
-  setStatus("think","Team joining the call…");
+  setStatus("think","Team joining the call…");loadFillers();
   teamTurn({opening:true});
 };
 $("endBtn").onclick=()=>{
