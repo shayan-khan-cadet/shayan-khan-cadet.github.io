@@ -7,7 +7,7 @@
 body{background:#0b0f1a;color:#fff;min-height:100vh}
 .wrap{max-width:520px;margin:0 auto;padding:16px}
 h1{font-size:26px;line-height:1.15}h1 span{color:#ffd60a}
-.sub{color:#aab4cc;margin:8px 0 18px;font-size:14px}
+.sub{color:#aab4cc;margin:8px 0 18px;font-size:14px;line-height:1.5}
 label{font-size:12px;letter-spacing:.12em;color:#8fa0c0;text-transform:uppercase;display:block;margin:16px 0 8px}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .card{background:#151c2e;border:2px solid #232f4d;border-radius:16px;padding:14px;cursor:pointer;text-align:left;color:#fff;width:100%}
@@ -16,38 +16,43 @@ label{font-size:12px;letter-spacing:.12em;color:#8fa0c0;text-transform:uppercase
 .btn{background:#ffd60a;color:#111;border:0;border-radius:999px;padding:15px 22px;font-weight:800;font-size:16px;width:100%;cursor:pointer;margin-top:20px}
 .btn:disabled{opacity:.5}.btn2{background:#232f4d;color:#fff}
 #call{display:none}
-.top{display:flex;justify-content:space-between;align-items:center;padding:6px 0 12px}
-.top b{font-size:15px}.rec{color:#ff4757;font-weight:800;font-size:13px;visibility:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 0 12px;gap:8px}
+.top b{font-size:15px}.rec{color:#ff4757;font-weight:800;font-size:13px;visibility:hidden;white-space:nowrap}
+#status{display:flex;align-items:center;gap:9px;background:#151c2e;border:1px solid #232f4d;border-radius:999px;padding:9px 14px;margin-bottom:12px;font-size:13.5px;color:#cdd7ee}
+#dot{width:11px;height:11px;border-radius:50%;background:#57627e;flex:none}
+#status.listening #dot{background:#2ed573;animation:pulse 1.1s infinite}
+#status.speaking #dot{background:#ffd60a;animation:pulse .55s infinite}
+#status.thinking #dot{background:#54a0ff;animation:pulse .4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #2ed57366}70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tile{background:linear-gradient(160deg,#1b2745,#121a2e);border:2px solid #232f4d;border-radius:18px;aspect-ratio:4/5;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;transition:border-color .15s}
 .tile.speaking{border-color:#2ed573;box-shadow:0 0 0 2px #2ed57355}
-.tile .face{font-size:74px;filter:drop-shadow(0 8px 16px #0008);transition:transform .08s}
+.tile.listeningTile{border-color:#ffd60a}
+.tile .face{font-size:74px;filter:drop-shadow(0 8px 16px #0008)}
 .tile.speaking .face{animation:bob .28s infinite alternate}
 @keyframes bob{from{transform:translateY(0) scale(1)}to{transform:translateY(-5px) scale(1.04)}}
-.mouth{position:absolute;left:50%;top:56%;transform:translateX(-50%);width:26px;height:6px;background:#5b2c1e;border-radius:999px;transition:height .07s}
-.tile.speaking .mouth{animation:flap .16s infinite alternate}
-@keyframes flap{from{height:4px}to{height:20px}}
+.mouth{position:absolute;left:50%;top:56%;transform:translateX(-50%);width:26px;height:6px;background:#5b2c1e;border-radius:999px}
+.tile.speaking .mouth{animation:flap .15s infinite alternate}
+@keyframes flap{from{height:4px}to{height:21px}}
 .name{position:absolute;left:10px;bottom:10px;background:#000a;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700}
 .name small{color:#ffd60a;font-weight:600}
 .mic{position:absolute;right:10px;bottom:10px;background:#000a;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px}
 .tile video{width:100%;height:100%;object-fit:cover}
-#caption{background:#000;border:1px solid #232f4d;border-radius:14px;padding:13px 15px;margin-top:12px;min-height:58px;font-size:16px;line-height:1.4}
-#caption b{color:#ffd60a}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.controls .btn{margin:0;padding:13px 10px;font-size:14px}
+#caption{background:#000;border:1px solid #232f4d;border-radius:14px;padding:13px 15px;margin-top:12px;min-height:58px;font-size:16px;line-height:1.45}
+#caption b{color:#ffd60a}#caption .interim{color:#8fa0c0;font-style:italic}
+.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.controls .btn{margin:0;padding:13px 8px;font-size:13.5px}
 #bossRow{display:flex;gap:8px;margin-top:12px}
-#bossText{flex:1;background:#151c2e;border:2px solid #232f4d;color:#fff;border-radius:999px;padding:12px 16px;font-size:15px;outline:none}
+#bossText{flex:1;background:#151c2e;border:2px solid #232f4d;color:#fff;border-radius:999px;padding:11px 16px;font-size:14px;outline:none}
 #bossText:focus{border-color:#ffd60a}
-#talkBtn{background:#2ed573;color:#062b16;border:0;border-radius:999px;padding:0 18px;font-weight:800;cursor:pointer}
-.hint{color:#8fa0c0;font-size:12px;margin-top:12px;line-height:1.5;text-align:center}
+.hint{color:#8fa0c0;font-size:12px;margin-top:12px;line-height:1.55;text-align:center}
 #shareCard{display:none;background:#fff;color:#111;border-radius:16px;padding:16px;margin-top:12px;text-align:center}
 #shareCard .big{font-size:34px;font-weight:900;color:#0a7d3b}
-.hiddenTile{display:none!important}
 </style></head><body><div class="wrap">
 
 <div id="setup">
 <h1>Apni <span>AI Team</span> ke Boss bano 🎬</h1>
-<p class="sub">Team select karo, scenario select karo, live video call mein team se baat karo — aur recording reel bana kar download kar lo. Bilkul free demo.</p>
+<p class="sub">Team aur scenario select karo, call start karo — phir bas <b>bolte raho</b>. Team khud sunegi, khud jawab degi, aapas mein bhi baat karegi. Koi button dabane ki zaroorat nahi.</p>
 <label>1 · Team select karo</label>
 <div class="cards" id="teamCards"></div>
 <label>2 · Scenario select karo</label>
@@ -55,25 +60,22 @@ label{font-size:12px;letter-spacing:.12em;color:#8fa0c0;text-transform:uppercase
 <label>3 · Tumhara naam (Boss)</label>
 <input id="bossName" value="Boss" maxlength="20" style="width:100%;background:#151c2e;border:2px solid #232f4d;color:#fff;border-radius:14px;padding:13px 15px;font-size:16px;outline:none">
 <button class="btn" id="startBtn">📹 Live Call Start Karo</button>
-<p class="hint">Camera/mic optional hai — mana kar do to bhi team baat karegi, tum type karke jawab de sakte ho.<br>Chrome browser mein best chalta hai.</p>
+<p class="hint">🎧 Headphones laga lo to team ki awaaz mic mein nahi jayegi, baat bilkul saaf hogi.<br>Chrome mein best chalta hai. Mic ki permission zaroor do — wahi is system ki jaan hai.</p>
 </div>
 
 <div id="call">
 <div class="top"><b id="callTitle">AI Team Meeting</b><span class="rec" id="recDot">● REC <span id="recTime">0:00</span></span></div>
+<div id="status"><span id="dot"></span><span id="statusText">Connect ho raha hai…</span></div>
 <div class="grid" id="grid"></div>
 <div id="shareCard"></div>
 <div id="caption">Call connect ho rahi hai…</div>
-<div id="bossRow">
-<input id="bossText" placeholder="Boss ban kar kuch bolo / type karo…">
-<button id="talkBtn">🎤 Bolo</button>
-</div>
 <div class="controls">
-<button class="btn btn2" id="nextBtn">▶️ Agli Baat</button>
 <button class="btn" id="recBtn">⏺️ Record Reel</button>
-<button class="btn btn2" id="camBtn">📷 Camera On/Off</button>
-<button class="btn btn2" id="endBtn">📞 Call Khatam</button>
+<button class="btn btn2" id="camBtn">📷 Camera</button>
+<button class="btn btn2" id="endBtn">📞 Khatam</button>
 </div>
-<p class="hint">Record dabao, phir "Agli Baat" se scene chalao aur beech mein khud bhi bolo.<br>Recording 9:16 reel size mein download hogi, captions ke saath.</p>
+<div id="bossRow"><input id="bossText" placeholder="Mic na chale to yahan type kar do…"></div>
+<p class="hint">Bas bolo — team sun kar khud jawab degi. Chup raho ge to scene khud aage barhega.<br>Recording 9:16 reel size mein download hogi, captions ke saath.</p>
 </div>
 </div>
 <canvas id="comp" width="540" height="960" style="display:none"></canvas>
@@ -81,31 +83,35 @@ label{font-size:12px;letter-spacing:.12em;color:#8fa0c0;text-transform:uppercase
 <script>
 const TEAMS={
  creator:{name:"Creator Team",desc:"Instagram, Facebook, thumbnail aur editor — reel wali team",chars:[
-  {id:"chiku",name:"Chiku",role:"Instagram",emoji:"🦊",pitch:1.5,rate:1.08,color:"#ff6b81"},
-  {id:"golu",name:"Golu",role:"Facebook",emoji:"🐼",pitch:.75,rate:.95,color:"#54a0ff"},
-  {id:"pintu",name:"Pintu",role:"Thumbnails",emoji:"🦉",pitch:1.25,rate:1.15,color:"#feca57"},
-  {id:"munna",name:"Munna",role:"Video Editor",emoji:"🐺",pitch:.9,rate:1.0,color:"#1dd1a1"}],
-  hire:{id:"bablu",name:"Bablu",role:"Brand Deals",emoji:"🐯",pitch:1.1,rate:1.02,color:"#ff9f43"}},
+  {id:"chiku",name:"Chiku",role:"Instagram",emoji:"🦊",pitch:1.5,rate:1.08},
+  {id:"golu",name:"Golu",role:"Facebook",emoji:"🐼",pitch:.72,rate:.94},
+  {id:"pintu",name:"Pintu",role:"Thumbnails",emoji:"🦉",pitch:1.25,rate:1.16},
+  {id:"munna",name:"Munna",role:"Video Editor",emoji:"🐺",pitch:.9,rate:1.0}],
+  hire:{id:"bablu",name:"Bablu",role:"Brand Deals",emoji:"🐯",pitch:1.1,rate:1.03}},
  salon:{name:"Salon Team",desc:"Reception, makeup artist, hair expert aur manager",chars:[
-  {id:"zoya",name:"Zoya",role:"Reception",emoji:"🦢",pitch:1.6,rate:1.05,color:"#ff6b81"},
-  {id:"mahnoor",name:"Mahnoor",role:"Makeup Artist",emoji:"🦚",pitch:1.4,rate:1.0,color:"#f368e0"},
-  {id:"ali",name:"Ali",role:"Hair Expert",emoji:"🦁",pitch:.85,rate:1.02,color:"#feca57"},
-  {id:"sana",name:"Sana",role:"Manager",emoji:"🦋",pitch:1.3,rate:1.1,color:"#54a0ff"}],
-  hire:{id:"hira",name:"Hira",role:"Nails Expert",emoji:"🐰",pitch:1.55,rate:1.08,color:"#ff9f43"}},
+  {id:"zoya",name:"Zoya",role:"Reception",emoji:"🦢",pitch:1.6,rate:1.05},
+  {id:"mahnoor",name:"Mahnoor",role:"Makeup Artist",emoji:"🦚",pitch:1.4,rate:1.0},
+  {id:"ali",name:"Ali",role:"Hair Expert",emoji:"🦁",pitch:.85,rate:1.02},
+  {id:"sana",name:"Sana",role:"Manager",emoji:"🦋",pitch:1.3,rate:1.1}],
+  hire:{id:"hira",name:"Hira",role:"Nails Expert",emoji:"🐰",pitch:1.55,rate:1.08}},
  office:{name:"Office Team",desc:"Sales, accounts, marketing aur IT wala",chars:[
-  {id:"kamran",name:"Kamran",role:"Sales",emoji:"🦅",pitch:.95,rate:1.12,color:"#54a0ff"},
-  {id:"fatima",name:"Fatima",role:"Accounts",emoji:"🦉",pitch:1.35,rate:.98,color:"#1dd1a1"},
-  {id:"usman",name:"Usman",role:"Marketing",emoji:"🦊",pitch:1.15,rate:1.15,color:"#ff6b81"},
-  {id:"bilal",name:"Bilal",role:"IT Support",emoji:"🐢",pitch:.7,rate:.9,color:"#feca57"}],
-  hire:{id:"ayesha",name:"Ayesha",role:"HR",emoji:"🐱",pitch:1.45,rate:1.05,color:"#ff9f43"}}
+  {id:"kamran",name:"Kamran",role:"Sales",emoji:"🦅",pitch:.95,rate:1.12},
+  {id:"fatima",name:"Fatima",role:"Accounts",emoji:"🦉",pitch:1.35,rate:.98},
+  {id:"usman",name:"Usman",role:"Marketing",emoji:"🦊",pitch:1.15,rate:1.16},
+  {id:"bilal",name:"Bilal",role:"IT Support",emoji:"🐢",pitch:.68,rate:.9}],
+  hire:{id:"ayesha",name:"Ayesha",role:"HR",emoji:"🐱",pitch:1.45,rate:1.05}}
 };
 const SCEN={
  meeting:{name:"Team Meeting",desc:"Roz ki meeting — report, behes aur mazaak"},
  earnings:{name:"Earnings Report",desc:"Kamai ki khabar — paisay dekh kar sab khush"},
  hire:{name:"New Hire Joins",desc:"Naya banda team mein — boss ko surprise"}
 };
-let teamKey="creator",scenKey="meeting",boss="Boss",chars=[],beatIdx=0,speakingId=null,currentLine="",currentSpeaker="";
+let teamKey="creator",scenKey="meeting",boss="Boss",chars=[];
 let stream=null,recorder=null,recChunks=[],recStart=0,recTimer=null,compTimer=null;
+let speakingId=null,currentLine="",currentSpeaker="";
+/* conversation state */
+let callOn=false,teamTalking=false,beatIdx=0,sceneDone=false,bossTurns=0,lastIntent="",intentCount={},history=[];
+let silenceTimer=null,promptTimer=null,gen=0; /* gen cancels stale async scene loops */
 
 function renderSetup(){
  const tc=document.getElementById('teamCards');tc.innerHTML="";
@@ -118,9 +124,9 @@ function renderSetup(){
 }
 renderSetup();
 
+function earnAmt(){return teamKey==="salon"?"Rs 48,500":teamKey==="office"?"Rs 2,35,000":"$117.99"}
 function beats(){
- const [a,b,c,d]=chars,h=TEAMS[teamKey].hire;
- const earn = teamKey==="salon"?"Rs 48,500":teamKey==="office"?"Rs 2,35,000":"$117.99";
+ const [a,b,c,d]=chars,h=TEAMS[teamKey].hire,earn=earnAmt();
  if(scenKey==="earnings")return[
   [a,`Assalam o alaikum ${boss}! Sab aa gaye, aaj ki report ready hai.`],
   [b,`Boss, pehle kamai dekh lo! Is mahine ${earn} aaye hain, pichle se zyada!`,"share"],
@@ -151,78 +157,276 @@ function beats(){
   [d,`Main ready hoon ${boss}. Jo bolo ge, aaj hi deliver kar dunga.`],
   [a,`Perfect. ${boss} ka hukum sar aankhon par. Meeting khatam, kaam shuru!`]];
 }
-const REPLIES=[
- [/paisa|kamai|earning|bonus|salary|tankhwah/i,1,`Boss, paisay ki baat ho to main hazir hoon. Is mahine kamai achi hai, bonus banta hai!`],
- [/kaam|target|order|jaldi/i,0,`Ji boss, hukum sar aankhon par. Aaj hi ho jayega, fikar na karo.`],
- [/acha|great|shabash|good|wah/i,2,`Shukriya boss! Maine kaha tha na, mera kaam sab se best hai.`],
- [/late|der|slow|sust/i,3,`Boss, der meri wajah se nahi hui. Phir bhi aaj raat tak complete kar dunga.`],
- [/chutti|break|aram/i,1,`Boss, ek din ki chutti mil jaye to team fresh ho jayegi. Soch lo.`],
- [/.*/,0,`Ji boss, samajh gaya. Team ko bol deta hoon, kaam shuru karte hain.`]];
 
+/* ---------- dialogue engine ---------- */
+const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+function norm(t){return (" "+t.toLowerCase().replace(/[.,!?;:'"()]/g," ")+" ")}
+const INTENTS=[
+ ["bye",/allah hafiz|khuda hafiz|goodbye|bye|call khatam|band karo|اللہ حافظ|خدا حافظ/],
+ ["greet",/assalam|salam|hello|hi |hey|kaisay ho|kaise ho|kya haal|السلام|سلام|ہیلو/],
+ ["earn",/paisa|paisay|kamai|earning|income|revenue|kitna kamaya|منافع|پیسے|کمائی/],
+ ["bonus",/bonus|salary|tankhwah|tankha|increment|تنخواہ|بونس/],
+ ["leave",/chutti|break|aram|rest|vacation|چھٹی|آرام/],
+ ["scold",/late|der kyun|slow|sust|nikamm|kaam kyun nahi|ghalti|galti|نالائق|دیر/],
+ ["praise",/shabash|great|good job|wah|zabardast|best|acha kaam|شاباش|زبردست/],
+ ["hire",/hire|naya banda|nayi|new member|team barha|بھرتی/],
+ ["work",/kaam|target|order|jaldi|deadline|complete karo|banao|bhejo|کام|آرڈر/],
+ ["question",/kya|kyun|kab|kaise|kitna|kon|kaun|kahan|\?|کیا|کیوں|کب|کیسے/],
+];
+function detectIntent(t){const n=norm(t);for(const [name,re] of INTENTS)if(re.test(n))return name;return "chat"}
+function replyFor(intent,text){
+ const [a,b,c,d]=chars,h=TEAMS[teamKey].hire,earn=earnAmt();
+ const again=(intentCount[intent]||0)>1;
+ const R={
+  greet:[[a,pick([`Walaikum assalam ${boss}! Team hazir hai, hukum karo.`,`Assalam o alaikum ${boss}! Aaj mood kaisa hai, kaam shuru karein?`])],
+         [b,pick([`Salam ${boss}! Main to kab se ready baitha hoon.`,`Walaikum assalam! Chai pi li boss, ab full energy hai.`])]],
+  earn:[[b,pick([`Boss, is mahine ${earn} aaye hain. Pichle mahine se saaf zyada hai.`,`Kamai ki report ready hai ${boss} — ${earn}, aur graph upar ja raha hai.`])],
+        [c,`Aur ye kamai mere design ke baghair mumkin nahi thi, ye bhi note kar lo.`],
+        [d,`Design chhoro, editing ne video chalayi hai. Credit aadha aadha, theek hai?`]],
+  bonus:[[b,again?`Boss, bonus ki baat phir aa gayi. Team intezaar mein hai, aaj faisla kar do.`:`Bonus! Boss, kamai ${earn} hui hai, team ka haq banta hai.`],
+         [a,`Boss, bonus mile to agla mahina is se double kar ke dikhayenge.`]],
+  leave:[[b,pick([`Boss, ek din ki chutti mil jaye to team fresh ho jayegi. Soch lo.`,`Chutti? Boss, kaam khatam karke dunga, phir ek din aram.`])],
+         [d,`Chutti isay do boss, main kaam sambhal lunga. Main to machine hoon.`]],
+  scold:[[d,pick([`Sorry boss, der meri wajah se nahi hui, lekin aaj raat tak complete kar dunga.`,`Boss, ghalti ho gayi. Aaj ke baad late nahi hoga, pakka wada.`])],
+         [a,`Boss, main khud follow up karunga. Aap fikar na karo.`]],
+  praise:[[c,pick([`Shukriya boss! Maine kaha tha na, mera kaam sab se best hai.`,`Boss ki tareef mil gayi, ab to aur mehnat karunga.`])],
+          [b,`Aur main? Mera hissa bhi tha is mein, boss.`]],
+  hire:[[c,`Boss, naya banda chahiye to main dhoond deta hoon. ${h.role} ke liye best banda launga.`],
+        [a,`Team barhay gi to target bhi baray rakhenge boss.`]],
+  work:[[a,pick([`Ji boss, hukum sar aankhon par. Aaj hi ho jayega.`,`Samajh gaya boss. Team ko bol deta hoon, kaam shuru.`])],
+        [d,`Main ready hoon boss. Deadline se pehle deliver kar dunga.`]],
+  question:[[a,pick([`Boss, acha sawal hai. Short jawab ye hai ke kaam track par hai, report bhej deta hoon.`,`Boss, is ka jawab team ke paas hai. Main confirm karke batata hoon.`])],
+            [b,`Meri taraf se sab clear hai boss, baqi ye log batayen.`]],
+  bye:[[a,`Allah hafiz ${boss}! Kal phir meeting hogi, report ready milegi.`],
+       [b,`Khuda hafiz boss! Bonus wala faisla yaad rakhna.`]],
+  chat:[[a,pick([`Ji boss, samajh gaya. Aur hukum?`,`Theek hai boss, note kar liya. Team ko bol deta hoon.`,`Hmm, sahi keh rahe ho boss. Is par kaam karte hain.`])],
+        [c,pick([`Boss, meri bhi sun lo kabhi. Design ready hai, bas order do.`,`Ye baat to sahi hai boss, main agree karta hoon.`])],
+        [b,pick([`Boss, chai ho jaye is baat par?`,`Main hazir hoon boss, jo bolo ge ho jayega.`])]]
+ };
+ const lines=R[intent]||R.chat;
+ /* main reply always, second character reacts 65% of the time */
+ const out=[lines[0]];
+ if(lines[1]&&Math.random()<0.65)out.push(lines[1]);
+ if(lines[2]&&Math.random()<0.35)out.push(lines[2]);
+ return out;
+}
+const PROMPTS=()=>{const [a,b,c,d]=chars;return[
+ [a,`${boss}? Awaaz aa rahi hai? Hum sun rahe hain, bolo.`],
+ [b,`Boss, chup kyun ho? Bonus ka faisla hi kar do.`],
+ [c,`Boss, mera naya design dekhna hai to bolo, dikhata hoon.`],
+ [d,`Boss, kaam ready hai. Bas aap ke hukum ka intezaar hai.`],
+ [a,`Lagta hai boss soch rahe hain. Team, tayyar raho.`]]};
+
+/* ---------- speech out (TTS queue) ---------- */
+function setStatus(mode,text){const s=document.getElementById('status');
+ s.className=mode;document.getElementById('statusText').textContent=text}
+function setCaption(who,line,interim){
+ currentSpeaker=who;currentLine=line;
+ document.getElementById('caption').innerHTML=`<b>${who}:</b> <span class="${interim?'interim':''}">${line}</span>`}
+function markSpeaking(id){speakingId=id;
+ document.querySelectorAll('.tile').forEach(t=>{
+  t.classList.toggle('speaking',t.id==='tile-'+id);
+  t.classList.toggle('listeningTile',id==='boss'&&t.id==='tile-boss')})}
+let voicesCache=[];
+function loadVoices(){voicesCache=speechSynthesis.getVoices()}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function voiceFor(ch){
+ const ur=voicesCache.filter(v=>/^(ur|hi)/i.test(v.lang));
+ const en=voicesCache.filter(v=>/^en/i.test(v.lang));
+ const pool=ur.length?ur:en;
+ if(!pool.length)return null;
+ const idx=Math.abs([...ch.id].reduce((s,c)=>s+c.charCodeAt(0),0))%pool.length;
+ return pool[idx];
+}
+function speakLine(ch,line,extra){
+ return new Promise(res=>{
+  if(!callOn)return res();
+  markSpeaking(ch.id);setCaption(ch.name,line);
+  setStatus('speaking',`🔊 ${ch.name} bol raha hai…`);
+  if(extra==="share"){const s=document.getElementById('shareCard');s.style.display='block';
+   s.innerHTML=`<small>📊 Screen share · ${ch.name}</small><div class="big">${earnAmt()}</div><small>Is mahine ki kamai · pichle mahine se +157%</small>`;
+   setTimeout(()=>s.style.display='none',7000)}
+  if(extra==="hire"&&!document.getElementById('tile-'+ch.id)){
+   chars.push(ch);document.getElementById('grid').insertAdjacentHTML('beforeend',tileHTML(ch));
+   markSpeaking(ch.id)}
+  history.push({who:ch.name,line});
+  if(!('speechSynthesis' in window)){setTimeout(res,1400);return}
+  const u=new SpeechSynthesisUtterance(line);
+  u.pitch=ch.pitch;u.rate=ch.rate;u.lang='ur-PK';
+  const v=voiceFor(ch);if(v)u.voice=v;
+  let done=false;const fin=()=>{if(!done){done=true;res()}};
+  u.onend=fin;u.onerror=fin;
+  /* safety: some browsers never fire onend */
+  setTimeout(fin,Math.max(2500,line.length*115));
+  speechSynthesis.speak(u);
+ });
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function teamSays(lines,myGen){
+ teamTalking=true;stopListening();
+ for(const [ch,line,extra] of lines){
+  if(!callOn||myGen!==gen)break;
+  await speakLine(ch,line,extra);
+  await wait(280);
+ }
+ teamTalking=false;markSpeaking(null);
+ if(callOn&&myGen===gen){startListening();armPrompt()}
+}
+
+/* ---------- speech in (continuous recognition) ---------- */
+let recog=null,listening=false,wantListen=false,finalBuf="",interimBuf="",restartAt=0;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function setupRecog(){
+ if(!SR)return false;
+ recog=new SR();
+ recog.continuous=true;recog.interimResults=true;recog.maxAlternatives=1;
+ recog.lang='ur-PK';
+ recog.onresult=e=>{
+  let interim="";
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   const r=e.results[i];
+   if(r.isFinal)finalBuf+=r[0].transcript+" ";
+   else interim+=r[0].transcript;
+  }
+  interimBuf=interim;
+  const heard=(finalBuf+interim).trim();
+  if(heard){markSpeaking('boss');setCaption(boss,heard,true);
+   setStatus('listening','🎤 Sun raha hoon… bolte raho');armSilence()}
+ };
+ recog.onerror=e=>{
+  if(e.error==='not-allowed'||e.error==='service-not-allowed'){
+   wantListen=false;setStatus('','🎤 Mic permission nahi mili — neeche type karke baat karo.');
+   return}
+  /* no-speech / network / aborted: onend will restart us */
+ };
+ recog.onend=()=>{
+  listening=false;
+  if(wantListen&&callOn&&!teamTalking){
+   const delay=Math.max(60,350-(Date.now()-restartAt));
+   setTimeout(()=>{if(wantListen&&callOn&&!teamTalking)startListening()},delay);
+  }
+ };
+ return true;
+}
+function startListening(){
+ if(!recog||listening||teamTalking||!callOn)return;
+ wantListen=true;
+ try{recog.start();listening=true;restartAt=Date.now();
+  setStatus('listening','🎤 Sun raha hoon — bolo boss, main hazir hoon');
+ }catch(e){/* already started */}
+}
+function stopListening(){
+ wantListen=false;
+ if(recog&&listening){try{recog.stop()}catch(e){}}
+ listening=false;
+}
+function armSilence(){
+ clearTimeout(silenceTimer);
+ silenceTimer=setTimeout(()=>{
+  const text=(finalBuf+" "+interimBuf).trim();
+  finalBuf="";interimBuf="";
+  if(text.length>=2)bossSpoke(text);
+ },950);
+}
+function armPrompt(){
+ clearTimeout(promptTimer);
+ promptTimer=setTimeout(async()=>{
+  if(!callOn||teamTalking)return;
+  const myGen=++gen;
+  if(!sceneDone){await runScene(myGen);return}
+  const p=pick(PROMPTS());
+  await teamSays([p],myGen);
+ },14000);
+}
+
+/* ---------- conversation flow ---------- */
+async function runScene(myGen){
+ const bs=beats();
+ while(beatIdx<bs.length){
+  if(!callOn||myGen!==gen)return;
+  const beat=bs[beatIdx++];
+  await teamSays([beat],myGen);
+  if(!callOn||myGen!==gen)return;
+  /* pause so boss can jump in; silence -> next beat automatically */
+  const interrupted=await waitBossWindow(3600,myGen);
+  if(interrupted)return;
+ }
+ sceneDone=true;
+ if(callOn&&myGen===gen){
+  await teamSays([[chars[0],`${boss}, scene to ho gaya. Ab aap bolo, team sun rahi hai. Jo poochna hai poocho.`]],myGen);
+ }
+}
+let bossWindowResolve=null;
+function waitBossWindow(ms,myGen){
+ return new Promise(res=>{
+  const t=setTimeout(()=>{bossWindowResolve=null;res(false)},ms);
+  bossWindowResolve=()=>{clearTimeout(t);bossWindowResolve=null;res(true)};
+ });
+}
+async function bossSpoke(text){
+ if(!callOn||teamTalking)return;
+ clearTimeout(promptTimer);
+ if(bossWindowResolve)bossWindowResolve();
+ const myGen=++gen;
+ bossTurns++;
+ const intent=detectIntent(text);
+ intentCount[intent]=(intentCount[intent]||0)+1;
+ lastIntent=intent;history.push({who:boss,line:text});
+ markSpeaking('boss');setCaption(boss,text);
+ setStatus('thinking','🤔 Team soch rahi hai…');
+ stopListening();
+ await wait(450+Math.random()*450);
+ if(!callOn||myGen!==gen)return;
+ await teamSays(replyFor(intent,text),myGen);
+ /* if scene unfinished and boss went quiet, scene resumes via prompt timer */
+}
+document.getElementById('bossText').addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&e.target.value.trim()){bossSpoke(e.target.value.trim());e.target.value=''}});
+
+/* ---------- call setup ---------- */
 function tileHTML(ch){return `<div class="tile" id="tile-${ch.id}"><div class="face">${ch.emoji}</div><div class="mouth"></div>
 <div class="name">${ch.name} <small>· ${ch.role}</small></div><div class="mic">🎤</div></div>`}
-
 async function startCall(){
  boss=document.getElementById('bossName').value.trim()||"Boss";
  chars=[...TEAMS[teamKey].chars];
+ beatIdx=0;sceneDone=false;bossTurns=0;intentCount={};history=[];gen++;
  document.getElementById('setup').style.display='none';
  document.getElementById('call').style.display='block';
  document.getElementById('callTitle').textContent=TEAMS[teamKey].name+" · "+SCEN[scenKey].name;
- const g=document.getElementById('grid');
- g.innerHTML=`<div class="tile" id="tile-boss"><div class="face">😎</div><div class="mouth"></div>
-  <div class="name">${boss} <small>· Boss</small></div><div class="mic">👑</div></div>`+chars.map(tileHTML).join('');
- beatIdx=0;setCaption("System","Call connect ho gayi. Record dabao ya Agli Baat se scene chalao.");
- try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});showCam()}catch(e){/* optional */}
+ document.getElementById('grid').innerHTML=
+  `<div class="tile" id="tile-boss"><div class="face">😎</div><div class="mouth"></div>
+   <div class="name">${boss} <small>· Boss</small></div><div class="mic">👑</div></div>`+chars.map(tileHTML).join('');
+ callOn=true;
+ setCaption("System","Call connect ho gayi hai…");
+ setStatus('thinking','📞 Connect ho raha hai…');
+ try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:{echoCancellation:true,noiseSuppression:true}});showCam()}
+ catch(e){try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e2){stream=null}}
+ const hasSR=setupRecog();
+ if(!hasSR)setStatus('','⚠️ Is browser mein voice sunna nahi hai — Chrome kholo, ya neeche type karo.');
+ const myGen=gen;
+ await wait(700);
+ runScene(myGen);
 }
-function showCam(){if(!stream)return;const t=document.getElementById('tile-boss');
+function showCam(){if(!stream||!stream.getVideoTracks().length)return;
+ const t=document.getElementById('tile-boss');
  t.innerHTML=`<video id="bossVid" autoplay muted playsinline></video><div class="name">${boss} <small>· Boss</small></div><div class="mic">👑</div>`;
  document.getElementById('bossVid').srcObject=stream}
 document.getElementById('startBtn').onclick=startCall;
 document.getElementById('camBtn').onclick=async()=>{
- if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;
+ const vid=document.getElementById('bossVid');
+ if(vid&&stream){stream.getVideoTracks().forEach(t=>t.stop());
   document.getElementById('tile-boss').innerHTML=`<div class="face">😎</div><div class="mouth"></div><div class="name">${boss} <small>· Boss</small></div><div class="mic">👑</div>`}
- else{try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});showCam()}catch(e){alert("Camera permission nahi mili, koi baat nahi — baghair camera bhi chalega.")}}};
-document.getElementById('endBtn').onclick=()=>{speechSynthesis.cancel();if(recorder&&recorder.state!=="inactive")stopRec();
- if(stream)stream.getTracks().forEach(t=>t.stop());location.reload()};
+ else{try{const s=await navigator.mediaDevices.getUserMedia({video:true});
+   if(stream)s.getVideoTracks().forEach(t=>stream.addTrack(t));else stream=s;
+   showCam()}catch(e){alert("Camera permission nahi mili — baghair camera bhi call chalegi.")}}};
+document.getElementById('endBtn').onclick=()=>{
+ callOn=false;gen++;stopListening();speechSynthesis.cancel();
+ clearTimeout(silenceTimer);clearTimeout(promptTimer);
+ if(recorder&&recorder.state!=="inactive")stopRec();
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+ location.reload()};
 
-function setCaption(who,line){currentSpeaker=who;currentLine=line;
- document.getElementById('caption').innerHTML=`<b>${who}:</b> ${line}`}
-function speak(ch,line,extra){
- speakingId=ch.id;document.querySelectorAll('.tile').forEach(t=>t.classList.toggle('speaking',t.id==='tile-'+ch.id));
- setCaption(ch.name,line);
- if(extra==="share"){const s=document.getElementById('shareCard');s.style.display='block';
-  s.innerHTML=`<small>📊 Screen share · ${ch.name}</small><div class="big">${teamKey==="salon"?"Rs 48,500":teamKey==="office"?"Rs 2,35,000":"$117.99"}</div><small>Is mahine ki kamai · pichle mahine se +157%</small>`;
-  setTimeout(()=>s.style.display='none',6000)}
- if(extra==="hire"&&!document.getElementById('tile-'+ch.id)){
-  chars.push(ch);document.getElementById('grid').insertAdjacentHTML('beforeend',tileHTML(ch));
-  document.getElementById('tile-'+ch.id).classList.add('speaking')}
- speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance(line);u.pitch=ch.pitch;u.rate=ch.rate;u.lang='ur-PK';
- const vs=speechSynthesis.getVoices();const v=vs.find(v=>/ur|hi/i.test(v.lang))||vs.find(v=>/en/i.test(v.lang));
- if(v)u.voice=v;
- u.onend=()=>{document.querySelectorAll('.tile').forEach(t=>t.classList.remove('speaking'));speakingId=null};
- speechSynthesis.speak(u);
-}
-document.getElementById('nextBtn').onclick=()=>{
- const bs=beats();
- if(beatIdx>=bs.length){setCaption("System","Scene khatam! Record ki hui reel download kar lo, ya boss ban kar kuch bolo.");return}
- const [ch,line,extra]=bs[beatIdx++];speak(ch,line,extra)};
-function bossSays(text){if(!text.trim())return;
- document.querySelectorAll('.tile').forEach(t=>t.classList.toggle('speaking',t.id==='tile-boss'));
- setCaption(boss,text);
- const r=REPLIES.find(([re])=>re.test(text));
- setTimeout(()=>speak(chars[r[1]%chars.length],r[2]),900)}
-document.getElementById('bossText').addEventListener('keydown',e=>{if(e.key==='Enter'){bossSays(e.target.value);e.target.value=''}});
-document.getElementById('talkBtn').onclick=()=>{
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){document.getElementById('bossText').focus();setCaption("System","Is browser mein voice typing nahi hai — neeche type kar do.");return}
- const r=new SR();r.lang='ur-PK';r.interimResults=false;
- setCaption("System","🎤 Sun raha hoon… bolo boss!");
- r.onresult=e=>bossSays(e.results[0][0].transcript);
- r.onerror=()=>setCaption("System","Awaaz saaf nahi aayi — dobara bolo ya type kar do.");
- r.start()};
-
-/* ---- 9:16 canvas compositor + recording ---- */
+/* ---------- 9:16 canvas compositor + recording ---------- */
 function drawComp(){
  const cv=document.getElementById('comp'),x=cv.getContext('2d');
  x.fillStyle='#0b0f1a';x.fillRect(0,0,540,960);
@@ -243,7 +447,6 @@ function drawComp(){
   x.fillStyle='#000000aa';roundRect(x,px+10,py+th-44,tw-20,34,17);x.fill();
   x.fillStyle='#fff';x.font='bold 19px system-ui';x.textAlign='left';
   x.fillText(ch.name+' · '+ch.role,px+24,py+th-20)});
- /* captions */
  x.fillStyle='#000000d9';roundRect(x,14,852,512,92,16);x.fill();
  x.fillStyle='#ffd60a';x.font='bold 21px system-ui';x.textAlign='left';
  wrapText(x,(currentSpeaker?currentSpeaker+': ':'')+currentLine,30,884,480,26,3);
@@ -262,8 +465,7 @@ function startRec(){
  recorder.ondataavailable=e=>e.data.size&&recChunks.push(e.data);
  recorder.onstop=()=>{clearInterval(compTimer);
   const blob=new Blob(recChunks,{type:'video/webm'}),a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download='ai-team-reel.webm';a.click();
-  setCaption("System","✅ Reel download ho gayi! Captions video mein hain. Note: characters ki awaaz browser ki hai, recording mein tumhari awaaz + captions aayenge.")};
+  a.href=URL.createObjectURL(blob);a.download='ai-team-reel.webm';a.click()};
  recorder.start();recStart=Date.now();
  document.getElementById('recDot').style.visibility='visible';
  document.getElementById('recBtn').textContent='⏹️ Stop + Download';
@@ -275,5 +477,4 @@ function stopRec(){clearInterval(recTimer);document.getElementById('recDot').sty
  document.getElementById('recBtn').textContent='⏺️ Record Reel';
  if(recorder&&recorder.state!=="inactive")recorder.stop()}
 document.getElementById('recBtn').onclick=()=>{recorder&&recorder.state==="recording"?stopRec():startRec()};
-if('speechSynthesis' in window)speechSynthesis.getVoices();
 </script></body></html>
