@@ -136,7 +136,16 @@ small{color:#80868b;line-height:1.5;display:block;margin-top:12px}
      <input type="text" id="bossText" placeholder="Mic not working? Type here and press Enter — team will answer this exact line" style="flex:1">
      <button id="sendText" style="background:#8ab4f8;color:#202124;padding:0 20px;border-radius:12px;font-weight:700">Send</button>
    </div>
-   <div style="font-size:12.5px;color:#9aa0a6;margin-top:9px;line-height:1.5">PC: use <b>Chrome or Edge</b>, allow microphone when asked, wear headphones so the team does not hear itself. If the mic stays silent, typing above works exactly the same.</div>
+   <button id="pttBtn" style="width:100%;margin-top:12px;background:#26334d;border:2px solid #8ab4f8;color:#fff;padding:18px;border-radius:14px;font-size:16px;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none">🎤 HOLD TO TALK — dabaa kar bolo, chhodo to team sun legi</button>
+   <div id="debugPanel" style="margin-top:12px;background:#17181a;border:1px solid #3c4043;border-radius:12px;padding:10px 12px;font-size:12.5px;color:#bdc1c6;line-height:1.7">
+     <div>🎧 Hearing: <b id="dbgState" style="color:#81c995">starting…</b></div>
+     <div style="display:flex;align-items:center;gap:8px">Mic level
+       <div style="flex:1;height:10px;background:#3c4043;border-radius:5px;overflow:hidden"><div id="dbgLevel" style="height:100%;width:0%;background:#81c995;transition:width .06s"></div></div>
+     </div>
+     <div>Last heard: <b id="dbgTranscript" style="color:#fdd663">—</b></div>
+     <div id="dbgLatency" style="color:#9aa0a6"></div>
+   </div>
+   <div style="font-size:12.5px;color:#9aa0a6;margin-top:9px;line-height:1.5">PC: use <b>Chrome or Edge</b>, allow microphone when asked, wear headphones so the team does not hear itself. Just talk — or hold the blue button. Typing above also works.</div>
  </div>
 </div>
 
@@ -369,7 +378,12 @@ function playAudio(blob,line){
     };
     lastSpokenText=line.text.toLowerCase();
     if(!line._noHistory)history.push({who:line.who,text:line.text});
-    try{await audio.play();tick();}catch(e){audio.onended();}
+    try{await audio.play();tick();
+      if(bossStopAt){const total=((performance.now()-bossStopAt)/1000).toFixed(1);
+        dbg("🔊 team is answering",undefined,
+          "boss rukay → pehli awaaz: "+total+"s (transcript "+(lastTranscriptAt?((lastTranscriptAt-bossStopAt)/1000).toFixed(1):"?")+"s)");
+        bossStopAt=0;}
+    }catch(e){audio.onended();}
   });
 }
 function enqueueLines(lines,front=false){
@@ -475,41 +489,126 @@ function joinHire(){
   setTimeout(()=>setTileState(hire,null),1600);
 }
 
-/* ---------- boss voice input ---------- */
-let recog=null,listening=false,endpointTimer=null,micMuted=false;
-function startListening(){
-  if(!inCall||listening||micMuted)return;
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){$("heard").textContent="⚠ Voice input needs Chrome or Edge on PC. Typing below works instead.";return;}
-  recog=new SR();recog.lang="en-US";recog.continuous=true;recog.interimResults=true;
-  recog.onresult=ev=>{
-    let final="",inter="";
-    for(let i=ev.resultIndex;i<ev.results.length;i++){
-      const r=ev.results[i];
-      if(r.isFinal)final+=r[0].transcript;else inter+=r[0].transcript;
-    }
-    const heard=(final||inter).trim();
-    if(speaking&&inter.trim().split(/\s+/).length>=3&&!isEcho(inter))bargeIn();
-    if(heard&&!speaking){$("heard").textContent="🎤 You: "+heard;
-      setCaption({name:boss,color:"#8ab4f8"},heard);captionProgress(1);}
-    clearTimeout(endpointTimer);
-    if(final.trim())endpointTimer=setTimeout(()=>bossSaid(final.trim()),150);
-    else if(inter.trim().length>2)endpointTimer=setTimeout(()=>bossSaid(inter.trim()),700);
-  };
-  recog.onerror=e=>{
-    listening=false;
-    if(e.error==="not-allowed"||e.error==="service-not-allowed")$("heard").textContent="⚠ Microphone blocked. Click the lock icon in Chrome address bar, allow Microphone, reload. Or type below.";
-    else if(e.error==="audio-capture")$("heard").textContent="⚠ No microphone found. Check Windows mic settings, or type below.";
-    else if(inCall&&!micMuted)setTimeout(startListening,700);
-  };
-  recog.onend=()=>{listening=false;if(inCall&&!micMuted)setTimeout(startListening,300);};
-  try{recog.start();listening=true;$("heard").textContent="🎤 Listening… just talk, boss.";}catch(e){}
+/* ---------- boss voice input: server STT (Whisper), no browser recognition ---------- */
+let micMuted=false,bossMic=null,micAnalyser=null,utterRec=null,utterChunks=[],recMime="";
+let vadState="off",voiceSince=0,silenceSince=0,utterStartIdx=0,pttHeld=false,pttStartIdx=0;
+let bossStopAt=0,lastTranscriptAt=0;
+function dbg(state,transcript,latency){
+  if(state)$("dbgState").textContent=state;
+  if(transcript!==undefined)$("dbgTranscript").textContent=transcript||"—";
+  if(latency!==undefined)$("dbgLatency").textContent=latency;
+}
+async function startListening(){
+  if(!inCall||micMuted)return;
+  if(bossMic){vadState="listening";dbg("🎤 listening — just talk");return;}
+  try{
+    bossMic=await navigator.mediaDevices.getUserMedia({audio:{
+      echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
+  }catch(e){
+    dbg("⚠ mic blocked — allow microphone in Chrome (lock icon), or hold-to-talk / type");
+    $("heard").textContent="⚠ Microphone blocked. Click the lock icon in Chrome address bar, allow Microphone, reload. Or type below.";
+    return;
+  }
+  micAnalyser=actx.createAnalyser();micAnalyser.fftSize=512;
+  actx.createMediaStreamSource(bossMic).connect(micAnalyser);
+  recMime=MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":
+          MediaRecorder.isTypeSupported("audio/webm")?"audio/webm":"";
+  startUtterRecorder();
+  vadState="listening";dbg("🎤 listening — just talk");
+  $("heard").textContent="🎤 Listening… just talk, boss.";
+  vadLoop();
+}
+function startUtterRecorder(){
+  if(!bossMic||utterRec)return;
+  utterChunks=[];
+  try{utterRec=new MediaRecorder(bossMic,recMime?{mimeType:recMime,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000});}
+  catch(e){utterRec=new MediaRecorder(bossMic);}
+  utterRec.ondataavailable=e=>{if(e.data&&e.data.size)utterChunks.push(e.data);};
+  utterRec.start(200);
 }
 function stopListening(){
-  clearTimeout(endpointTimer);
-  if(recog){try{recog.onend=null;recog.onerror=null;recog.stop();}catch(e){}recog=null;}
-  listening=false;
+  vadState="off";dbg("off");
+  if(utterRec){try{utterRec.stop();}catch(e){}utterRec=null;}
+  if(bossMic){bossMic.getTracks().forEach(t=>t.stop());bossMic=null;}
 }
+function micLevel(){
+  if(!micAnalyser)return 0;
+  const data=new Uint8Array(micAnalyser.frequencyBinCount);
+  micAnalyser.getByteFrequencyData(data);
+  let sum=0;for(let i=2;i<48;i++)sum+=data[i];
+  return Math.min(1,(sum/46)/130);
+}
+function vadLoop(){
+  if(!inCall||!bossMic)return;
+  const lvl=micLevel(),now=performance.now();
+  $("dbgLevel").style.width=Math.round(lvl*100)+"%";
+  $("dbgLevel").style.background=lvl>0.35?"#fdd663":"#81c995";
+  $("hostTile").classList.toggle("speaking",(vadState==="talking"||pttHeld)&&!micMuted);
+  if(!micMuted&&!pttHeld){
+    // higher bar while team speaks: echo of team voice must not trigger boss
+    const thresh=speaking?0.30:0.13;
+    if(vadState==="listening"){
+      if(lvl>thresh){if(!voiceSince)voiceSince=now;
+        if(now-voiceSince>(speaking?260:130)){
+          vadState="talking";utterStartIdx=Math.max(0,utterChunks.length-2);
+          silenceSince=0;dbg("🗣 boss is speaking…");
+          if(speaking)bargeIn();
+        }
+      }else voiceSince=0;
+    }else if(vadState==="talking"){
+      if(lvl>0.09)silenceSince=0;
+      else{if(!silenceSince)silenceSince=now;
+        if(now-silenceSince>850){vadState="sending";bossStopAt=now;sendUtterance(utterStartIdx);}}
+    }
+  }
+  requestAnimationFrame(vadLoop);
+}
+async function sendUtterance(fromIdx){
+  const rec=utterRec;utterRec=null;
+  const chunksP=new Promise(res=>{
+    if(!rec)return res([]);
+    rec.onstop=()=>res(utterChunks.slice(fromIdx));
+    try{rec.stop();}catch(e){res(utterChunks.slice(fromIdx));}
+  });
+  const chunks=await chunksP;
+  if(inCall&&!micMuted)startUtterRecorder();
+  vadState="listening";
+  const blob=new Blob(chunks,{type:recMime||"audio/webm"});
+  if(blob.size<2500){dbg("🎤 listening — just talk");return;}
+  dbg("🧠 heard something, transcribing…");
+  const t0=performance.now();
+  try{
+    const r=await fetch(API+"/stt",{method:"POST",headers:{"Content-Type":blob.type},body:blob});
+    const j=await r.json();
+    lastTranscriptAt=performance.now();
+    const text=(j.text||"").trim();
+    if(!text){dbg("🎤 listening — just talk","(nothing clear — bolo phir se)");return;}
+    dbg("✅ heard you",'"'+text+'"',
+      "transcript "+((lastTranscriptAt-t0)/1000).toFixed(1)+"s · waiting for team…");
+    bossSaid(text);
+  }catch(e){
+    dbg("⚠ transcription failed — hold-to-talk or type","(error)");
+  }
+}
+/* push-to-talk: always works even if auto VAD struggles */
+function pttDown(e){e.preventDefault();
+  if(!inCall)return;
+  if(!bossMic){startListening();return;}
+  if(pttHeld)return;pttHeld=true;
+  pttStartIdx=Math.max(0,utterChunks.length-1);
+  if(speaking)bargeIn();
+  dbg("🗣 recording… chhodo to bhej dunga");
+  $("pttBtn").style.background="#8ab4f8";$("pttBtn").style.color="#202124";
+}
+function pttUp(e){if(e)e.preventDefault();
+  if(!pttHeld)return;pttHeld=false;bossStopAt=performance.now();
+  $("pttBtn").style.background="#26334d";$("pttBtn").style.color="#fff";
+  vadState="sending";sendUtterance(pttStartIdx);
+}
+$("pttBtn").addEventListener("pointerdown",pttDown);
+$("pttBtn").addEventListener("pointerup",pttUp);
+$("pttBtn").addEventListener("pointerleave",pttUp);
+$("pttBtn").addEventListener("pointercancel",pttUp);
 let pendingBoss="";
 function isEcho(t){
   const norm=t.toLowerCase().replace(/[^a-z ]/g,"").trim();
@@ -521,14 +620,14 @@ function bargeIn(){
   bossBarging=true; interruptedWho=speakingId||"";
   gen++; speechQueue=[]; autoPrefetch=null;
   if(currentAudio){try{currentAudio.pause();currentAudio.onended&&currentAudio.onended();}catch(e){}}
-  speaking=false; // queue loop stays single: gen invalidation stops old items, loop picks up new ones
+  speaking=false;
   $("heard").textContent="🎤 Boss is speaking — team shut up.";
 }
 function bossSaid(text){
   const t=text.trim();
   if(!inCall||micMuted||t.length<3)return;
   if(/^(uh|um|hmm|ah|oh|eh|mm+)[.!?]*$/i.test(t))return;
-  if(isEcho(t)){bossBarging=false;return;}
+  if(isEcho(t)){bossBarging=false;dbg("🎤 listening — just talk","(team ki echo thi, ignore ki)");return;}
   if(thinking){pendingBoss=t;$("heard").textContent="🎤 Heard (queued): "+t;return;}
   const wasSpeaking=speaking||bossBarging;
   if(speaking)bargeIn();
@@ -537,22 +636,8 @@ function bossSaid(text){
   clearTimeout(silenceTimer);
   history.push({who:boss,text:t});
   $("heard").textContent="🎤 Heard: "+t;
+  setCaption({name:boss,color:"#8ab4f8"},t);captionProgress(1);
   teamTurn({bossSaid:t,mode,interruptedWho:who});
-}
-/* boss speaking indicator from mic level */
-function watchBossLevel(){
-  if(!micStream||!micStream.getAudioTracks().length)return;
-  const an=actx.createAnalyser();an.fftSize=256;
-  try{actx.createMediaStreamSource(new MediaStream(micStream.getAudioTracks())).connect(an);}catch(e){return;}
-  const data=new Uint8Array(an.frequencyBinCount);
-  const tick=()=>{
-    if(!inCall)return;
-    an.getByteFrequencyData(data);
-    let sum=0;for(let i=2;i<40;i++)sum+=data[i];
-    const level=(sum/38)/140;
-    $("hostTile").classList.toggle("speaking",level>0.16&&!speaking&&!micMuted);
-    requestAnimationFrame(tick);
-  };tick();
 }
 
 /* ---------- opening: roll-call overlap + late join ---------- */
@@ -620,8 +705,8 @@ $("micBtn").onclick=()=>{
   $("micBtn").textContent=micMuted?"🔇":"🎤";
   $("micBtn").classList.toggle("off",micMuted);
   $("hostMic").textContent=micMuted?"🔇":"🎤";
-  if(micStream)micStream.getAudioTracks().forEach(t=>t.enabled=!micMuted);
-  if(micMuted)stopListening();else startListening();
+  if(bossMic)bossMic.getAudioTracks().forEach(t=>t.enabled=!micMuted);
+  if(micMuted){vadState="off";dbg("🔇 mic off");}else startListening();
   toast(micMuted?"Microphone off":"Microphone on",1600);
 };
 $("camBtn").onclick=()=>{
