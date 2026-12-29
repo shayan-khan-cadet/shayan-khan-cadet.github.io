@@ -167,6 +167,7 @@ const SCEN_TITLE={meeting:"Team update meeting",earnings:"Monthly Team Meeting",
 const EMOJI={neutral:"",happy:"😊",excited:"🤩",angry:"😠",surprised:"😲",sad:"😢",whisper:"🤫",proud:"😌",nervous:"😬"};
 let teamKey="creator",scenKey="earnings",boss="Shayan",chars=[],history=[];
 let inCall=false,speaking=false,thinking=false,lastSpokenText="",silenceTimer=null,turnCount=0;
+let facts=null,speechQueue=[],queueRunning=false,gen=0,interruptedWho="",bossBarging=false,autoPrefetch=null,ackPool=[],shushPool=[],ackIdx=0,shushIdx=0;
 let actx,analyser,mixDest,micStream=null,recorder=null,recChunks=[],recording=false;
 let capSpeaker=null,capWords=[],capOn=-1,currentAmp=0,speakingId=null;
 const $=id=>document.getElementById(id);
@@ -278,7 +279,7 @@ async function postJSON(path,body,timeout=15000){
 async function fetchLines(payload){
   let err;
   for(let a=0;a<3;a++){
-    try{const r=await postJSON("/chat",{team:teamKey,scenario:scenKey,boss,history:history.slice(-16),...payload});
+    try{const r=await postJSON("/chat",{team:teamKey,scenario:scenKey,boss,history:history.slice(-14),facts,...payload});
       const lines=(await r.json()).lines;
       if(lines&&lines.length)return lines;throw new Error("empty");}
     catch(e){err=e;await wait(400*(a+1));}
@@ -319,13 +320,17 @@ function localFallback(payload){
 }
 /* ---------- playback: sync mouth/caption to real audio ---------- */
 let fillerBlobs=[],currentAudio=null,interruptFlag=false,prefetched=null;
-async function loadFillers(){
-  const texts=["Hmm, good question boss, one second.","Wait boss, let me think.","Boss, interesting, give us a moment.","Okay boss, checking with the team."];
-  fillerBlobs=await Promise.all(chars.slice(0,4).map(async(c,i)=>{
-    const line={who:c.id,voice:c.voice,emotion:"neutral",text:texts[i%4]};
+async function loadReactionPools(){
+  const acks=["Wait, boss is talking, listen up!","Shh, boss said something, focus!","Yes boss, ears open, go on!","Hold on, boss first, then us!","Boss has spoken, nobody move!","Quiet, quiet, boss is asking!","Eyes on boss, team, now!","Boss, we heard you, one second!"];
+  const shush=["Let the boss speak, idiot!","Shut up, boss is talking, idiot!","Zip it, let the boss finish!","Boss is speaking, genius, silence!","Oi, boss first, you later!","Stop talking over the boss, fool!"];
+  const mk=async(texts)=>Promise.all(texts.map(async(text,i)=>{
+    const c=chars[i%chars.length];
+    const line={who:c.id,voice:c.voice,emotion:"angry",text,_noHistory:true};
     return {line,blob:await fetchAudio(line).catch(()=>null)};}));
+  [ackPool,shushPool]=await Promise.all([mk(acks),mk(shush)]);
+  ackPool=ackPool.filter(x=>x.blob); shushPool=shushPool.filter(x=>x.blob);
 }
-function playAudio(blob,line,{overlapAt=0}={}){
+function playAudio(blob,line){
   return new Promise(async resolve=>{
     const c=chars.find(x=>x.id===line.who)||chars[0];
     const tile=$("tile-"+c.id);
@@ -349,8 +354,6 @@ function playAudio(blob,line,{overlapAt=0}={}){
       if(mascotEl)mascotEl.style.transform=`scale(${1+currentAmp*.07}) translateY(${-currentAmp*4}px)`;
       if(audio.duration&&isFinite(audio.duration)){
         captionProgress(audio.currentTime/audio.duration);
-        if(overlapAt&&!overlapDone&&audio.currentTime>audio.duration*overlapAt){
-          overlapDone=true;resolve("overlap");}
       }
       raf=requestAnimationFrame(tick);
     };
@@ -369,53 +372,63 @@ function playAudio(blob,line,{overlapAt=0}={}){
     try{await audio.play();tick();}catch(e){audio.onended();}
   });
 }
-async function speakLines(lines){
-  speaking=true;interruptFlag=false;turnCount++;
-  startListening();
-  const blobs=lines.map(l=>fetchAudio(l).catch(()=>null));
-  for(let i=0;i<lines.length;i++){
-    if(!inCall||interruptFlag)break;
-    const blob=await blobs[i];
-    if(!inCall||interruptFlag)break;
-    if(blob)await playAudio(blob,lines[i]);
-    else{const c=chars.find(x=>x.id===lines[i].who)||chars[0];
-      setCaption(c,lines[i].text);history.push({who:lines[i].who,text:lines[i].text});await wait(1300);}
-    if(!interruptFlag&&i<lines.length-1)await wait(70); // <300ms gaps, reference pacing
-  }
-  // occasional laughter reaction overlapping the punchline tail
-  if(inCall&&!interruptFlag&&Math.random()<0.3){
-    const reactor=pick(chars.filter(c=>c.id!==lines[lines.length-1].who));
-    if(reactor){const line={who:reactor.id,voice:reactor.voice,emotion:"excited",
-      text:pick(["Ha ha ha! Classic!","Ha! Boss, did you hear that?","Ha ha, I cannot breathe!"]),_noHistory:true};
-      const blob=await fetchAudio(line).catch(()=>null);
-      if(blob&&inCall&&!interruptFlag)await playAudio(blob,line);}
-  }
-  speaking=false;
-  if(inCall&&!interruptFlag){await wait(250);startListening();armSilence();maybeGag();}
+function enqueueLines(lines,front=false){
+  const items=lines.map(line=>({line,blobP:fetchAudio(line).catch(()=>null),gen}));
+  if(front)speechQueue.unshift(...items); else speechQueue.push(...items);
+  processQueue();
 }
-async function teamTurn(payload,usePrefetch=false){
+function enqueuePooled(pool,idxRef){
+  if(!pool.length)return false;
+  const item=pool[idxRef.v++%pool.length];
+  speechQueue.push({line:item.line,blobP:Promise.resolve(item.blob),gen});
+  processQueue(); return true;
+}
+async function processQueue(){
+  if(queueRunning)return; queueRunning=true; speaking=true;
+  while(speechQueue.length&&inCall){
+    const item=speechQueue.shift();
+    if(item.gen!==gen)continue;
+    const blob=await item.blobP;
+    if(!inCall||item.gen!==gen)continue;
+    if(blob)await playAudio(blob,item.line);
+    else{const c=chars.find(x=>x.id===item.line.who)||chars[0];
+      setCaption(c,item.line.text);if(!item.line._noHistory)history.push({who:item.line.who,text:item.line.text});await wait(1100);}
+    if(speechQueue.length)await wait(60);
+  }
+  queueRunning=false;speaking=false;speakingId=null;
+  document.querySelectorAll(".tile").forEach(t=>t.classList.remove("speaking","dim"));
+  if(inCall&&!bossBarging){startListening();armSilence();maybeGag();}
+}
+async function speakLines(lines){ turnCount++; enqueueLines(lines); }
+async function teamTurn(payload){
   if(thinking||!inCall)return;
-  if(speaking&&!payload.bossSaid)return;
-  thinking=true;
-  let done=false;
-  const fillerTimer=setTimeout(()=>{
-    if(done||!inCall||speaking)return;
-    setCaption({name:"Team",color:"#3c4043"},"thinking…");captionProgress(1);
-  },900);
+  thinking=true; clearTimeout(silenceTimer);
+  const myGen=gen;
+  // instant reaction while brain thinks: shush on interrupt, ack on boss line
+  if(payload.mode==="interrupt")enqueuePooled(shushPool,{get v(){return shushIdx},set v(x){shushIdx=x}});
+  else if(payload.bossSaid)enqueuePooled(ackPool,{get v(){return ackIdx},set v(x){ackIdx=x}});
   let lines=null;
-  try{
-    if(usePrefetch&&prefetched)lines=await prefetched;
-    if(!lines||!lines.length)lines=await fetchLines(payload);
-  }catch(e){lines=localFallback(payload);}
-  done=true;clearTimeout(fillerTimer);thinking=false;
-  if(pendingBoss&&inCall){const p=pendingBoss;pendingBoss="";setTimeout(()=>bossSaid(p),50);return;}
-  // hire joins mid-call on first turn
+  try{lines=await fetchLines(payload);}catch(e){lines=localFallback(payload);}
+  thinking=false;
+  if(!inCall||myGen!==gen)return;
+  if(pendingBoss){const p=pendingBoss;pendingBoss="";setTimeout(()=>bossSaid(p),30);return;}
   if(scenKey==="hire"&&!chars.some(c=>c.id===TEAMS[teamKey].hire.id))joinHire();
-  if(inCall)await speakLines(lines);
+  enqueueLines(lines);
+  prefetchAuto(lines);
+}
+function prefetchAuto(lines){
+  const hist=[...history,...lines.map(l=>({who:l.who,text:l.text}))];
+  autoPrefetch=postJSON("/chat",{team:teamKey,scenario:scenKey,boss,history:hist.slice(-14),facts})
+    .then(r=>r.json()).then(j=>j.lines).catch(()=>null);
 }
 function armSilence(){
   clearTimeout(silenceTimer);
-  silenceTimer=setTimeout(()=>{if(inCall&&!speaking&&!thinking)teamTurn({});},9000);
+  silenceTimer=setTimeout(async()=>{
+    if(!inCall||speaking||thinking||bossBarging)return;
+    if(autoPrefetch){const lines=await autoPrefetch;autoPrefetch=null;
+      if(lines&&lines.length&&inCall&&!speaking){turnCount++;enqueueLines(lines);prefetchAuto(lines);return;}}
+    teamTurn({});
+  },4500);
 }
 
 /* ---------- system gags (reference formula) ---------- */
@@ -437,8 +450,7 @@ async function maybeGag(){
     setTileState(c,null);toast(`${c.name} rejoined`);
     const line={who:c.id,voice:c.voice,emotion:"angry",
       text:pick(["I am back. Someone burned all my tokens!","Back. Who used my limit? Confess!"])};
-    speaking=true;const blob=await fetchAudio(line).catch(()=>null);
-    if(blob)await playAudio(blob,line);speaking=false;armSilence();
+    enqueueLines([line]);
     return;
   }
   if(!gagLeftDone&&turnCount>=3&&Math.random()<0.6){
@@ -450,8 +462,7 @@ async function maybeGag(){
     setTileState(c,null);toast(`${c.name} rejoined`);
     const line={who:c.id,voice:c.voice,emotion:"nervous",
       text:pick(["Sorry boss, wifi died. What did I miss?","Back boss, mic was off, I swear!"])};
-    speaking=true;const blob=await fetchAudio(line).catch(()=>null);
-    if(blob)await playAudio(blob,line);speaking=false;armSilence();
+    enqueueLines([line]);
   }
 }
 function joinHire(){
@@ -478,11 +489,12 @@ function startListening(){
       if(r.isFinal)final+=r[0].transcript;else inter+=r[0].transcript;
     }
     const heard=(final||inter).trim();
+    if(speaking&&inter.trim().split(/\s+/).length>=3&&!isEcho(inter))bargeIn();
     if(heard&&!speaking){$("heard").textContent="🎤 You: "+heard;
       setCaption({name:boss,color:"#8ab4f8"},heard);captionProgress(1);}
     clearTimeout(endpointTimer);
-    if(final.trim())endpointTimer=setTimeout(()=>bossSaid(final.trim()),180);
-    else if(inter.trim().length>2)endpointTimer=setTimeout(()=>bossSaid(inter.trim()),850);
+    if(final.trim())endpointTimer=setTimeout(()=>bossSaid(final.trim()),150);
+    else if(inter.trim().length>2)endpointTimer=setTimeout(()=>bossSaid(inter.trim()),700);
   };
   recog.onerror=e=>{
     listening=false;
@@ -499,23 +511,33 @@ function stopListening(){
   listening=false;
 }
 let pendingBoss="";
-function bossSaid(text){
-  const t=text.trim();
-  if(!inCall||micMuted)return;
-  if(thinking){pendingBoss=t;$("heard").textContent="🎤 Heard (queued): "+t;return;}
-  if(t.length<3)return;
-  if(speaking&&t.split(/\s+/).length<3)return;
-  if(/^(uh|um|hmm|ah|oh|eh|mm+)[.!?]*$/i.test(t))return;
+function isEcho(t){
   const norm=t.toLowerCase().replace(/[^a-z ]/g,"").trim();
   const spoken=(lastSpokenText||"").replace(/[^a-z ]/g,"");
-  if(spoken&&norm.length>8&&(spoken.includes(norm)||norm.includes(spoken.slice(0,25))))return;
-  if(speaking){interruptFlag=true;prefetched=null;
-    if(currentAudio){try{currentAudio.pause();currentAudio.onended&&currentAudio.onended();}catch(e){}}
-    speaking=false;}
-  stopListening();clearTimeout(silenceTimer);
+  return !!(spoken&&norm.length>8&&(spoken.includes(norm)||norm.includes(spoken.slice(0,25))));
+}
+function bargeIn(){
+  if(bossBarging||!speaking)return;
+  bossBarging=true; interruptedWho=speakingId||"";
+  gen++; speechQueue=[]; autoPrefetch=null;
+  if(currentAudio){try{currentAudio.pause();currentAudio.onended&&currentAudio.onended();}catch(e){}}
+  speaking=false; // queue loop stays single: gen invalidation stops old items, loop picks up new ones
+  $("heard").textContent="🎤 Boss is speaking — team shut up.";
+}
+function bossSaid(text){
+  const t=text.trim();
+  if(!inCall||micMuted||t.length<3)return;
+  if(/^(uh|um|hmm|ah|oh|eh|mm+)[.!?]*$/i.test(t))return;
+  if(isEcho(t)){bossBarging=false;return;}
+  if(thinking){pendingBoss=t;$("heard").textContent="🎤 Heard (queued): "+t;return;}
+  const wasSpeaking=speaking||bossBarging;
+  if(speaking)bargeIn();
+  const mode=wasSpeaking&&interruptedWho?"interrupt":"reply";
+  const who=interruptedWho; interruptedWho=""; bossBarging=false;
+  clearTimeout(silenceTimer);
   history.push({who:boss,text:t});
   $("heard").textContent="🎤 Heard: "+t;
-  teamTurn({bossSaid:t});
+  teamTurn({bossSaid:t,mode,interruptedWho:who});
 }
 /* boss speaking indicator from mic level */
 function watchBossLevel(){
@@ -543,23 +565,14 @@ async function openingSequence(){
     {who:c[1].id,voice:c[1].voice,emotion:"happy",text:pick([`Morning, morning everyone!`,`Hello boss, hello team!`])},
     {who:c[2].id,voice:c[2].voice,emotion:"proud",text:pick([`Boss, wait till you see my work!`,`Present boss, and looking fabulous.`])}
   ];
-  speaking=true;
-  const blobs=greetings.map(l=>fetchAudio(l).catch(()=>null));
-  const plays=[];
-  for(let i=0;i<greetings.length;i++){
-    const blob=await blobs[i];
-    if(blob&&inCall)plays.push(playAudio(blob,greetings[i],{overlapAt:0.55}));
-    await plays[plays.length-1];
-  }
-  await Promise.all(plays);
-  // late joiner arrives with mic excuse (reference gag)
-  await wait(500);
+  enqueueLines(greetings);
+  while(queueRunning||speechQueue.length)await wait(200);
+  await wait(400);
   setTileState(late,null);toast(`${late.name} joined the meeting`);
   const excuse={who:late.id,voice:late.voice,emotion:"nervous",
     text:pick([`Sorry boss, mic was off!`,`Sorry sorry, I was here only, mic off tha!`,`Boss, wifi. Blame the wifi.`])};
-  const blob=await fetchAudio(excuse).catch(()=>null);
-  if(blob&&inCall)await playAudio(blob,excuse);
-  speaking=false;
+  enqueueLines([excuse]);
+  while(queueRunning||speechQueue.length)await wait(200);
   if(inCall)teamTurn({opening:true});
 }
 
@@ -568,6 +581,9 @@ $("startBtn").onclick=async()=>{
   boss=$("bossName").value.trim()||"Boss";
   chars=[...TEAMS[teamKey].chars];
   history=[];inCall=true;turnCount=0;gagLeftDone=false;gagLimitDone=false;micMuted=false;
+  gen++;speechQueue=[];queueRunning=false;speaking=false;thinking=false;autoPrefetch=null;bossBarging=false;
+  facts={earnings:1800+Math.floor(Math.random()*2200),videos:8+Math.floor(Math.random()*14),
+         bookings:40+Math.floor(Math.random()*90),target:5000};
   $("titleText").textContent=$("meetTitle").value.trim()||SCEN_TITLE[scenKey];
   $("hostName").textContent=boss+" (Host)";
   $("capAvatar").textContent=boss[0].toUpperCase();
@@ -583,10 +599,11 @@ $("startBtn").onclick=async()=>{
   if(micStream&&micStream.getVideoTracks().length){vid.srcObject=micStream;$("hostFallback").style.display="none";}
   else{$("hostFallback").style.display="flex";}
   startListening();
+  loadReactionPools();
   openingSequence();
 };
 function endCall(){
-  inCall=false;stopListening();clearTimeout(silenceTimer);
+  inCall=false;gen++;speechQueue=[];stopListening();clearTimeout(silenceTimer);
   if(currentAudio){try{currentAudio.pause();}catch(e){}}
   if(recording)stopRecording();
   $("endScreen").style.display="flex";
