@@ -132,6 +132,11 @@ small{color:#80868b;line-height:1.5;display:block;margin-top:12px}
  <div id="toolbar">
    <div class="row"><button id="recBtn">⏺ Record Reel (9:16)</button></div>
    <div id="heard"></div>
+   <div class="row" style="margin-top:10px">
+     <input type="text" id="bossText" placeholder="Mic not working? Type here and press Enter — team will answer this exact line" style="flex:1">
+     <button id="sendText" style="background:#8ab4f8;color:#202124;padding:0 20px;border-radius:12px;font-weight:700">Send</button>
+   </div>
+   <div style="font-size:12.5px;color:#9aa0a6;margin-top:9px;line-height:1.5">PC: use <b>Chrome or Edge</b>, allow microphone when asked, wear headphones so the team does not hear itself. If the mic stays silent, typing above works exactly the same.</div>
  </div>
 </div>
 
@@ -273,7 +278,7 @@ async function postJSON(path,body,timeout=15000){
 async function fetchLines(payload){
   let err;
   for(let a=0;a<3;a++){
-    try{const r=await postJSON("/chat",{team:teamKey,scenario:scenKey,boss,history:history.slice(-12),...payload});
+    try{const r=await postJSON("/chat",{team:teamKey,scenario:scenKey,boss,history:history.slice(-16),...payload});
       const lines=(await r.json()).lines;
       if(lines&&lines.length)return lines;throw new Error("empty");}
     catch(e){err=e;await wait(400*(a+1));}
@@ -290,23 +295,28 @@ async function fetchAudio(line){
   throw err;
 }
 function localFallback(payload){
-  const c=chars;const said=(payload.bossSaid||"").toLowerCase();
-  if(/bonus|money|earn|salary|pay/.test(said))return[
-    {who:c[0].id,voice:c[0].voice,emotion:"excited",text:"Bonus? Boss, finally my favourite topic!"},
-    {who:c[1].id,voice:c[1].voice,emotion:"proud",text:"Numbers first, party second. Mostly numbers."},
-    {who:c[2].id,voice:c[2].voice,emotion:"angry",text:"I deserve the biggest share, obviously!"},
-    {who:c[3].id,voice:c[3].voice,emotion:"whisper",text:"Boss, I just want one day off."}];
-  return pick([
-   [{who:c[0].id,voice:c[0].voice,emotion:"happy",text:"Boss, heard you loud and clear!"},
-    {who:c[1].id,voice:c[1].voice,emotion:"neutral",text:"Noted. Team, focus, results first."},
-    {who:c[2].id,voice:c[2].voice,emotion:"proud",text:"My work will speak louder than all of you."},
-    {who:c[3].id,voice:c[3].voice,emotion:"whisper",text:"Boss, what is the plan for today?"}],
-   [{who:c[1].id,voice:c[1].voice,emotion:"proud",text:"Good point, boss. We are already moving."},
-    {who:c[0].id,voice:c[0].voice,emotion:"excited",text:"Moving fast because I am leading!"},
-    {who:c[3].id,voice:c[3].voice,emotion:"sad",text:"Leading? I did the night shift again."},
-    {who:c[2].id,voice:c[2].voice,emotion:"happy",text:"Boss, tell them who the real star is."}]]);
+  const c=chars;const said=(payload.bossSaid||"").trim();
+  const echo=said?`"${said.slice(0,38)}" — boss, heard, understood, on it.`:"Boss, we are listening, go on.";
+  const pools=[
+   [{who:c[0].id,voice:c[0].voice,emotion:"excited",text:echo},
+    {who:c[1].id,voice:c[1].voice,emotion:"neutral",text:`${c[2].name}, that means work, stop smiling.`},
+    {who:c[2].id,voice:c[2].voice,emotion:"proud",text:"Work is my love language, boss knows."},
+    {who:c[3].id,voice:c[3].voice,emotion:"whisper",text:"Starting now, coffee in one hand."}],
+   [{who:c[1].id,voice:c[1].voice,emotion:"proud",text:echo},
+    {who:c[0].id,voice:c[0].voice,emotion:"happy",text:"See? Even he agrees with me today."},
+    {who:c[3].id,voice:c[3].voice,emotion:"sad",text:"Nobody agreed with my sleep schedule though."},
+    {who:c[2].id,voice:c[2].voice,emotion:"nervous",text:"Boss, quick vote, who is your favourite?"}],
+   [{who:c[2].id,voice:c[2].voice,emotion:"surprised",text:echo},
+    {who:c[0].id,voice:c[0].voice,emotion:"happy",text:"He says that, then takes all the credit."},
+    {who:c[1].id,voice:c[1].voice,emotion:"neutral",text:"Credit later. Boss first. Focus, team."},
+    {who:c[3].id,voice:c[3].voice,emotion:"whisper",text:"Focused, boss. Mostly. Almost."}],
+   [{who:c[3].id,voice:c[3].voice,emotion:"nervous",text:echo},
+    {who:c[0].id,voice:c[0].voice,emotion:"angry",text:"And who ate my credit yesterday? Confess."},
+    {who:c[2].id,voice:c[2].voice,emotion:"proud",text:"Credit finds me. I never chase it."},
+    {who:c[1].id,voice:c[1].voice,emotion:"happy",text:"Boss, pray for this team, please."}]
+  ];
+  return pick(pools);
 }
-
 /* ---------- playback: sync mouth/caption to real audio ---------- */
 let fillerBlobs=[],currentAudio=null,interruptFlag=false,prefetched=null;
 async function loadFillers(){
@@ -363,7 +373,6 @@ async function speakLines(lines){
   speaking=true;interruptFlag=false;turnCount++;
   startListening();
   const blobs=lines.map(l=>fetchAudio(l).catch(()=>null));
-  prefetched=fetchLines({}).catch(()=>null);
   for(let i=0;i<lines.length;i++){
     if(!inCall||interruptFlag)break;
     const blob=await blobs[i];
@@ -389,24 +398,24 @@ async function teamTurn(payload,usePrefetch=false){
   if(speaking&&!payload.bossSaid)return;
   thinking=true;
   let done=false;
-  const fillerTimer=setTimeout(async()=>{
+  const fillerTimer=setTimeout(()=>{
     if(done||!inCall||speaking)return;
-    const avail=fillerBlobs.filter(x=>x.blob);
-    if(avail.length){speaking=true;await playAudio(pick(avail).blob,pick(avail).line);speaking=false;}
-  },2200);
+    setCaption({name:"Team",color:"#3c4043"},"thinking…");captionProgress(1);
+  },900);
   let lines=null;
   try{
     if(usePrefetch&&prefetched)lines=await prefetched;
     if(!lines||!lines.length)lines=await fetchLines(payload);
   }catch(e){lines=localFallback(payload);}
   done=true;clearTimeout(fillerTimer);thinking=false;
+  if(pendingBoss&&inCall){const p=pendingBoss;pendingBoss="";setTimeout(()=>bossSaid(p),50);return;}
   // hire joins mid-call on first turn
   if(scenKey==="hire"&&!chars.some(c=>c.id===TEAMS[teamKey].hire.id))joinHire();
   if(inCall)await speakLines(lines);
 }
 function armSilence(){
   clearTimeout(silenceTimer);
-  silenceTimer=setTimeout(()=>{if(inCall&&!speaking&&!thinking)teamTurn({},true);},9000);
+  silenceTimer=setTimeout(()=>{if(inCall&&!speaking&&!thinking)teamTurn({});},9000);
 }
 
 /* ---------- system gags (reference formula) ---------- */
@@ -458,9 +467,9 @@ function joinHire(){
 /* ---------- boss voice input ---------- */
 let recog=null,listening=false,endpointTimer=null,micMuted=false;
 function startListening(){
-  if(!inCall||thinking||listening||micMuted)return;
+  if(!inCall||listening||micMuted)return;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){$("heard").textContent="Voice input needs Chrome.";return;}
+  if(!SR){$("heard").textContent="⚠ Voice input needs Chrome or Edge on PC. Typing below works instead.";return;}
   recog=new SR();recog.lang="en-US";recog.continuous=true;recog.interimResults=true;
   recog.onresult=ev=>{
     let final="",inter="";
@@ -472,25 +481,28 @@ function startListening(){
     if(heard&&!speaking){$("heard").textContent="🎤 You: "+heard;
       setCaption({name:boss,color:"#8ab4f8"},heard);captionProgress(1);}
     clearTimeout(endpointTimer);
-    if(final.trim())endpointTimer=setTimeout(()=>bossSaid(final.trim()),350);
-    else if(inter.trim().length>2)endpointTimer=setTimeout(()=>bossSaid(inter.trim()),1100);
+    if(final.trim())endpointTimer=setTimeout(()=>bossSaid(final.trim()),180);
+    else if(inter.trim().length>2)endpointTimer=setTimeout(()=>bossSaid(inter.trim()),850);
   };
   recog.onerror=e=>{
     listening=false;
-    if(e.error==="not-allowed")$("heard").textContent="Microphone blocked — allow mic in Chrome site settings.";
-    else if(inCall&&!thinking&&!micMuted)setTimeout(startListening,700);
+    if(e.error==="not-allowed"||e.error==="service-not-allowed")$("heard").textContent="⚠ Microphone blocked. Click the lock icon in Chrome address bar, allow Microphone, reload. Or type below.";
+    else if(e.error==="audio-capture")$("heard").textContent="⚠ No microphone found. Check Windows mic settings, or type below.";
+    else if(inCall&&!micMuted)setTimeout(startListening,700);
   };
-  recog.onend=()=>{listening=false;if(inCall&&!thinking&&!micMuted)setTimeout(startListening,350);};
-  try{recog.start();listening=true;}catch(e){}
+  recog.onend=()=>{listening=false;if(inCall&&!micMuted)setTimeout(startListening,300);};
+  try{recog.start();listening=true;$("heard").textContent="🎤 Listening… just talk, boss.";}catch(e){}
 }
 function stopListening(){
   clearTimeout(endpointTimer);
   if(recog){try{recog.onend=null;recog.onerror=null;recog.stop();}catch(e){}recog=null;}
   listening=false;
 }
+let pendingBoss="";
 function bossSaid(text){
   const t=text.trim();
-  if(!inCall||thinking||micMuted)return;
+  if(!inCall||micMuted)return;
+  if(thinking){pendingBoss=t;$("heard").textContent="🎤 Heard (queued): "+t;return;}
   if(t.length<3)return;
   if(speaking&&t.split(/\s+/).length<3)return;
   if(/^(uh|um|hmm|ah|oh|eh|mm+)[.!?]*$/i.test(t))return;
@@ -564,16 +576,13 @@ $("startBtn").onclick=async()=>{
   actx=new (window.AudioContext||window.webkitAudioContext)();
   analyser=actx.createAnalyser();analyser.fftSize=256;
   mixDest=actx.createMediaStreamDestination();
-  try{micStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:true});}
-  catch(e){try{micStream=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e2){}}
+  try{micStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});}
+  catch(e){micStream=null;}
   buildGrid();
   const vid=$("hostVideo");
   if(micStream&&micStream.getVideoTracks().length){vid.srcObject=micStream;$("hostFallback").style.display="none";}
   else{$("hostFallback").style.display="flex";}
-  if(micStream&&micStream.getAudioTracks().length){
-    try{actx.createMediaStreamSource(new MediaStream(micStream.getAudioTracks())).connect(mixDest);}catch(e){}
-  }
-  watchBossLevel();loadFillers();startListening();
+  startListening();
   openingSequence();
 };
 function endCall(){
@@ -637,7 +646,10 @@ function drawMascotCanvas(ctx,c,x,y,size,amp,emotion){
   ctx.fillStyle=c.scarf;
   ctx.beginPath();ctx.ellipse(cx,cy+R*1.02,R*.95,R*.3,0,0,Math.PI);ctx.fill();
 }
-function startRecording(){
+let recMicStream=null;
+async function startRecording(){
+  try{recMicStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    actx.createMediaStreamSource(recMicStream).connect(mixDest);}catch(e){}
   const W=1080,H=1920;
   const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
   const ctx=canvas.getContext("2d");
@@ -742,7 +754,7 @@ function startRecording(){
   $("recBtn").textContent="⏹ Stop + Download Reel";
   toast("Recording started",1600);
 }
-function stopRecording(){recording=false;if(recorder&&recorder.state!=="inactive")recorder.stop();
+function stopRecording(){recording=false;if(recMicStream){recMicStream.getTracks().forEach(t=>t.stop());recMicStream=null;}if(recorder&&recorder.state!=="inactive")recorder.stop();
   $("recBtn").textContent="⏺ Record Reel (9:16)";}
 function wrapText(ctx,text,x,y,maxW,lh,maxLines=3){
   const words=text.split(/\s+/);let line="",yy=y,lines=0;
@@ -751,4 +763,6 @@ function wrapText(ctx,text,x,y,maxW,lh,maxLines=3){
       if(lines>=maxLines-1)break;}else line=test;}
   if(line)ctx.fillText(line,x,yy);
 }
+$("sendText").onclick=()=>{const v=$("bossText").value.trim();if(!v)return;$("bossText").value="";bossSaid(v);};
+$("bossText").addEventListener("keydown",e=>{if(e.key==="Enter")$("sendText").click();});
 </script></body></html>
